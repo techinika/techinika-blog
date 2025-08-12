@@ -4,9 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Facebook, Twitter } from "lucide-react";
 import { Header } from "../parts/Header";
 import Link from "next/link";
-import { mainArticle } from "@/content/articles";
 
-export default function ArticlePage() {
+export default function ArticlePage({ article }) {
   return (
     <div className="bg-white text-gray-900">
       <Header />
@@ -16,7 +15,7 @@ export default function ArticlePage() {
           <aside className="md:col-span-1 hidden md:block">
             <nav className="space-y-2 text-sm text-gray-600 sticky top-20">
               <Link href="#" className="block hover:text-primary">
-                Blog / Tutorials
+                Blog / {article.category}
               </Link>
               <Link href="#" className="block font-semibold text-primary">
                 Latest
@@ -47,39 +46,27 @@ export default function ArticlePage() {
           {/* Main Article Content */}
           <article className="md:col-span-3">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              {mainArticle.title}
+              {article.title}
             </h1>
             <div className="text-sm text-gray-500 mb-6">
-              <span>By {mainArticle.author}</span>
+              <span>By {article.author}</span>
               <span className="mx-2">•</span>
-              <span>{mainArticle.date}</span>
+              <span>{article.date}</span>
               <span className="mx-2">•</span>
-              <span>{mainArticle.category}</span>
+              <span>{article.category}</span>
             </div>
 
             <div className="relative aspect-video mb-8">
               <Image
-                src="/placeholder-image-5.jpg"
-                alt={mainArticle.title}
+                src={article.image}
+                alt={article.title}
                 fill
                 className="rounded-lg object-cover"
               />
             </div>
 
             <div className="prose max-w-none text-gray-700">
-              <p>
-                Docker is totaling up to more than 318 billion downloads of
-                container images. With millions of applications available on
-                Docker Hub, container-based applications are popular and make an
-                easy way to get started.
-              </p>
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
-                nonne est bonum delectationem et dolorem. Quis est qui non omni
-                tempore, omni ex parte, omni studio et animo, tum, ut ita dicam,
-                toto corpore, in his fere.{" "}
-              </p>
-              {/* Add more content here */}
+              <p>{article.content}</p>
             </div>
 
             <div className="mt-12 pt-8 border-t">

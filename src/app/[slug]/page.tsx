@@ -1,12 +1,17 @@
 import ArticlePage from "@/components/pages/SingleArticle";
-import React from "react";
+import { getArticleBySlug } from "@/lib/utils";
+import { notFound } from "next/navigation";
 
-function page() {
+export default function Page({ params }: { params: { slug: string } }) {
+  const article = getArticleBySlug(params.slug);
+
+  if (!article) {
+    notFound();
+  }
+
   return (
     <div>
-      <ArticlePage />
+      <ArticlePage article={article} />
     </div>
   );
 }
-
-export default page;
