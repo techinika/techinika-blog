@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArticleCard } from "../parts/ArticleCard";
-import { Header } from "../parts/Header";
 import { mainArticle, secondaryArticles } from "@/content/articles";
 
 export default function HomePage() {
@@ -18,7 +17,6 @@ export default function HomePage() {
 
   return (
     <div className="bg-white text-gray-900">
-      <Header />
       <main className="container mx-auto py-8 px-4">
         <section className="mb-8">
           <div className="grid md:grid-cols-2 gap-8">

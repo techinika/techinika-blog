@@ -2,13 +2,11 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Facebook, Twitter } from "lucide-react";
-import { Header } from "../parts/Header";
 import Link from "next/link";
 
 export default function ArticlePage({ article }) {
   return (
     <div className="bg-white text-gray-900">
-      <Header />
       <main className="container mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 gap-8">
           {/* Left Sidebar */}
