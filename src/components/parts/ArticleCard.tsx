@@ -14,7 +14,7 @@ export interface Article {
 
 export function ArticleCard({ article }: { article: Article }) {
   return (
-    <article className="border rounded-lg overflow-hidden">
+    <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
       <div className="relative aspect-video">
         <Image
           src={article.image}

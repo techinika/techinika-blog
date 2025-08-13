@@ -8,7 +8,7 @@ import { Article } from "./ArticleCard";
 
 export function MainArticleCard({ article }: { article: Article }) {
   return (
-    <article className="rounded-lg overflow-hidden border">
+    <article className="rounded-lg overflow-hidden border shadow-lg transition-all duration-300 ease-in-out hover:shadow-xl hover:scale-[1.01]">
       <Link href={`/blog/${article.title.replace(/\s+/g, "-").toLowerCase()}`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
           <div className="relative w-full aspect-video md:aspect-[3/2]">
