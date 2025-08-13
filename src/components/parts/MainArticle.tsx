@@ -1,0 +1,46 @@
+"use client";
+
+// components/main-article-card.tsx
+import Image from "next/image";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Article } from "./ArticleCard";
+
+export function MainArticleCard({ article }: { article: Article }) {
+  return (
+    <article className="rounded-lg overflow-hidden border">
+      <Link href={`/blog/${article.title.replace(/\s+/g, "-").toLowerCase()}`}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+          <div className="relative w-full aspect-video md:aspect-[3/2]">
+            <Image
+              src={article.image || "/image.png"}
+              alt={article.title}
+              fill
+              className="object-cover"
+            />
+          </div>
+          {/* Text Content */}
+          <div className="p-6 flex flex-col justify-center">
+            <Badge variant="secondary" className="w-fit mb-2">
+              {article.category}
+            </Badge>
+            <h1 className="text-3xl md:text-4xl font-bold mb-2 hover:text-primary transition-colors">
+              {article.title}
+            </h1>
+            <p className="text-gray-600 mb-4 line-clamp-3">
+              {article.content.replace(/(<([^>]+)>)/gi, "").substring(0, 200)}
+              ...
+            </p>
+            <div className="flex items-center text-sm text-gray-500">
+              {article.author && <span>{article.author}</span>}
+              <span className="mx-1">•</span>
+              <span>{article.date}</span>
+              <span className="mx-1">•</span>
+              <span>{article.readTime}</span>
+            </div>
+          </div>
+        </div>
+      </Link>
+    </article>
+  );
+}

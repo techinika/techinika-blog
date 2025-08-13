@@ -1,92 +1,77 @@
 // app/page.tsx
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
+import clsx from "clsx";
+import { MainArticleCard } from "../parts/MainArticle";
+import { WeeklyVideoCard } from "../parts/WeeklyVideo";
+import { FeaturedStartupBlock } from "../parts/FeaturedStartup";
+import { QuickBytesCard } from "../parts/QuickBytes";
+import { allArticles, categories } from "@/content/articles";
 import { ArticleCard } from "../parts/ArticleCard";
-import { mainArticle, secondaryArticles } from "@/content/articles";
+import { TrendingTech } from "../parts/TrendingTech";
 
 export default function HomePage() {
-  const tabs = [
-    "Latest",
-    "Tutorials",
-    "Launches",
-    "Releases",
-    "Features",
-    "Announcements",
-  ];
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const latestArticle = allArticles[0];
+  const restOfArticles = allArticles.slice(1);
+
+  const filteredArticles =
+    activeCategory === "All"
+      ? restOfArticles
+      : restOfArticles.filter(
+          (article) =>
+            article.category.toLowerCase() === activeCategory.toLowerCase()
+        );
 
   return (
-    <div className="bg-white text-gray-900">
-      <main className="container mx-auto py-8 px-4">
-        <section className="mb-8">
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Main Featured Article */}
-            <div className="relative aspect-[3/2] md:aspect-auto">
-              <div className="absolute -top-4 -left-4 w-24 h-24 bg-teal-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-              <Image
-                src="/image.png"
-                alt={mainArticle.title}
-                fill
-                className="rounded-lg object-cover"
-              />
-            </div>
-            <div className="flex flex-col justify-center">
-              <Badge variant="outline" className="w-fit mb-2">
-                #{mainArticle.category}
-              </Badge>
-              <h1 className="text-3xl md:text-4xl font-bold mb-2">
-                <Link
-                  href={`/${mainArticle.title
-                    .replace(/\s+/g, "-")
-                    .toLowerCase()}`}
-                >
-                  {mainArticle.title}
-                </Link>
-              </h1>
-              <p className="text-gray-600 mb-4">{mainArticle.content}</p>
-              <div className="flex items-center text-sm text-gray-500">
-                <Image
-                  src={mainArticle?.image}
-                  alt={mainArticle.author}
-                  width={32}
-                  height={32}
-                  className="rounded-full mr-2 border-2 border-red-500"
-                />
-                <span>
-                  {mainArticle.author}
-                  <span className="mx-1">•</span>
-                  {mainArticle.date}
-                  <span className="mx-1">•</span>
-                  {mainArticle.readTime}
-                </span>
-              </div>
-            </div>
+    <div className="bg-white text-gray-900 min-h-screen flex flex-col">
+      <main className="container mx-auto py-8 px-4 flex-grow">
+        {/* Main Featured Article Section */}
+        <section className="mb-12">
+          <MainArticleCard article={latestArticle} />
+        </section>
+
+        {/* Featured Video, Startup, and Quick Byte Section (Two Columns) */}
+        <section className="grid md:grid-cols-2 gap-6 mb-12">
+          <div className="col-span-2 md:col-span-1">
+            <WeeklyVideoCard />
+          </div>
+          <div className="col-span-2 md:col-span-1 grid gap-6">
+            <FeaturedStartupBlock />
+            <QuickBytesCard />
           </div>
         </section>
 
-        {/* Secondary Articles Section */}
-        <section>
-          <div className="flex space-x-4 border-b mb-6 pb-2">
-            {tabs.map((tab) => (
-              <Link
-                href="#"
-                key={tab}
-                className={`text-sm pb-2 ${
-                  tab === "Latest"
-                    ? "font-semibold text-primary border-b-2 border-primary"
-                    : "hover:text-gray-600"
-                }`}
+        {/* Secondary Articles Grid Section */}
+        <section className="mb-12">
+          <div className="flex flex-wrap space-x-4 border-b mb-6 pb-2">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(category)}
+                className={clsx(
+                  "text-sm pb-2 transition-colors whitespace-nowrap",
+                  activeCategory.toLowerCase() === category.toLowerCase()
+                    ? "font-bold text-primary border-b-2 border-primary"
+                    : "text-gray-600 hover:text-gray-900"
+                )}
               >
-                {tab}
-              </Link>
+                {category}
+              </button>
             ))}
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            {secondaryArticles.map((article, index) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredArticles.map((article, index) => (
               <ArticleCard key={index} article={article} />
             ))}
           </div>
+        </section>
+
+        {/* Trending Technologies Section */}
+        <section>
+          <TrendingTech />
         </section>
       </main>
     </div>

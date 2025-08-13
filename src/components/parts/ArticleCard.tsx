@@ -2,7 +2,17 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function ArticleCard({ article }) {
+export interface Article {
+  image: string;
+  title: string;
+  content: string;
+  author?: string | null;
+  date: string;
+  readTime: string;
+  category: string;
+}
+
+export function ArticleCard({ article }: { article: Article }) {
   return (
     <article className="border rounded-lg overflow-hidden">
       <div className="relative aspect-video">
