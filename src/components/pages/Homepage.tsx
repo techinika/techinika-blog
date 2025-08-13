@@ -10,6 +10,7 @@ import { ArticleCard } from "../parts/ArticleCard";
 import { TrendingTech } from "../parts/TrendingTech";
 import { getArticles, getCategories } from "@/supabase/crud/GET";
 import { Category, JoinedArticle } from "@/types/article";
+import Loading from "@/app/loading";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -24,6 +25,7 @@ export default function HomePage() {
   });
 
   useEffect(() => {
+    setIsLoading(true);
     const fetchData = async () => {
       try {
         const [fetchedArticles, fetchedCategories] = await Promise.all([
@@ -31,7 +33,6 @@ export default function HomePage() {
           getCategories(),
         ]);
         setArticles(fetchedArticles);
-        // Add an "All" category to the beginning of the list
         setCategories([
           { id: "all", created_at: "", lang: "english", name: "All" },
           ...fetchedCategories.map((cat) => ({
@@ -51,16 +52,7 @@ export default function HomePage() {
   }, []);
 
   if (isLoading) {
-    return (
-      <div className="bg-white text-gray-900 min-h-screen flex flex-col p-8">
-        <h1 className="text-4xl font-bold mb-8 animate-pulse bg-gray-200 h-10 w-1/2"></h1>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
-          <div className="bg-gray-200 rounded-lg h-80"></div>
-          <div className="bg-gray-200 rounded-lg h-80"></div>
-          <div className="bg-gray-200 rounded-lg h-80"></div>
-        </div>
-      </div>
-    );
+    return <Loading />;
   }
 
   if (error) {

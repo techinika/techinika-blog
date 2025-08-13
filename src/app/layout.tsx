@@ -127,7 +127,7 @@ export const metadata: Metadata = {
     siteName: "Techinika",
     images: [
       {
-        url: "https://www.techinika.com/images/og-image.jpg",
+        url: "https://www.techinika.com/techinika.png",
         width: 1200,
         height: 630,
         alt: "Global Technology News, Trends, Startups, and Innovation | Techinika",
@@ -144,7 +144,7 @@ export const metadata: Metadata = {
     description:
       "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
     creator: "@techinika",
-    images: ["https://www.techinika.com/images/twitter-image.jpg"],
+    images: ["https://www.techinika.com/techinika.png"],
   },
 
   alternates: {
