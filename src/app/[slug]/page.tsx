@@ -1,17 +1,11 @@
 import ArticlePage from "@/components/pages/SingleArticle";
-import { getArticleBySlug } from "@/lib/utils";
-import { notFound } from "next/navigation";
 
-export default function Page({ params }: { params: { slug: string } }) {
-  const article = getArticleBySlug(params.slug);
-
-  if (!article) {
-    notFound();
-  }
+export default async function Page({ params }: { params: { slug: string } }) {
+  const { slug } = await params;
 
   return (
     <div>
-      <ArticlePage article={article} />
+      <ArticlePage slug={slug} />
     </div>
   );
 }

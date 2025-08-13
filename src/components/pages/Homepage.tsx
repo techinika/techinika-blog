@@ -1,27 +1,83 @@
 // app/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { MainArticleCard } from "../parts/MainArticle";
 import { FeaturedStartupBlock } from "../parts/FeaturedStartup";
 import { QuickBytesCard } from "../parts/QuickBytes";
-import { allArticles, categories } from "@/content/articles";
 import { ArticleCard } from "../parts/ArticleCard";
 import { TrendingTech } from "../parts/TrendingTech";
+import { getArticles, getCategories } from "@/supabase/crud/GET";
+import { Category, JoinedArticle } from "@/types/article";
 
 export default function HomePage() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [articles, setArticles] = useState<JoinedArticle[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<Category>({
+    id: "all",
+    created_at: "",
+    lang: "english",
+    name: "All",
+  });
 
-  const latestArticle = allArticles[0];
-  const restOfArticles = allArticles.slice(1);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [fetchedArticles, fetchedCategories] = await Promise.all([
+          getArticles(),
+          getCategories(),
+        ]);
+        setArticles(fetchedArticles);
+        // Add an "All" category to the beginning of the list
+        setCategories([
+          { id: "all", created_at: "", lang: "english", name: "All" },
+          ...fetchedCategories.map((cat) => ({
+            ...cat,
+            lang: (cat as Category).lang ?? "english",
+          })),
+        ]);
+      } catch (err) {
+        console.error("Failed to fetch data:", err);
+        setError("Failed to load content.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    fetchData();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="bg-white text-gray-900 min-h-screen flex flex-col p-8">
+        <h1 className="text-4xl font-bold mb-8 animate-pulse bg-gray-200 h-10 w-1/2"></h1>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+          <div className="bg-gray-200 rounded-lg h-80"></div>
+          <div className="bg-gray-200 rounded-lg h-80"></div>
+          <div className="bg-gray-200 rounded-lg h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return <div className="p-8 text-center text-red-500">{error}</div>;
+  }
+
+  const latestArticle = articles[0];
+  const restOfArticles = articles.slice(1);
+
+  // Filter articles based on the active category
   const filteredArticles =
-    activeCategory === "All"
+    activeCategory?.id === "all"
       ? restOfArticles
       : restOfArticles.filter(
           (article) =>
-            article.category.toLowerCase() === activeCategory.toLowerCase()
+            article.category?.name?.toLowerCase() ===
+            activeCategory.name.toLowerCase()
         );
 
   return (
@@ -42,29 +98,57 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Secondary Articles Grid Section (bg-white) */}
         <section className="bg-white py-12">
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap space-x-4 border-b mb-6 pb-2">
               {categories.map((category) => (
                 <button
-                  key={category}
+                  key={category.id}
                   onClick={() => setActiveCategory(category)}
                   className={clsx(
                     "text-sm pb-2 transition-colors whitespace-nowrap",
-                    activeCategory.toLowerCase() === category.toLowerCase()
+                    activeCategory?.id === category?.id
                       ? "font-bold text-primary border-b-2 border-primary"
                       : "text-gray-600 hover:text-gray-900"
                   )}
                 >
-                  {category}
+                  {category?.name}
                 </button>
               ))}
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredArticles.map((article, index) => (
-                <ArticleCard key={index} article={article} />
-              ))}
+              {filteredArticles.length > 0 ? (
+                filteredArticles.map((article, index) => (
+                  <ArticleCard key={index} article={article} />
+                ))
+              ) : (
+                <div className="col-span-full flex flex-col items-center justify-center py-12 px-4 bg-gray-50 rounded-xl shadow-inner text-gray-500">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="64"
+                    height="64"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-rocket-with-flag text-gray-400 mb-4"
+                  >
+                    <path d="M12.44 19.82a6 6 0 1 0-8.6-8.6M12.44 19.82a6 6 0 0 1-8.6-8.6" />
+                    <path d="M11 13a4 4 0 0 1-1.4-8.8" />
+                    <path d="m14 6-4 4" />
+                    <path d="m14 6a2 2 0 1 0 2.83-2.83L14 6Z" />
+                    <path d="M22 17H10V7h12l-5 5-5 5" />
+                  </svg>
+                  <p className="text-lg font-semibold mb-2">
+                    You have reached the end!
+                  </p>
+                  <p className="text-center">
+                    No more articles to read in this category.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </section>

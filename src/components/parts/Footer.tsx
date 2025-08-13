@@ -13,7 +13,7 @@ export function Footer() {
           {/* Column 1: Logo and Description */}
           <div className="lg:col-span-2">
             <Link href="/" className="text-xl font-bold text-gray-900">
-              techinika
+              Techinika
             </Link>
             <p className="mt-4 text-sm text-gray-600 max-w-sm">
               A global voice for technology, startups, and innovation. Covering
