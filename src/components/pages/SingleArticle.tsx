@@ -1,27 +1,96 @@
-// This is the updated render function for your ArticlePage component.
+"use client";
 
-import NotFoundPage from "@/app/not-found";
-import { allArticles, dummyArticle } from "@/content/articles";
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Facebook, Linkedin, Twitter, CalendarDays, User } from "lucide-react";
+
+// Assuming these are your custom components
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import { NextArticleLink } from "../parts/NextArticle";
-import Image from "next/image";
-import { Facebook, Linkedin, Twitter } from "lucide-react";
+import { ArticleCard } from "../parts/ArticleCard";
 import { Button } from "../ui/button";
-import Link from "next/link";
 
-export default function ArticlePage() {
-  if (!dummyArticle) return <NotFoundPage />;
+// Data fetching functions from your project
+import { getArticleBySlug, getArticles } from "@/supabase/crud/GET";
+import { JoinedArticle, TableOfContentsItem } from "@/types/article";
+import Loading from "@/app/loading";
 
-  const relatedArticles =
-    dummyArticle &&
-    allArticles.filter(
-      (a) =>
-        a.category === dummyArticle.category && a.title !== dummyArticle.title
-    );
+interface ArticlePageProps {
+  slug: string;
+}
 
-  const currentIndex =
-    dummyArticle &&
-    allArticles.findIndex((a) => a.title === dummyArticle.title);
+export default function ArticlePage({ slug }: ArticlePageProps) {
+  const [article, setArticle] = useState<JoinedArticle | null>(null);
+  const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        // Fetch both the specific article and all articles in parallel
+        const [fetchedArticle, fetchedAllArticles] = await Promise.all([
+          getArticleBySlug(slug),
+          getArticles(),
+        ]);
+        setArticle(fetchedArticle);
+        setAllArticles(fetchedAllArticles);
+      } catch (error) {
+        console.error("Failed to fetch article data:", error);
+        setArticle(null); // Ensure article is null on error
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [slug]); // Re-run effect if the slug changes
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  // If loading is false and article is null, it means the article was not found
+  if (!article) {
+    return notFound();
+  }
+
+  // Define the share handlers
+  const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
+    const shareUrl = window.location.href;
+    const shareTitle = article.title;
+
+    let url = "";
+    switch (platform) {
+      case "twitter":
+        url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
+          shareUrl
+        )}&text=${encodeURIComponent(shareTitle)}`;
+        break;
+      case "facebook":
+        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+          shareUrl
+        )}`;
+        break;
+      case "linkedin":
+        url = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(
+          shareUrl
+        )}&title=${encodeURIComponent(shareTitle)}`;
+        break;
+    }
+
+    if (url) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const relatedArticles = allArticles.filter(
+    (a) =>
+      a.category?.name === article.category?.name && a.title !== article.title
+  );
+
+  const currentIndex = allArticles.findIndex((a) => a.title === article.title);
   const nextArticle = allArticles[currentIndex + 1] || null;
 
   return (
@@ -31,51 +100,53 @@ export default function ArticlePage() {
           {/* Left Sidebar */}
           <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
             <div className="sticky top-20 space-y-8">
-              {/* --- START: UPDATED SIDEBAR CONTENT --- */}
-              <nav className="space-y-2 text-sm">
-                <h4 className="font-bold text-gray-800 mb-2">On this page</h4>
-                <ul className="space-y-1">
-                  {dummyArticle.tableOfContents.map((item) => (
-                    <li key={item.slug}>
-                      <Link
-                        href={`#${item.slug}`}
-                        className={`block hover:text-primary transition-colors ${
-                          item.level === 3
-                            ? "ml-4 text-gray-600"
-                            : "font-semibold text-gray-800"
-                        }`}
-                      >
-                        {item.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              {/* --- END: UPDATED SIDEBAR CONTENT --- */}
-
+              {/* Table of contents content would go here if available */}
+              {article.table_of_contents &&
+                article.table_of_contents.length > 0 && (
+                  <nav className="space-y-2 text-sm">
+                    <h4 className="font-bold text-gray-800 mb-2 prose">
+                      On this page
+                    </h4>
+                    <ul className="space-y-1 prose !max-w-none">
+                      {article.table_of_contents.map(
+                        (item: TableOfContentsItem) => (
+                          <li key={item.slug}>
+                            <Link
+                              href={`#${item.slug}`}
+                              className={`block hover:text-primary transition-colors ${
+                                item.level === 3
+                                  ? "ml-4 text-gray-600"
+                                  : "font-semibold text-gray-800"
+                              }`}
+                            >
+                              {item.title}
+                            </Link>
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </nav>
+                )}
               <div className="pt-4 border-t">
                 <span className="text-sm text-gray-500 block mb-2">
                   Share this article
                 </span>
                 <div className="flex space-x-2">
                   <Button
-                    variant="outline"
-                    size="icon"
-                    className="text-gray-500 hover:text-gray-900"
+                    className="p-2 border rounded"
+                    onClick={() => handleShare("twitter")}
                   >
                     <Twitter className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant="outline"
-                    size="icon"
-                    className="text-gray-500 hover:text-gray-900"
+                    className="p-2 border rounded"
+                    onClick={() => handleShare("facebook")}
                   >
                     <Facebook className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant="outline"
-                    size="icon"
-                    className="text-gray-500 hover:text-gray-900"
+                    className="p-2 border rounded hover:text-gray-900"
+                    onClick={() => handleShare("linkedin")}
                   >
                     <Linkedin className="h-4 w-4" />
                   </Button>
@@ -84,40 +155,34 @@ export default function ArticlePage() {
             </div>
           </aside>
 
-          {/* ... (rest of the article content remains the same) */}
-
           <article className="md:col-span-3 lg:col-span-4">
-            {/* The headings inside this div will need to have matching `id` attributes */}
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              {dummyArticle.title}
+            <h1 className="md:text-5xl font-bold mb-4 prose">
+              {article.title}
             </h1>
             <div className="text-sm text-gray-500 mb-6 flex items-center">
-              <Image
-                src="/author-avatar.jpg"
-                alt={dummyArticle.author ?? ""}
-                width={32}
-                height={32}
-                className="rounded-full mr-2"
-              />
-              <span>By {dummyArticle.author}</span>
+              <User className="h-4 w-4 mr-2" />
+              <span>By {article.author?.name}</span>
               <span className="mx-2">•</span>
-              <span>{dummyArticle.date}</span>
+              <CalendarDays className="h-4 w-4 mr-2" />
+              <span>{article.date}</span>
               <span className="mx-2">•</span>
-              <span>{dummyArticle.readTime}</span>
+              <span>{article.read_time} minutes read</span>
             </div>
 
-            <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
-              <Image
-                src={dummyArticle.image}
-                alt={dummyArticle.title}
-                fill
-                className="object-cover"
-              />
-            </div>
+            {article.image && (
+              <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
+                <Image
+                  src={article.image}
+                  alt={article.title}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            )}
 
             <div
-              className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl w-full text-gray-700"
-              dangerouslySetInnerHTML={{ __html: dummyArticle.content }}
+              className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+              dangerouslySetInnerHTML={{ __html: article.content }}
             />
 
             {/* Next Article Link */}
@@ -133,8 +198,11 @@ export default function ArticlePage() {
           <section className="mt-12 py-8 border-t">
             <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedArticles.map((article) => (
-                <ArticleCard key={article.title} article={article} />
+              {relatedArticles.map((relatedArticle) => (
+                <ArticleCard
+                  key={relatedArticle.slug}
+                  article={relatedArticle}
+                />
               ))}
             </div>
           </section>

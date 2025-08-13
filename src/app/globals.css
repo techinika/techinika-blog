@@ -1,8 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
+
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:is(.dark *));
+* {
+  font-family: "Work Sans", sans-serif;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -147,4 +151,31 @@
 
 .animation-delay-4000 {
   animation-delay: 4s;
+}
+
+@keyframes pulse-fast {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+@keyframes bounce-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-pulse-fast {
+  animation: pulse-fast 1s infinite;
+}
+.animate-bounce-slow {
+  animation: bounce-slow 1.5s infinite;
 }

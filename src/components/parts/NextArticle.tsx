@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Article } from "./ArticleCard";
+import { JoinedArticle } from "@/types/article";
 
-export function NextArticleLink({ article }: { article: Article }) {
+export function NextArticleLink({ article }: { article: JoinedArticle }) {
   if (!article) return null;
 
   return (
@@ -16,7 +16,7 @@ export function NextArticleLink({ article }: { article: Article }) {
           {article.title}
         </Link>
         <p className="text-sm text-gray-600 mt-2">
-          By {article.author} • {article.readTime}
+          By {article?.author?.name} • {article.read_time}
         </p>
       </div>
       <ArrowRight className="h-6 w-6 text-primary ml-4" />
