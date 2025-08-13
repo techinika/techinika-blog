@@ -1,11 +1,48 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Mail, Twitter, Linkedin, Facebook } from "lucide-react";
+import { addSubscriber } from "@/supabase/crud/INSERT";
 
 export function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle"); // 'idle', 'loading', 'success', 'error'
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "loading") return;
+
+    setStatus("loading");
+    setMessage("");
+
+    if (!email) {
+      setStatus("error");
+      setMessage("Please enter a valid email address.");
+      return;
+    }
+
+    const { error } = await addSubscriber(email);
+
+    if (error) {
+      // Handle specific error codes from Supabase
+      if ((error as { code?: string })?.code === "23505") {
+        // Unique constraint violation for duplicate email
+        setMessage("You are already subscribed!");
+      } else {
+        setMessage("An error occurred. Please try again.");
+      }
+      setStatus("error");
+    } else {
+      setMessage("Thank you for subscribing!");
+      setStatus("success");
+      setEmail(""); // Clear the input on success
+    }
+  };
+
   return (
     <footer className="bg-gray-50 border-t py-12">
       <div className="container mx-auto px-4">
@@ -115,17 +152,38 @@ export function Footer() {
               Subscribe to our newsletter to get the latest tech news delivered
               to your inbox.
             </p>
-            <div className="mt-4 flex flex-col space-y-2">
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="email"
-                  placeholder="Your email address"
-                  className="pl-9"
-                />
+            <form onSubmit={handleSubmit}>
+              <div className="mt-4 flex flex-col space-y-2">
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    type="email"
+                    placeholder="Your email address"
+                    className="pl-9"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={status === "loading"}
+                  />
+                </div>
+                <Button
+                  className="w-full"
+                  type="submit"
+                  disabled={status === "loading"}
+                >
+                  {status === "loading" ? "Subscribing..." : "Subscribe"}
+                </Button>
+                {message && (
+                  <div
+                    className={`mt-2 text-sm text-center font-semibold
+                      ${
+                        status === "success" ? "text-green-600" : "text-red-600"
+                      }`}
+                  >
+                    {message}
+                  </div>
+                )}
               </div>
-              <Button className="w-full">Subscribe</Button>
-            </div>
+            </form>
           </div>
         </div>
 

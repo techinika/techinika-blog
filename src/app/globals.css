@@ -1,8 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
+
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:is(.dark *));
+* {
+  font-family: "Work Sans", sans-serif;
+}
 
 @theme inline {
   --color-background: var(--background);

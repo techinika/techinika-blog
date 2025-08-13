@@ -1,8 +1,44 @@
+import React, { useState } from "react";
 import { Mail } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { addSubscriber } from "@/supabase/crud/INSERT";
 
 export function SubscriptionCTA() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle"); // 'idle', 'loading', 'success', 'error'
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "loading") return;
+
+    setStatus("loading");
+    setMessage("");
+
+    if (!email) {
+      setStatus("error");
+      setMessage("Please enter a valid email address.");
+      return;
+    }
+
+    const { error } = await addSubscriber(email);
+
+    if (error) {
+      // Use optional chaining to safely access 'code'
+      if ((error as { code?: string })?.code === "23505") {
+        setMessage("You are already subscribed!");
+      } else {
+        setMessage("An error occurred. Please try again.");
+      }
+      setStatus("error");
+    } else {
+      setMessage("Thank you for subscribing!");
+      setStatus("success");
+      setEmail(""); // Clear the input on success
+    }
+  };
+
   return (
     <div className="bg-gray-100 p-8 rounded-lg my-12 text-center shadow-md">
       <Mail className="h-10 w-10 mx-auto text-primary mb-4" />
@@ -11,10 +47,34 @@ export function SubscriptionCTA() {
         Get the latest tech trends, startup news, and know-how delivered
         straight to your inbox every week.
       </p>
-      <div className="flex flex-col sm:flex-row gap-2 max-w-sm mx-auto">
-        <Input type="email" placeholder="Enter your email" className="w-full" />
-        <Button className="w-full sm:w-auto">Subscribe</Button>
-      </div>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col sm:flex-row gap-2 max-w-sm mx-auto"
+      >
+        <Input
+          type="email"
+          placeholder="Enter your email"
+          className="w-full"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={status === "loading"}
+        />
+        <Button
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={status === "loading"}
+        >
+          {status === "loading" ? "Subscribing..." : "Subscribe"}
+        </Button>
+      </form>
+      {message && (
+        <div
+          className={`mt-4 text-sm font-semibold
+            ${status === "success" ? "text-green-600" : "text-red-600"}`}
+        >
+          {message}
+        </div>
+      )}
     </div>
   );
 }

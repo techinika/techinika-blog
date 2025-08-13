@@ -21,6 +21,8 @@ export type Article = {
   date: string;
   image: string;
   category_id: string;
+  summary: string;
+  tags: string;
   content: string;
   table_of_contents?: TableOfContentsItem[]; // The table of contents is optional
   read_time: string; // The read time is a string, e.g., "4 min read"
