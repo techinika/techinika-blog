@@ -11,6 +11,7 @@ import { TrendingTech } from "../parts/TrendingTech";
 import { getArticles, getCategories } from "@/supabase/crud/GET";
 import { Category, JoinedArticle } from "@/types/article";
 import Loading from "@/app/loading";
+import { FileWarning } from "lucide-react";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -78,7 +79,20 @@ export default function HomePage() {
         {/* Main Featured Article Section (bg-white) */}
         <section className="bg-white py-12">
           <div className="container mx-auto px-4">
-            <MainArticleCard article={latestArticle} />
+            {latestArticle ? (
+              <MainArticleCard article={latestArticle} />
+            ) : (
+              <div className="text-center p-12 bg-white rounded-2xl shadow-lg border border-slate-200 animate-fade-in">
+                <FileWarning className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold text-slate-800">
+                  No Articles Found
+                </h3>
+                <p className="mt-2 text-slate-600">
+                  It seems there are no articles to display at the moment.
+                  Please check back later!
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
