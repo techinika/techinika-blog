@@ -10,16 +10,38 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Globe } from "lucide-react";
-
-const categories = [
-  { name: "Latest", href: "/blog" },
-  { name: "Tutorials", href: "/blog/categories/tutorials" },
-  { name: "Launches", href: "/blog/categories/launches" },
-  { name: "Features", href: "/blog/categories/features" },
-  { name: "Announcements", href: "/blog/categories/announcements" },
-];
+import { useEffect, useState } from "react";
+import { getCategories } from "@/supabase/crud/GET";
+import { Category } from "@/types/article";
 
 export function Header() {
+  const [categories, setCategories] = useState<Category[]>([
+    {
+      id: "all",
+      created_at: "",
+      lang: "english",
+      name: "All",
+    },
+  ]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const fetchedCategories = await getCategories();
+        setCategories([
+          { id: "all", created_at: "", lang: "english", name: "All" },
+          ...fetchedCategories.map((cat) => ({
+            ...cat,
+            lang: (cat as Category).lang ?? "english",
+          })),
+        ]);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+      }
+    };
+    fetchCategories();
+  }, []);
+
   return (
     <header className="py-4 border-b">
       <div className="container mx-auto flex justify-between items-center px-4">
@@ -44,7 +66,9 @@ export function Header() {
               <DropdownMenuContent>
                 {categories.map((category) => (
                   <DropdownMenuItem key={category.name} asChild>
-                    <Link href={category.href}>{category.name}</Link>
+                    <Link href={`/categories/${category?.name.toLowerCase()}`}>
+                      {category.name}
+                    </Link>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -83,8 +107,12 @@ export function Header() {
           </DropdownMenu>
 
           {/* Action Buttons */}
-          <Button variant="ghost">Sign in</Button>
-          <Button>Start a Free Trial</Button>
+          <Link href="https://admin.techinika.com">
+            <Button variant="ghost">Sign in</Button>
+          </Link>
+          <Link href="https://buymeacoffee.com/techinika" target="_blank">
+            <Button>Buy us a Coffee</Button>
+          </Link>
         </div>
       </div>
     </header>

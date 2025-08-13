@@ -1,16 +1,45 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Mail, Twitter, Linkedin, Facebook } from "lucide-react";
 import { addSubscriber } from "@/supabase/crud/INSERT";
+import { Category } from "@/types/article";
+import { getCategories } from "@/supabase/crud/GET";
 
 export function Footer() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle"); // 'idle', 'loading', 'success', 'error'
+  const [status, setStatus] = useState("idle");
+  const [categories, setCategories] = useState<Category[]>([
+    {
+      id: "all",
+      created_at: "",
+      lang: "english",
+      name: "All",
+    },
+  ]);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const fetchedCategories = await getCategories();
+        setCategories([
+          { id: "all", created_at: "", lang: "english", name: "All" },
+          ...fetchedCategories.map((cat) => ({
+            ...cat,
+            lang: (cat as Category).lang ?? "english",
+          })),
+        ]);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        setMessage("Failed to load categories.");
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,27 +86,33 @@ export function Footer() {
               the latest trends, news, and know-how for a global audience.
             </p>
             <div className="mt-6 flex space-x-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-500 hover:text-gray-900"
-              >
-                <Twitter className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-500 hover:text-gray-900"
-              >
-                <Linkedin className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-500 hover:text-gray-900"
-              >
-                <Facebook className="h-5 w-5" />
-              </Button>
+              <Link href="https;//x.com/techinika">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-500 hover:text-gray-900"
+                >
+                  <Twitter className="h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="https;//linkedin.com/company/techinika">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-500 hover:text-gray-900"
+                >
+                  <Linkedin className="h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="https;//facebook.com/techinika">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-500 hover:text-gray-900"
+                >
+                  <Facebook className="h-5 w-5" />
+                </Button>
+              </Link>
             </div>
           </div>
 
@@ -86,28 +121,31 @@ export function Footer() {
             <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
             <nav className="mt-4 space-y-2">
               <Link
-                href="/about"
+                href="https://www.techinika.co.rw"
+                target="_blank"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                About
+                Company
               </Link>
               <Link
-                href="/pricing"
+                href="https://www.securedot.tech"
+                target="_blank"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Pricing
+                SecureDot
               </Link>
               <Link
-                href="/docs"
+                href="https://www.apprena.app"
+                target="_blank"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Docs
+                Apprena
               </Link>
               <Link
-                href="/blog"
+                href="/submit-article"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Blog
+                Submit an Article
               </Link>
             </nav>
           </div>
@@ -116,30 +154,15 @@ export function Footer() {
           <div>
             <h4 className="text-sm font-semibold text-gray-800">Categories</h4>
             <nav className="mt-4 space-y-2">
-              <Link
-                href="/categories/tutorials"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Tutorials
-              </Link>
-              <Link
-                href="/categories/launches"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Launches
-              </Link>
-              <Link
-                href="/categories/features"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Features
-              </Link>
-              <Link
-                href="/categories/announcements"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Announcements
-              </Link>
+              {categories?.map((category) => (
+                <Link
+                  key={category.id}
+                  href={`/categories/${category.name.toLowerCase()}`}
+                  className="block text-sm text-gray-600 hover:text-gray-900"
+                >
+                  {category.name}
+                </Link>
+              ))}
             </nav>
           </div>
 
