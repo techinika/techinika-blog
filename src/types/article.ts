@@ -5,27 +5,24 @@
  */
 export type TableOfContentsItem = {
   title: string;
-  level: 2 | 3; // Use 2 or 3 to represent h2 and h3 tags
-  slug: string; // The URL-friendly ID for the anchor link
+  level: 2 | 3;
+  slug: string;
 };
 
-/**
- * Represents a single blog article with all its properties.
- */
 export type Article = {
   title: string;
   slug: string;
   author_id: string | null;
-  author: Author | null; // The author can be null if not specified
-  category: Category | null; // The category can be null if not specified
+  author: Author | null;
+  category: Category | null;
   date: string;
   image: string;
   category_id: string;
   summary: string;
   tags: string;
   content: string;
-  table_of_contents?: TableOfContentsItem[]; // The table of contents is optional
-  read_time: string; // The read time is a string, e.g., "4 min read"
+  table_of_contents?: TableOfContentsItem[];
+  read_time: string;
 };
 
 export interface JoinedArticle

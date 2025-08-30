@@ -1,11 +1,6 @@
 import { JoinedArticle } from "@/types/article";
 import supabase from "../supabase";
 
-/**
- * Fetches a single article and its related author and category from Supabase.
- * @param slug The unique slug of the article.
- * @returns A promise that resolves to the article data or null.
- */
 export const getArticleBySlug = async (
   slug: string
 ): Promise<JoinedArticle | null> => {
@@ -27,9 +22,7 @@ export const getArticleBySlug = async (
         author:authors (
           id,
           name,
-          bio,
-          image_url,
-          external_link
+          image_url
         ),
         category:categories (
           id,
@@ -52,10 +45,6 @@ export const getArticleBySlug = async (
   }
 };
 
-/**
- * Fetches all articles with their authors and categories, ordered by creation date.
- * @returns A promise that resolves to an array of joined article data.
- */
 export const getArticles = async (): Promise<JoinedArticle[]> => {
   try {
     const { data, error } = await supabase
@@ -75,9 +64,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
         author:authors (
           id,
           name,
-          bio,
-          image_url,
-          external_link
+          image_url
         ),
         category:categories (
           id,

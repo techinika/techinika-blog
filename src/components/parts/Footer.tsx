@@ -86,7 +86,7 @@ export function Footer() {
               the latest trends, news, and know-how for a global audience.
             </p>
             <div className="mt-6 flex space-x-2">
-              <Link href="https;//x.com/techinika">
+              <Link href="https://x.com/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -95,7 +95,7 @@ export function Footer() {
                   <Twitter className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https;//linkedin.com/company/techinika">
+              <Link href="https://linkedin.com/company/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -104,7 +104,7 @@ export function Footer() {
                   <Linkedin className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https;//facebook.com/techinika">
+              <Link href="https://facebook.com/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
