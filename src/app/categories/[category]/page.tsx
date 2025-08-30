@@ -6,7 +6,7 @@ import React from "react";
 export async function generateMetadata({
   params,
 }: {
-  params: { category: string };
+  params: Promise<{ category: string }>;
 }) {
   const { category } = await params;
 
@@ -44,7 +44,7 @@ export async function generateMetadata({
   };
 }
 
-async function page({ params }: { params: { category: string } }) {
+async function page({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   return (
     <div>
