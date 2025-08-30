@@ -28,13 +28,12 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               {article.title}
             </h1>
             <p className="text-gray-600 mb-4 line-clamp-3">
-              {article.content.replace(/(<([^>]+)>)/gi, "").substring(0, 200)}
+              {article.summary}
               ...
             </p>
             <div className="flex items-center text-sm text-gray-500">
-              {article.author && (
-                <span>{article?.author?.name ?? "Techinika Team"}</span>
-              )}
+              <span>{article?.author?.name ?? "Techinika Team"}</span>
+
               <span className="mx-1">•</span>
               <span>{article.date}</span>
               <span className="mx-1">•</span>

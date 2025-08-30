@@ -13,6 +13,7 @@ import { ChevronDown, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getCategories } from "@/supabase/crud/GET";
 import { Category } from "@/types/article";
+import { generateSlug } from "@/lib/utils";
 
 export function Header() {
   const [categories, setCategories] = useState<Category[]>([
@@ -66,7 +67,7 @@ export function Header() {
               <DropdownMenuContent>
                 {categories.map((category) => (
                   <DropdownMenuItem key={category.name} asChild>
-                    <Link href={`/categories/${category?.name.toLowerCase()}`}>
+                    <Link href={`/categories/${generateSlug(category?.name)}`}>
                       {category.name}
                     </Link>
                   </DropdownMenuItem>

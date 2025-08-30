@@ -16,7 +16,7 @@ export function NextArticleLink({ article }: { article: JoinedArticle }) {
           {article.title}
         </Link>
         <p className="text-sm text-gray-600 mt-2">
-          By {article?.author?.name} • {article.read_time}
+          By {article?.author?.name ?? "Techinika Team"} • {article.read_time}
         </p>
       </div>
       <ArrowRight className="h-6 w-6 text-primary ml-4" />
