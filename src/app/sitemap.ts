@@ -1,24 +1,39 @@
-import { getArticles } from "@/supabase/crud/GET";
+import { generateSlug } from "@/lib/utils";
+import { getArticles, getCategories } from "@/supabase/crud/GET";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
+  const categories = await getCategories();
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `https://www.techinika.com/${article.slug}`,
+    url: `https://techinika.com/${article?.slug}`,
     lastModified: article.date,
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
+  const categoryEntries: MetadataRoute.Sitemap = categories.map((cat) => ({
+    url: `https://techinika.com/categories/${generateSlug(cat?.name)}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.9,
+  }));
+
   const staticEntries: MetadataRoute.Sitemap = [
     {
-      url: "https://www.techinika.com",
+      url: "https://techinika.com",
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
     },
+    {
+      url: "https://techinika.com/submit-article",
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
 
-  return [...staticEntries, ...articleEntries];
+  return [...staticEntries, ...categoryEntries, ...articleEntries];
 }

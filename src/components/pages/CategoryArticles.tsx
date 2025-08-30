@@ -27,8 +27,6 @@ export default function CategoryArticlesPage({
 
       const categories = await getCategories();
 
-      console.log("Fetched categories:", categories);
-
       const currentCategory = categories.find(
         (cat) => generateSlug(cat?.name) === category_slug
       );
