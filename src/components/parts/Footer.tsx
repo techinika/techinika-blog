@@ -8,6 +8,7 @@ import { Mail, Twitter, Linkedin, Facebook } from "lucide-react";
 import { addSubscriber } from "@/supabase/crud/INSERT";
 import { Category } from "@/types/article";
 import { getCategories } from "@/supabase/crud/GET";
+import { generateSlug } from "@/lib/utils";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -86,7 +87,7 @@ export function Footer() {
               the latest trends, news, and know-how for a global audience.
             </p>
             <div className="mt-6 flex space-x-2">
-              <Link href="https;//x.com/techinika">
+              <Link href="https://x.com/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -95,7 +96,7 @@ export function Footer() {
                   <Twitter className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https;//linkedin.com/company/techinika">
+              <Link href="https://linkedin.com/company/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -104,7 +105,7 @@ export function Footer() {
                   <Linkedin className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https;//facebook.com/techinika">
+              <Link href="https://facebook.com/techinika">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -157,7 +158,7 @@ export function Footer() {
               {categories?.map((category) => (
                 <Link
                   key={category.id}
-                  href={`/categories/${category.name.toLowerCase()}`}
+                  href={`/categories/${generateSlug(category.name)}`}
                   className="block text-sm text-gray-600 hover:text-gray-900"
                 >
                   {category.name}
@@ -213,7 +214,8 @@ export function Footer() {
         {/* Copyright Section */}
         <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
           <p>
-            &copy; {new Date().getFullYear()} Techinika. All rights reserved.
+            &copy; 2020 - {new Date().getFullYear()} Techinika. All rights
+            reserved.
           </p>
         </div>
       </div>

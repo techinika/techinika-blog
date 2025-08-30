@@ -15,8 +15,7 @@ export async function addSubscriber(email: string) {
       }
       return { data: null, error };
     }
-
-    console.log("Successfully subscribed:", email);
+    
     return { data, error: null };
   } catch (err) {
     console.error("An unexpected error occurred:", err);

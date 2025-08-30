@@ -13,7 +13,7 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
           <div className="relative w-full aspect-video md:aspect-[3/2]">
             <Image
-              src={article.image || "/image.png"}
+              src={article.image ?? "/image.png"}
               alt={article.title}
               fill
               className="object-cover"
@@ -28,15 +28,16 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               {article.title}
             </h1>
             <p className="text-gray-600 mb-4 line-clamp-3">
-              {article.content.replace(/(<([^>]+)>)/gi, "").substring(0, 200)}
+              {article.summary}
               ...
             </p>
             <div className="flex items-center text-sm text-gray-500">
-              {article.author && <span>{article?.author?.name}</span>}
+              <span>{article?.author?.name ?? "Techinika Team"}</span>
+
               <span className="mx-1">•</span>
               <span>{article.date}</span>
               <span className="mx-1">•</span>
-              <span>{article?.read_time}</span>
+              <span>{article?.read_time} minutes read</span>
             </div>
           </div>
         </div>

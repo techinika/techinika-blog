@@ -30,7 +30,6 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     async function fetchData() {
       try {
         setLoading(true);
-        // Fetch both the specific article and all articles in parallel
         const [fetchedArticle, fetchedAllArticles] = await Promise.all([
           getArticleBySlug(slug),
           getArticles(),
@@ -45,18 +44,16 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
       }
     }
     fetchData();
-  }, [slug]); // Re-run effect if the slug changes
+  }, [slug]);
 
   if (loading) {
     return <Loading />;
   }
 
-  // If loading is false and article is null, it means the article was not found
   if (!article) {
     return notFound();
   }
 
-  // Define the share handlers
   const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
     const shareUrl = window.location.href;
     const shareTitle = article.title;
@@ -161,7 +158,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             </h1>
             <div className="text-sm text-gray-500 mb-6 flex items-center">
               <User className="h-4 w-4 mr-2" />
-              <span>By {article.author?.name}</span>
+              <span>By {article?.author?.name ?? "Techinika Team"}</span>
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>{article.date}</span>
@@ -172,7 +169,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             {article.image && (
               <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
                 <Image
-                  src={article.image}
+                  src={article.image ?? "/image.png"}
                   alt={article.title}
                   fill
                   className="object-cover"

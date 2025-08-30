@@ -1,11 +1,6 @@
 import { JoinedArticle } from "@/types/article";
 import supabase from "../supabase";
 
-/**
- * Fetches a single article and its related author and category from Supabase.
- * @param slug The unique slug of the article.
- * @returns A promise that resolves to the article data or null.
- */
 export const getArticleBySlug = async (
   slug: string
 ): Promise<JoinedArticle | null> => {
@@ -14,22 +9,11 @@ export const getArticleBySlug = async (
       .from("articles")
       .select(
         `
-        id,
-        created_at,
-        lang,
-        title,
-        slug,
-        date,
-        read_time,
-        image,
-        content,
-        table_of_contents,
+        *,
         author:authors (
           id,
           name,
-          bio,
-          image_url,
-          external_link
+          image_url
         ),
         category:categories (
           id,
@@ -38,6 +22,7 @@ export const getArticleBySlug = async (
       `
       )
       .eq("slug", slug)
+      .eq("status", "published")
       .single();
 
     if (error) {
@@ -52,32 +37,21 @@ export const getArticleBySlug = async (
   }
 };
 
-/**
- * Fetches all articles with their authors and categories, ordered by creation date.
- * @returns A promise that resolves to an array of joined article data.
- */
-export const getArticles = async (): Promise<JoinedArticle[]> => {
+export async function getArticlesByCategory(categoryId: string) {
   try {
     const { data, error } = await supabase
       .from("articles")
       .select(
         `
-        id,
-        created_at,
-        lang,
-        title,
-        slug,
-        date,
-        read_time,
-        image,
-        content,
-        table_of_contents,
+        *,
         author:authors (
           id,
           name,
+          created_at, 
+          lang,
           bio,
           image_url,
-          external_link
+          external_link       
         ),
         category:categories (
           id,
@@ -85,7 +59,45 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
         )
       `
       )
-      .order("created_at", { ascending: false });
+      .eq("category_id", categoryId)
+      .eq("status", "published");
+
+    console.log("Supabase response data:", data);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching articles by category:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export const getArticles = async (): Promise<JoinedArticle[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          image_url
+        ),
+        category:categories (
+          id,
+          name
+        )
+      `
+      )
+      .order("created_at", { ascending: false })
+      .eq("status", "published");
 
     if (error) {
       console.error("Error fetching articles:", error);
@@ -99,10 +111,6 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
   }
 };
 
-/**
- * Fetches all categories, ordered alphabetically.
- * @returns A promise that resolves to an array of category data.
- */
 export const getCategories = async () => {
   try {
     const { data, error } = await supabase
@@ -122,15 +130,11 @@ export const getCategories = async () => {
   }
 };
 
-/**
- * Fetches all authors, ordered alphabetically.
- * @returns A promise that resolves to an array of author data.
- */
 export const getAuthors = async () => {
   try {
     const { data, error } = await supabase
       .from("authors")
-      .select("id, name, bio, image_url, external_link, created_at")
+      .select("*")
       .order("name", { ascending: true });
 
     if (error) {
@@ -145,10 +149,6 @@ export const getAuthors = async () => {
   }
 };
 
-/**
- * Fetches all trending technologies.
- * @returns A promise that resolves to an array of trending technology data.
- */
 export const getTrendingTechnologies = async () => {
   try {
     const { data, error } = await supabase

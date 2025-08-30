@@ -17,7 +17,7 @@ export async function generateMetadata({
   return {
     title: `${article.title} | Techinika`,
     description: article?.summary,
-    authors: [{ name: article.author?.name || "Unknown Author" }],
+    authors: [{ name: article.author?.name || "Techinika Team" }],
     alternates: {
       canonical: `https://www.techinika.com/${slug}`,
     },
