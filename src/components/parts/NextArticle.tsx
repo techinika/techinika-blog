@@ -10,16 +10,19 @@ export function NextArticleLink({ article }: { article: JoinedArticle }) {
       <div className="flex-1">
         <h4 className="text-sm font-semibold text-gray-500 mb-1">Up Next</h4>
         <Link
-          href={`/blog/${article.title.replace(/\s+/g, "-").toLowerCase()}`}
+          href={`/${article.slug}`}
           className="text-xl font-bold text-gray-900 hover:underline"
         >
           {article.title}
         </Link>
         <p className="text-sm text-gray-600 mt-2">
-          By {article?.author?.name ?? "Techinika Team"} • {article.read_time}
+          By {article?.author?.name ?? "Techinika Team"} • {article.read_time}{" "}
+          minutes read
         </p>
       </div>
-      <ArrowRight className="h-6 w-6 text-primary ml-4" />
+      <Link href={`/${article.slug}`}>
+        <ArrowRight className="h-6 w-6 text-primary ml-4" />
+      </Link>
     </div>
   );
 }

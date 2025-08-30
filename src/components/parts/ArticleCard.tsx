@@ -8,7 +8,7 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
     <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
       <div className="relative aspect-video">
         <Image
-          src={article.image}
+          src={article.image ?? "/image.png"}
           alt={article.title}
           fill
           className="object-cover"
@@ -22,7 +22,7 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
           {article.content}
         </p>
         <div className="text-xs text-gray-500">
-          {article.author && <span>{article?.author?.name} • </span>}
+          <span>{article?.author?.name ?? "Techinika Team"} • </span>
           <span>
             {article.date} • {article?.read_time}
           </span>
