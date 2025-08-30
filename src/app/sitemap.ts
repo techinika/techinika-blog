@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `https://techinika.com/${article?.slug}`,
-    lastModified: article.date,
+    lastModified: new Date(article.created_at),
     changeFrequency: "daily",
     priority: 0.8,
   }));

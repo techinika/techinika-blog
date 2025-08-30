@@ -10,6 +10,7 @@ export type TableOfContentsItem = {
 };
 
 export type Article = {
+  created_at: string;
   title: string;
   slug: string;
   author_id: string | null;
