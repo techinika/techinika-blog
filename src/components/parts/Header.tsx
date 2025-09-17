@@ -44,10 +44,10 @@ export function Header() {
   }, []);
 
   return (
-    <header className="py-4 border-b">
+    <header className="py-4 px-2 border-b">
       <div className="container mx-auto flex justify-between items-center px-4">
         {/* Left-aligned items: Logo and Navigation */}
-        <div className="flex items-center space-x-8">
+        <div className="flex items-center gap-5">
           <Link href="/" className="text-xl font-bold">
             Techinika
           </Link>

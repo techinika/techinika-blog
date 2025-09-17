@@ -3,6 +3,7 @@ import "./globals.css";
 import { Footer } from "@/components/parts/Footer";
 import { Header } from "@/components/parts/Header";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "Global Technology News, Trends, Startups, and Innovation | Techinika",
@@ -172,11 +173,30 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
+        <Script
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1268572467254702
+"
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+        />
         <Header />
         {children}
         <Footer />
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />
+      <div className="ad-container">
+        <ins
+          className="adsbygoogle"
+          style={{ display: "block" }}
+          data-ad-client="ca-pub-1268572467254702"
+          data-ad-slot="9876543210"
+        ></ins>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "(adsbygoogle = window.adsbygoogle || []).push({});",
+          }}
+        />
+      </div>
     </html>
   );
 }

@@ -19,7 +19,7 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
           <Link href={`/${article.slug}`}>{article.title}</Link>
         </h3>
         <p className="text-sm text-gray-600 line-clamp-3 mb-2">
-          {article.content}
+          {article?.summary}
         </p>
         <div className="text-xs text-gray-500">
           <span>{article?.author?.name ?? "Techinika Team"} • </span>

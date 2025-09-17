@@ -193,7 +193,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         {/* Related Articles Section */}
         {relatedArticles && relatedArticles.length > 0 && (
           <section className="mt-12 py-8 border-t">
-            <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
+            <h2 className="text-2xl font-bold mb-6">Similar Articles</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedArticles.map((relatedArticle) => (
                 <ArticleCard
