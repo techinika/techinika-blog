@@ -26,6 +26,24 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const googleAdsenseId = "ca-pub-1268572467254702";
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.error("Adsense push failed:", e);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     async function fetchData() {
       try {
