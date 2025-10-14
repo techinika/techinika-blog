@@ -20,6 +20,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
+  const keywordEntries: MetadataRoute.Sitemap = articles.flatMap((article) => {
+    const keywords = article?.tags
+      .split(",")
+      .map((tag) => tag.trim().toLowerCase());
+    return keywords.map((keyword) => ({
+      url: `https://techinika.com/keyword/${generateSlug(keyword)}`,
+      lastModified: new Date(article.created_at),
+      changeFrequency: "daily",
+      priority: 0.5,
+    }));
+  });
+
   const staticEntries: MetadataRoute.Sitemap = [
     {
       url: "https://techinika.com",
@@ -35,5 +47,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticEntries, ...categoryEntries, ...articleEntries];
+  return [
+    ...staticEntries,
+    ...categoryEntries,
+    ...articleEntries,
+    ...keywordEntries,
+  ];
 }

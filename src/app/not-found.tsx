@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 export default function NotFoundPage() {
+    const t = useTranslations("ErrorHandler");
+  
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
       <main className="flex-grow flex items-center justify-center py-12">
         <div className="text-center max-w-xl px-4">
           <div className="mb-8">
-            {/* Custom SVG Illustration for a modern look */}
             <svg
               className="mx-auto h-48 w-48 text-primary"
               xmlns="http://www.w3.org/2000/svg"
@@ -23,16 +25,15 @@ export default function NotFoundPage() {
             404
           </h1>
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">
-            Page Not Found
+            {t("Page Not Found")}
           </h2>
           <p className="text-gray-600 mb-8 max-w-sm mx-auto">
-            Sorry, we cannot find the page you are looking for. It might have
-            been moved or removed.
+            {t("Sorry, we cannot find the page you are looking for. It might have been moved or removed.")}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link href="/" passHref legacyBehavior>
               <Button size="lg" className="w-full sm:w-auto">
-                Go to Homepage
+                {t("Go to Homepage")}
               </Button>
             </Link>
           </div>

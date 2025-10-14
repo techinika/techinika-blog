@@ -13,3 +13,11 @@ export const generateSlug = (name: string) => {
     .trim()
     .replace(/\s+/g, "-");
 };
+
+export const decodeSlug = (slug: string): string => {
+  if (!slug) return "";
+
+  const result = slug.replace(/-/g, " ");
+
+  return result;
+};

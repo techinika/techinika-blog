@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { getCategories } from "@/supabase/crud/GET";
 import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export function Header() {
   const [categories, setCategories] = useState<Category[]>([
@@ -24,6 +25,7 @@ export function Header() {
       name: "All",
     },
   ]);
+  const t = useTranslations("Navigation");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -46,14 +48,13 @@ export function Header() {
   return (
     <header className="py-4 px-2 border-b">
       <div className="container mx-auto flex justify-between items-center px-4">
-        {/* Left-aligned items: Logo and Navigation */}
         <div className="flex items-center gap-5">
           <Link href="/" className="text-xl font-bold">
             Techinika
           </Link>
           <nav className="hidden md:flex items-center space-x-6">
             <Link href="/" className="text-sm hover:text-gray-600">
-              Home
+              {t("Home")}
             </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -61,7 +62,7 @@ export function Header() {
                   variant="ghost"
                   className="text-sm font-bold p-0 h-auto"
                 >
-                  Blog <ChevronDown className="ml-1 h-4 w-4" />
+                  {t("Blog")} <ChevronDown className="ml-1 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -74,19 +75,16 @@ export function Header() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            {/* Submit an Article Link */}
             <Link
               href="/submit-article"
               className="text-sm hover:text-gray-600"
             >
-              Submit an Article
+              {t("Submit an Article")}
             </Link>
           </nav>
         </div>
 
-        {/* Right-aligned items: Language, Sign In, Free Trial */}
         <div className="flex items-center space-x-2">
-          {/* Language Switcher Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -109,10 +107,10 @@ export function Header() {
 
           {/* Action Buttons */}
           <Link href="https://admin.techinika.com">
-            <Button variant="ghost">Sign in</Button>
+            <Button variant="ghost">{t("Sign in")}</Button>
           </Link>
           <Link href="https://buymeacoffee.com/techinika" target="_blank">
-            <Button>Buy us a Coffee</Button>
+            <Button>{t("Buy us a Coffee")}</Button>
           </Link>
         </div>
       </div>
