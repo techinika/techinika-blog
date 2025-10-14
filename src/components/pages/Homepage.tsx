@@ -12,6 +12,8 @@ import { getArticles, getCategories } from "@/supabase/crud/GET";
 import { Category, JoinedArticle } from "@/types/article";
 import Loading from "@/app/loading";
 import { FileWarning } from "lucide-react";
+import { CustomPagination } from "../parts/Pagination";
+import { useTranslations } from "next-intl";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -24,6 +26,9 @@ export default function HomePage() {
     lang: "english",
     name: "All",
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
+  const t = useTranslations("HomePage");
 
   const googleAdsenseId = "ca-pub-1268572467254702";
 
@@ -60,8 +65,8 @@ export default function HomePage() {
           })),
         ]);
       } catch (err) {
-        console.error("Failed to fetch data:", err);
-        setError("Failed to load content.");
+        console.error(t("Failed to fetch data:"), err);
+        setError(t("Failed to load content."));
       } finally {
         setIsLoading(false);
       }
@@ -81,7 +86,6 @@ export default function HomePage() {
   const latestArticle = articles[0];
   const restOfArticles = articles.slice(1);
 
-  // Filter articles based on the active category
   const filteredArticles =
     activeCategory?.id === "all"
       ? restOfArticles
@@ -91,10 +95,25 @@ export default function HomePage() {
             activeCategory.name.toLowerCase()
         );
 
+  const totalItems = filteredArticles.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+
+  const currentItems = filteredArticles.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
+
+  const handlePageChange = (pageNumber: number) => {
+    if (pageNumber < 1 || pageNumber > totalPages) return;
+    setCurrentPage(pageNumber);
+  };
+
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <main className="flex-grow">
-        {/* Main Featured Article Section (bg-white) */}
         <section className="bg-white py-12">
           <div className="container mx-auto px-4">
             {latestArticle ? (
@@ -103,18 +122,18 @@ export default function HomePage() {
               <div className="text-center p-12 bg-white rounded-2xl shadow-lg border border-slate-200 animate-fade-in">
                 <FileWarning className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold text-slate-800">
-                  No Articles Found
+                  {t("No Articles Found")}
                 </h3>
                 <p className="mt-2 text-slate-600">
-                  It seems there are no articles to display at the moment.
-                  Please check back later!
+                  {t(
+                    "It seems there are no articles to display at the moment. Please check back later!"
+                  )}
                 </p>
               </div>
             )}
           </div>
         </section>
 
-        {/* Featured Bits Section (bg-gray-100) */}
         <section className="bg-gray-100 py-12">
           <div className="container mx-auto px-4 grid md:grid-cols-2 gap-8">
             <FeaturedStartupBlock />
@@ -141,8 +160,8 @@ export default function HomePage() {
               ))}
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredArticles.length > 0 ? (
-                filteredArticles.map((article, index) => (
+              {currentItems.length > 0 ? (
+                currentItems.map((article, index) => (
                   <ArticleCard key={index} article={article} />
                 ))
               ) : (
@@ -166,18 +185,25 @@ export default function HomePage() {
                     <path d="M22 17H10V7h12l-5 5-5 5" />
                   </svg>
                   <p className="text-lg font-semibold mb-2">
-                    You have reached the end!
+                    {t("You have reached the end!")}
                   </p>
                   <p className="text-center">
-                    No more articles to read in this category.
+                    {t("No more articles to read in this category.")}
                   </p>
                 </div>
               )}
             </div>
+            {filteredArticles.length > itemsPerPage && (
+              <CustomPagination
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+              />
+            )}
           </div>
         </section>
 
-        {/* Trending Technologies Section (bg-gray-100) */}
         <section className="bg-gray-100 py-12">
           <div className="container mx-auto px-4">
             <TrendingTech />

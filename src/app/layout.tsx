@@ -3,6 +3,7 @@ import "./globals.css";
 import { Footer } from "@/components/parts/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Header } from "@/components/parts/Header";
+import { NextIntlClientProvider } from "next-intl";
 
 export const metadata: Metadata = {
   title: "Global Technology News, Trends, Startups, and Innovation | Techinika",
@@ -172,9 +173,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
-        <Header />
-        {children}
-        <Footer />
+        <NextIntlClientProvider>
+          <Header />
+          {children}
+          <Footer />
+        </NextIntlClientProvider>
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />
     </html>

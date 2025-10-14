@@ -11,6 +11,7 @@ import { generateSlug } from "@/lib/utils";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import { JoinedArticle } from "@/types/article";
+import { useTranslations } from "next-intl";
 
 export default function CategoryArticlesPage({
   category_slug,
@@ -20,6 +21,7 @@ export default function CategoryArticlesPage({
   const [articles, setArticles] = useState<JoinedArticle[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [categoryName, setCategoryName] = useState("");
+  const t = useTranslations("Pages");
 
   const googleAdsenseId = "ca-pub-1268572467254702";
 
@@ -88,7 +90,7 @@ export default function CategoryArticlesPage({
             </Button>
           </Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Articles in {categoryName}
+            {t("Articles in")} {categoryName}
           </h1>
         </header>
 
@@ -113,7 +115,9 @@ export default function CategoryArticlesPage({
                       <span>
                         By {article?.author?.name ?? "Techinika Team"}
                       </span>
-                      <span>{article?.read_time} min read</span>
+                      <span>
+                        {article?.read_time} {t("minutes read")}
+                      </span>
                     </div>
                   </CardContent>
                 </div>
@@ -126,10 +130,10 @@ export default function CategoryArticlesPage({
               🤷
             </span>
             <h2 className="mt-4 text-xl font-medium text-slate-700">
-              No articles found in this category.
+              {t("No articles found in this category.")}
             </h2>
             <p className="mt-2 text-slate-500">
-              Check back soon for new content.
+              {t("Check back soon for new content.")}
             </p>
           </div>
         )}

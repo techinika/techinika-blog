@@ -6,11 +6,13 @@ import { getCategories } from "@/supabase/crud/GET";
 import { Category } from "@/types/article";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const t = useTranslations("Pages");
 
   const googleAdsenseId = "ca-pub-1268572467254702";
 
@@ -60,16 +62,18 @@ export default function CategoriesPage() {
   if (categories.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4 sm:p-8">
-        <div className="text-gray-500 text-center">No categories found.</div>
+        <div className="text-gray-500 text-center">
+          {t("No categories found.")}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 flex items-center justify-center">
+    <div className="p-4 sm:p-8 flex items-center justify-center">
       <div className="w-full container rounded-xl p-3 sm:p-10">
         <h1 className="text-4xl font-extrabold text-gray-800 mb-8 text-center">
-          Article Categories
+          {t("Article Categories")}
         </h1>
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
           {categories.map((category) => (

@@ -5,8 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { JoinedArticle } from "@/types/article";
+import { useTranslations } from "next-intl";
 
 export function MainArticleCard({ article }: { article: JoinedArticle }) {
+  const t = useTranslations("HomePage");
+
   return (
     <article className="rounded-lg overflow-hidden border shadow-lg transition-all duration-300 ease-in-out hover:shadow-xl hover:scale-[1.01]">
       <Link href={`/${article.slug}`}>
@@ -37,7 +40,9 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               <span className="mx-1">•</span>
               <span>{article.date}</span>
               <span className="mx-1">•</span>
-              <span>{article?.read_time} minutes read</span>
+              <span>
+                {article?.read_time} {t("minutes read")}
+              </span>
             </div>
           </div>
         </div>

@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 
 export default function Loading() {
+  const t = useTranslations("Loading");
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-gray-900">
       <div className="text-6xl animate-pulse-fast">
@@ -21,7 +24,7 @@ export default function Loading() {
         </span>
       </div>
       <div className="mt-6 text-xl font-semibold text-gray-700">
-        Loading content...
+        {t("Loading content...")}
       </div>
     </div>
   );

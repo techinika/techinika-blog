@@ -6,16 +6,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Facebook, Linkedin, Twitter, CalendarDays, User } from "lucide-react";
 
-// Assuming these are your custom components
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import { NextArticleLink } from "../parts/NextArticle";
 import { ArticleCard } from "../parts/ArticleCard";
 import { Button } from "../ui/button";
 
-// Data fetching functions from your project
 import { getArticleBySlug, getArticles } from "@/supabase/crud/GET";
 import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import Loading from "@/app/loading";
+import { Separator } from "../ui/separator";
+import { useTranslations } from "next-intl";
 
 interface ArticlePageProps {
   slug: string;
@@ -25,6 +25,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [article, setArticle] = useState<JoinedArticle | null>(null);
   const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const t = useTranslations("Pages");
 
   const googleAdsenseId = "ca-pub-1268572467254702";
 
@@ -56,7 +57,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         setAllArticles(fetchedAllArticles);
       } catch (error) {
         console.error("Failed to fetch article data:", error);
-        setArticle(null); // Ensure article is null on error
+        setArticle(null);
       } finally {
         setLoading(false);
       }
@@ -112,15 +113,13 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <main className="flex-grow container mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
-          {/* Left Sidebar */}
           <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
             <div className="sticky top-20 space-y-8">
-              {/* Table of contents content would go here if available */}
               {article.table_of_contents &&
                 article.table_of_contents.length > 0 && (
                   <nav className="space-y-2 text-sm">
                     <h4 className="font-bold text-gray-800 mb-2 prose">
-                      On this page
+                      {t("On this page")}
                     </h4>
                     <ul className="space-y-1 prose !max-w-none">
                       {article.table_of_contents.map(
@@ -144,7 +143,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                 )}
               <div className="pt-4 border-t">
                 <span className="text-sm text-gray-500 block mb-2">
-                  Share this article
+                  {t("Share this article")}
                 </span>
                 <div className="flex space-x-2">
                   <Button
@@ -167,6 +166,26 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                   </Button>
                 </div>
               </div>
+              <div className="pt-4 border-t">
+                <span className="text-sm text-gray-500 block mb-2">
+                  {t("Follow our WhatsApp Channel")}
+                </span>
+
+                <Link
+                  href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-3 text-sm text-green-600 font-bold border-2 rounded border-green-600 p-2"
+                >
+                  <img
+                    src="/channel.jpeg"
+                    width={24}
+                    alt="WhatsApp Channel"
+                    className=" rounded"
+                  />
+                  <span>Techinika Updates</span>
+                </Link>
+              </div>
             </div>
           </aside>
 
@@ -181,7 +200,9 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>{article.date}</span>
               <span className="mx-2">•</span>
-              <span>{article.read_time} minutes read</span>
+              <span>
+                {article.read_time} {t("minutes read")}
+              </span>
             </div>
 
             {article.image && (
@@ -199,21 +220,34 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
+            <Separator className="mx-4" />
+            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
+              {t("If you enjoyed this article,")}{" "}
+              <Link
+                href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
+                target="_blank"
+              >
+                {t("follow us on WhatsApp")}
+              </Link>{" "}
+              {t(
+                "for daily tech updates, if you have an idea, need to be featured or need to partner, reach out to us at"
+              )}{" "}
+              <Link href="mailto:editorial@techinika.com" target="_blank">
+                editorial@techinika.com
+              </Link>
+            </p>
 
-            {/* Next Article Link */}
             <NextArticleLink article={nextArticle} />
 
-            {/* Subscription CTA */}
             <SubscriptionCTA />
           </article>
         </div>
 
-        {/* Related Articles Section */}
         {relatedArticles && relatedArticles.length > 0 && (
           <section className="mt-12 py-8 border-t">
-            <h2 className="text-2xl font-bold mb-6">Similar Articles</h2>
+            <h2 className="text-2xl font-bold mb-6">{t("Similar Articles")}</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedArticles.map((relatedArticle) => (
+              {relatedArticles.slice(0, 3).map((relatedArticle) => (
                 <ArticleCard
                   key={relatedArticle.slug}
                   article={relatedArticle}

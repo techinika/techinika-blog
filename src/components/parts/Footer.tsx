@@ -9,6 +9,7 @@ import { addSubscriber } from "@/supabase/crud/INSERT";
 import { Category } from "@/types/article";
 import { getCategories } from "@/supabase/crud/GET";
 import { generateSlug } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -22,6 +23,7 @@ export function Footer() {
     },
   ]);
   const [message, setMessage] = useState("");
+  const t = useTranslations("Navigation");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -51,7 +53,7 @@ export function Footer() {
 
     if (!email) {
       setStatus("error");
-      setMessage("Please enter a valid email address.");
+      setMessage(t("Please enter a valid email address."));
       return;
     }
 
@@ -61,13 +63,13 @@ export function Footer() {
       // Handle specific error codes from Supabase
       if ((error as { code?: string })?.code === "23505") {
         // Unique constraint violation for duplicate email
-        setMessage("You are already subscribed!");
+        setMessage(t("You are already subscribed!"));
       } else {
-        setMessage("An error occurred. Please try again.");
+        setMessage(t("An error occurred. Please try again."));
       }
       setStatus("error");
     } else {
-      setMessage("Thank you for subscribing!");
+      setMessage(t("Thank you for subscribing!"));
       setStatus("success");
       setEmail(""); // Clear the input on success
     }
@@ -77,14 +79,14 @@ export function Footer() {
     <footer className="bg-gray-50 border-t py-12">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8">
-          {/* Column 1: Logo and Description */}
           <div className="lg:col-span-2">
             <Link href="/" className="text-xl font-bold text-gray-900">
               Techinika
             </Link>
             <p className="mt-4 text-sm text-gray-600 max-w-sm">
-              A global voice for technology, startups, and innovation. Covering
-              the latest trends, news, and know-how for a global audience.
+              {t(
+                "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience."
+              )}
             </p>
             <div className="mt-6 flex space-x-2">
               <Link href="https://x.com/techinika">
@@ -119,7 +121,9 @@ export function Footer() {
 
           {/* Column 2: Quick Links */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
+            <h4 className="text-sm font-semibold text-gray-800">
+              {t("Quick Links")}
+            </h4>
             <nav className="mt-4 space-y-2">
               <Link
                 href="https://www.techinika.co.rw"
@@ -146,16 +150,17 @@ export function Footer() {
                 href="/submit-article"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Submit an Article
+                {t("Submit an Article")}
               </Link>
             </nav>
           </div>
 
-          {/* Column 3: Categories */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-800">Categories</h4>
+            <h4 className="text-sm font-semibold text-gray-800">
+              {t("Categories")}
+            </h4>
             <nav className="mt-4 space-y-2">
-              {categories?.map((category) => (
+              {categories?.slice(0, 5).map((category) => (
                 <Link
                   key={category.id}
                   href={`/categories/${generateSlug(category.name)}`}
@@ -167,14 +172,12 @@ export function Footer() {
             </nav>
           </div>
 
-          {/* Column 4: Newsletter Subscription */}
           <div className="md:col-span-4 lg:col-span-1">
             <h4 className="text-sm font-semibold text-gray-800">
-              Stay Updated
+              {t("Stay Updated")}
             </h4>
             <p className="mt-4 text-sm text-gray-600">
-              Subscribe to our newsletter to get the latest tech news delivered
-              to your inbox.
+              {t("Subscribe to our newsletter to get the latest tech news delivered to your inbox.")}
             </p>
             <form onSubmit={handleSubmit}>
               <div className="mt-4 flex flex-col space-y-2">
