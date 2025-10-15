@@ -7,6 +7,7 @@ import { ArrowUpRight, TrendingUp } from "lucide-react";
 import { getTrendingTechnologies } from "@/supabase/crud/GET";
 import { LearnMoreLink, TrendingTechnology } from "@/types/article";
 import { useTranslations } from "next-intl";
+import { Button } from "../ui/button";
 
 export function TrendingTech() {
   const [trendingTechnologies, setTrendingTechnologies] = useState<
@@ -65,7 +66,7 @@ export function TrendingTech() {
           {t("No Top Rated Tech Today")}
         </h2>
         <p className="text-gray-600">
-          {t(`Check back later to see what's new in the tech world.`)}
+          {t(`Check back later to see what's new in the tech world`)}.
         </p>
       </div>
     );
@@ -73,9 +74,14 @@ export function TrendingTech() {
 
   return (
     <div className="my-12">
-      <h2 className="text-2xl font-bold mb-6">{t("Top Rated Technology")}</h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold">Top Rated Technology</h2>
+        <Link href="/technology">
+          <Button>View More</Button>
+        </Link>
+      </div>
       <div className="grid md:grid-cols-3 gap-6">
-        {trendingTechnologies.map((tech) => (
+        {trendingTechnologies.slice(0, 6).map((tech) => (
           <div
             key={tech.name}
             className="border rounded-lg p-6 shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col"
@@ -85,18 +91,16 @@ export function TrendingTech() {
               {tech.description}
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium mt-auto pt-4 border-t">
-              {tech.learn_more_links?.map((item: LearnMoreLink) => (
-                <Link
-                  key={item?.title}
-                  href={item?.href}
-                  className="flex items-center text-primary hover:underline transition-colors"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ArrowUpRight className="h-3 w-3 mr-1" />
-                  {item?.title}
-                </Link>
-              ))}
+              <Link
+                key={tech?.id}
+                href={`/technology/${tech?.slug}`}
+                className="flex items-center text-primary hover:underline transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ArrowUpRight className="h-3 w-3 mr-1" />
+                Review
+              </Link>
             </div>
           </div>
         ))}

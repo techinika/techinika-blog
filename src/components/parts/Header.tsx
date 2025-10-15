@@ -54,7 +54,7 @@ export function Header() {
           </Link>
           <nav className="hidden md:flex items-center space-x-6">
             <Link href="/" className="text-sm hover:text-gray-600">
-              {t("Home")}
+              Home
             </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -76,13 +76,10 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Link href="/technology" className="text-sm hover:text-gray-600">
-              {t("Rate Technologies")}
+              Tech Insights
             </Link>
-            <Link
-              href="/submit-article"
-              className="text-sm hover:text-gray-600"
-            >
-              {t("Submit an Article")}
+            <Link href="/contact" className="text-sm hover:text-gray-600">
+              Contact Us
             </Link>
           </nav>
         </div>

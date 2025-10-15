@@ -88,10 +88,14 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
       .select(
         `
         *,
-        author:authors (
+        author:authors!author_id (
           id,
           name,
-          image_url
+          image_url,
+          created_at,
+          lang,
+          bio,
+          external_link
         ),
         category:categories (
           id,
@@ -127,7 +131,7 @@ export async function getArticlesByTechnology(
         summary,
         slug,
         image,
-        date
+        created_at
       )
     `
     )
@@ -210,7 +214,9 @@ export const getTrendingTechnologies = async () => {
     const { data, error } = await supabase
       .from("trending_technologies")
       .select("*")
-      .eq("status", "published");
+      .eq("status", "published")
+      .order("total_ratings", { ascending: false });
+
     if (error) {
       console.error("Error fetching trending technologies:", error);
       return [];

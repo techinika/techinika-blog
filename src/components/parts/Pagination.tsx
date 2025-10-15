@@ -87,7 +87,7 @@ export const CustomPagination = ({
               d="M15 19l-7-7 7-7"
             />
           </svg>
-          {t("Previous")}
+          Previous
         </Button>
 
         {pageRange[0] > 1 && (
@@ -127,7 +127,7 @@ export const CustomPagination = ({
           className="flex items-center"
           size="lg"
         >
-          {t("Next")}
+          Next
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="h-4 w-4 ml-1"

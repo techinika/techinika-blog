@@ -84,9 +84,8 @@ export function Footer() {
               Techinika
             </Link>
             <p className="mt-4 text-sm text-gray-600 max-w-sm">
-              {t(
-                "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience."
-              )}
+              A global voice for technology, startups, and innovation. Covering
+              the latest trends, news, and know-how for a global audience.
             </p>
             <div className="mt-6 flex space-x-2">
               <Link href="https://x.com/techinika">
@@ -119,7 +118,6 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
           <div>
             <h4 className="text-sm font-semibold text-gray-800">
               {t("Quick Links")}
@@ -147,18 +145,16 @@ export function Footer() {
                 Apprena
               </Link>
               <Link
-                href="/submit-article"
+                href="/contact"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                {t("Submit an Article")}
+                Contact Us
               </Link>
             </nav>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-gray-800">
-              {t("Categories")}
-            </h4>
+            <h4 className="text-sm font-semibold text-gray-800">Categories</h4>
             <nav className="mt-4 space-y-2">
               {categories?.slice(0, 5).map((category) => (
                 <Link
@@ -174,10 +170,11 @@ export function Footer() {
 
           <div className="md:col-span-4 lg:col-span-1">
             <h4 className="text-sm font-semibold text-gray-800">
-              {t("Stay Updated")}
+              Stay Updated
             </h4>
             <p className="mt-4 text-sm text-gray-600">
-              {t("Subscribe to our newsletter to get the latest tech news delivered to your inbox.")}
+              Subscribe to our newsletter to get the latest tech news delivered
+              to your inbox.
             </p>
             <form onSubmit={handleSubmit}>
               <div className="mt-4 flex flex-col space-y-2">
@@ -214,7 +211,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Copyright Section */}
         <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
           <p>
             &copy; 2020 - {new Date().getFullYear()} Techinika. All rights

@@ -52,7 +52,7 @@ export function FeaturedStartupBlock() {
   if (error) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-lg text-red-500">
-        <h3 className="text-xl font-bold mb-2">{t("Featured Startup")}</h3>
+        <h3 className="text-xl font-bold mb-2">Featured Startup</h3>
         <p className="text-sm">{error}</p>
       </div>
     );
@@ -64,11 +64,9 @@ export function FeaturedStartupBlock() {
         <div className="p-4 bg-gray-100 rounded-full mb-4">
           <Award className="h-10 w-10 text-gray-400" />
         </div>
-        <h3 className="text-lg font-bold mb-1">
-          {t("No Startup Featured Today")}
-        </h3>
+        <h3 className="text-lg font-bold mb-1">No Startup Featured Today</h3>
         <p className="text-sm text-gray-600">
-          {t("Check back soon to see which startup we are highlighting next!")}
+          Check back soon to see which startup we are highlighting next!
         </p>
       </div>
     );
@@ -92,7 +90,7 @@ export function FeaturedStartupBlock() {
             rel="noopener noreferrer"
           >
             <ArrowUpRight className="h-3 w-3 mr-1" />
-            {t("Learn More")}
+            Learn More
           </Link>
         ))}
       </div>
