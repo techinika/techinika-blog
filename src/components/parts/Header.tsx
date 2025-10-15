@@ -76,7 +76,7 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Link href="/technology" className="text-sm hover:text-gray-600">
-              Rate Technologies
+              Tech Insights
             </Link>
             <Link href="/contact" className="text-sm hover:text-gray-600">
               Contact Us
