@@ -4,6 +4,8 @@ import { X } from "lucide-react";
 import { useCallback } from "react";
 import { RatingSlider2 } from "../ui/rating-slider";
 import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { getCookie } from "cookies-next";
 
 export function RatingDrawer({
   isOpen,
@@ -30,10 +32,13 @@ export function RatingDrawer({
   >;
   comment: string;
   setComment: (comment: string) => void;
-  nicknane: string;
+  nickname: string;
   setNickname: (n: string) => void;
   onSubmit: () => void;
 }) {
+  const cookieValue = getCookie("trtempuser");
+  const userId = typeof cookieValue === "string" ? cookieValue : "";
+
   const handleRatingChange = useCallback(
     (key: string) => (value: number) => {
       setRatings(
@@ -91,12 +96,16 @@ export function RatingDrawer({
         </div>
 
         <div className="overflow-y-auto h-[calc(100vh-140px)] pr-2 pb-20">
-          <input
-            placeholder="Add your nickname"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            className="w-full text-base border-none focus:ring-0 resize-none outline-none placeholder-gray-500"
-          ></input>
+          <div className="py-5">
+            <h3 className="py-2 font-bold">
+              Please provide your nickname (or remain anonymous)
+            </h3>
+            <Input
+              value={userId !== "" ? userId : nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              disabled={userId ? true : false}
+            ></Input>
+          </div>
           <h3 className="text-lg font-semibold mb-4 text-gray-800">
             Criteria Ratings (1-5)
           </h3>

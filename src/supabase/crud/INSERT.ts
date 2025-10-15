@@ -1,6 +1,5 @@
-import { cookies } from "next/headers";
 import supabase from "../supabase";
-import { use } from "react";
+import { getCookie, setCookie } from "cookies-next";
 
 export async function addSubscriber(email: string) {
   try {
@@ -37,13 +36,12 @@ export async function addNewRating(
   tech: string,
   nickname: string
 ) {
-  const store = await cookies();
   let userId = "";
-  userId = store.get("trtempuser")?.value ?? "";
+  userId = (await getCookie("trtempuser")) ?? "";
   if (!userId || userId === "") {
     const newId = crypto.randomUUID();
     await supabase.from("users").insert({ id: newId, nickname: nickname });
-    store.set("trtempuser", newId)
+    setCookie("trtempuser", newId);
     userId = newId;
   }
   try {

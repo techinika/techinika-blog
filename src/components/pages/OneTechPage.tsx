@@ -9,6 +9,7 @@ import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
 import { addNewRating } from "@/supabase/crud/INSERT";
+import { get } from "http";
 
 interface TechPageProps {
   tech: string;
@@ -77,12 +78,9 @@ function OneTechPage({ tech }: TechPageProps) {
   if (loading) return <Loading />;
 
   const handleSubmit = async () => {
-    console.log("Submitting Ratings:", ratings);
-    console.log("Submitting Comment:", comment);
+    await addNewRating(comment, ratings, technology?.id ?? "", nickname);
 
-    const tech = technology?.id ?? "";
-
-    const data = await addNewRating(comment, ratings, nickname, tech);
+    setReviews(await getTechReviews(technology?.id ?? ""));
 
     setMessage("Thank you for your feedback! (Data logged to console)");
     setIsDrawerOpen(false);
