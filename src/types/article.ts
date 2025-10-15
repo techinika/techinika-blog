@@ -14,7 +14,7 @@ export type SmallArticle = {
   title: string;
   slug: string;
   image: string;
-  date: string;
+  created_at: string;
   summary: string;
 }
 

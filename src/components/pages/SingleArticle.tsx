@@ -17,6 +17,7 @@ import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
 import { useTranslations } from "next-intl";
 import { updateViewsField } from "@/supabase/crud/UPDATE";
+import { formatDistanceToNow } from "date-fns";
 
 interface ArticlePageProps {
   slug: string;
@@ -202,7 +203,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <span>By {article?.author?.name ?? "Techinika Team"}</span>
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
-              <span>{article.date}</span>
+              <span>{formatDistanceToNow(new Date(article?.created_at), { addSuffix: true })}</span>
               <span className="mx-2">•</span>
               <span>
                 {article.read_time} {t("minutes read")}

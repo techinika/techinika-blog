@@ -1,5 +1,6 @@
 "use client";
 import { JoinedArticle } from "@/types/article";
+import { formatDistanceToNow } from "date-fns";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,7 +28,7 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
         <div className="text-xs text-gray-500">
           <span>{article?.author?.name ?? "Techinika Team"} • </span>
           <span>
-            {article.date} • {article?.read_time} {t("minutes read")}
+            {formatDistanceToNow(new Date(article?.created_at), { addSuffix: true })} • {article?.read_time} {t("minutes read")}
           </span>
         </div>
       </div>

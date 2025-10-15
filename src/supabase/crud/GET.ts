@@ -88,10 +88,14 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
       .select(
         `
         *,
-        author:authors (
+        author:authors!author_id (
           id,
           name,
-          image_url
+          image_url,
+          created_at,
+          lang,
+          bio,
+          external_link
         ),
         category:categories (
           id,
@@ -127,7 +131,7 @@ export async function getArticlesByTechnology(
         summary,
         slug,
         image,
-        date
+        created_at
       )
     `
     )

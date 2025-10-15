@@ -90,7 +90,7 @@ export default function CategoryArticlesPage({
             </Button>
           </Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {t("Articles in")} {categoryName}
+            Articles in {categoryName}
           </h1>
         </header>
 
@@ -116,7 +116,7 @@ export default function CategoryArticlesPage({
                         By {article?.author?.name ?? "Techinika Team"}
                       </span>
                       <span>
-                        {article?.read_time} {t("minutes read")}
+                        {article?.read_time} minutes read
                       </span>
                     </div>
                   </CardContent>
@@ -130,10 +130,10 @@ export default function CategoryArticlesPage({
               🤷
             </span>
             <h2 className="mt-4 text-xl font-medium text-slate-700">
-              {t("No articles found in this category.")}
+              No articles found in this category.
             </h2>
             <p className="mt-2 text-slate-500">
-              {t("Check back soon for new content.")}
+              Check back soon for new content.
             </p>
           </div>
         )}

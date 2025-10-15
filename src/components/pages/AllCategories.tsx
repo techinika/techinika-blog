@@ -63,7 +63,7 @@ export default function CategoriesPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4 sm:p-8">
         <div className="text-gray-500 text-center">
-          {t("No categories found.")}
+          No categories found.
         </div>
       </div>
     );
@@ -73,7 +73,7 @@ export default function CategoriesPage() {
     <div className="p-4 sm:p-8 flex items-center justify-center">
       <div className="w-full container rounded-xl p-3 sm:p-10">
         <h1 className="text-4xl font-extrabold text-gray-800 mb-8 text-center">
-          {t("Article Categories")}
+          Article Categories
         </h1>
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
           {categories.map((category) => (

@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "next-intl";
 
 export default function NotFoundPage() {
-    const t = useTranslations("ErrorHandler");
   
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
@@ -25,15 +23,15 @@ export default function NotFoundPage() {
             404
           </h1>
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">
-            {t("Page Not Found")}
+            Page Not Found
           </h2>
           <p className="text-gray-600 mb-8 max-w-sm mx-auto">
-            {t("Sorry, we cannot find the page you are looking for. It might have been moved or removed.")}
+            Sorry, we cannot find the page you are looking for. It might have been moved or removed.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link href="/" passHref legacyBehavior>
               <Button size="lg" className="w-full sm:w-auto">
-                {t("Go to Homepage")}
+                Go to Homepage
               </Button>
             </Link>
           </div>

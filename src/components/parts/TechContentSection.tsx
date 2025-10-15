@@ -6,6 +6,7 @@ import { Review, SmallArticle, Tab, TrendingTechnology } from "@/types/article";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import GeminiTechAssistant from "./AIAssistant";
+import { formatDistanceToNow } from "date-fns";
 
 const ReviewCard = ({ review }: { review: Review }) => {
   const avgRating =
@@ -27,7 +28,9 @@ const ReviewCard = ({ review }: { review: Review }) => {
         {review.comment}
       </p>
       <span className="text-xs text-gray-400">
-        Posted on {review.created_at}
+        Posted{" "}
+        {formatDistanceToNow(new Date(review?.created_at), { addSuffix: true })}
+        ;
       </span>
     </div>
   );
@@ -44,7 +47,12 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
       {article?.title}
     </h3>
     <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
-      <span>Published: {article.date}</span>
+      <span>
+        Published:{" "}
+        {formatDistanceToNow(new Date(article?.created_at), {
+          addSuffix: true,
+        })}
+      </span>
     </div>
   </Link>
 );

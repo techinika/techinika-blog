@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { JoinedArticle } from "@/types/article";
 import { useTranslations } from "next-intl";
+import { formatDistanceToNow } from "date-fns";
 
 export function MainArticleCard({ article }: { article: JoinedArticle }) {
   const t = useTranslations("HomePage");
@@ -38,7 +39,9 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               <span>{article?.author?.name ?? "Techinika Team"}</span>
 
               <span className="mx-1">•</span>
-              <span>{article.date}</span>
+              <span>
+                {formatDistanceToNow(article?.created_at, { addSuffix: true })}
+              </span>
               <span className="mx-1">•</span>
               <span>
                 {article?.read_time} {t("minutes read")}

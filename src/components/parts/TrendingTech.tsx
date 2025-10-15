@@ -66,7 +66,7 @@ export function TrendingTech() {
           {t("No Top Rated Tech Today")}
         </h2>
         <p className="text-gray-600">
-          {t(`Check back later to see what's new in the tech world.`)}
+          {t(`Check back later to see what's new in the tech world`)}.
         </p>
       </div>
     );

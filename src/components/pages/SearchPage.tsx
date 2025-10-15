@@ -99,7 +99,7 @@ function SearchPage({ keyword }: KeyPageProps) {
             </Button>
           </Link>
           <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {t("Articles with keyword")} {`"${decodedKey}"`}
+            Articles with keyword {`"${decodedKey}"`}
           </h1>
         </header>
 
@@ -129,10 +129,10 @@ function SearchPage({ keyword }: KeyPageProps) {
                 <path d="M22 17H10V7h12l-5 5-5 5" />
               </svg>
               <p className="text-lg font-semibold mb-2">
-                {t("You have reached the end!")}
+                You have reached the end!
               </p>
               <p className="text-center">
-                {t("No articles to read with this keyword.")}
+                No articles to read with this keyword.
               </p>
             </div>
           )}

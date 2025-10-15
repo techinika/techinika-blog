@@ -50,9 +50,9 @@ export function QuickBytesCard() {
         <div className="p-4 bg-gray-200 rounded-full mb-4">
           <CalendarDays className="h-10 w-10 text-gray-400" />
         </div>
-        <h3 className="text-lg font-bold mb-1">{t("Nothing new today!")}</h3>
+        <h3 className="text-lg font-bold mb-1">Nothing new today!</h3>
         <p className="text-sm text-gray-600">
-          {t("Check back tomorrow for the next quick byte.")}
+          Check back tomorrow for the next quick byte.
         </p>
       </div>
     );
@@ -75,7 +75,7 @@ export function QuickBytesCard() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t("Learn More")} &rarr;
+          Learn More &rarr;
         </Link>
       )}
     </div>
