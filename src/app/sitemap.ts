@@ -54,7 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: "https://techinika.com/submit-article",
+      url: "https://techinika.com/contact",
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,

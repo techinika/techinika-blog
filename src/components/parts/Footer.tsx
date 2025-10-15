@@ -147,10 +147,10 @@ export function Footer() {
                 Apprena
               </Link>
               <Link
-                href="/submit-article"
+                href="/contact"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                {t("Submit an Article")}
+                {t("Contact Us")}
               </Link>
             </nav>
           </div>

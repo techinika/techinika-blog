@@ -210,7 +210,9 @@ export const getTrendingTechnologies = async () => {
     const { data, error } = await supabase
       .from("trending_technologies")
       .select("*")
-      .eq("status", "published");
+      .eq("status", "published")
+      .order("total_ratings", { ascending: false });
+
     if (error) {
       console.error("Error fetching trending technologies:", error);
       return [];

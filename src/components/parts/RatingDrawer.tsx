@@ -132,7 +132,6 @@ export function RatingDrawer({
           </div>
         </div>
 
-        {/* Submit Button */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-white border-t shadow-md">
           <Button
             onClick={onSubmit}
