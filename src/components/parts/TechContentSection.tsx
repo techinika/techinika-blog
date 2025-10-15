@@ -1,10 +1,11 @@
 "use client";
 
-import { MessageSquare, Newspaper } from "lucide-react";
+import { MessageSquare, Newspaper, Sparkles } from "lucide-react";
 import { StarRating } from "../ui/star-rating";
-import { Review, SmallArticle, Tab } from "@/types/article";
+import { Review, SmallArticle, Tab, TrendingTechnology } from "@/types/article";
 import Link from "next/link";
 import Loading from "@/app/loading";
+import GeminiTechAssistant from "./AIAssistant";
 
 const ReviewCard = ({ review }: { review: Review }) => {
   const avgRating =
@@ -32,21 +33,21 @@ const ReviewCard = ({ review }: { review: Review }) => {
   );
 };
 
-  const ArticleCard = ({ article }: { article: SmallArticle }) => (
-    <Link
-      href={`/${article?.slug}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block p-5 shadow-md shadow-md hover:shadow-2xl rounded-xl transition duration-200 border"
-    >
-      <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition">
-        {article?.title}
-      </h3>
-      <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
-        <span>Published: {article.date}</span>
-      </div>
-    </Link>
-  );
+const ArticleCard = ({ article }: { article: SmallArticle }) => (
+  <Link
+    href={`/${article?.slug}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="block p-5 shadow-md shadow-md hover:shadow-2xl rounded-xl transition duration-200 border"
+  >
+    <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition">
+      {article?.title}
+    </h3>
+    <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
+      <span>Published: {article.date}</span>
+    </div>
+  </Link>
+);
 
 export const ContentSection = ({
   activeTab,
@@ -54,12 +55,14 @@ export const ContentSection = ({
   reviews,
   articles,
   isLoadingReviews,
+  technology,
 }: {
   activeTab: string;
   setActiveTab: (id: string) => void;
   reviews: Review[];
   articles: SmallArticle[];
   isLoadingReviews: boolean;
+  technology: TrendingTechnology | null;
 }) => {
   const tabs = [
     {
@@ -73,6 +76,12 @@ export const ContentSection = ({
       label: "Articles",
       icon: Newspaper,
       count: articles.length,
+    },
+    {
+      id: "llm",
+      label: "LLM Insights",
+      icon: Sparkles,
+      count: 3,
     },
   ];
 
@@ -131,6 +140,14 @@ export const ContentSection = ({
               {articles.map((article, index) => (
                 <ArticleCard key={index + 1} article={article} />
               ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "llm" && (
+          <div className="space-y-4">
+            <div className="space-y-6">
+              <GeminiTechAssistant technology={technology} />
             </div>
           </div>
         )}

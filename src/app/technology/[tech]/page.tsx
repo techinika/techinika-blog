@@ -1,5 +1,6 @@
 import NotFoundPage from "@/app/not-found";
 import OneTechPage from "@/components/pages/OneTechPage";
+import { defaultTags } from "@/lib/utils";
 import { getTechBySlug } from "@/supabase/crud/GET";
 import { Metadata } from "next";
 import React from "react";
@@ -20,9 +21,14 @@ export async function generateMetadata({
 
   const image = technology?.icon || "";
 
+  const tags = [technology?.tags, ...defaultTags].filter(
+    (tag): tag is string => typeof tag === "string"
+  );
+
   return {
     title,
     description,
+    keywords: tags,
     openGraph: {
       title,
       description,

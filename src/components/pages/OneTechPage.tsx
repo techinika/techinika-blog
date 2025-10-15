@@ -55,7 +55,7 @@ function OneTechPage({ tech }: TechPageProps) {
     };
   }, []);
 
-  console.log(articles)
+  console.log(articles);
 
   useEffect(() => {
     async function fetchData() {
@@ -137,6 +137,7 @@ function OneTechPage({ tech }: TechPageProps) {
                 reviews={reviews}
                 articles={articles}
                 isLoadingReviews={isLoadingReviews}
+                technology={technology}
               />
             </div>
           </div>
