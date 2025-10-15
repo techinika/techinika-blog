@@ -62,3 +62,24 @@ export async function addNewRating(
     return { data: null, error: err };
   }
 }
+
+export async function sendMessage(
+  message: string,
+  email: string,
+  name: string,
+  subject: string,
+) {
+  try {
+    const { data, error } = await supabase.from("querries").insert({
+      message,
+      email,
+      name,
+      subject
+    });
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return { data: null, error: err };
+  }
+}
