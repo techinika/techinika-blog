@@ -16,6 +16,7 @@ import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
 import { useTranslations } from "next-intl";
+import { updateViewsField } from "@/supabase/crud/UPDATE";
 
 interface ArticlePageProps {
   slug: string;
@@ -55,6 +56,9 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         ]);
         setArticle(fetchedArticle);
         setAllArticles(fetchedAllArticles);
+        if(fetchedArticle){
+          updateViewsField(fetchedArticle.slug, fetchedArticle.views);
+        }
       } catch (error) {
         console.error("Failed to fetch article data:", error);
         setArticle(null);

@@ -1,10 +1,15 @@
 import { generateSlug } from "@/lib/utils";
-import { getArticles, getCategories } from "@/supabase/crud/GET";
+import {
+  getArticles,
+  getCategories,
+  getTrendingTechnologies,
+} from "@/supabase/crud/GET";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
   const categories = await getCategories();
+  const technologies = await getTrendingTechnologies();
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `https://techinika.com/${article?.slug}`,
@@ -17,7 +22,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `https://techinika.com/categories/${generateSlug(cat?.name)}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
-    priority: 0.9,
+    priority: 0.8,
+  }));
+
+  const technologyEntries: MetadataRoute.Sitemap = technologies.map((tech) => ({
+    url: `https://techinika.com/technology/${
+      generateSlug(tech?.name) ?? tech?.slug
+    }`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
   }));
 
   const keywordEntries: MetadataRoute.Sitemap = articles.flatMap((article) => {
@@ -45,6 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: "https://techinika.com/technology",
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
 
   return [
@@ -52,5 +72,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categoryEntries,
     ...articleEntries,
     ...keywordEntries,
+    ...technologyEntries,
   ];
 }
