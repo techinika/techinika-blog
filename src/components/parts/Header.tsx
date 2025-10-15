@@ -75,6 +75,9 @@ export function Header() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            <Link href="/technology" className="text-sm hover:text-gray-600">
+              {t("Rate Technologies")}
+            </Link>
             <Link
               href="/submit-article"
               className="text-sm hover:text-gray-600"

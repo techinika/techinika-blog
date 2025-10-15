@@ -9,6 +9,15 @@ export type TableOfContentsItem = {
   slug: string;
 };
 
+export type SmallArticle = {
+  id: string;
+  title: string;
+  slug: string;
+  image: string;
+  date: string;
+  summary: string;
+}
+
 export type Article = {
   created_at: string;
   title: string;
@@ -19,6 +28,7 @@ export type Article = {
   date: string;
   image: string;
   category_id: string;
+  views: number;
   summary: string;
   tags: string;
   content: string;
@@ -56,6 +66,16 @@ export interface TrendingTechnology {
   name: string;
   description: string;
   learn_more_links: LearnMoreLink[] | null;
+  avg_practicability: number;
+  avg_innovation: number;
+  avg_usefulness: number;
+  avg_difficulty: number;
+  total_ratings: number;
+  avg_adaptability: number;
+  icon: string | null;
+  slug: string | null;
+  tags: string | null;
+  status: string;
 }
 
 export interface LearnMoreLink {
@@ -90,4 +110,32 @@ export interface FeaturedVideo {
   url: string;
   description: string;
   learn_more_links: string[] | null;
+}
+
+export interface User {
+  id: string;
+  created_at: string; 
+  nickname: string | null;
+}
+
+export interface Review {
+  id: string;
+  created_at: string;
+  tech: TrendingTechnology;
+  tech_id: string;
+  user_id: string;
+  user: User | null;
+  comment: string;
+  practicability: number;
+  innovation: number;
+  usefulness: number;
+  difficulty: number;
+  adaptability: number;
+}
+
+export interface Tab {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  count: number;
 }

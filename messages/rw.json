@@ -1,5 +1,81 @@
 {
     "HomePage": {
-        "title": "Hello world!"
+        "No Articles Found": "Hello world!",
+        "It seems there are no articles to display at the moment. Please check back later!": "It seems there are no articles to display at the moment. Please check back later!",
+        "You have reached the end!": "You have reached the end!",
+        "No more articles to read in this category.": "No more articles to read in this category.",
+        "Failed to fetch data:": "Failed to fetch data:",
+        "Failed to load content.": "Failed to load content.",
+        "minutes read": "minutes read",
+        "Up Next": "Up Next",
+        "By": "By",
+        "Next": "Next",
+        "Previous": "Previous"
+    },
+    "Loading": {
+        "Loading content...": "Loading content..."
+    },
+    "ErrorHandler": {
+        "Page Not Found": "Page Not Found",
+        "Sorry, we cannot find the page you are looking for. It might have been moved or removed.": "Sorry, we cannot find the page you are looking for. It might have been moved or removed.",
+        "Go to Homepage": "Go to Homepage",
+        "Something Went Wrong": "Something Went Wrong",
+        "We are sorry, but an unexpected error has occurred.": "We are sorry, but an unexpected error has occurred.",
+        "Please try again or contact support if the problem persists.": "Please try again or contact support if the problem persists.",
+        "Try Again": "Try Again"
+    },
+    "Navigation": {
+        "Please enter a valid email address.": "Please enter a valid email address.",
+        "You are already subscribed!": "You are already subscribed!",
+        "An error occurred. Please try again.": "An error occurred. Please try again.",
+        "Thank you for subscribing!": "Thank you for subscribing!",
+        "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.": "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
+        "Quick Links": "Quick Links",
+        "Submit an Article": "Submit an Article",
+        "Categories": "Categories",
+        "Stay Updated": "Stay Updated",
+        "Subscribe to our newsletter to get the latest tech news delivered to your inbox.": "Subscribe to our newsletter to get the latest tech news delivered to your inbox.",
+        "Sign in": "Sign in",
+        "Buy us a Coffee": "Buy us a Coffee",
+        "Home": "Home",
+        "Blog": "Blog",
+        "Subscribe to Our Newsletter": "Subscribe to Our Newsletter",
+        "Get the latest tech trends, startup news, and know-how delivered straight to your inbox every week.": "Get the latest tech trends, startup news, and know-how delivered straight to your inbox every week.",
+        "Subscribing...": "Subscribing...",
+        "Subscribe": "Subscribe",
+        "Rate Technologies": "Rate Technologies"
+    },
+    "Bytes": {
+        "Failed to load featured startup data.": "Failed to load featured startup data.",
+        "Featured Startup": "Featured Startup",
+        "No Startup Featured Today": "No Startup Featured Today",
+        "Check back soon to see which startup we are highlighting next!": "Check back soon to see which startup we are highlighting next!",
+        "Learn More": "Learn More",
+        "Failed to load quick byte data.": "Failed to load quick byte data.",
+        "Nothing new today!": "Nothing new today!",
+        "Check back tomorrow for the next quick byte.": "Check back tomorrow for the next quick byte.",
+        "Quick Byte": "Quick Byte",
+        "Failed to load trending technologies.": "Failed to load trending technologies.",
+        "Top Rated Technology": "Top Rated Technology",
+        "No Top Rated Tech Today": "No Top Rated Tech Today",
+        "Check back later to see what's new in the tech world.": "Check back later to see what's new in the tech world."
+    },
+    "Pages": {
+        "Share this article": "Share this article",
+        "Follow our WhatsApp Channel": "Follow our WhatsApp Channel",
+        "On this page": "On this page",
+        "minutes read": "minutes read",
+        "If you enjoyed this article,": "If you enjoyed this article,",
+        "follow us on WhatsApp": "follow us on WhatsApp",
+        "for daily tech updates, if you have an idea, need to be featured or need to partner, reach out to us at": "for daily tech updates, if you have an idea, need to be featured or need to partner, reach out to us at",
+        "Similar Articles": "Similar Articles",
+        "Articles with keyword": "Articles with keyword",
+        "You have reached the end!": "You have reached the end!",
+        "No articles to read with this keyword.": "No articles to read with this keyword.",
+        "Articles in": "Articles in",
+        "No articles found in this category.": "No articles found in this category.",
+        "Check back soon for new content.": "Check back soon for new content.",
+        "No categories found.": "No categories found.",
+        "Article Categories": "Article Categories"
     }
 }

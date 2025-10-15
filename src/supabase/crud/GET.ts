@@ -1,4 +1,9 @@
-import { JoinedArticle } from "@/types/article";
+import {
+  JoinedArticle,
+  Review,
+  SmallArticle,
+  TrendingTechnology,
+} from "@/types/article";
 import supabase from "../supabase";
 
 export const getArticleBySlug = async (
@@ -62,8 +67,6 @@ export async function getArticlesByCategory(categoryId: string) {
       .eq("category_id", categoryId)
       .eq("status", "published");
 
-    console.log("Supabase response data:", data);
-
     if (error) {
       throw new Error(error.message);
     }
@@ -105,6 +108,59 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
     }
 
     return data as unknown as JoinedArticle[];
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return [];
+  }
+};
+
+export async function getArticlesByTechnology(
+  technologyId: string
+): Promise<SmallArticle[]> {
+  const { data, error } = await supabase
+    .from("article_technologies")
+    .select(
+      `
+      article:articles (
+        id,
+        title,
+        summary,
+        slug,
+        image,
+        date
+      )
+    `
+    )
+    .eq("technology_id", technologyId);
+
+  if (error) throw new Error(error.message);
+
+  // Now "data" looks like [{ article: {...} }, ...]
+  return (data ?? []).map((item) => item.article) as unknown as SmallArticle[];
+}
+
+export const getTechReviews = async (techId: string): Promise<Review[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("ratings")
+      .select(
+        `
+        *,
+        user:users (
+          id,
+          nickname
+        )
+        `
+      )
+      .order("created_at", { ascending: false })
+      .eq("tech_id", techId);
+
+    if (error) {
+      console.error("Error fetching ratings:", error);
+      return [];
+    }
+
+    return data as unknown as Review[];
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
@@ -153,8 +209,8 @@ export const getTrendingTechnologies = async () => {
   try {
     const { data, error } = await supabase
       .from("trending_technologies")
-      .select("*");
-
+      .select("*")
+      .eq("status", "published");
     if (error) {
       console.error("Error fetching trending technologies:", error);
       return [];
@@ -167,10 +223,6 @@ export const getTrendingTechnologies = async () => {
   }
 };
 
-/**
- * Fetches all featured startups.
- * @returns A promise that resolves to an array of featured startup data.
- */
 export const getFeaturedStartups = async () => {
   try {
     const { data, error } = await supabase
@@ -189,10 +241,6 @@ export const getFeaturedStartups = async () => {
   }
 };
 
-/**
- * Fetches all quick bytes.
- * @returns A promise that resolves to an array of quick byte data.
- */
 export const getQuickBytes = async () => {
   try {
     const { data, error } = await supabase.from("quick_bytes").select("*");
@@ -209,10 +257,6 @@ export const getQuickBytes = async () => {
   }
 };
 
-/**
- * Fetches all featured videos.
- * @returns A promise that resolves to an array of featured video data.
- */
 export const getFeaturedVideos = async () => {
   try {
     const { data, error } = await supabase.from("featured_videos").select("*");
@@ -226,5 +270,28 @@ export const getFeaturedVideos = async () => {
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
+  }
+};
+
+export const getTechBySlug = async (
+  slug: string
+): Promise<TrendingTechnology | null> => {
+  try {
+    const { data, error } = await supabase
+      .from("trending_technologies")
+      .select()
+      .eq("slug", slug)
+      .eq("status", "published")
+      .single();
+
+    if (error) {
+      console.error("Error fetching article:", error);
+      return null;
+    }
+
+    return data as unknown as TrendingTechnology;
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return null;
   }
 };
