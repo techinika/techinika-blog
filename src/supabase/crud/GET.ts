@@ -1,4 +1,9 @@
-import { JoinedArticle, Review, TrendingTechnology } from "@/types/article";
+import {
+  JoinedArticle,
+  Review,
+  SmallArticle,
+  TrendingTechnology,
+} from "@/types/article";
 import supabase from "../supabase";
 
 export const getArticleBySlug = async (
@@ -108,6 +113,31 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
     return [];
   }
 };
+
+export async function getArticlesByTechnology(
+  technologyId: string
+): Promise<SmallArticle[]> {
+  const { data, error } = await supabase
+    .from("article_technologies")
+    .select(
+      `
+      article:articles (
+        id,
+        title,
+        summary,
+        slug,
+        image,
+        date
+      )
+    `
+    )
+    .eq("technology_id", technologyId);
+
+  if (error) throw new Error(error.message);
+
+  // Now "data" looks like [{ article: {...} }, ...]
+  return (data ?? []).map((item) => item.article) as unknown as SmallArticle[];
+}
 
 export const getTechReviews = async (techId: string): Promise<Review[]> => {
   try {

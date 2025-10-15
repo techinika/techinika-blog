@@ -2,7 +2,7 @@
 
 import { MessageSquare, Newspaper } from "lucide-react";
 import { StarRating } from "../ui/star-rating";
-import { JoinedArticle, Review, Tab } from "@/types/article";
+import { Review, SmallArticle, Tab } from "@/types/article";
 import Link from "next/link";
 import Loading from "@/app/loading";
 
@@ -32,6 +32,22 @@ const ReviewCard = ({ review }: { review: Review }) => {
   );
 };
 
+  const ArticleCard = ({ article }: { article: SmallArticle }) => (
+    <Link
+      href={`/${article?.slug}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block p-5 shadow-md shadow-md hover:shadow-2xl rounded-xl transition duration-200 border"
+    >
+      <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition">
+        {article?.title}
+      </h3>
+      <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
+        <span>Published: {article.date}</span>
+      </div>
+    </Link>
+  );
+
 export const ContentSection = ({
   activeTab,
   setActiveTab,
@@ -42,7 +58,7 @@ export const ContentSection = ({
   activeTab: string;
   setActiveTab: (id: string) => void;
   reviews: Review[];
-  articles: JoinedArticle[];
+  articles: SmallArticle[];
   isLoadingReviews: boolean;
 }) => {
   const tabs = [
@@ -81,22 +97,6 @@ export const ContentSection = ({
     </button>
   );
 
-  const ArticleCard = ({ article }: { article: JoinedArticle }) => (
-    <Link
-      href={`/${article?.slug}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block p-5 bg-white shadow-md rounded-xl hover:shadow-lg transition duration-200 border border-gray-100"
-    >
-      <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition">
-        {article?.title}
-      </h3>
-      <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
-        <span>Published: {article.date}</span>
-      </div>
-    </Link>
-  );
-
   return (
     <div className="w-full">
       <div className="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap sticky top-0 bg-white z-10 shadow-sm">
@@ -125,7 +125,7 @@ export const ContentSection = ({
         {activeTab === "articles" && (
           <div className="space-y-4">
             <h2 className="text-2xl font-bold text-gray-800">
-              Latest Articles ({articles.length})
+              Related Articles ({articles.length})
             </h2>
             <div className="space-y-6">
               {articles.map((article, index) => (

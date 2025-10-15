@@ -9,6 +9,15 @@ export type TableOfContentsItem = {
   slug: string;
 };
 
+export type SmallArticle = {
+  id: string;
+  title: string;
+  slug: string;
+  image: string;
+  date: string;
+  summary: string;
+}
+
 export type Article = {
   created_at: string;
   title: string;

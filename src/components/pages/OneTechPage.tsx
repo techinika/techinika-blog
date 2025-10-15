@@ -2,14 +2,17 @@
 
 import Loading from "@/app/loading";
 import NotFoundPage from "@/app/not-found";
-import { getTechBySlug, getTechReviews } from "@/supabase/crud/GET";
-import { Review, TrendingTechnology } from "@/types/article";
+import {
+  getArticlesByTechnology,
+  getTechBySlug,
+  getTechReviews,
+} from "@/supabase/crud/GET";
+import { Review, SmallArticle, TrendingTechnology } from "@/types/article";
 import React, { useEffect, useState } from "react";
 import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
 import { addNewRating } from "@/supabase/crud/INSERT";
-import { get } from "http";
 
 interface TechPageProps {
   tech: string;
@@ -32,6 +35,7 @@ function OneTechPage({ tech }: TechPageProps) {
   const [comment, setComment] = useState("");
   const [nickname, setNickname] = useState<string>("");
   const [message, setMessage] = useState("");
+  const [articles, setArticles] = useState<SmallArticle[]>([]);
 
   const googleAdsenseId = "ca-pub-1268572467254702";
 
@@ -51,16 +55,20 @@ function OneTechPage({ tech }: TechPageProps) {
     };
   }, []);
 
+  console.log(articles)
+
   useEffect(() => {
     async function fetchData() {
       try {
         setLoading(true);
         setIsLoadingReviews(true);
-        const [fetchedArticle] = await Promise.all([getTechBySlug(tech)]);
-        setTechnology(fetchedArticle);
-        if (fetchedArticle) {
-          const reviews = await getTechReviews(fetchedArticle.id);
+        const [fetchedTech] = await Promise.all([getTechBySlug(tech)]);
+        setTechnology(fetchedTech);
+        if (fetchedTech) {
+          const reviews = await getTechReviews(fetchedTech.id);
+          const articlesGot = await getArticlesByTechnology(fetchedTech.id);
           setReviews(reviews);
+          setArticles(articlesGot ?? []);
           setIsLoadingReviews(false);
         }
       } catch (error) {
@@ -127,7 +135,7 @@ function OneTechPage({ tech }: TechPageProps) {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 reviews={reviews}
-                articles={[]}
+                articles={articles}
                 isLoadingReviews={isLoadingReviews}
               />
             </div>
