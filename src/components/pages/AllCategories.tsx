@@ -1,7 +1,7 @@
 "use client";
 
 import Loading from "@/app/loading";
-import { generateSlug } from "@/lib/utils";
+import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET";
 import { Category } from "@/types/article";
 import Link from "next/link";
@@ -13,8 +13,6 @@ export default function CategoriesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const t = useTranslations("Pages");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");

@@ -13,6 +13,7 @@ import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
 import { addNewRating } from "@/supabase/crud/INSERT";
+import { googleAdsenseId } from "@/lib/utils";
 
 interface TechPageProps {
   tech: string;
@@ -36,8 +37,6 @@ function OneTechPage({ tech }: TechPageProps) {
   const [nickname, setNickname] = useState<string>("");
   const [message, setMessage] = useState("");
   const [articles, setArticles] = useState<SmallArticle[]>([]);
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");

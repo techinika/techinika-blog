@@ -18,6 +18,7 @@ import { Separator } from "../ui/separator";
 import { useTranslations } from "next-intl";
 import { updateViewsField } from "@/supabase/crud/UPDATE";
 import { formatDistanceToNow } from "date-fns";
+import { googleAdsenseId } from "@/lib/utils";
 
 interface ArticlePageProps {
   slug: string;
@@ -28,8 +29,6 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const t = useTranslations("Pages");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");

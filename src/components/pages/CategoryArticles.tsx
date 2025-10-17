@@ -7,7 +7,7 @@ import { CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getArticlesByCategory, getCategories } from "@/supabase/crud/GET";
-import { generateSlug } from "@/lib/utils";
+import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import { JoinedArticle } from "@/types/article";
@@ -22,8 +22,6 @@ export default function CategoryArticlesPage({
   const [isLoading, setIsLoading] = useState(true);
   const [categoryName, setCategoryName] = useState("");
   const t = useTranslations("Pages");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");

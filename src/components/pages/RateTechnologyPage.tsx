@@ -7,7 +7,7 @@ import { Input } from "../ui/input";
 import { TechCard } from "../parts/OneTechCard";
 import { TrendingTechnology } from "@/types/article";
 import { CustomPagination } from "../parts/Pagination";
-import { generateSlug } from "@/lib/utils";
+import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import Link from "next/link";
 
 function RateTechnologyPage() {
@@ -20,8 +20,6 @@ function RateTechnologyPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const itemsPerPage = 12;
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");

@@ -140,3 +140,5 @@ export const defaultTags = [
   "tech influencer trends",
   "future of social media",
 ];
+
+export const googleAdsenseId = "ca-pub-1268572467254702";

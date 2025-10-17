@@ -14,6 +14,7 @@ import Loading from "@/app/loading";
 import { FileWarning } from "lucide-react";
 import { CustomPagination } from "../parts/Pagination";
 import { useTranslations } from "next-intl";
+import { googleAdsenseId } from "@/lib/utils";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -29,8 +30,6 @@ export default function HomePage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
   const t = useTranslations("HomePage");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");
