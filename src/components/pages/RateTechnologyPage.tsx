@@ -112,8 +112,8 @@ function RateTechnologyPage() {
   };
 
   return (
-    <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <div className="container mx-auto p-8">
+    <div className="bg-white text-gray-900 min-h-screen p-8 sm:p-4 flex flex-col">
+      <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between flex-wrap">
           <div>
             <h1 className="text-4xl font-extrabold py-2">

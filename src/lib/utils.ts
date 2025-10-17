@@ -142,3 +142,6 @@ export const defaultTags = [
 ];
 
 export const googleAdsenseId = "ca-pub-1268572467254702";
+
+export const isExpired = (expiryDate: Date): boolean =>
+  expiryDate.getTime() < Date.now();

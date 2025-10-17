@@ -16,7 +16,7 @@ export type SmallArticle = {
   image: string;
   created_at: string;
   summary: string;
-}
+};
 
 export type Article = {
   created_at: string;
@@ -114,7 +114,7 @@ export interface FeaturedVideo {
 
 export interface User {
   id: string;
-  created_at: string; 
+  created_at: string;
   nickname: string | null;
 }
 
@@ -139,3 +139,22 @@ export interface Tab {
   icon: React.ElementType;
   count: number;
 }
+
+export interface Opportunity {
+  id: number;
+  title: string;
+  description: string;
+  type: "Job" | "Tender" | "Grant" | "Internship" | "Other";
+  organization: string;
+  expiresAt: Date;
+}
+
+export const OPPORTUNITY_TYPES = [
+  "All",
+  "Job",
+  "Tender",
+  "Grant",
+  "Internship",
+  "Other",
+] as const;
+export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number];
