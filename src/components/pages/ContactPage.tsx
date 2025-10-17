@@ -1,8 +1,7 @@
 "use client";
 
 import { Clipboard, Users, Zap } from "lucide-react";
-import React, { useState } from "react";
-import { sendMessage } from "@/supabase/crud/INSERT";
+import React from "react";
 import ContactForm from "../parts/ContactForm";
 
 function ContactPage() {

@@ -78,6 +78,12 @@ export function Header() {
             <Link href="/technology" className="text-sm hover:text-gray-600">
               Tech Insights
             </Link>
+            <Link href="/opportunities" className="text-sm hover:text-gray-600">
+              Opportunities
+            </Link>
+            <Link href="/events" className="text-sm hover:text-gray-600">
+              Events
+            </Link>
             <Link href="/contact" className="text-sm hover:text-gray-600">
               Contact Us
             </Link>

@@ -58,7 +58,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         setArticle(fetchedArticle);
         setAllArticles(fetchedAllArticles);
         if(fetchedArticle){
-          updateViewsField(fetchedArticle.slug, fetchedArticle.views);
+          await updateViewsField(fetchedArticle.slug, fetchedArticle.views);
         }
       } catch (error) {
         console.error("Failed to fetch article data:", error);
