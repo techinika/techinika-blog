@@ -1,5 +1,14 @@
 import { CompanyRole, FeaturedStartup } from "@/types/article";
-import { Briefcase, Calendar, Cpu, Layers, MapPin, TrendingUp, Users, Zap } from "lucide-react";
+import {
+  Briefcase,
+  Calendar,
+  Cpu,
+  Layers,
+  MapPin,
+  TrendingUp,
+  Users,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
@@ -24,10 +33,9 @@ export const CompanyCard: React.FC<{
 }> = ({ company, isFeatured = false }) => {
   return (
     <Link
-      href={company.website}
-      target="_blank"
+      href={`/companies/${company?.slug}`}
       rel="noopener noreferrer"
-      className={`block p-6 rounded-xl transition duration-300 transform h-full flex flex-col justify-between 
+      className={`p-6 rounded-xl transition duration-300 transform h-full flex flex-col justify-between 
                 ${
                   isFeatured
                     ? "bg-white border-2 border-yellow-400 shadow-xl hover:shadow-2xl hover:scale-[1.02]"
@@ -38,7 +46,7 @@ export const CompanyCard: React.FC<{
         <img
           src={company.logo_url ?? ""}
           alt={`${company.name} Logo`}
-          className="h-10 object-contain"
+          className="h-10 w-20 object-cover rounded"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.onerror = null;
@@ -69,7 +77,7 @@ export const CompanyCard: React.FC<{
       </div>
 
       <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
-        {company.roles.map((role) => (
+        {(company.roles as CompanyRole[]).map((role) => (
           <span
             key={role}
             className={`text-xs font-medium px-3 py-1 rounded-full ${roleColorMap[role]} flex items-center`}

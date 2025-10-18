@@ -5,7 +5,7 @@ async function page({ params }: { params: Promise<{ company: string }> }) {
   const { company } = await params;
   return (
     <div>
-      <CompanyProfilePage />
+      <CompanyProfilePage companySlug={company} />
     </div>
   );
 }

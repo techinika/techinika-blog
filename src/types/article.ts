@@ -112,6 +112,8 @@ export type CompanyRole =
   | "Partner"
   | "Other";
 
+export type CompanyTab = "events" | "opportunities" | "articles";
+
 export interface QuickByte {
   id: string;
   created_at: string;
@@ -204,14 +206,15 @@ export type EventType =
   | "Launch"
   | "All";
 
-export interface Event {
-  id: number;
+export interface EventInterface {
+  id: string;
   title: string;
   date: Date;
   location: string;
   type: Exclude<EventType, "All">;
   description: string;
   status: EventStatus;
+  created_at: string;
 }
 
 export const EVENT_TYPES: EventType[] = [
@@ -222,3 +225,13 @@ export const EVENT_TYPES: EventType[] = [
   "Networking",
   "Launch",
 ];
+
+export interface CompanyReview {
+  id: number;
+  rating: number;
+  comment: string;
+  user: User | null;
+  user_id: string;
+  created_at: string;
+  company_id: string;
+}

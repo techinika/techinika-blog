@@ -7,7 +7,7 @@ import React from "react";
 export async function generateMetadata({
   params,
 }: {
-  params: { opportunity: string };
+  params: Promise<{ opportunity: string }>;
 }): Promise<Metadata> {
   const { opportunity: oppSlug } = await params;
   const opportunity = await getOneOpportunity(oppSlug);

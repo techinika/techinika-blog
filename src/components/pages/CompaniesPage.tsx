@@ -1,39 +1,21 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Search,
   Filter,
   Trophy,
   Zap,
   Building,
-  Star,
   ChevronDown,
   MapPin,
   Cpu,
 } from "lucide-react";
 import { CompanyRole, FeaturedStartup } from "@/types/article";
 import { CompanyCard } from "../parts/CompanyCard";
-
-const initialCompanies: FeaturedStartup[] = [
-  {
-    id: "1",
-    name: "InnovateX Labs",
-    industry: "AI & Machine Learning",
-    country: "Rwanda",
-    roles: ["Event Organizer", "Hiring"],
-    is_featured: true,
-    website: "https://innovatex.org",
-    logo_url: "https://placehold.co/100x40/5B21B6/ffffff?text=AI+Labs",
-  },
-];
-
-const uniqueIndustries = Array.from(
-  new Set(initialCompanies.map((c) => c.industry))
-).sort();
-const uniqueCities = Array.from(
-  new Set(initialCompanies.map((c) => c.country))
-).sort();
+import { googleAdsenseId } from "@/lib/utils";
+import Loading from "@/app/loading";
+import { getFeaturedStartups } from "@/supabase/crud/GET";
 
 const CompaniesShowcasePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,10 +23,49 @@ const CompaniesShowcasePage: React.FC = () => {
   const [industryFilter, setIndustryFilter] = useState<string>("All");
   const [cityFilter, setCityFilter] = useState<string>("All");
   const [companies, setCompanies] = useState<FeaturedStartup[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.error("Adsense push failed:", e);
+      }
+    };
+  }, []);
+
+  const uniqueIndustries = Array.from(
+    new Set(companies.map((c) => c.industry))
+  ).sort();
+  const uniqueCities = Array.from(
+    new Set(companies.map((c) => c.country))
+  ).sort();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const data = await getFeaturedStartups();
+        setCompanies(data);
+        console.log(data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const { featuredCompanies, otherCompanies } = useMemo(() => {
-    // 1. Initial filter based on user selection
-    let list = companies.filter(
+    const list = companies.filter(
       (c) =>
         (roleFilter === "All" || c.roles.includes(roleFilter)) &&
         (industryFilter === "All" || c.industry === industryFilter) &&
@@ -54,7 +75,7 @@ const CompaniesShowcasePage: React.FC = () => {
           c.industry.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
-    const allFeatured = list.filter((c) => c.is_featured);
+    const allFeatured = list.filter((c) => c?.is_featured);
     const featured = allFeatured.slice(0, 5);
 
     const featuredIds = featured.map((c) => c.id);
@@ -68,14 +89,15 @@ const CompaniesShowcasePage: React.FC = () => {
       featuredCompanies: featured,
       otherCompanies: regular,
     };
-  }, [searchTerm, roleFilter, industryFilter, cityFilter]);
+  }, [searchTerm, roleFilter, industryFilter, cityFilter, companies]);
+
+  if (loading) return <Loading />;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
       <div className="bg-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-5xl font-extrabold mb-3 flex items-center">
-            <Star className="w-10 h-10 mr-4 fill-yellow-400 text-yellow-400" />
             Our Tech Ecosystem Companies
           </h1>
           <p className="text-blue-200 text-xl">
