@@ -1,25 +1,213 @@
 "use client";
 
-import { googleAdsenseId } from "@/lib/utils";
-import React, { useEffect } from "react";
+import React, { useState, useMemo } from "react";
+import {
+  Search,
+  Filter,
+  Trophy,
+  Zap,
+  Building,
+  Star,
+  ChevronDown,
+  MapPin,
+  Cpu,
+} from "lucide-react";
+import { CompanyRole, FeaturedStartup } from "@/types/article";
+import { CompanyCard } from "../parts/CompanyCard";
 
-function CompaniesPage() {
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
+const initialCompanies: FeaturedStartup[] = [
+  {
+    id: "1",
+    name: "InnovateX Labs",
+    industry: "AI & Machine Learning",
+    country: "Rwanda",
+    roles: ["Event Organizer", "Hiring"],
+    is_featured: true,
+    website: "https://innovatex.org",
+    logo_url: "https://placehold.co/100x40/5B21B6/ffffff?text=AI+Labs",
+  },
+];
 
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
+const uniqueIndustries = Array.from(
+  new Set(initialCompanies.map((c) => c.industry))
+).sort();
+const uniqueCities = Array.from(
+  new Set(initialCompanies.map((c) => c.country))
+).sort();
+
+const CompaniesShowcasePage: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [roleFilter, setRoleFilter] = useState<CompanyRole | "All">("All");
+  const [industryFilter, setIndustryFilter] = useState<string>("All");
+  const [cityFilter, setCityFilter] = useState<string>("All");
+  const [companies, setCompanies] = useState<FeaturedStartup[]>([]);
+
+  const { featuredCompanies, otherCompanies } = useMemo(() => {
+    // 1. Initial filter based on user selection
+    let list = companies.filter(
+      (c) =>
+        (roleFilter === "All" || c.roles.includes(roleFilter)) &&
+        (industryFilter === "All" || c.industry === industryFilter) &&
+        (cityFilter === "All" || c.country === cityFilter) &&
+        (searchTerm === "" ||
+          c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.industry.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    const allFeatured = list.filter((c) => c.is_featured);
+    const featured = allFeatured.slice(0, 5);
+
+    const featuredIds = featured.map((c) => c.id);
+    const regular = list.filter(
+      (c) => !c.is_featured || !featuredIds.includes(c.id)
+    );
+
+    regular.sort((a, b) => a.name.localeCompare(b.name));
+
+    return {
+      featuredCompanies: featured,
+      otherCompanies: regular,
     };
-  }, []);
-  return <div></div>;
-}
+  }, [searchTerm, roleFilter, industryFilter, cityFilter]);
 
-export default CompaniesPage;
+  return (
+    <div className="min-h-screen bg-gray-50 pb-16">
+      <div className="bg-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-5xl font-extrabold mb-3 flex items-center">
+            <Star className="w-10 h-10 mr-4 fill-yellow-400 text-yellow-400" />
+            Our Tech Ecosystem Companies
+          </h1>
+          <p className="text-blue-200 text-xl">
+            Discover the innovative startups, key partners, and leading
+            organizations driving the future of technology across the continent.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-8">
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="relative">
+              <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search name or industry..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+              />
+            </div>
+
+            {/* Role Filter */}
+            <div className="relative">
+              <Filter className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <select
+                value={roleFilter}
+                onChange={(e) =>
+                  setRoleFilter(e.target.value as CompanyRole | "All")
+                }
+                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+              >
+                <option value="All">Filter by Role (All)</option>
+                <option value="Hiring">Hiring</option>
+                <option value="Event Organizer">Event Organizer</option>
+                <option value="Startup Company">Startup Company</option>
+                <option value="Partner">Partner</option>
+                <option value="Other">Other</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            {/* Industry Filter (New) */}
+            <div className="relative">
+              <Cpu className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <select
+                value={industryFilter}
+                onChange={(e) => setIndustryFilter(e.target.value)}
+                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-pink-500 focus:border-pink-500 transition duration-150"
+              >
+                <option value="All">Filter by Tech Category (All)</option>
+                {uniqueIndustries.map((industry) => (
+                  <option key={industry} value={industry}>
+                    {industry}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            {/* City Filter (New) */}
+            <div className="relative">
+              <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+              >
+                <option value="All">Filter by City (All)</option>
+                {uniqueCities.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {featuredCompanies.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+          <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+            <Trophy className="w-6 h-6 mr-3 text-yellow-500 fill-yellow-200" />{" "}
+            Featured Companies ({featuredCompanies.length} / 5)
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredCompanies.map((company) => (
+              <CompanyCard
+                key={company.id}
+                company={company}
+                isFeatured={true}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+        <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+          <Building className="w-6 h-6 mr-3 text-blue-500" /> All Ecosystem
+          Members
+        </h2>
+
+        {otherCompanies.length + featuredCompanies.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {otherCompanies.map((company) => (
+              <CompanyCard key={company.id} company={company} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 bg-white rounded-xl shadow-lg border border-gray-100">
+            <Zap className="w-12 h-12 text-gray-400 mx-auto" />
+            <p className="mt-4 text-xl font-semibold text-gray-900">
+              No Companies Match Your Filters
+            </p>
+            <p className="mt-1 text-gray-500">
+              Try adjusting your search query or selecting {`'All'`} options in
+              the filters above.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-12 text-center text-sm text-gray-400">
+          Displaying {featuredCompanies.length + otherCompanies.length}{" "}
+          companies based on current filters.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CompaniesShowcasePage;

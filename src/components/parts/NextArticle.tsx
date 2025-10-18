@@ -3,10 +3,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
-import { useTranslations } from "next-intl";
 
 export function NextArticleLink({ article }: { article: JoinedArticle }) {
-  const t = useTranslations("HomePage");
   if (!article) return null;
 
   return (

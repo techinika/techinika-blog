@@ -9,7 +9,6 @@ import { addSubscriber } from "@/supabase/crud/INSERT";
 import { Category } from "@/types/article";
 import { getCategories } from "@/supabase/crud/GET";
 import { generateSlug } from "@/lib/utils";
-import { useTranslations } from "next-intl";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -23,7 +22,6 @@ export function Footer() {
     },
   ]);
   const [message, setMessage] = useState("");
-  const t = useTranslations("Navigation");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -53,25 +51,23 @@ export function Footer() {
 
     if (!email) {
       setStatus("error");
-      setMessage(t("Please enter a valid email address."));
+      setMessage("Please enter a valid email address.");
       return;
     }
 
     const { error } = await addSubscriber(email);
 
     if (error) {
-      // Handle specific error codes from Supabase
       if ((error as { code?: string })?.code === "23505") {
-        // Unique constraint violation for duplicate email
-        setMessage(t("You are already subscribed!"));
+        setMessage("You are already subscribed!");
       } else {
-        setMessage(t("An error occurred. Please try again."));
+        setMessage("An error occurred. Please try again.");
       }
       setStatus("error");
     } else {
-      setMessage(t("Thank you for subscribing!"));
+      setMessage("Thank you for subscribing!");
       setStatus("success");
-      setEmail(""); // Clear the input on success
+      setEmail("");
     }
   };
 
@@ -120,7 +116,7 @@ export function Footer() {
 
           <div>
             <h4 className="text-sm font-semibold text-gray-800">
-              {t("Quick Links")}
+              Quick Links
             </h4>
             <nav className="mt-4 space-y-2">
               <Link
@@ -143,6 +139,12 @@ export function Footer() {
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
                 Apprena
+              </Link>
+              <Link
+                href="/companies"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Ecosystem Companies
               </Link>
               <Link
                 href="/contact"

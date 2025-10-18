@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { Button } from "../ui/button";
-import { useTranslations } from "next-intl";
 
 const range = (start: number, end: number) => {
   const length = end - start + 1;
@@ -50,7 +49,6 @@ export const CustomPagination = ({
 }) => {
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const maxPageItems = 5;
-  const t = useTranslations("HomePage");
 
   const pageRange = useMemo(() => {
     let startPage = Math.max(1, currentPage - Math.floor(maxPageItems / 2));

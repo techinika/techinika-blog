@@ -9,19 +9,21 @@ import Link from "next/link";
 export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
   opportunity,
 }) => {
-  const expired = isExpired(opportunity.expiresAt);
+    console.log(opportunity)
+  const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));
 
   return (
     <Link
       href={`/opportunities/${
-        generateSlug(opportunity?.title) +"-"+ opportunity?.id
+        opportunity?.slug ??
+        generateSlug(opportunity?.title) + "-" + opportunity?.id
       }`}
       className={`
       bg-white p-6 rounded-xl shadow-lg transition-all duration-300
       hover:shadow-xl border ${
         expired
           ? "border-gray-200 opacity-70"
-          : "border-indigo-100 hover:scale-[1.01]"
+          : "border-blue-100 hover:scale-[1.01]"
       }
       flex flex-col space-y-3
     `}
@@ -36,7 +38,7 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
         </h3>
 
         {/* Type Badge */}
-        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
           {opportunity.type}
         </span>
       </div>
@@ -59,7 +61,9 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
           <Calendar className="w-4 h-4" />
           <span className="text-sm font-medium">
             {expired ? "Expired " : "Expires"}{" "}
-            {formatDistanceToNow(opportunity.expiresAt, { addSuffix: true })}
+            {formatDistanceToNow(opportunity.expires_at ?? new Date(), {
+              addSuffix: true,
+            })}
           </span>
         </div>
 

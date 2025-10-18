@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { getCategories } from "@/supabase/crud/GET";
 import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
-import { useTranslations } from "next-intl";
 
 export function Header() {
   const [categories, setCategories] = useState<Category[]>([
@@ -25,7 +24,6 @@ export function Header() {
       name: "All",
     },
   ]);
-  const t = useTranslations("Navigation");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -62,7 +60,7 @@ export function Header() {
                   variant="ghost"
                   className="text-sm font-bold p-0 h-auto"
                 >
-                  {t("Blog")} <ChevronDown className="ml-1 h-4 w-4" />
+                  Blog <ChevronDown className="ml-1 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -113,10 +111,10 @@ export function Header() {
 
           {/* Action Buttons */}
           <Link href="https://admin.techinika.com">
-            <Button variant="ghost">{t("Sign in")}</Button>
+            <Button variant="ghost">Sign in</Button>
           </Link>
           <Link href="https://buymeacoffee.com/techinika" target="_blank">
-            <Button>{t("Buy us a Coffee")}</Button>
+            <Button>Buy us a Coffee</Button>
           </Link>
         </div>
       </div>

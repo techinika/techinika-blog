@@ -1,14 +1,39 @@
 "use client";
 
 import Loading from "@/app/loading";
-import { getTrendingTechnologies } from "@/supabase/crud/GET";
-import React, { useEffect, useState } from "react";
-import { Input } from "../ui/input";
-import { TechCard } from "../parts/OneTechCard";
-import { TrendingTechnology } from "@/types/article";
-import { CustomPagination } from "../parts/Pagination";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
+import { getTrendingTechnologies } from "@/supabase/crud/GET";
+import { TrendingTechnology } from "@/types/article";
+import { Code, Search } from "lucide-react";
+import { useEffect, useMemo, useState, ChangeEvent } from "react";
+import { CustomPagination } from "../parts/Pagination";
 import Link from "next/link";
+import { TechCard } from "../parts/OneTechCard";
+
+const Input = ({
+  type,
+  placeholder,
+  className,
+  value,
+  onChange,
+}: {
+  type: string;
+  placeholder: string;
+  className: string;
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+}) => (
+  <div className="relative w-full max-w-sm">
+    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+    <input
+      type={type}
+      placeholder={placeholder}
+      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${className}`}
+      value={value}
+      onChange={onChange}
+    />
+  </div>
+);
 
 function RateTechnologyPage() {
   const [technologies, setTechnologies] = useState<TrendingTechnology[]>([]);
@@ -54,6 +79,46 @@ function RateTechnologyPage() {
     };
     fetchTech();
   }, []);
+  const filteredTechnologies = useMemo(() => {
+    if (!searchTerm || searchTerm.trim() === "") {
+      return allTechnologies;
+    }
+
+    const lowerCaseTerm = searchTerm.toLowerCase().trim();
+
+    return allTechnologies.filter((tech) => {
+      if (tech.name.toLowerCase().includes(lowerCaseTerm)) {
+        return true;
+      }
+      if (tech.description.toLowerCase().includes(lowerCaseTerm)) {
+        return true;
+      }
+      return false;
+    });
+  }, [searchTerm, allTechnologies]);
+
+  const totalItems = filteredTechnologies.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+
+  const currentItems = filteredTechnologies.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
+
+  const handlePageChange = (pageNumber: number) => {
+    if (pageNumber < 1 || pageNumber > totalPages) return;
+    setCurrentPage(pageNumber);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
+    const newSearchTerm = e.target.value;
+    setSearchTerm(newSearchTerm);
+    setCurrentPage(1);
+  };
 
   if (loading) {
     return <Loading />;
@@ -61,89 +126,77 @@ function RateTechnologyPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-900 p-8 flex justify-center items-center">
-        <p className="text-xl text-red-400">{error}</p>
+      <div className="min-h-screen bg-gray-50 p-8 flex justify-center items-center">
+        <div className="p-8 bg-white rounded-xl shadow-2xl border-l-4 border-red-500">
+          <p className="text-xl font-semibold text-red-600">
+            Error loading data:
+          </p>
+          <p className="mt-2 text-lg text-gray-700">{error}</p>
+        </div>
       </div>
     );
   }
 
-  const filterTechnologies = () => {
-    if (!searchTerm || searchTerm.trim() === "") {
-      return allTechnologies;
-    }
-
-    const lowerCaseTerm = searchTerm.toLowerCase().trim();
-
-    return technologies.filter((tech) => {
-      if (tech.name.toLowerCase().includes(lowerCaseTerm)) {
-        return true;
-      }
-
-      if (tech.description.toLowerCase().includes(lowerCaseTerm)) {
-        return true;
-      }
-
-      return false;
-    });
-  };
-
-  const totalItems = technologies.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-
-  const currentItems = technologies.slice(indexOfFirstItem, indexOfLastItem);
-
-  const handlePageChange = (pageNumber: number) => {
-    if (pageNumber < 1 || pageNumber > totalPages) return;
-    setCurrentPage(pageNumber);
-  };
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    if (e.target.value.trim() === "") {
-      setTechnologies(allTechnologies);
-      setCurrentPage(1);
-      return;
-    }
-    setCurrentPage(1);
-    setTechnologies(filterTechnologies());
-  };
-
   return (
-    <div className="bg-white text-gray-900 min-h-screen p-8 sm:p-4 flex flex-col">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between flex-wrap">
-          <div>
-            <h1 className="text-4xl font-extrabold py-2">
-              Trending Technologies
-            </h1>
-            <p className="text-lg text-gray-400">
-              Rate and share your opinions on the most influential technologies
-              shaping the industry.
-            </p>
-          </div>
-          <Input
-            type="text"
-            placeholder="Search technology..."
-            className="w-64"
-            value={searchTerm}
-            onChange={handleSearch}
-          />
+    <div className="bg-gray-50 text-gray-900 min-h-screen pb-16">
+      <div className="bg-blue-700 text-white pt-20 pb-16 shadow-2xl rounded-b-3xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-5xl font-extrabold mb-3 flex items-center">
+            Trending Technologies
+          </h1>
+          <p className="text-blue-200 text-xl max-w-3xl">
+            Explore, rate, and share your opinions on the most influential
+            technologies shaping the industry, from AI to frontend frameworks.
+          </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 py-6">
-          {currentItems.length > 0 &&
-            currentItems.map((tech, index) => (
+      </div>
+
+      {/* --- Search Bar & Filters --- */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-10">
+        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 flex flex-wrap justify-between items-center gap-4">
+          <p className="text-lg font-semibold text-gray-700 hidden sm:block">
+            {totalItems} Technologies found.
+          </p>
+          <div className="w-full sm:w-auto flex-grow sm:flex-grow-0">
+            <Input
+              type="text"
+              placeholder="Search technology..."
+              value={searchTerm}
+              onChange={handleSearch}
+              className={""}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* --- Technology Grid --- */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {currentItems.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {currentItems.map((tech, index) => (
               <Link
-                href={`/technology/${tech.slug ?? generateSlug(tech?.name)}`}
+                href={`/technology/${tech.slug ?? generateSlug(tech.name)}`}
                 key={index + 1}
               >
                 <TechCard tech={tech} />
               </Link>
             ))}
-        </div>
-        {technologies.length > itemsPerPage && (
+          </div>
+        ) : (
+          <div className="text-center py-20 bg-white rounded-xl shadow-xl border border-gray-100">
+            <Code className="w-12 h-12 text-gray-400 mx-auto" />
+            <p className="mt-4 text-2xl font-semibold text-gray-800">
+              No results found.
+            </p>
+            <p className="mt-2 text-gray-500">
+              We could not find any technologies matching your search term:{" "}
+              {`"
+              ${searchTerm}"`}
+            </p>
+          </div>
+        )}
+
+        {totalItems > itemsPerPage && (
           <CustomPagination
             totalItems={totalItems}
             itemsPerPage={itemsPerPage}

@@ -6,13 +6,11 @@ import { Lightbulb, CalendarDays } from "lucide-react";
 import { getQuickBytes } from "@/supabase/crud/GET";
 import { QuickByte } from "@/types/article";
 import { Badge } from "../ui/badge";
-import { useTranslations } from "next-intl";
 
 export function QuickBytesCard() {
   const [quickByte, setQuickByte] = useState<QuickByte | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const t = useTranslations("Bytes");
 
   useEffect(() => {
     const fetchQuickByte = async () => {
@@ -21,7 +19,7 @@ export function QuickBytesCard() {
         setQuickByte(data && data.length > 0 ? data[0] : null);
       } catch (err) {
         console.error("Failed to fetch quick byte:", err);
-        setError(t("Failed to load quick byte data."));
+        setError("Failed to load quick byte data.");
       } finally {
         setIsLoading(false);
       }
@@ -65,7 +63,7 @@ export function QuickBytesCard() {
           <Lightbulb className="h-5 w-5 text-yellow-500 mr-2" />
           <h3 className="text-lg font-bold">{quickByte.title}</h3>
         </div>
-        <Badge className="bg-blue-600">{t("Quick Byte")}</Badge>
+        <Badge className="bg-blue-600">Quick Byte</Badge>
       </div>
       <p className="text-sm text-gray-600 mb-4">{quickByte.content}</p>
       {quickByte.link && (

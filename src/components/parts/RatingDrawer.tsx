@@ -1,13 +1,9 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useCallback } from "react";
-import { RatingSlider2 } from "../ui/rating-slider";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { getCookie } from "cookies-next";
+import { Send, Sliders, X } from "lucide-react";
+import { useMemo } from "react";
 
-export function RatingDrawer({
+export const RatingDrawer = ({
   isOpen,
   onClose,
   ratings,
@@ -35,112 +31,134 @@ export function RatingDrawer({
   nickname: string;
   setNickname: (n: string) => void;
   onSubmit: () => void;
-}) {
-  const cookieValue = getCookie("trtempuser");
-  const userId = typeof cookieValue === "string" ? cookieValue : "";
+}) => {
+  const ratingCriteria = useMemo(() => Object.keys(ratings), [ratings]);
 
-  const handleRatingChange = useCallback(
-    (key: string) => (value: number) => {
-      setRatings(
-        (prev: {
-          Practicability: number;
-          Innovation: number;
-          Usefulness: number;
-          Adaptability: number;
-          Difficulty: number;
-        }) => ({
-          ...prev,
-          [key]: value,
-        })
-      );
-    },
-    [setRatings]
-  );
+  const handleRatingChange = (key: string, value: number) => {
+    setRatings((prev) => ({ ...prev, [key]: value }));
+  };
 
-  const ratingCriteria = [
-    { key: "Practicability", label: "Practicability" },
-    { key: "Innovation", label: "Innovation" },
-    { key: "Usefulness", label: "Usefulness" },
-    { key: "Adaptability", label: "Adaptability" },
-    { key: "Difficulty", label: "Difficulty" },
-  ];
+  const overallAverage = useMemo(() => {
+    const values = Object.values(ratings);
+    if (values.length === 0) return 0;
+    const sum = values.reduce((acc, val) => acc + val, 0);
+    return (sum / values.length).toFixed(1);
+  }, [ratings]);
 
-  const drawerClasses = isOpen ? "translate-x-0" : "translate-x-full";
+  if (!isOpen) return null;
 
   return (
-    <div className="z-50">
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black opacity-30 bg-opacity-50 z-40 transition-opacity duration-300"
-          onClick={onClose}
-        ></div>
-      )}
-
+    <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        style={{ minWidth: "320px" }}
-        aria-modal="true"
-        aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 w-full sm:w-96 h-full bg-white shadow-2xl p-6 z-50 transform transition-transform duration-500 ease-in-out ${drawerClasses}`}
-      >
-        <div className="flex justify-between items-center mb-8 pb-4 border-b">
-          <h2 className="text-2xl font-bold text-blue-600">
-            Rate This Technology
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 text-gray-500 hover:text-blue-600 rounded-full transition-colors"
-            aria-label="Close rating drawer"
-          >
-            <X className="w-6 h-6" />
-          </button>
-        </div>
-
-        <div className="overflow-y-auto h-[calc(100vh-140px)] pr-2 pb-20">
-          <div className="py-5">
-            <h3 className="py-2 font-bold">
-              Please provide your nickname (or remain anonymous)
-            </h3>
-            <Input
-              value={userId !== "" ? userId : nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              disabled={userId ? true : false}
-            ></Input>
+        className="fixed inset-0 bg-gray-900 opacity-40 transition-opacity"
+        onClick={onClose}
+      ></div>
+      <div className="fixed right-0 top-0 bottom-0 w-full sm:w-[450px] bg-white shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
+        <div className="p-6 h-full flex flex-col">
+          <div className="flex justify-between items-center pb-4 border-b border-gray-200">
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center">
+              <Sliders className="w-6 h-6 mr-2 text-blue-600" />
+              Submit Your Rating
+            </h2>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600 transition"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
-          <h3 className="text-lg font-semibold mb-4 text-gray-800">
-            Criteria Ratings (1-5)
-          </h3>
-          {ratingCriteria.map((criterion) => (
-            <RatingSlider2
-              key={criterion.key}
-              label={criterion.label}
-              value={ratings[criterion.key]}
-              onChange={handleRatingChange(criterion.key)}
-            />
-          ))}
 
-          <h3 className="text-lg font-semibold mt-4 mb-3 text-gray-800">
-            Your Review / Comments
-          </h3>
-          <div className="border border-gray-300 rounded-xl p-3 bg-white shadow-md">
-            <textarea
-              placeholder="Provide a detailed review or feedback here..."
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              rows={5}
-              className="w-full text-base border-none focus:ring-0 resize-none outline-none placeholder-gray-500"
-            ></textarea>
+          <div className="flex-grow py-6 overflow-y-auto">
+            {/* Overall Score */}
+            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 mb-6 flex justify-between items-center">
+              <span className="text-lg font-semibold text-blue-800">
+                Your Average Score:
+              </span>
+              <span className="text-3xl font-black text-blue-700">
+                {overallAverage} / 5
+              </span>
+            </div>
+
+            {/* Rating Sliders */}
+            <div className="space-y-6 mb-8">
+              {ratingCriteria.map((key) => (
+                <div key={key}>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-sm font-medium text-gray-700">
+                      {key}:
+                    </label>
+                    <span className="text-xl font-bold text-blue-600">
+                      {ratings[key]}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="5"
+                    step="1"
+                    value={ratings[key]}
+                    onChange={(e) =>
+                      handleRatingChange(key, parseInt(e.target.value))
+                    }
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    style={{ accentColor: "#4f46e5" }} // Custom color for the slider thumb
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Poor (1)</span>
+                    <span>Excellent (5)</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Nickname Input */}
+            <div className="mb-6">
+              <label
+                htmlFor="nickname"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Nickname (Optional)
+              </label>
+              <input
+                id="nickname"
+                type="text"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="e.g., ExpertDev"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+
+            {/* Comment/Review Area */}
+            <div className="mb-6">
+              <label
+                htmlFor="comment"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Your Comment / Review
+              </label>
+              <textarea
+                id="comment"
+                rows={4}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Share your experience, insights, and concerns..."
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-6 bg-white border-t shadow-md">
-          <Button
-            onClick={onSubmit}
-            className="w-full text-white py-3 rounded-xl font-bold text-lg transition-colors duration-300 transform hover:scale-[1.01] shadow-lg"
-          >
-            Submit Rating & Review
-          </Button>
+          <div className="pt-4 border-t border-gray-200">
+            <button
+              onClick={onSubmit}
+              className="w-full flex items-center justify-center px-4 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-lg hover:bg-green-700 transition duration-150 transform hover:scale-[1.005]"
+            >
+              <Send className="w-5 h-5 mr-2" />
+              Submit Rating & Review
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
-}
+};

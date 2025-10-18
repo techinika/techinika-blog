@@ -88,10 +88,29 @@ export interface FeaturedStartup {
   created_at: string;
   lang: string;
   name: string;
+  country: string;
   logo_url: string | null;
   description: string;
   learn_more_links: string[] | null;
+  industry: string;
+  location: string;
+  avg_rating: number;
+  reviews_count: number;
+  status: string;
+  roles: string[];
+  is_featured: boolean;
+  website: string;
+  email: string;
+  tags: string;
+  slug: string;
 }
+
+export type CompanyRole =
+  | "Hiring"
+  | "Event Organizer"
+  | "Startup Company"
+  | "Partner"
+  | "Other";
 
 export interface QuickByte {
   id: string;
@@ -141,12 +160,29 @@ export interface Tab {
 }
 
 export interface Opportunity {
-  id: number;
+  id: string;
   title: string;
-  description: string;
+  slug: string;
   type: "Job" | "Tender" | "Grant" | "Internship" | "Other";
-  organization: string;
-  expiresAt: Date;
+  organization?: string | null;
+  companyId?: string | null;
+  company: FeaturedStartup | null;
+  location: string;
+  salary?: string | null;
+  application_link?: string | null;
+  contact_email?: string | null;
+  tags?: string[];
+  description: string;
+  full_description: string;
+  requirements?: string | null;
+  benefits?: string | null;
+  status: string;
+  featured: boolean;
+  views: number;
+  created_at: string;
+  updated_at: string;
+  expires_at?: string;
+  seo_description?: string | null;
 }
 
 export const OPPORTUNITY_TYPES = [
@@ -158,3 +194,31 @@ export const OPPORTUNITY_TYPES = [
   "Other",
 ] as const;
 export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number];
+
+export type EventStatus = "Upcoming" | "Past" | "Featured";
+export type EventType =
+  | "Webinar"
+  | "Conference"
+  | "Workshop"
+  | "Networking"
+  | "Launch"
+  | "All";
+
+export interface Event {
+  id: number;
+  title: string;
+  date: Date;
+  location: string;
+  type: Exclude<EventType, "All">;
+  description: string;
+  status: EventStatus;
+}
+
+export const EVENT_TYPES: EventType[] = [
+  "All",
+  "Webinar",
+  "Conference",
+  "Workshop",
+  "Networking",
+  "Launch",
+];

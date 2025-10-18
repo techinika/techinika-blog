@@ -1,6 +1,15 @@
 "use client";
 
-import { MessageSquare, Newspaper, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  Cpu,
+  MessageCircle,
+  MessageSquare,
+  Newspaper,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { StarRating } from "../ui/star-rating";
 import { Review, SmallArticle, Tab, TrendingTechnology } from "@/types/article";
 import Link from "next/link";
@@ -8,54 +17,58 @@ import Loading from "@/app/loading";
 import GeminiTechAssistant from "./AIAssistant";
 import { formatDistanceToNow } from "date-fns";
 
-const ReviewCard = ({ review }: { review: Review }) => {
-  const avgRating =
-    (review.practicability +
-      review.innovation +
-      review.usefulness +
-      review.difficulty +
-      review.adaptability) /
-    5;
-  return (
-    <div className="p-5 bg-white shadow-md rounded-xl border border-gray-100">
-      <div className="flex justify-between items-center mb-3">
-        <span className="font-bold text-blue-600">
-          {review.user?.nickname ?? "User"}
-        </span>
-        <StarRating rating={avgRating} />
-      </div>
-      <p className="text-gray-700 text-sm leading-relaxed mb-3">
-        {review.comment}
-      </p>
-      <span className="text-xs text-gray-400">
-        Posted{" "}
-        {formatDistanceToNow(new Date(review?.created_at), { addSuffix: true })}
-        ;
-      </span>
-    </div>
-  );
-};
-
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <Link
     href={`/${article?.slug}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="block p-5 shadow-md shadow-md hover:shadow-2xl rounded-xl transition duration-200 border"
+    className="block p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200 hover:border-blue-300"
   >
-    <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition">
-      {article?.title}
-    </h3>
-    <div className="flex justify-between items-center mt-2 text-sm text-gray-500">
-      <span>
-        Published:{" "}
-        {formatDistanceToNow(new Date(article?.created_at), {
-          addSuffix: true,
-        })}
-      </span>
+    <div className="flex items-start">
+      <BookOpen className="w-5 h-5 text-blue-500 mt-1 flex-shrink-0" />
+      <div className="ml-3">
+        <h4 className="font-semibold text-gray-900 leading-snug hover:text-blue-600">
+          {article.title}
+        </h4>
+        <p className="text-sm text-gray-500 mt-1">
+          <span className="mx-1">Published: </span>{" "}
+          {formatDistanceToNow(article.created_at, { addSuffix: true })}
+        </p>
+      </div>
+      <ChevronRight className="w-5 h-5 text-gray-400 ml-auto flex-shrink-0" />
     </div>
   </Link>
 );
+
+const ReviewCard = ({ review }: { review: Review }) => {
+  const avgRating =
+    (review.adaptability +
+      review.difficulty +
+      review.innovation +
+      review.practicability +
+      review.usefulness) /
+    5;
+
+  return (
+    <div className="p-5 bg-gray-50 rounded-xl border border-gray-200 shadow-inner">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center">
+          <User className="w-5 h-5 text-blue-500 mr-2" />
+          <span className="font-bold text-gray-900">
+            {review?.user?.nickname}
+          </span>
+        </div>
+        <div className="flex items-center">
+          <StarRating rating={avgRating} />
+          <span className="text-xs text-gray-500 ml-2">({avgRating}/5)</span>
+        </div>
+      </div>
+      <p className="text-gray-700 italic border-l-4 border-yellow-400 pl-3 leading-relaxed">
+        {`"${review.comment}"`}
+      </p>
+    </div>
+  );
+};
 
 export const ContentSection = ({
   activeTab,
@@ -75,91 +88,103 @@ export const ContentSection = ({
   const tabs = [
     {
       id: "reviews",
-      label: "Reviews",
-      icon: MessageSquare,
-      count: reviews.length,
+      label: "Community Reviews",
+      icon: MessageCircle,
+      count: technology?.total_ratings || 0,
     },
     {
       id: "articles",
-      label: "Articles",
-      icon: Newspaper,
+      label: "Related Articles",
+      icon: BookOpen,
       count: articles.length,
     },
-    {
-      id: "llm",
-      label: "LLM Insights",
-      icon: Sparkles,
-      count: 3,
-    },
+    { id: "llm", label: "LLM Insights", icon: Sparkles, count: 3 },
   ];
 
-  const TabButton = ({ tab }: { tab: Tab }) => (
-    <button
-      onClick={() => setActiveTab(tab.id)}
-      className={`
-        px-6 py-3 text-lg font-semibold transition-colors duration-200 
-        flex items-center space-x-2 
-        ${
-          activeTab === tab.id
-            ? "text-blue-600 border-b-4 border-blue-600"
-            : "text-gray-500 hover:text-blue-500 hover:border-b-4 hover:border-gray-200"
-        }
-      `}
-    >
-      <tab.icon className="w-5 h-5" />
-      <span>{tab.label}</span>
-      <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-0.5">
-        {tab.count}
-      </span>
-    </button>
-  );
+  let content;
+
+  if (isLoadingReviews && activeTab === "reviews") {
+    content = <Loading />;
+  } else {
+    switch (activeTab) {
+      case "reviews":
+        content = (
+          <div className="space-y-6">
+            {reviews.length > 0 ? (
+              reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))
+            ) : (
+              <div className="text-center py-10 text-gray-600 bg-gray-100 rounded-lg">
+                <p className="font-medium">
+                  Be the first to rate and review {technology?.name}!
+                </p>
+              </div>
+            )}
+          </div>
+        );
+        break;
+      case "articles":
+        content = (
+          <div className="space-y-4">
+            {articles.length > 0 ? (
+              articles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+              ))
+            ) : (
+              <div className="text-center py-10 text-gray-600 bg-gray-100 rounded-lg">
+                <p className="font-medium">
+                  No articles found for this technology yet.
+                </p>
+              </div>
+            )}
+          </div>
+        );
+        break;
+      case "llm":
+        content = <GeminiTechAssistant technology={technology} />;
+        break;
+      default:
+        content = <p className="text-red-500">Invalid tab selected.</p>;
+    }
+  }
 
   return (
-    <div className="w-full">
-      <div className="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap sticky top-0 bg-white z-10 shadow-sm">
-        {tabs.map((tab) => (
-          <TabButton key={tab.id} tab={tab} />
-        ))}
+    <div className="bg-white p-6 rounded-xl shadow-2xl border-t-4 border-yellow-400">
+      <div className="border-b border-gray-200 mb-6">
+        <nav className="-mb-px flex space-x-6 overflow-x-auto">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`
+                                whitespace-nowrap py-3 px-1 border-b-2 font-semibold flex items-center transition duration-200
+                                ${
+                                  activeTab === tab.id
+                                    ? "border-blue-600 text-blue-700"
+                                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                                }
+                            `}
+            >
+              <tab.icon className="w-5 h-5 mr-2" />
+              {tab.label}
+              {tab.count > 0 && (
+                <span
+                  className={`ml-2 px-2 py-0.5 rounded-full text-xs font-bold ${
+                    activeTab === tab.id
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-gray-100 text-gray-600"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
       </div>
 
-      <div className="p-6 md:p-8 space-y-6">
-        {/* Reviews Tab Content */}
-        {activeTab === "reviews" && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-800">
-              Community Reviews ({reviews.length})
-            </h2>
-            <div className="space-y-6">
-              {!isLoadingReviews &&
-                reviews.map((review) => (
-                  <ReviewCard key={review.id} review={review} />
-                ))}
-              {isLoadingReviews && <Loading />}
-            </div>
-          </div>
-        )}
-
-        {activeTab === "articles" && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-800">
-              Related Articles ({articles.length})
-            </h2>
-            <div className="space-y-6">
-              {articles.map((article, index) => (
-                <ArticleCard key={index + 1} article={article} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeTab === "llm" && (
-          <div className="space-y-4">
-            <div className="space-y-6">
-              <GeminiTechAssistant technology={technology} />
-            </div>
-          </div>
-        )}
-      </div>
+      {content}
     </div>
   );
 };

@@ -3,7 +3,6 @@ import "./globals.css";
 import { Footer } from "@/components/parts/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Header } from "@/components/parts/Header";
-import { NextIntlClientProvider } from "next-intl";
 import { defaultTags } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -66,11 +65,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
-        <NextIntlClientProvider>
-          <Header />
-          {children}
-          <Footer />
-        </NextIntlClientProvider>
+        <Header />
+        {children}
+        <Footer />
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />
     </html>

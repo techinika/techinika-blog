@@ -9,7 +9,6 @@ import React, { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { ArticleCard } from "../parts/ArticleCard";
 import { decodeSlug, googleAdsenseId } from "@/lib/utils";
-import { useTranslations } from "next-intl";
 
 interface KeyPageProps {
   keyword: string;
@@ -20,7 +19,6 @@ function SearchPage({ keyword }: KeyPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const decodedKey = decodeSlug(keyword);
-  const t = useTranslations("Pages");
 
   useEffect(() => {
     const script = document.createElement("script");

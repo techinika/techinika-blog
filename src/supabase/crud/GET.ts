@@ -1,5 +1,6 @@
 import {
   JoinedArticle,
+  Opportunity,
   Review,
   SmallArticle,
   TrendingTechnology,
@@ -118,6 +119,97 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
   }
 };
 
+export const getOpportunities = async (): Promise<Opportunity[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select(
+        `
+        *,
+        company:featured_startups (
+           id,
+            created_at,
+            lang,
+            name,
+            country,
+            logo_url,
+            description,
+            learn_more_links,
+            industry,
+            location,
+            avg_rating,
+            reviews_count,
+            status,
+            roles,
+            is_featured,
+            website,
+            email,
+            tags,
+            slug
+        )
+      `
+      )
+      .order("created_at", { ascending: false })
+      .eq("status", "published");
+    if (error) {
+      console.error("Error fetching opportunities:", error);
+      return [];
+    }
+
+    return data as unknown as Opportunity[];
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return [];
+  }
+};
+
+export const getOneOpportunity = async (
+  slug: string
+): Promise<Opportunity | null> => {
+  try {
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select(
+        `
+        *,
+        company:featured_startups (
+            id,
+            created_at,
+            lang,
+            name,
+            country,
+            logo_url,
+            description,
+            learn_more_links,
+            industry,
+            location,
+            avg_rating,
+            reviews_count,
+            status,
+            roles,
+            is_featured,
+            website,
+            email,
+            tags,
+            slug
+        )
+      `
+      )
+      .eq("slug", slug)
+      .eq("status", "published")
+      .single();
+    if (error) {
+      console.error("Error fetching opportunity:", error);
+      return null;
+    }
+
+    return data as unknown as Opportunity;
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return null;
+  }
+};
+
 export async function getArticlesByTechnology(
   technologyId: string
 ): Promise<SmallArticle[]> {
@@ -139,7 +231,6 @@ export async function getArticlesByTechnology(
 
   if (error) throw new Error(error.message);
 
-  // Now "data" looks like [{ article: {...} }, ...]
   return (data ?? []).map((item) => item.article) as unknown as SmallArticle[];
 }
 
@@ -233,8 +324,8 @@ export const getFeaturedStartups = async () => {
   try {
     const { data, error } = await supabase
       .from("featured_startups")
-      .select("*");
-
+      .select("*")
+      .eq("status", "published");
     if (error) {
       console.error("Error fetching featured startups:", error);
       return [];

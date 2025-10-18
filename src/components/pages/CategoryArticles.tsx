@@ -11,7 +11,6 @@ import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import { JoinedArticle } from "@/types/article";
-import { useTranslations } from "next-intl";
 
 export default function CategoryArticlesPage({
   category_slug,
@@ -21,7 +20,6 @@ export default function CategoryArticlesPage({
   const [articles, setArticles] = useState<JoinedArticle[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [categoryName, setCategoryName] = useState("");
-  const t = useTranslations("Pages");
 
   useEffect(() => {
     const script = document.createElement("script");

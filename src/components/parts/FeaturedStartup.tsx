@@ -7,13 +7,11 @@ import { Separator } from "../ui/separator";
 import { getFeaturedStartups } from "@/supabase/crud/GET";
 import { FeaturedStartup } from "@/types/article";
 import { Badge } from "../ui/badge";
-import { useTranslations } from "next-intl";
 
 export function FeaturedStartupBlock() {
   const [startup, setStartup] = useState<FeaturedStartup | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const t = useTranslations("Bytes");
 
   useEffect(() => {
     const fetchStartup = async () => {
@@ -26,7 +24,7 @@ export function FeaturedStartupBlock() {
         }
       } catch (err) {
         console.error("Failed to fetch featured startup:", err);
-        setError(t("Failed to load featured startup data."));
+        setError("Failed to load featured startup data");
       } finally {
         setIsLoading(false);
       }
@@ -76,7 +74,7 @@ export function FeaturedStartupBlock() {
     <div className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="flex items-center  space-x-2 mb-2">
         <h3 className="text-xl font-bold">{startup.name}</h3>
-        <Badge className="bg-blue-600">{t("Featured Startup")}</Badge>
+        <Badge className="bg-blue-600">Featured Startup</Badge>
       </div>
       <p className="text-gray-600 mb-4 text-sm">{startup.description}</p>
       <Separator className="my-4" />
