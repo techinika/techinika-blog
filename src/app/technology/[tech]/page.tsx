@@ -1,4 +1,3 @@
-import NotFoundPage from "@/app/not-found";
 import OneTechPage from "@/components/pages/OneTechPage";
 import { defaultTags } from "@/lib/utils";
 import { getTechBySlug } from "@/supabase/crud/GET";
