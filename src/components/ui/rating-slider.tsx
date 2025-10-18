@@ -46,12 +46,14 @@ export const RatingSlider2 = ({
       step="1"
       value={value}
       onChange={(e) => onChange(parseInt(e.target.value))}
-      className="w-full h-2 bg-indigo-100 rounded-lg appearance-none cursor-pointer range-lg transition-all duration-200"
-      style={{
-        "--tw-ring-color": "#4F46E5", // Custom style for better range look
-        "--tw-shadow-color": "#4F46E5",
-        "--tw-shadow": "0 0 0 3px var(--tw-shadow-color)",
-      } as React.CSSProperties & Record<string, string>}
+      className="w-full h-2 bg-blue-100 rounded-lg appearance-none cursor-pointer range-lg transition-all duration-200"
+      style={
+        {
+          "--tw-ring-color": "#4F46E5", // Custom style for better range look
+          "--tw-shadow-color": "#4F46E5",
+          "--tw-shadow": "0 0 0 3px var(--tw-shadow-color)",
+        } as React.CSSProperties & Record<string, string>
+      }
     />
   </div>
 );

@@ -1,48 +1,37 @@
 "use client";
 
 import { TrendingTechnology } from "@/types/article";
-import { useMemo } from "react";
-import { Separator } from "../ui/separator";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Star } from "lucide-react";
 
 export const TechCard = ({ tech }: { tech: TrendingTechnology }) => {
-  const avgRating = useMemo(() => {
-    const total =
-      tech.avg_practicability +
-      tech.avg_innovation +
-      tech.avg_adaptability +
-      tech.avg_difficulty;
-    return (total / 4).toFixed(1);
-  }, [tech]);
-
+  const avgRating =
+    (tech?.avg_adaptability +
+      tech?.avg_difficulty +
+      tech?.avg_innovation +
+      tech?.avg_practicability +
+      tech?.avg_usefulness) /
+    5;
   return (
-    <Card className="bg-gray-50 hover:bg-gray-100 transition duration-300 transform hover:-translate-y-1 cursor-pointer">
-      <CardHeader>
-        <div className="text-5xl text-center flex items-center justify-center">
-          <img src={tech?.icon ?? ""} className="h-10 w-10" />
-        </div>
-        <h3 className="text-xl font-bold text-blue-600 text-center py-2">
-          {tech.name}
-        </h3>
-      </CardHeader>
-      <CardContent className="h-15 overflow-hidden">
-        <p className="text-sm text-gray-500">{tech.description}</p>
-      </CardContent>
-
-      <Separator />
-
-      <CardFooter className="flex justify-between items-center">
-        <div className="text-start">
-          <p className="text-xs">Avg. Score</p>
-          <p className="text-xl font-bold text-gray-600">{avgRating}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-xs">Total Ratings</p>
-          <p className="text-xl font-bold text-gray-600">
-            {tech.total_ratings.toLocaleString() || 0}
-          </p>
-        </div>
-      </CardFooter>
-    </Card>
+    <div className="flex flex-col p-6 h-full bg-white border border-gray-100 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.02] cursor-pointer">
+      <img
+        src={tech?.icon ?? ""}
+        alt={`${tech.name} Logo`}
+        className="w-16 h-16 object-contain mb-4 rounded-lg bg-gray-50 border p-1"
+      />
+      <h3 className="text-xl font-bold text-gray-900 mb-2">{tech.name}</h3>
+      <p className="text-sm text-gray-600 flex-grow mb-4 line-clamp-2">
+        {tech.description}
+      </p>
+      <div className="flex items-center pt-3 border-t border-gray-100">
+        <Star className="w-5 h-5 fill-yellow-400 text-yellow-400 mr-1" />
+        <span className="text-base font-semibold text-gray-800">
+          {avgRating.toFixed(1)}
+        </span>
+        <span className="text-sm text-gray-400 ml-1">/ 5.0</span>
+        <span className="ml-auto text-blue-600 font-medium text-sm">
+          View & Rate &rarr;
+        </span>
+      </div>
+    </div>
   );
 };

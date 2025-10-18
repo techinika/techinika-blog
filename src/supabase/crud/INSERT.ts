@@ -6,8 +6,6 @@ export async function addSubscriber(email: string) {
     const { data, error } = await supabase
       .from("subscribers")
       .insert({ email });
-
-    // Handle specific error cases, such as a duplicate email.
     if (error) {
       if (error.code === "23505") {
         console.error("This email is already subscribed!");
@@ -40,7 +38,9 @@ export async function addNewRating(
   userId = (await getCookie("trtempuser")) ?? "";
   if (!userId || userId === "") {
     const newId = crypto.randomUUID();
-    await supabase.from("users").insert({ id: newId, nickname: nickname });
+    await supabase
+      .from("users")
+      .insert({ id: newId, nickname: nickname ?? userId });
     setCookie("trtempuser", newId);
     userId = newId;
   }
@@ -67,19 +67,56 @@ export async function sendMessage(
   message: string,
   email: string,
   name: string,
-  subject: string,
+  subject: string
 ) {
   try {
     const { data, error } = await supabase.from("querries").insert({
       message,
       email,
       name,
-      subject
+      subject,
     });
 
     return { data, error: null };
   } catch (err) {
     console.error("An unexpected error occurred:", err);
+    return { data: null, error: err };
+  }
+}
+
+export async function addCompanyRating(
+  companyId: string,
+  rating: number,
+  comment: string,
+  nickname: string
+) {
+  try {
+    let userId = (await getCookie("crtempuser")) ?? "";
+    if (!userId || userId === "") {
+      const newId = crypto.randomUUID();
+      await supabase.from("users").insert({
+        id: newId,
+        nickname: nickname ?? "Anonymous",
+      });
+      setCookie("crtempuser", newId);
+      userId = newId;
+    }
+
+    const { data, error } = await supabase.from("company_ratings").insert({
+      company_id: companyId,
+      user_id: userId,
+      rating,
+      comment,
+    });
+
+    if (error) {
+      console.error("Error adding company rating:", error);
+      return { data: null, error };
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Unexpected error saving company rating:", err);
     return { data: null, error: err };
   }
 }

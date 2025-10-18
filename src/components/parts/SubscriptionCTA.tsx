@@ -1,13 +1,12 @@
+"use client"
+
 import React, { useState } from "react";
 import { Mail } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { addSubscriber } from "@/supabase/crud/INSERT";
-import { useTranslations } from "next-intl";
 
 export function SubscriptionCTA() {
-  const t = useTranslations("Navigation");
-
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
@@ -21,7 +20,7 @@ export function SubscriptionCTA() {
 
     if (!email) {
       setStatus("error");
-      setMessage(t("Please enter a valid email address."));
+      setMessage("Please enter a valid email address.");
       return;
     }
 
@@ -29,13 +28,13 @@ export function SubscriptionCTA() {
 
     if (error) {
       if ((error as { code?: string })?.code === "23505") {
-        setMessage(t("You are already subscribed!"));
+        setMessage("You are already subscribed!");
       } else {
         setMessage("An error occurred. Please try again.");
       }
       setStatus("error");
     } else {
-      setMessage(t("Thank you for subscribing!"));
+      setMessage("Thank you for subscribing!");
       setStatus("success");
       setEmail("");
     }
@@ -66,7 +65,7 @@ export function SubscriptionCTA() {
           className="w-full sm:w-auto"
           disabled={status === "loading"}
         >
-          {status === "loading" ? t("Subscribing...") : t("Subscribe")}
+          {status === "loading" ? "Subscribing..." : "Subscribe"}
         </Button>
       </form>
       {message && (

@@ -1,0 +1,45 @@
+import CompaniesPage from "@/components/pages/CompaniesPage";
+import { defaultTags } from "@/lib/utils";
+import React from "react";
+
+export const metadata = {
+  title: "Explore Startups & Companies in the Ecosystem | Techinika",
+  description:
+    "Discover innovative startups and growing companies shaping Rwanda’s tech ecosystem. Browse profiles, ratings, and insights about local and regional businesses making an impact.",
+  keywords: [
+    "Rwanda startups",
+    "Rwanda companies",
+    "Tech ecosystem Rwanda",
+    "Startup directory",
+    "Business listing Rwanda",
+    "Featured startups",
+    "Innovation in Rwanda",
+    "African startups",
+    ...defaultTags,
+  ],
+  openGraph: {
+    title: "Explore Startups & Companies in the Ecosystem | Techinika",
+    description:
+      "Browse the most innovative startups and companies in Rwanda’s growing tech ecosystem. Learn about their products, teams, and impact.",
+    url: "https://techinika.com/companies",
+    siteName: "Techinika",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Explore Startups & Companies in the Ecosystem | Techinika",
+    description:
+      "Discover startups and businesses driving Rwanda’s tech and innovation ecosystem.",
+  },
+};
+
+function page() {
+  return (
+    <div>
+      <CompaniesPage />
+    </div>
+  );
+}
+
+export default page;

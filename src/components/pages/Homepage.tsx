@@ -13,7 +13,8 @@ import { Category, JoinedArticle } from "@/types/article";
 import Loading from "@/app/loading";
 import { FileWarning } from "lucide-react";
 import { CustomPagination } from "../parts/Pagination";
-import { useTranslations } from "next-intl";
+import { googleAdsenseId } from "@/lib/utils";
+import { OpportunitySection } from "../parts/OpportunitySection";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -28,9 +29,6 @@ export default function HomePage() {
   });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
-  const t = useTranslations("HomePage");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -65,8 +63,8 @@ export default function HomePage() {
           })),
         ]);
       } catch (err) {
-        console.error(t("Failed to fetch data:"), err);
-        setError(t("Failed to load content."));
+        console.error("Failed to fetch data:", err);
+        setError("Failed to load content.");
       } finally {
         setIsLoading(false);
       }
@@ -122,12 +120,11 @@ export default function HomePage() {
               <div className="text-center p-12 bg-white rounded-2xl shadow-lg border border-slate-200 animate-fade-in">
                 <FileWarning className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold text-slate-800">
-                  {t("No Articles Found")}
+                  No Articles Found
                 </h3>
                 <p className="mt-2 text-slate-600">
-                  {t(
-                    "It seems there are no articles to display at the moment. Please check back later!"
-                  )}
+                  It seems there are no articles to display at the moment.
+                  Please check back later!
                 </p>
               </div>
             )}
@@ -139,6 +136,10 @@ export default function HomePage() {
             <FeaturedStartupBlock />
             <QuickBytesCard />
           </div>
+        </section>
+
+        <section>
+          <OpportunitySection />
         </section>
 
         <section className="bg-white py-12">
@@ -185,10 +186,10 @@ export default function HomePage() {
                     <path d="M22 17H10V7h12l-5 5-5 5" />
                   </svg>
                   <p className="text-lg font-semibold mb-2">
-                    {t("You have reached the end!")}
+                    You have reached the end!
                   </p>
                   <p className="text-center">
-                    {t("No more articles to read in this category.")}
+                    No more articles to read in this category.
                   </p>
                 </div>
               )}

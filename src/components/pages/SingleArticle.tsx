@@ -15,9 +15,9 @@ import { getArticleBySlug, getArticles } from "@/supabase/crud/GET";
 import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
-import { useTranslations } from "next-intl";
 import { updateViewsField } from "@/supabase/crud/UPDATE";
 import { formatDistanceToNow } from "date-fns";
+import { googleAdsenseId } from "@/lib/utils";
 
 interface ArticlePageProps {
   slug: string;
@@ -27,9 +27,6 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [article, setArticle] = useState<JoinedArticle | null>(null);
   const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const t = useTranslations("Pages");
-
-  const googleAdsenseId = "ca-pub-1268572467254702";
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -57,8 +54,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         ]);
         setArticle(fetchedArticle);
         setAllArticles(fetchedAllArticles);
-        if(fetchedArticle){
-          updateViewsField(fetchedArticle.slug, fetchedArticle.views);
+        if (fetchedArticle) {
+          await updateViewsField(fetchedArticle.slug, fetchedArticle.views);
         }
       } catch (error) {
         console.error("Failed to fetch article data:", error);
@@ -124,7 +121,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                 article.table_of_contents.length > 0 && (
                   <nav className="space-y-2 text-sm">
                     <h4 className="font-bold text-gray-800 mb-2 prose">
-                      {t("On this page")}
+                      On this page
                     </h4>
                     <ul className="space-y-1 prose !max-w-none">
                       {article.table_of_contents.map(
@@ -148,7 +145,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                 )}
               <div className="pt-4 border-t">
                 <span className="text-sm text-gray-500 block mb-2">
-                  {t("Share this article")}
+                  Share this article
                 </span>
                 <div className="flex space-x-2">
                   <Button
@@ -173,7 +170,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               </div>
               <div className="pt-4 border-t">
                 <span className="text-sm text-gray-500 block mb-2">
-                  {t("Follow our WhatsApp Channel")}
+                  Follow our WhatsApp Channel
                 </span>
 
                 <Link
@@ -203,11 +200,13 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <span>By {article?.author?.name ?? "Techinika Team"}</span>
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
-              <span>{formatDistanceToNow(new Date(article?.created_at), { addSuffix: true })}</span>
-              <span className="mx-2">•</span>
               <span>
-                {article.read_time} {t("minutes read")}
+                {formatDistanceToNow(new Date(article?.created_at), {
+                  addSuffix: true,
+                })}
               </span>
+              <span className="mx-2">•</span>
+              <span>{article.read_time} minutes read</span>
             </div>
 
             {article.image && (
@@ -227,16 +226,15 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             />
             <Separator className="mx-4" />
             <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
-              {t("If you enjoyed this article,")}{" "}
+              If you enjoyed this article,{" "}
               <Link
                 href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
                 target="_blank"
               >
-                {t("follow us on WhatsApp")}
+                follow us on WhatsApp
               </Link>{" "}
-              {t(
-                "for daily tech updates, if you have an idea, need to be featured or need to partner, reach out to us at"
-              )}{" "}
+              for daily tech updates, if you have an idea, need to be featured
+              or need to partner, reach out to us at{" "}
               <Link href="mailto:editorial@techinika.com" target="_blank">
                 editorial@techinika.com
               </Link>
@@ -250,7 +248,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
 
         {relatedArticles && relatedArticles.length > 0 && (
           <section className="mt-12 py-8 border-t">
-            <h2 className="text-2xl font-bold mb-6">{t("Similar Articles")}</h2>
+            <h2 className="text-2xl font-bold mb-6">Similar Articles</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedArticles.slice(0, 3).map((relatedArticle) => (
                 <ArticleCard

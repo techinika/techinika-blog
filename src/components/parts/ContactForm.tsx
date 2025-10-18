@@ -5,12 +5,6 @@ import { Button } from "../ui/button";
 import { sendMessage } from "@/supabase/crud/INSERT";
 
 const ContactForm = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [output, setOutput] = useState("");

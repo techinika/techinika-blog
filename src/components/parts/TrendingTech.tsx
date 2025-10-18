@@ -5,8 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, TrendingUp } from "lucide-react";
 
 import { getTrendingTechnologies } from "@/supabase/crud/GET";
-import { LearnMoreLink, TrendingTechnology } from "@/types/article";
-import { useTranslations } from "next-intl";
+import { TrendingTechnology } from "@/types/article";
 import { Button } from "../ui/button";
 
 export function TrendingTech() {
@@ -15,7 +14,6 @@ export function TrendingTech() {
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const t = useTranslations("Bytes");
 
   useEffect(() => {
     const fetchTrendingTech = async () => {
@@ -24,7 +22,7 @@ export function TrendingTech() {
         setTrendingTechnologies(data);
       } catch (err) {
         console.error("Failed to fetch trending technologies:", err);
-        setError(t("Failed to load trending technologies."));
+        setError("Failed to load trending technologies.");
       } finally {
         setIsLoading(false);
       }
@@ -35,7 +33,7 @@ export function TrendingTech() {
   if (isLoading) {
     return (
       <div className="my-12">
-        <h2 className="text-2xl font-bold mb-6">{t("Top Rated Technology")}</h2>
+        <h2 className="text-2xl font-bold mb-6">Top Rated Technology</h2>
         <div className="grid md:grid-cols-3 gap-6 animate-pulse">
           <div className="border rounded-lg p-6 shadow-md h-40 bg-gray-100"></div>
           <div className="border rounded-lg p-6 shadow-md h-40 bg-gray-100"></div>
@@ -48,7 +46,7 @@ export function TrendingTech() {
   if (error) {
     return (
       <div className="my-12 p-6 text-red-500 text-center">
-        <h2 className="text-2xl font-bold mb-2">{t("Top Rated Technology")}</h2>
+        <h2 className="text-2xl font-bold mb-2">Top Rated Technology</h2>
         <p>{error}</p>
       </div>
     );
@@ -62,11 +60,9 @@ export function TrendingTech() {
             <TrendingUp className="h-10 w-10 text-gray-400" />
           </div>
         </div>
-        <h2 className="text-2xl font-bold mb-2">
-          {t("No Top Rated Tech Today")}
-        </h2>
+        <h2 className="text-2xl font-bold mb-2">No Top Rated Tech Today</h2>
         <p className="text-gray-600">
-          {t(`Check back later to see what's new in the tech world`)}.
+          {`Check back later to see what's new in the tech world.`}
         </p>
       </div>
     );

@@ -2,6 +2,8 @@ import { generateSlug } from "@/lib/utils";
 import {
   getArticles,
   getCategories,
+  getFeaturedStartups,
+  getOpportunities,
   getTrendingTechnologies,
 } from "@/supabase/crud/GET";
 import { MetadataRoute } from "next";
@@ -10,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
   const categories = await getCategories();
   const technologies = await getTrendingTechnologies();
+  const companies = await getFeaturedStartups();
+  const opportunities = await getOpportunities();
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `https://techinika.com/${article?.slug}`,
@@ -17,6 +21,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.8,
   }));
+
+  const companyEntries: MetadataRoute.Sitemap = companies.map((company) => ({
+    url: `https://techinika.com/companies/${company?.slug}`,
+    lastModified: new Date(company?.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const opportunityEntries: MetadataRoute.Sitemap = opportunities.map(
+    (opp) => ({
+      url: `https://techinika.com/opportunities/${opp?.slug}`,
+      lastModified: new Date(opp?.created_at),
+      changeFrequency: "daily",
+      priority: 0.8,
+    })
+  );
 
   const categoryEntries: MetadataRoute.Sitemap = categories.map((cat) => ({
     url: `https://techinika.com/categories/${generateSlug(cat?.name)}`,
@@ -65,6 +85,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: "https://techinika.com/companies",
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: "https://techinika.com/opportunities",
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
 
   return [
@@ -73,5 +105,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...articleEntries,
     ...keywordEntries,
     ...technologyEntries,
+    ...companyEntries,
+    ...opportunityEntries,
   ];
 }

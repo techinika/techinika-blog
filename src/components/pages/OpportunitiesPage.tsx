@@ -1,0 +1,210 @@
+"use client";
+
+import React, { useState, useMemo, useEffect, useCallback, act } from "react";
+import {
+  Search,
+  Sliders,
+  Zap,
+  Clock,
+  List,
+  AlertTriangle,
+  TrendingUp,
+} from "lucide-react";
+import { googleAdsenseId, isExpired } from "@/lib/utils";
+import { OpportunityCard } from "../parts/OpportunityCard";
+import { Opportunity, OPPORTUNITY_TYPES } from "@/types/article";
+import { SubscriptionCTA } from "../parts/SubscriptionCTA";
+import Loading from "@/app/loading";
+import { getOpportunities } from "@/supabase/crud/GET";
+
+const OpportunitiesPage: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedType, setSelectedType] = useState("All");
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.error("Adsense push failed:", e);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const opp = await getOpportunities();
+        setOpportunities(opp);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const { active, expired } = useMemo(() => {
+    const filtered = opportunities.filter((opp) => {
+      const lowerSearchTerm = searchTerm.toLowerCase();
+
+      const matchesSearch =
+        opp.title.toLowerCase().includes(lowerSearchTerm) ||
+        opp.description.toLowerCase().includes(lowerSearchTerm);
+
+      const matchesType = selectedType === "All" || opp.type === selectedType;
+
+      return matchesSearch && matchesType;
+    });
+
+    const activeOpportunities = filtered.filter(
+      (opp) => !isExpired(new Date(opp?.expires_at ?? new Date()))
+    );
+    const expiredOpportunities = filtered.filter((opp) =>
+      isExpired(new Date(opp?.expires_at ?? new Date()))
+    );
+
+    activeOpportunities.sort((a, b) => {
+      const aTime = a.expires_at
+        ? new Date(a.expires_at).getTime()
+        : Number.POSITIVE_INFINITY;
+      const bTime = b.expires_at
+        ? new Date(b.expires_at).getTime()
+        : Number.POSITIVE_INFINITY;
+      return aTime - bTime;
+    });
+    expiredOpportunities.sort((a, b) => {
+      const aTime = a.expires_at
+        ? new Date(a.expires_at).getTime()
+        : Number.NEGATIVE_INFINITY;
+      const bTime = b.expires_at
+        ? new Date(b.expires_at).getTime()
+        : Number.NEGATIVE_INFINITY;
+      return bTime - aTime;
+    });
+
+    return { active: activeOpportunities, expired: expiredOpportunities };
+  }, [searchTerm, selectedType, opportunities]);
+
+  const renderOpportunities = useCallback(
+    (opportunities: Opportunity[], isActive: boolean) => {
+      if (opportunities.length === 0) {
+        return (
+          <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+            <AlertTriangle className="w-8 h-8 mx-auto mb-3 text-yellow-500" />
+            <p className="text-lg font-medium">
+              {isActive
+                ? "No active opportunities match your filters."
+                : "No expired opportunities found matching your criteria."}
+            </p>
+            <p className="text-sm mt-1">Try adjusting the search or filters.</p>
+          </div>
+        );
+      }
+
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {opportunities.map((opp: Opportunity) => (
+            <OpportunityCard key={opp.id} opportunity={opp} />
+          ))}
+        </div>
+      );
+    },
+    []
+  );
+
+  if (loading) return <Loading />;
+
+  console.log(active, expired);
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans">
+      <header className="bg-gradient-to-r from-blue-600 to-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
+            <TrendingUp className="w-4 h-4 mr-1.5" /> CAREER & FUNDING
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
+            Global Opportunity Hub
+          </h1>
+          <p className="text-lg text-blue-200">
+            Find the latest jobs, grants, tenders, and internships tailored to
+            your needs in the technology industry.
+          </p>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 mb-10 -mt-16 relative">
+          <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
+            <Sliders className="w-6 h-6 mr-2 text-blue-600" /> Filter Listings
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="relative col-span-1 md:col-span-2">
+              <input
+                type="text"
+                placeholder="Search by title, organization, or description..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 transition duration-150 text-base shadow-sm"
+              />
+              <Search className="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            </div>
+
+            <div>
+              <div className="relative">
+                <select
+                  value={selectedType}
+                  onChange={(e) => setSelectedType(e.target.value)}
+                  className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl appearance-none focus:ring-blue-500 focus:border-blue-500 transition duration-150 bg-white text-base shadow-sm cursor-pointer"
+                >
+                  {OPPORTUNITY_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type === "All" ? "All Types" : type}
+                    </option>
+                  ))}
+                </select>
+                <List className="w-5 h-5 absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+            <Zap className="w-6 h-6 mr-2 text-green-600" /> Active Opportunities
+            <span className="ml-3 text-lg font-extrabold text-green-600">
+              ({active.length})
+            </span>
+          </h2>
+          {renderOpportunities(active, true)}
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+            <Clock className="w-6 h-6 mr-2 text-gray-500" /> Expired
+            Opportunities
+            <span className="ml-3 text-lg font-extrabold text-gray-500">
+              ({expired.length})
+            </span>
+          </h2>
+          {renderOpportunities(expired, false)}
+        </section>
+
+        <SubscriptionCTA />
+      </div>
+    </div>
+  );
+};
+
+export default OpportunitiesPage;

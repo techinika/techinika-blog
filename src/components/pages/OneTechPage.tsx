@@ -1,19 +1,31 @@
 "use client";
 
-import Loading from "@/app/loading";
-import NotFoundPage from "@/app/not-found";
+import React, { useEffect, useState, useMemo } from "react";
+import {
+  CheckCircle,
+  X,
+  Cpu,
+  BookOpen,
+  MessageCircle,
+  Sliders,
+  Send,
+  User,
+  ChevronRight,
+  TrendingUp,
+} from "lucide-react";
+import { Review, SmallArticle, TrendingTechnology } from "@/types/article";
+import { googleAdsenseId } from "@/lib/utils";
 import {
   getArticlesByTechnology,
   getTechBySlug,
   getTechReviews,
 } from "@/supabase/crud/GET";
-import { Review, SmallArticle, TrendingTechnology } from "@/types/article";
-import React, { useEffect, useState } from "react";
+import { addNewRating } from "@/supabase/crud/INSERT";
+import Loading from "@/app/loading";
+import NotFoundPage from "@/app/not-found";
 import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
-import { addNewRating } from "@/supabase/crud/INSERT";
-
 interface TechPageProps {
   tech: string;
 }
@@ -34,11 +46,10 @@ function OneTechPage({ tech }: TechPageProps) {
   });
   const [comment, setComment] = useState("");
   const [nickname, setNickname] = useState<string>("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(""); // State for success message
   const [articles, setArticles] = useState<SmallArticle[]>([]);
 
-  const googleAdsenseId = "ca-pub-1268572467254702";
-
+  // AdSense Effect (Logic Preserved)
   useEffect(() => {
     const script = document.createElement("script");
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
@@ -55,8 +66,7 @@ function OneTechPage({ tech }: TechPageProps) {
     };
   }, []);
 
-  console.log(articles);
-
+  // Data Fetching Effect (Logic Preserved)
   useEffect(() => {
     async function fetchData() {
       try {
@@ -81,16 +91,14 @@ function OneTechPage({ tech }: TechPageProps) {
     fetchData();
   }, [tech]);
 
-  if (!technology && !loading) return <NotFoundPage />;
-
-  if (loading) return <Loading />;
-
+  // Submit Handler (Logic Preserved)
   const handleSubmit = async () => {
     await addNewRating(comment, ratings, technology?.id ?? "", nickname);
 
-    setReviews(await getTechReviews(technology?.id ?? ""));
+    const updatedReviews = await getTechReviews(technology?.id ?? "");
+    setReviews(updatedReviews);
 
-    setMessage("Thank you for your feedback! (Data logged to console)");
+    setMessage("Thank you for your feedback! Your review has been submitted.");
     setIsDrawerOpen(false);
 
     setRatings({
@@ -101,10 +109,16 @@ function OneTechPage({ tech }: TechPageProps) {
       Difficulty: 3,
     });
     setComment("");
+    setNickname("");
+
+    setTimeout(() => setMessage(""), 5000);
   };
 
+  if (loading) return <Loading />;
+  if (!technology && !loading) return <NotFoundPage />;
+
   return (
-    <div>
+    <div className="bg-gray-50 min-h-screen">
       <RatingDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
@@ -116,30 +130,49 @@ function OneTechPage({ tech }: TechPageProps) {
         setNickname={setNickname}
         onSubmit={handleSubmit}
       />
-      <div className="bg-white p-8 text-gray-900 min-h-screen flex flex-col">
-        <div className="container mx-auto px-4">
-          <div className="md:grid md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-4 lg:col-span-4 pt-6 md:py-8">
-              <div className="md:sticky md:top-8">
-                {technology && (
-                  <TechDetails
-                    setIsDrawerOpen={setIsDrawerOpen}
-                    tech={technology}
-                  />
-                )}
-              </div>
-            </div>
 
-            <div className="md:col-span-8 lg:col-span-8 pt-6 md:py-8">
-              <ContentSection
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                reviews={reviews}
-                articles={articles}
-                isLoadingReviews={isLoadingReviews}
-                technology={technology}
-              />
+      {message && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 p-4 rounded-xl bg-green-600 text-white shadow-2xl flex items-center transition duration-300 animate-in fade-in-0 slide-in-from-top-4">
+          <CheckCircle className="w-5 h-5 mr-3" />
+          {message}
+        </div>
+      )}
+
+      <div className="bg-blue-700 pt-16 pb-12 shadow-inner">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
+            <TrendingUp className="w-4 h-4 mr-1.5" /> TRENDING TECH SPOTLIGHT
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+            {technology?.name}
+          </h1>
+        </div>
+      </div>
+
+      {/* Main Content Layout */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="md:grid md:grid-cols-12 md:gap-8">
+          {/* LEFT COLUMN: Sticky Details & Rating CTA */}
+          <div className="md:col-span-4 lg:col-span-4 pt-4">
+            <div className="md:sticky md:top-8 space-y-8">
+              {technology && (
+                <TechDetails
+                  setIsDrawerOpen={setIsDrawerOpen}
+                  tech={technology}
+                />
+              )}
             </div>
+          </div>
+
+          <div className="md:col-span-8 lg:col-span-8 pt-4">
+            <ContentSection
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              reviews={reviews}
+              articles={articles}
+              isLoadingReviews={isLoadingReviews}
+              technology={technology}
+            />
           </div>
         </div>
       </div>

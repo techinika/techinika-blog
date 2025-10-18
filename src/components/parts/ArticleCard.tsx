@@ -1,13 +1,10 @@
 "use client";
 import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
 export function ArticleCard({ article }: { article: JoinedArticle }) {
-  const t = useTranslations("HomePage");
-
   return (
     <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
       <div className="relative aspect-video">
@@ -28,7 +25,10 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
         <div className="text-xs text-gray-500">
           <span>{article?.author?.name ?? "Techinika Team"} • </span>
           <span>
-            {formatDistanceToNow(new Date(article?.created_at), { addSuffix: true })} • {article?.read_time} {t("minutes read")}
+            {formatDistanceToNow(new Date(article?.created_at), {
+              addSuffix: true,
+            })}{" "}
+            • {article?.read_time} minutes read
           </span>
         </div>
       </div>

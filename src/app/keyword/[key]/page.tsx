@@ -17,7 +17,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `Keyword: ${decodedKey} | Techinika`,
+    title: `Discover new discussions on ${decodedKey} | Techinika`,
     description: `Articles and resources related to the keyword: ${decodedKey} on Techinika.`,
     authors: ["Techinika Team"],
     alternates: {
