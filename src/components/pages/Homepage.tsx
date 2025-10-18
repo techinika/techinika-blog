@@ -14,6 +14,7 @@ import Loading from "@/app/loading";
 import { FileWarning } from "lucide-react";
 import { CustomPagination } from "../parts/Pagination";
 import { googleAdsenseId } from "@/lib/utils";
+import { OpportunitySection } from "../parts/OpportunitySection";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -135,6 +136,10 @@ export default function HomePage() {
             <FeaturedStartupBlock />
             <QuickBytesCard />
           </div>
+        </section>
+
+        <section>
+          <OpportunitySection />
         </section>
 
         <section className="bg-white py-12">

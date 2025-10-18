@@ -2,82 +2,14 @@
 
 import React, { useState, useMemo } from "react";
 import { MapPin, Calendar, Users, Zap, Clock, Search, X } from "lucide-react";
-import { Event, EVENT_TYPES, EventStatus, EventType } from "@/types/article";
+import {
+  EventInterface,
+  EVENT_TYPES,
+  EventStatus,
+  EventType,
+} from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
-
-const MOCK_EVENTS: Event[] = [
-  {
-    id: 1,
-    title: "AI in Sustainable Development Summit 2024",
-    date: new Date("2024-11-20T10:00:00"),
-    location: "Kigali Convention Centre, Rwanda (Hybrid)",
-    type: "Conference",
-    description:
-      "A major summit bringing together global leaders to discuss practical applications of AI for achieving Sustainable Development Goals.",
-    status: "Featured",
-  },
-  {
-    id: 2,
-    title: "Digital Transformation Workshop for SMEs",
-    date: new Date("2024-10-28T09:00:00"),
-    location: "Online Webinar (Zoom)",
-    type: "Workshop",
-    description:
-      "A practical session on implementing modern digital tools for small and medium-sized enterprises.",
-    status: "Upcoming",
-  },
-  {
-    id: 3,
-    title: "Venture Capital Networking Mixer",
-    date: new Date("2024-11-15T18:30:00"),
-    location: "Four Points Hotel, Accra, Ghana",
-    type: "Networking",
-    description:
-      "Connect with investors and founders from the West African tech ecosystem.",
-    status: "Upcoming",
-  },
-  {
-    id: 4,
-    title: "Q3 Tech Product Launch Showcase",
-    date: new Date("2024-08-05T14:00:00"),
-    location: "Cape Town, South Africa",
-    type: "Launch",
-    description:
-      "Showcasing the latest products from local startups that received funding this quarter.",
-    status: "Past",
-  },
-  {
-    id: 5,
-    title: "Grant Writing Masterclass: Energy Sector",
-    date: new Date("2024-07-10T11:00:00"),
-    location: "Online Webinar (Teams)",
-    type: "Webinar",
-    description:
-      "Learn how to secure funding for innovative renewable energy projects.",
-    status: "Past",
-  },
-  {
-    id: 6,
-    title: "Blockchain for Supply Chain Efficiency",
-    date: new Date("2024-12-01T15:00:00"),
-    location: "Virtual Conference",
-    type: "Webinar",
-    description:
-      "An in-depth look at how blockchain can optimize logistics and supply chains.",
-    status: "Upcoming",
-  },
-  {
-    id: 7,
-    title: "FinTech Innovation Challenge Kick-off",
-    date: new Date("2024-09-10T17:00:00"),
-    location: "Nairobi Innovation Hub",
-    type: "Networking",
-    description:
-      "Start of the annual competition for financial technology startups.",
-    status: "Past",
-  },
-];
 
 const StatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
   const baseClasses = "text-xs font-semibold px-3 py-1 rounded-full";
@@ -92,7 +24,7 @@ const StatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
   return <span className={`${baseClasses} ${colorClasses}`}>{status}</span>;
 };
 
-const EventListItem: React.FC<{ event: Event }> = ({ event }) => {
+const EventListItem: React.FC<{ event: EventInterface }> = ({ event }) => {
   const isPast = event.status === "Past";
 
   return (
@@ -144,7 +76,7 @@ const EventListItem: React.FC<{ event: Event }> = ({ event }) => {
   );
 };
 
-const FeaturedEventCard: React.FC<{ event: Event }> = ({ event }) => {
+const FeaturedEventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
   return (
     <div className="bg-blue-700 text-white rounded-xl shadow-2xl overflow-hidden p-6 sm:p-10 mb-10">
       <div className="flex flex-col lg:flex-row lg:items-center">
@@ -283,11 +215,12 @@ const EventsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState<EventType>("All");
   const [showPast, setShowPast] = useState(true);
+  const [events, setEvents] = useState<EventInterface[]>([]);
 
-  const featuredEvent = MOCK_EVENTS.find((e) => e.status === "Featured");
+  const featuredEvent = events.find((e) => e.status === "Featured");
 
   const filteredEvents = useMemo(() => {
-    let list = MOCK_EVENTS.filter((event) => event.id !== featuredEvent?.id);
+    let list = events.filter((event) => event.id !== featuredEvent?.id);
 
     if (selectedType !== "All") {
       list = list.filter((event) => event.type === selectedType);

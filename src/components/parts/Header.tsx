@@ -1,28 +1,87 @@
-// components/header.tsx
 "use client";
 
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import React, { useState, useEffect, useRef } from "react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDown, Globe } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getCategories } from "@/supabase/crud/GET";
-import { Category } from "@/types/article";
+  ChevronDown,
+  Globe,
+  Menu,
+  X,
+  BookOpen,
+  Zap,
+  Compass,
+  Send,
+  LogIn,
+  Coffee,
+  Clock,
+  Book,
+} from "lucide-react";
+import Link from "next/link";
 import { generateSlug } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { getCategories } from "@/supabase/crud/GET";
+import { Button } from "../ui/button";
 
-export function Header() {
-  const [categories, setCategories] = useState<Category[]>([
-    {
-      id: "all",
-      created_at: "",
-      lang: "english",
-      name: "All",
-    },
+const DropdownMenu = ({
+  trigger,
+  content,
+}: {
+  trigger: (isOpen: boolean) => React.ReactNode;
+  content: React.ReactNode;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  // Close menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (ref.current && target && !ref.current.contains(target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [ref]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <div onClick={() => setIsOpen(!isOpen)}>{trigger(isOpen)}</div>
+      {isOpen && (
+        <div
+          className="absolute z-50 mt-2 w-48 rounded-lg border border-gray-100 bg-white p-1 shadow-xl right-0 md:right-auto md:left-0"
+          onClick={() => setIsOpen(false)}
+        >
+          {content}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const DropdownMenuItem = ({
+  children,
+  onClick,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+  className?: string;
+}) => (
+  <div
+    onClick={onClick}
+    className={`px-3 py-2 text-sm text-gray-700 rounded-md cursor-pointer hover:bg-blue-50 hover:text-blue-600 ${className}`}
+  >
+    {children}
+  </div>
+);
+
+// --- HEADER COMPONENT ---
+
+export function TechinikaHeader() {
+  const router = useRouter();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [categories, setCategories] = useState([
+    { id: "all", created_at: "", lang: "english", name: "All" },
   ]);
 
   useEffect(() => {
@@ -30,10 +89,9 @@ export function Header() {
       try {
         const fetchedCategories = await getCategories();
         setCategories([
-          { id: "all", created_at: "", lang: "english", name: "All" },
           ...fetchedCategories.map((cat) => ({
             ...cat,
-            lang: (cat as Category).lang ?? "english",
+            lang: "english",
           })),
         ]);
       } catch (error) {
@@ -43,81 +101,209 @@ export function Header() {
     fetchCategories();
   }, []);
 
+  const mainNavItems = [
+    { name: "Home", href: "/", icon: BookOpen },
+    { name: "Tech Insights", href: "/technology", icon: Compass },
+    { name: "Opportunities", href: "/opportunities", icon: Zap },
+    // { name: "Events", href: "/events", icon: Clock },
+    { name: "Contact Us", href: "/contact", icon: Send },
+  ];
+
   return (
-    <header className="py-4 px-2 border-b">
-      <div className="container mx-auto flex justify-between items-center px-4">
-        <div className="flex items-center gap-5">
-          <Link href="/" className="text-xl font-bold">
+    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur-sm shadow-sm">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+        <div className="flex items-center gap-8">
+          <Link
+            href={"/"}
+            className="text-2xl font-extrabold text-blue-700 cursor-pointer tracking-tight"
+          >
             Techinika
           </Link>
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link href="/" className="text-sm hover:text-gray-600">
-              Home
-            </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+
+          <nav className="hidden md:flex items-center space-x-6 text-gray-700">
+            {mainNavItems.slice(0, 1).map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="text-sm font-medium hover:text-blue-600 cursor-pointer transition"
+              >
+                {item.name}
+              </Link>
+            ))}
+
+            <DropdownMenu
+              trigger={(isOpen: boolean) => (
                 <Button
                   variant="ghost"
-                  className="text-sm font-bold p-0 h-auto"
+                  className="text-sm font-medium p-0 h-auto flex items-center hover:bg-transparent hover:text-blue-600"
                 >
-                  Blog <ChevronDown className="ml-1 h-4 w-4" />
+                  Blog{" "}
+                  <ChevronDown
+                    className={`ml-1 h-4 w-4 transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : "rotate-0"
+                    }`}
+                  />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                {categories.map((category) => (
-                  <DropdownMenuItem key={category.name} asChild>
-                    <Link href={`/categories/${generateSlug(category?.name)}`}>
-                      {category.name}
-                    </Link>
+              )}
+              content={
+                <>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/categories/all")}
+                  >
+                    All Posts
                   </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Link href="/technology" className="text-sm hover:text-gray-600">
-              Tech Insights
-            </Link>
-            <Link href="/opportunities" className="text-sm hover:text-gray-600">
-              Opportunities
-            </Link>
-            <Link href="/events" className="text-sm hover:text-gray-600">
-              Events
-            </Link>
-            <Link href="/contact" className="text-sm hover:text-gray-600">
-              Contact Us
-            </Link>
+                  <div className="border-t my-1"></div>
+                  <p className="text-xs text-gray-400 px-3 pt-1 pb-0.5 font-bold uppercase">
+                    Categories
+                  </p>
+                  {categories.slice(0, 5).map((category) => (
+                    <DropdownMenuItem
+                      key={category.name}
+                      onClick={() =>
+                        router.push(
+                          `/categories/${generateSlug(category?.name)}`
+                        )
+                      }
+                    >
+                      {category.name}
+                    </DropdownMenuItem>
+                  ))}
+                </>
+              }
+            />
+
+            {mainNavItems.slice(1).map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="text-sm font-medium hover:text-blue-600 cursor-pointer transition"
+              >
+                {item.name}
+              </Link>
+            ))}
           </nav>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
+        <div className="flex items-center space-x-3">
+          <DropdownMenu
+            trigger={() => (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-gray-600 hover:bg-gray-100"
+              >
                 <Globe className="h-5 w-5" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem asChild>
-                <Link href="#" locale="en">
-                  English
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="#" locale="rw">
-                  Kinyarwanda
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            )}
+            content={
+              <>
+                <DropdownMenuItem
+                  onClick={() => console.log("Set locale to en")}
+                >
+                  English (en)
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => console.log("Set locale to rw")}
+                >
+                  Kinyarwanda (rw)
+                </DropdownMenuItem>
+              </>
+            }
+          />
 
-          {/* Action Buttons */}
-          <Link href="https://admin.techinika.com">
-            <Button variant="ghost">Sign in</Button>
-          </Link>
-          <Link href="https://buymeacoffee.com/techinika" target="_blank">
-            <Button>Buy us a Coffee</Button>
-          </Link>
+          <div className="hidden items-center justify-center gap-3 md:flex space-x-2">
+            <Link href={"https://admin.techinika.com"} target="_blank">
+              <Button
+                variant="ghost"
+                className="flex items-center justify-center gap-2"
+              >
+                <LogIn className="h-4 w-4 mr-1" /> Sign in
+              </Button>
+            </Link>
+            <Link href={"https://buymeacoffee.com/techinika"} target="_blank">
+              <Button className="flex items-center justify-center gap-2">
+                <Coffee className="h-4 w-4 mr-1" /> Buy us a Coffee
+              </Button>
+            </Link>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden text-gray-700 hover:bg-gray-100"
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </Button>
         </div>
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="md:hidden absolute top-[52px] left-0 w-full h-auto pb-4 bg-white border-b border-gray-200 shadow-lg animate-fade-in-down">
+          <nav className="flex flex-col p-4 space-y-2">
+            {mainNavItems.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition"
+              >
+                <item.icon className="h-5 w-5 mr-3 text-blue-500" />
+                {item.name}
+              </Link>
+            ))}
+
+            <Link
+              href={`/categories/all`}
+              className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition"
+            >
+              <Book className="h-5 w-5 mr-3 text-blue-500" />
+              All Posts
+            </Link>
+
+            <div className="pt-4 mt-2 border-t border-gray-100">
+              <p className="text-sm font-bold text-gray-500 px-3 mb-1 uppercase">
+                Blog Categories
+              </p>
+              {categories.slice(0, 5).map((category) => (
+                <Link
+                  key={category.name}
+                  href={`/categories/${generateSlug(category?.name)}`}
+                  className="block px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition ml-4"
+                >
+                  - {category.name}
+                </Link>
+              ))}
+            </div>
+
+            <div className="pt-4 mt-2 border-t border-gray-100 flex flex-col space-y-2">
+              <Link href={"https://admin.techinika.com"} target="_blank">
+                <Button
+                  variant="ghost"
+                  className=" flex items-center justify-center w-full"
+                >
+                  <LogIn className="h-4 w-4 mr-2" /> Sign in
+                </Button>
+              </Link>
+              <Link href="https://buymeacoffee.com/techinika" target="_blank">
+                <Button className=" flex items-center justify-center w-full">
+                  <Coffee className="h-4 w-4 mr-2" /> Buy us a Coffee
+                </Button>
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
+
+      {isMobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-30 bg-black/5"
+          onClick={() => setIsMobileMenuOpen(false)}
+        ></div>
+      )}
     </header>
   );
 }

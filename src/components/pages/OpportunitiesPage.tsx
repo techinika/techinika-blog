@@ -131,13 +131,13 @@ const OpportunitiesPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 font-sans">
       <header className="bg-gradient-to-r from-blue-600 to-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-indigo-200 flex items-center text-sm font-semibold mb-2">
+          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> CAREER & FUNDING
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
             Global Opportunity Hub
           </h1>
-          <p className="text-lg text-indigo-200">
+          <p className="text-lg text-blue-200">
             Find the latest jobs, grants, tenders, and internships tailored to
             your needs in the technology industry.
           </p>

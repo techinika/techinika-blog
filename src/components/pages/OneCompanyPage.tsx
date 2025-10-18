@@ -21,18 +21,14 @@ import {
   SmallArticle,
 } from "@/types/article";
 import { ActivityContent } from "../parts/CompanyActivity";
-import { StarRating } from "../ui/star-rating";
 import {
   getArticlesByCompany,
-  getCompanyRatingSummary,
   getOneCompany,
   getOpportunitiesByCompany,
 } from "@/supabase/crud/GET";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import NotFoundPage from "@/app/not-found";
-import { useRouter } from "next/navigation";
-import { getCookie } from "cookies-next";
 import { RatingSection } from "../parts/CompanyRatingSection";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {

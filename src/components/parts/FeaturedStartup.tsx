@@ -79,18 +79,16 @@ export function FeaturedStartupBlock() {
       <p className="text-gray-600 mb-4 text-sm">{startup.description}</p>
       <Separator className="my-4" />
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-        {startup.learn_more_links?.map((link, index) => (
-          <Link
-            key={index}
-            href={link}
-            className="flex items-center text-primary hover:underline transition-colors"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ArrowUpRight className="h-3 w-3 mr-1" />
-            Learn More
-          </Link>
-        ))}
+        <Link
+          key={startup?.id}
+          href={`/companies/${startup?.slug}`}
+          className="flex items-center text-primary hover:underline transition-colors"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ArrowUpRight className="h-3 w-3 mr-1" />
+          Learn More
+        </Link>
       </div>
     </div>
   );

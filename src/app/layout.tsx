@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Footer } from "@/components/parts/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Header } from "@/components/parts/Header";
+import { TechinikaHeader } from "@/components/parts/Header";
 import { defaultTags } from "@/lib/utils";
+import { CookieConsentBanner } from "@/components/parts/ConsentBanner";
 
 export const metadata: Metadata = {
   title: "Global Technology News, Trends, Startups, and Innovation | Techinika",
@@ -65,7 +66,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
-        <Header />
+        <TechinikaHeader />
+        <CookieConsentBanner />
         {children}
         <Footer />
       </body>
