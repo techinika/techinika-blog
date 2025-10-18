@@ -82,7 +82,7 @@ export function FeaturedStartupBlock() {
         <Link
           key={startup?.id}
           href={`/companies/${startup?.slug}`}
-          className="flex items-center text-primary hover:underline transition-colors"
+          className="flex items-center text-primary hover:underline transition-colors font-bold"
           target="_blank"
           rel="noopener noreferrer"
         >

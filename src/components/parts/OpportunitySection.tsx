@@ -42,13 +42,15 @@ const OpportunityCard = ({ opportunity }: { opportunity: Opportunity }) => {
         >
           {timeLabel}
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-blue-600 hover:bg-blue-50 p-1.5 h-auto"
-        >
-          Details <ArrowRight className="w-3 h-3 ml-1" />
-        </Button>
+        <Link href={`/opportunities/${opportunity?.slug}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-blue-600 hover:bg-blue-50 p-1.5 h-auto"
+          >
+            Details <ArrowRight className="w-3 h-3 ml-1" />
+          </Button>
+        </Link>
       </div>
     </div>
   );
