@@ -235,3 +235,20 @@ export interface CompanyReview {
   created_at: string;
   company_id: string;
 }
+
+export interface Author {
+  id: string;
+  created_at: string;
+  lang: string;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  image_url: string | null;
+  external_link: string | null;
+  username: string | null;
+  location: string | null;
+  x_handle: string | null;
+  articles: SmallArticle[];
+  github_handle: string | null;
+  linkedin_handle: string | null;
+}

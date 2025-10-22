@@ -1,6 +1,7 @@
 import { generateSlug } from "@/lib/utils";
 import {
   getArticles,
+  getAuthors,
   getCategories,
   getFeaturedStartups,
   getOpportunities,
@@ -14,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const technologies = await getTrendingTechnologies();
   const companies = await getFeaturedStartups();
   const opportunities = await getOpportunities();
+  const authors = await getAuthors();
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `https://techinika.com/${article?.slug}`,
@@ -49,6 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `https://techinika.com/technology/${
       generateSlug(tech?.name) ?? tech?.slug
     }`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const authorEntries: MetadataRoute.Sitemap = authors.map((author) => ({
+    url: `https://techinika.com/author/${author?.username}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.8,
@@ -103,9 +112,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticEntries,
     ...categoryEntries,
     ...articleEntries,
-    ...keywordEntries,
     ...technologyEntries,
     ...companyEntries,
     ...opportunityEntries,
+    ...authorEntries,
+    ...keywordEntries,
   ];
 }
