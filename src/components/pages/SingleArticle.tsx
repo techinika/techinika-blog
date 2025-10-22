@@ -237,7 +237,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or need to partner, reach out to us at{" "}
               <Link href="mailto:editorial@techinika.com" target="_blank">
                 editorial@techinika.com
-              </Link>
+              </Link> or use <Link href="/contact">our contact page</Link>.
             </p>
 
             <NextArticleLink article={nextArticle} />

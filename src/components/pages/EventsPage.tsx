@@ -10,6 +10,7 @@ import {
 } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
+import { Input } from "../ui/input";
 
 const StatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
   const baseClasses = "text-xs font-semibold px-3 py-1 rounded-full";
@@ -37,7 +38,7 @@ const EventListItem: React.FC<{ event: EventInterface }> = ({ event }) => {
     >
       <div className="flex items-center justify-between mb-3">
         <StatusBadge status={event.status} />
-        <span className="text-sm text-blue-600 font-medium flex items-center">
+        <span className="text-sm text-primary font-medium flex items-center">
           <Users className="w-4 h-4 mr-1" />
           {event.type}
         </span>
@@ -58,17 +59,17 @@ const EventListItem: React.FC<{ event: EventInterface }> = ({ event }) => {
 
       <div className="space-y-2 text-sm">
         <div className="flex items-center text-gray-600">
-          <Calendar className="w-4 h-4 mr-2 text-blue-500" />
+          <Calendar className="w-4 h-4 mr-2 text-primary" />
           <span>{formatDistanceToNow(event.date, { addSuffix: true })}</span>
         </div>
         <div className="flex items-center text-gray-600">
-          <MapPin className="w-4 h-4 mr-2 text-blue-500" />
+          <MapPin className="w-4 h-4 mr-2 text-primary" />
           <span>{event.location}</span>
         </div>
       </div>
 
       {!isPast && (
-        <button className="mt-4 w-full py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition duration-200">
+        <button className="mt-4 w-full py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary transition duration-200">
           Register Now
         </button>
       )}
@@ -78,9 +79,9 @@ const EventListItem: React.FC<{ event: EventInterface }> = ({ event }) => {
 
 const FeaturedEventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
   return (
-    <div className="bg-blue-700 text-white rounded-xl shadow-2xl overflow-hidden p-6 sm:p-10 mb-10">
+    <div className="bg-primary text-white rounded-xl shadow-2xl overflow-hidden p-6 sm:p-10 mb-10">
       <div className="flex flex-col lg:flex-row lg:items-center">
-        <div className="lg:w-1/3 bg-blue-600 rounded-lg p-6 flex justify-center items-center h-48 lg:h-auto mb-6 lg:mb-0 lg:mr-8">
+        <div className="lg:w-1/3 bg-primary rounded-lg p-6 flex justify-center items-center h-48 lg:h-auto mb-6 lg:mb-0 lg:mr-8">
           <Zap className="w-12 h-12 text-blue-300" />
           <h2 className="text-3xl font-extrabold ml-4">FEATURED</h2>
         </div>
@@ -109,7 +110,7 @@ const FeaturedEventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
 
           <Link
             href="#"
-            className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-blue-700 bg-white hover:bg-blue-50 transition duration-300 shadow-lg"
+            className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-primary bg-white hover:bg-blue-50 transition duration-300 shadow-lg"
           >
             Secure Your Spot
           </Link>
@@ -138,7 +139,7 @@ const FilterSidebar: React.FC<{
     `px-4 py-2 rounded-lg text-sm font-medium transition duration-200 w-full text-left 
         ${
           selectedType === type
-            ? "bg-blue-500 text-white hover:bg-blue-600 shadow-md"
+            ? "bg-primary text-white hover:bg-primary shadow-md"
             : "bg-white text-gray-700 hover:bg-gray-50"
         }`;
 
@@ -147,12 +148,12 @@ const FilterSidebar: React.FC<{
       <div className="bg-white p-4 rounded-xl shadow-lg border border-gray-100">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
+          <Input
             type="text"
             placeholder="Search event title or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full py-3 pl-11 pr-4 border border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 transition duration-150"
+            className="w-full py-3 pl-11 pr-4 border border-gray-300 rounded-xl focus:border-primary focus:ring-primary transition duration-150"
           />
           {searchTerm && (
             <button
@@ -193,7 +194,7 @@ const FilterSidebar: React.FC<{
             />
             <div
               className={`toggle__line w-10 h-6 rounded-full shadow-inner transition duration-200 ease-in-out ${
-                showPast ? "bg-blue-500" : "bg-gray-200"
+                showPast ? "bg-primary" : "bg-gray-200"
               }`}
             ></div>
             <div
@@ -284,11 +285,9 @@ const EventsPage: React.FC = () => {
             />
           </div>
 
-          {/* Events List (9/12 width on large screens) */}
           <div className="lg:col-span-9 space-y-10">
-            {/* Applied Filters Summary */}
             {(searchTerm || selectedType !== "All" || !showPast) && (
-              <div className="bg-blue-50 p-4 rounded-xl text-sm text-blue-800 font-medium flex flex-wrap items-center space-x-2">
+              <div className="bg-blue-50 p-4 rounded-xl text-sm text-primary font-medium flex flex-wrap items-center space-x-2">
                 <span>Active Filters:</span>
                 {searchTerm && (
                   <span className="bg-blue-200 px-2 py-1 rounded-full flex items-center">
@@ -323,7 +322,7 @@ const EventsPage: React.FC = () => {
             {/* Upcoming Events Section (Filtered) */}
             <div>
               <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-2 flex items-center">
-                <Clock className="w-5 h-5 mr-3 text-blue-600" /> Filtered
+                <Clock className="w-5 h-5 mr-3 text-primary" /> Filtered
                 Upcoming Events ({upcomingFiltered.length})
               </h2>
               {upcomingFiltered.length > 0 ? (
@@ -343,7 +342,7 @@ const EventsPage: React.FC = () => {
             {showPast && pastFiltered.length > 0 && (
               <div>
                 <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-2 flex items-center">
-                  <Calendar className="w-5 h-5 mr-3 text-blue-600" /> Filtered
+                  <Calendar className="w-5 h-5 mr-3 text-primary" /> Filtered
                   Past Events ({pastFiltered.length})
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

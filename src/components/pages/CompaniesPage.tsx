@@ -95,7 +95,7 @@ const CompaniesShowcasePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+      <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-5xl font-extrabold mb-3 flex items-center">
             Our Tech Ecosystem Companies
@@ -117,7 +117,7 @@ const CompaniesShowcasePage: React.FC = () => {
                 placeholder="Search name or industry..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition duration-150"
               />
             </div>
 
@@ -129,7 +129,7 @@ const CompaniesShowcasePage: React.FC = () => {
                 onChange={(e) =>
                   setRoleFilter(e.target.value as CompanyRole | "All")
                 }
-                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-primary focus:border-primary transition duration-150"
               >
                 <option value="All">Filter by Role (All)</option>
                 <option value="Hiring">Hiring</option>
@@ -165,7 +165,7 @@ const CompaniesShowcasePage: React.FC = () => {
               <select
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-primary focus:border-primary transition duration-150"
               >
                 <option value="All">Filter by City (All)</option>
                 {uniqueCities.map((city) => (
@@ -200,7 +200,7 @@ const CompaniesShowcasePage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
         <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-          <Building className="w-6 h-6 mr-3 text-blue-500" /> All Ecosystem
+          <Building className="w-6 h-6 mr-3 text-primary" /> All Ecosystem
           Members
         </h2>
 

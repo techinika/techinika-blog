@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { sendMessage } from "@/supabase/crud/INSERT";
+import { Input } from "../ui/input";
 
 const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,7 +67,7 @@ const ContactForm = () => {
               placeholder={"Jane Doe"}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
             />
           </div>
 
@@ -84,7 +85,7 @@ const ContactForm = () => {
               placeholder={"you@example.com"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
             />
           </div>
         </div>
@@ -102,7 +103,7 @@ const ContactForm = () => {
             placeholder={"A new idea to try..."}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
           />
         </div>
 
@@ -121,14 +122,14 @@ const ContactForm = () => {
             placeholder="Tell us what you're thinking!"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 resize-none"
+            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150 resize-none"
           ></textarea>
         </div>
 
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full text-white py-3 rounded-xl font-bold text-lg transition-colors duration-300 transform hover:scale-[1.01] shadow-lg shadow-blue-500/50 disabled:cursor-not-allowed flex items-center justify-center"
+          className="w-full text-white py-3 rounded-xl font-bold text-lg transition-colors duration-300 transform hover:scale-[1.01] shadow-lg shadow-primary/50 disabled:cursor-not-allowed flex items-center justify-center"
         >
           {isSubmitting ? "Sending..." : "Submit Inquiry"}
         </Button>

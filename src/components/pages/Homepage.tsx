@@ -113,7 +113,7 @@ export default function HomePage() {
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <main className="flex-grow">
         <section className="bg-white py-12">
-          <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto px-4">
             {latestArticle ? (
               <MainArticleCard article={latestArticle} />
             ) : (
@@ -132,7 +132,7 @@ export default function HomePage() {
         </section>
 
         <section className="bg-gray-100 py-12">
-          <div className="container mx-auto px-4 grid md:grid-cols-2 gap-8">
+          <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8">
             <FeaturedStartupBlock />
             <QuickBytesCard />
           </div>
@@ -143,7 +143,7 @@ export default function HomePage() {
         </section>
 
         <section className="bg-white py-12">
-          <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto px-4">
             <div className="flex flex-wrap space-x-4 border-b mb-6 pb-2">
               {categories.map((category) => (
                 <button
@@ -206,7 +206,7 @@ export default function HomePage() {
         </section>
 
         <section className="bg-gray-100 py-12">
-          <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto px-4">
             <TrendingTech />
           </div>
         </section>

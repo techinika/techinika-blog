@@ -74,15 +74,17 @@ export function FeaturedStartupBlock() {
     <div className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="flex items-center  space-x-2 mb-2">
         <h3 className="text-xl font-bold">{startup.name}</h3>
-        <Badge className="bg-blue-600">Featured Startup</Badge>
+        <Badge className="bg-primary">Featured Startup</Badge>
       </div>
-      <p className="text-gray-600 mb-4 text-sm">{startup.description}</p>
+      <p className="text-gray-600 mb-4 text-sm">
+        {startup.description.slice(0, 150)}{startup.description.length > 150 ? "..." : ""}
+      </p>
       <Separator className="my-4" />
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
         <Link
           key={startup?.id}
           href={`/companies/${startup?.slug}`}
-          className="flex items-center text-primary hover:underline transition-colors"
+          className="flex items-center text-primary hover:underline transition-colors font-bold"
           target="_blank"
           rel="noopener noreferrer"
         >

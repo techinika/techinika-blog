@@ -8,6 +8,8 @@ import { StarRating } from "../ui/star-rating";
 import { formatDistanceToNow } from "date-fns";
 import { getCompanyRatingSummary } from "@/supabase/crud/GET";
 import { addCompanyRating } from "@/supabase/crud/INSERT";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 export const RatingSection = ({ companyId }: { companyId: string }) => {
   const [reviews, setReviews] = useState<CompanyReview[]>([]);
@@ -103,36 +105,36 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
             >
               Nickname (Optional)
             </label>
-            <input
+            <Input
               id="nickname"
               type="text"
               value={userId ? userId : nickname}
               onChange={(e) => setNickname(e.target.value)}
               disabled={userId ? true : false}
               placeholder="e.g., ExpertDev"
-              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
             />
           </div>
 
           <textarea
-            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-3 text-sm"
+            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary mb-3 text-sm"
             rows={3}
             placeholder="Share your experience (e.g., quality of opportunities, community involvement)..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             required
           ></textarea>
-          <button
+          <Button
             type="submit"
             className={`w-full py-2 rounded-lg text-white font-semibold transition duration-200 ${
               isSubmitting
                 ? "bg-blue-400 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700"
+                : "bg-primary"
             }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Submitting..." : "Submit Review"}
-          </button>
+          </Button>
         </form>
       </div>
 
@@ -152,7 +154,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
           </div>
         ))}
         {reviews.length > 5 && (
-          <div className="text-center text-sm text-blue-600 cursor-pointer hover:text-blue-800 pt-2">
+          <div className="text-center text-sm text-primary cursor-pointer pt-2">
             View all {reviews.length} reviews...
           </div>
         )}

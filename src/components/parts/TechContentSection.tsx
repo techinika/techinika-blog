@@ -25,9 +25,9 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
     className="block p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200 hover:border-blue-300"
   >
     <div className="flex items-start">
-      <BookOpen className="w-5 h-5 text-blue-500 mt-1 flex-shrink-0" />
+      <BookOpen className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
       <div className="ml-3">
-        <h4 className="font-semibold text-gray-900 leading-snug hover:text-blue-600">
+        <h4 className="font-semibold text-gray-900 leading-snug hover:text-primary">
           {article.title}
         </h4>
         <p className="text-sm text-gray-500 mt-1">
@@ -53,7 +53,7 @@ const ReviewCard = ({ review }: { review: Review }) => {
     <div className="p-5 bg-gray-50 rounded-xl border border-gray-200 shadow-inner">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center">
-          <User className="w-5 h-5 text-blue-500 mr-2" />
+          <User className="w-5 h-5 text-primary mr-2" />
           <span className="font-bold text-gray-900">
             {review?.user?.nickname}
           </span>
@@ -161,7 +161,7 @@ export const ContentSection = ({
                                 whitespace-nowrap py-3 px-1 border-b-2 font-semibold flex items-center transition duration-200
                                 ${
                                   activeTab === tab.id
-                                    ? "border-blue-600 text-blue-700"
+                                    ? "border-primary text-primary"
                                     : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                                 }
                             `}
@@ -172,7 +172,7 @@ export const ContentSection = ({
                 <span
                   className={`ml-2 px-2 py-0.5 rounded-full text-xs font-bold ${
                     activeTab === tab.id
-                      ? "bg-blue-100 text-blue-700"
+                      ? "bg-blue-100 text-primary"
                       : "bg-gray-100 text-gray-600"
                   }`}
                 >

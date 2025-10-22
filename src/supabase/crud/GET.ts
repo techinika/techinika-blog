@@ -1,4 +1,5 @@
 import {
+  Author,
   CompanyReview,
   FeaturedStartup,
   JoinedArticle,
@@ -505,4 +506,72 @@ export async function getCompanyRatingSummary(companyId: string) {
   if (error || !data) return [];
 
   return data as CompanyReview[];
+}
+
+export async function getAuthor(username: string) {
+  try {
+    const { data: author, error: authorError } = await supabase
+      .from("authors")
+      .select("*")
+      .eq("username", username)
+      .single();
+
+    if (authorError || !author) {
+      console.error("Error fetching author:", authorError?.message);
+      return null;
+    }
+
+    console.log("Fetched author:", author);
+    return author;
+  } catch (error) {
+    console.error("Unexpected error in getAuthorByUsername:", error);
+  }
+}
+
+export async function getAuthorByUsername(
+  username: string
+): Promise<Author | null> {
+  try {
+    const { data: author, error: authorError } = await supabase
+      .from("authors")
+      .select("*")
+      .eq("username", username)
+      .single();
+
+    if (authorError || !author) {
+      console.error("Error fetching author:", authorError?.message);
+      return null;
+    }
+
+    const { data: articles, error: articlesError } = await supabase
+      .from("articles")
+      .select(
+        `
+        id,
+        title,
+        slug,
+        summary,
+        image,
+        category:categories (
+          id,
+          name
+        ),
+        created_at,
+        views
+      `
+      )
+      .eq("author_id", author.id)
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (articlesError) {
+      console.error("Error fetching articles:", articlesError.message);
+      return { ...author, articles: [] };
+    }
+
+    return { ...author, articles: articles ?? [] };
+  } catch (err) {
+    console.error("Unexpected error in getAuthorByUsername:", err);
+    return null;
+  }
 }

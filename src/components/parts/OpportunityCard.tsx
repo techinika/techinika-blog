@@ -37,8 +37,7 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
           {opportunity.title}
         </h3>
 
-        {/* Type Badge */}
-        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-primary">
           {opportunity.type}
         </span>
       </div>

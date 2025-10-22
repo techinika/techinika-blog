@@ -28,7 +28,7 @@ const Input = ({
     <input
       type={type}
       placeholder={placeholder}
-      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ${className}`}
+      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150 ${className}`}
       value={value}
       onChange={onChange}
     />
@@ -139,7 +139,7 @@ function RateTechnologyPage() {
 
   return (
     <div className="bg-gray-50 text-gray-900 min-h-screen pb-16">
-      <div className="bg-blue-700 text-white pt-20 pb-16 shadow-2xl rounded-b-3xl">
+      <div className="bg-primary text-white pt-20 pb-16 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-5xl font-extrabold mb-3 flex items-center">
             Trending Technologies
@@ -151,7 +151,6 @@ function RateTechnologyPage() {
         </div>
       </div>
 
-      {/* --- Search Bar & Filters --- */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-10">
         <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 flex flex-wrap justify-between items-center gap-4">
           <p className="text-lg font-semibold text-gray-700 hidden sm:block">

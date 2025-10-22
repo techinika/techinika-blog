@@ -1,7 +1,6 @@
 "use client";
 
 import Loading from "@/app/loading";
-import NotFoundPage from "@/app/not-found";
 import { googleAdsenseId } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET";
 import { FeaturedStartup, Opportunity } from "@/types/article";
@@ -54,21 +53,14 @@ const sharePlatforms = [
     name: "Facebook",
     Icon: Facebook,
     platform: "facebook",
-    color: "bg-blue-600 hover:bg-blue-700",
+    color: "bg-primary hover:bg-primary",
     iconColor: "text-white",
   },
   {
     name: "LinkedIn",
     Icon: Linkedin,
     platform: "linkedin",
-    color: "bg-blue-700 hover:bg-blue-800",
-    iconColor: "text-white",
-  },
-  {
-    name: "Email",
-    Icon: Mail,
-    platform: "email",
-    color: "bg-red-500 hover:bg-red-600",
+    color: "bg-primary",
     iconColor: "text-white",
   },
 ];
@@ -168,16 +160,16 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const OpportunityDetails = () => (
     <div className="space-y-4 text-gray-600">
       <div className="flex items-center space-x-2">
-        <Briefcase className="w-5 h-5 text-blue-500" />
+        <Briefcase className="w-5 h-5 text-primary" />
         <span className="font-medium">{opportunity?.type}</span>
       </div>
       <div className="flex items-center space-x-2">
-        <MapPin className="w-5 h-5 text-blue-500" />
+        <MapPin className="w-5 h-5 text-primary" />
         <span>{opportunity?.location}</span>
       </div>
       {opportunity?.salary && (
         <div className="flex items-center space-x-2">
-          <Zap className="w-5 h-5 text-blue-500" />
+          <Zap className="w-5 h-5 text-primary" />
           <span>{opportunity?.salary}</span>
         </div>
       )}
@@ -199,17 +191,19 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const CompanyInfoCard = () => (
     <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-6">
       <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-        <Building className="w-5 h-5 mr-2 text-blue-600" /> About the Company
+        <Building className="w-5 h-5 mr-2 text-primary" /> About the Company
       </h3>
       <Link
         href={`/companies/${company?.slug}`}
         className="flex items-center space-x-4 mb-4"
       >
-        <img
-          src={company?.logo_url ?? ""}
-          alt={`${company?.name} logo`}
-          className="w-12 h-12 rounded-lg object-cover bg-blue-500"
-        />
+        {company?.logo_url && (
+          <img
+            src={company?.logo_url}
+            alt={`${company?.name} logo`}
+            className="w-12 h-12 rounded-lg object-cover bg-primary"
+          />
+        )}
         <div>
           <p className="font-semibold text-gray-800">{company?.name}</p>
           <p className="text-sm text-gray-500">
@@ -245,7 +239,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
 
     if (platform === "copy") {
       const tempInput = document.createElement("textarea");
-      tempInput.value = url;
+      tempInput.value = shareText;
       document.body.appendChild(tempInput);
       tempInput.select();
 
@@ -262,19 +256,16 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
     }
     switch (platform) {
       case "whatsapp":
-        url = `https://web.whatsapp.com/send?text=${encodedShareText}`;
+        url = `https://api.whatsapp.com/send?text=${encodedShareText}`;
         break;
       case "x":
         url = `https://twitter.com/intent/tweet?text=${encodedShareText}`;
         break;
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?quote=${encodedShareText}`;
+        url = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
         break;
       case "linkedin":
-        url = `https://www.linkedin.com/shareArticle?mini=true&title=${opportunity?.type} opportunity at ${opportunity?.company?.name}&summary=${encodedShareText}`;
-        break;
-      case "email":
-        url = `mailto:?subject=${opportunity?.type} opportunity at ${opportunity?.company?.name} &body=${encodedShareText}`;
+        url = `https://www.linkedin.com/feed/?shareActive=true&text=${opportunity?.type} opportunity at ${opportunity?.company?.name}: ${url}`;
         break;
       default:
         return;
@@ -285,7 +276,6 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   };
 
   if (loading) return <Loading />;
-  if (!opportunity) return <NotFoundPage />;
 
   const menuClasses =
     menuPosition === "above"
@@ -324,17 +314,15 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
             <div className="flex flex-col space-y-4">
               <Link
                 href={isExpired ? "#" : opportunity?.application_link ?? "#"}
-                target="_blank"
+                target={
+                  isExpired || !opportunity?.application_link ? "" : "_blank"
+                }
                 className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 
                   ${
-                    isExpired
+                    isExpired || !opportunity?.application_link
                       ? "bg-gray-400 text-gray-700 cursor-not-allowed"
-                      : "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg"
+                      : "bg-primary text-white hover:bg-primary shadow-md hover:shadow-lg"
                   }`}
-                onClick={(e) => {
-                  if (isExpired) e.preventDefault();
-                  console.log("Apply Now clicked");
-                }}
               >
                 {isExpired ? "Application Closed" : "Apply Now"}
               </Link>
@@ -342,7 +330,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
               <Link
                 href="/opportunities"
                 onClick={() => console.log("Explore More clicked")}
-                className="w-full py-3 rounded-xl text-center font-semibold text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition duration-300"
+                className="w-full py-3 rounded-xl text-center font-semibold text-primary bg-blue-50 border border-blue-200 hover:bg-blue-100 transition duration-300"
               >
                 Explore More Opportunities
               </Link>

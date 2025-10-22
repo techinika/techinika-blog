@@ -19,17 +19,17 @@ export default function NotFoundPage() {
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
             </svg>
           </div>
-          <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4">
+          <h1 className="text-5xl md:text-6xl font-extrabold text-primary mb-4">
             404
           </h1>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
             Page Not Found
           </h2>
           <p className="text-gray-600 mb-8 max-w-sm mx-auto">
             Sorry, we cannot find the page you are looking for. It might have been moved or removed.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/" passHref legacyBehavior>
+            <Link href="/" passHref>
               <Button size="lg" className="w-full sm:w-auto">
                 Go to Homepage
               </Button>

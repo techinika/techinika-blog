@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { TrendingTechnology } from "@/types/article";
 import AIGenerate from "@/lib/AIGenerate";
+import { Button } from "../ui/button";
 
 interface GeminiTechAssistantProps {
   technology: TrendingTechnology | null;
@@ -44,29 +45,29 @@ export default function GeminiTechAssistant({
       </h2>
 
       <div className="flex flex-wrap gap-3 mb-6">
-        <button
+        <Button
           onClick={() => handleAction("project-ideas")}
           disabled={loading}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
+          className="px-4 py-2 bg-primary text-white rounded-lg disabled:opacity-60"
         >
           Generate Project / Research Ideas
-        </button>
+        </Button>
 
-        <button
+        <Button
           onClick={() => handleAction("learn-more")}
           disabled={loading}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-60"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg disabled:opacity-60"
         >
           Learn More About {technology?.name}
-        </button>
+        </Button>
 
-        <button
+        <Button
           onClick={() => handleAction("real-world")}
           disabled={loading}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-60"
+          className="px-4 py-2 bg-purple-600 text-white rounded-lg disabled:opacity-60"
         >
           See What People Are Doing with {technology?.name}
-        </button>
+        </Button>
       </div>
 
       {loading && (

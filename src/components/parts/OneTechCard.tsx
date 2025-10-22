@@ -28,7 +28,7 @@ export const TechCard = ({ tech }: { tech: TrendingTechnology }) => {
           {avgRating.toFixed(1)}
         </span>
         <span className="text-sm text-gray-400 ml-1">/ 5.0</span>
-        <span className="ml-auto text-blue-600 font-medium text-sm">
+        <span className="ml-auto text-primary font-medium text-sm">
           View & Rate &rarr;
         </span>
       </div>

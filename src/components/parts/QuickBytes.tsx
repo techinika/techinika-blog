@@ -63,7 +63,7 @@ export function QuickBytesCard() {
           <Lightbulb className="h-5 w-5 text-yellow-500 mr-2" />
           <h3 className="text-lg font-bold">{quickByte.title}</h3>
         </div>
-        <Badge className="bg-blue-600">Quick Byte</Badge>
+        <Badge className="bg-primary">Quick Byte</Badge>
       </div>
       <p className="text-sm text-gray-600 mb-4">{quickByte.content}</p>
       {quickByte.link && (
