@@ -2,6 +2,7 @@
 
 import { Send, Sliders, X } from "lucide-react";
 import { useMemo } from "react";
+import { Input } from "../ui/input";
 
 export const RatingDrawer = ({
   isOpen,
@@ -57,7 +58,7 @@ export const RatingDrawer = ({
         <div className="p-6 h-full flex flex-col">
           <div className="flex justify-between items-center pb-4 border-b border-gray-200">
             <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-              <Sliders className="w-6 h-6 mr-2 text-blue-600" />
+              <Sliders className="w-6 h-6 mr-2 text-primary" />
               Submit Your Rating
             </h2>
             <button
@@ -71,10 +72,10 @@ export const RatingDrawer = ({
           <div className="flex-grow py-6 overflow-y-auto">
             {/* Overall Score */}
             <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 mb-6 flex justify-between items-center">
-              <span className="text-lg font-semibold text-blue-800">
+              <span className="text-lg font-semibold text-primary">
                 Your Average Score:
               </span>
-              <span className="text-3xl font-black text-blue-700">
+              <span className="text-3xl font-black text-primary">
                 {overallAverage} / 5
               </span>
             </div>
@@ -87,11 +88,11 @@ export const RatingDrawer = ({
                     <label className="text-sm font-medium text-gray-700">
                       {key}:
                     </label>
-                    <span className="text-xl font-bold text-blue-600">
+                    <span className="text-xl font-bold text-primary">
                       {ratings[key]}
                     </span>
                   </div>
-                  <input
+                  <Input
                     type="range"
                     min="1"
                     max="5"
@@ -100,7 +101,7 @@ export const RatingDrawer = ({
                     onChange={(e) =>
                       handleRatingChange(key, parseInt(e.target.value))
                     }
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     style={{ accentColor: "#4f46e5" }} // Custom color for the slider thumb
                   />
                   <div className="flex justify-between text-xs text-gray-500 mt-1">
@@ -119,13 +120,13 @@ export const RatingDrawer = ({
               >
                 Nickname (Optional)
               </label>
-              <input
+              <Input
                 id="nickname"
                 type="text"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="e.g., ExpertDev"
-                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
               />
             </div>
 
@@ -143,7 +144,7 @@ export const RatingDrawer = ({
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Share your experience, insights, and concerns..."
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
               />
             </div>
           </div>

@@ -12,7 +12,6 @@ import {
   Send,
   LogIn,
   Coffee,
-  Clock,
   Book,
 } from "lucide-react";
 import Link from "next/link";
@@ -69,7 +68,7 @@ const DropdownMenuItem = ({
 }) => (
   <div
     onClick={onClick}
-    className={`px-3 py-2 text-sm text-gray-700 rounded-md cursor-pointer hover:bg-blue-50 hover:text-blue-600 ${className}`}
+    className={`px-3 py-2 text-sm text-gray-700 rounded-md cursor-pointer hover:bg-blue-50 hover:text-primary ${className}`}
   >
     {children}
   </div>
@@ -105,7 +104,6 @@ export function TechinikaHeader() {
     { name: "Home", href: "/", icon: BookOpen },
     { name: "Tech Insights", href: "/technology", icon: Compass },
     { name: "Opportunities", href: "/opportunities", icon: Zap },
-    // { name: "Events", href: "/events", icon: Clock },
     { name: "Contact Us", href: "/contact", icon: Send },
   ];
 
@@ -115,7 +113,7 @@ export function TechinikaHeader() {
         <div className="flex items-center gap-8">
           <Link
             href={"/"}
-            className="text-2xl font-extrabold text-blue-700 cursor-pointer tracking-tight"
+            className="text-2xl font-extrabold text-primary cursor-pointer tracking-tight"
           >
             Techinika
           </Link>
@@ -125,7 +123,7 @@ export function TechinikaHeader() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-sm font-medium hover:text-blue-600 cursor-pointer transition"
+                className="text-sm font-medium hover:text-primary cursor-pointer transition"
               >
                 {item.name}
               </Link>
@@ -135,7 +133,7 @@ export function TechinikaHeader() {
               trigger={(isOpen: boolean) => (
                 <Button
                   variant="ghost"
-                  className="text-sm font-medium p-0 h-auto flex items-center hover:bg-transparent hover:text-blue-600"
+                  className="text-sm font-medium p-0 h-auto flex items-center hover:bg-transparent hover:text-primary"
                 >
                   Blog{" "}
                   <ChevronDown
@@ -176,7 +174,7 @@ export function TechinikaHeader() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-sm font-medium hover:text-blue-600 cursor-pointer transition"
+                className="text-sm font-medium hover:text-primary cursor-pointer transition"
               >
                 {item.name}
               </Link>
@@ -249,18 +247,18 @@ export function TechinikaHeader() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition"
+                className="flex items-center px-3 py-2 text-base text-gray-800 rounded-lg hover:bg-blue-50 hover:text-primary transition !font-bold"
               >
-                <item.icon className="h-5 w-5 mr-3 text-blue-500" />
+                <item.icon className="h-5 w-5 mr-3 text-primary" />
                 {item.name}
               </Link>
             ))}
 
             <Link
               href={`/categories/all`}
-              className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition"
+              className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-primary transition"
             >
-              <Book className="h-5 w-5 mr-3 text-blue-500" />
+              <Book className="h-5 w-5 mr-3 text-primary" />
               All Posts
             </Link>
 
@@ -272,7 +270,7 @@ export function TechinikaHeader() {
                 <Link
                   key={category.name}
                   href={`/categories/${generateSlug(category?.name)}`}
-                  className="block px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition ml-4"
+                  className="block px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-blue-50 hover:text-primary transition ml-4"
                 >
                   - {category.name}
                 </Link>

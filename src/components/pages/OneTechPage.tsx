@@ -1,16 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle,
-  X,
-  Cpu,
-  BookOpen,
-  MessageCircle,
-  Sliders,
-  Send,
-  User,
-  ChevronRight,
   TrendingUp,
 } from "lucide-react";
 import { Review, SmallArticle, TrendingTechnology } from "@/types/article";
@@ -22,7 +14,6 @@ import {
 } from "@/supabase/crud/GET";
 import { addNewRating } from "@/supabase/crud/INSERT";
 import Loading from "@/app/loading";
-import NotFoundPage from "@/app/not-found";
 import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
@@ -46,10 +37,9 @@ function OneTechPage({ tech }: TechPageProps) {
   });
   const [comment, setComment] = useState("");
   const [nickname, setNickname] = useState<string>("");
-  const [message, setMessage] = useState(""); // State for success message
+  const [message, setMessage] = useState("");
   const [articles, setArticles] = useState<SmallArticle[]>([]);
 
-  // AdSense Effect (Logic Preserved)
   useEffect(() => {
     const script = document.createElement("script");
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
@@ -115,7 +105,6 @@ function OneTechPage({ tech }: TechPageProps) {
   };
 
   if (loading) return <Loading />;
-  if (!technology && !loading) return <NotFoundPage />;
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -138,7 +127,7 @@ function OneTechPage({ tech }: TechPageProps) {
         </div>
       )}
 
-      <div className="bg-blue-700 pt-16 pb-12 shadow-inner">
+      <div className="bg-primary pt-16 pb-12 shadow-inner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> TRENDING TECH SPOTLIGHT

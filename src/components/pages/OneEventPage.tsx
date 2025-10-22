@@ -236,20 +236,19 @@ const StatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
   return <span className={`${baseClasses} ${colorClasses}`}>{status}</span>;
 };
 
-// Speaker Card and Agenda Section (Logic remains the same)
 const SpeakerCard: React.FC<{ speaker: Speaker }> = ({ speaker }) => (
   <div className="bg-white p-6 rounded-xl shadow-lg text-center hover:shadow-xl transition duration-300 border border-gray-100">
     <img
       src={speaker.imageUrl}
       alt={speaker.name}
-      className="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-blue-500"
+      className="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-primary"
     />
     <h3 className="text-lg font-bold text-gray-900">{speaker.name}</h3>
-    <p className="text-sm text-blue-600 font-medium">{speaker.title}</p>
+    <p className="text-sm text-primary font-medium">{speaker.title}</p>
     <p className="text-xs text-gray-500 mt-1">{speaker.company}</p>
     <a
       href="#"
-      className="text-blue-500 hover:text-blue-700 text-sm mt-3 inline-block"
+      className="text-primary hover:text-primary text-sm mt-3 inline-block"
     >
       View Bio
     </a>
@@ -265,7 +264,7 @@ const AgendaSection: React.FC<{
   return (
     <div className="space-y-6">
       <h2 className="text-3xl font-bold text-gray-900 flex items-center mb-6 border-b pb-2">
-        <Clock className="w-6 h-6 mr-3 text-blue-600" /> Full Agenda
+        <Clock className="w-6 h-6 mr-3 text-primary" /> Full Agenda
       </h2>
 
       <ol className="relative border-l border-gray-200 ml-4">
@@ -274,10 +273,10 @@ const AgendaSection: React.FC<{
           return (
             <li key={index} className="mb-8 ml-8">
               <span className="absolute flex items-center justify-center w-5 h-5 bg-blue-100 rounded-full -left-2.5 ring-4 ring-white">
-                <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
+                <span className="w-2 h-2 bg-primary rounded-full"></span>
               </span>
               <div className="p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
-                <time className="mb-1 text-sm font-semibold leading-none text-blue-600">
+                <time className="mb-1 text-sm font-semibold leading-none text-primary">
                   {item.time}
                 </time>
                 <h3 className="text-xl font-semibold text-gray-900 mt-1">
@@ -312,17 +311,17 @@ const OrganizerContact: React.FC<{ organizer: Organizer }> = ({
 }) => (
   <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
     <h3 className="text-xl font-bold text-gray-900 mb-4 border-b pb-2 flex items-center">
-      <User className="w-5 h-5 mr-2 text-blue-500" /> Organizer:{" "}
+      <User className="w-5 h-5 mr-2 text-primary" /> Organizer:{" "}
       {organizer.name}
     </h3>
     <div className="space-y-3">
       <div className="flex items-center text-gray-700">
-        <Mail className="w-5 h-5 mr-3 text-blue-500 flex-shrink-0" />
+        <Mail className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
         <div>
           <div className="font-semibold">Email</div>
           <a
             href={`mailto:${organizer.email}`}
-            className="text-sm text-blue-600 hover:text-blue-800 break-words"
+            className="text-sm text-primary hover:text-primary break-words"
           >
             {organizer.email}
           </a>
@@ -330,12 +329,12 @@ const OrganizerContact: React.FC<{ organizer: Organizer }> = ({
       </div>
       {organizer.phone && (
         <div className="flex items-center text-gray-700">
-          <Phone className="w-5 h-5 mr-3 text-blue-500 flex-shrink-0" />
+          <Phone className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
           <div>
             <div className="font-semibold">Phone</div>
             <a
               href={`tel:${organizer.phone}`}
-              className="text-sm text-blue-600 hover:text-blue-800"
+              className="text-sm text-primary hover:text-primary"
             >
               {organizer.phone}
             </a>
@@ -343,14 +342,14 @@ const OrganizerContact: React.FC<{ organizer: Organizer }> = ({
         </div>
       )}
       <div className="flex items-center text-gray-700">
-        <Globe className="w-5 h-5 mr-3 text-blue-500 flex-shrink-0" />
+        <Globe className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
         <div>
           <div className="font-semibold">Website</div>
           <a
             href={organizer.website}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-600 hover:text-blue-800 break-words"
+            className="text-sm text-primary hover:text-primary break-words"
           >
             {organizer.website.replace(/https?:\/\//, "")}
           </a>
@@ -373,7 +372,7 @@ const OrganizerContact: React.FC<{ organizer: Organizer }> = ({
 const PartnersSection: React.FC<{ partners: Partner[] }> = ({ partners }) => (
   <div className="mt-16 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
     <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center flex justify-center items-center">
-      <Handshake className="w-7 h-7 mr-3 text-blue-600" /> Our Valued Partners
+      <Handshake className="w-7 h-7 mr-3 text-primary" /> Our Valued Partners
     </h2>
 
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-center">
@@ -415,7 +414,7 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
       >
         <span className="text-lg font-semibold text-gray-800">{question}</span>
         <ChevronDown
-          className={`w-5 h-5 text-blue-500 transition-transform duration-300 ${
+          className={`w-5 h-5 text-primary transition-transform duration-300 ${
             isOpen ? "transform rotate-180" : ""
           }`}
         />
@@ -455,11 +454,11 @@ const SingleEventPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
       {/* --- Hero Section --- */}
-      <div className="bg-blue-600 text-white pt-16 pb-12 shadow-2xl">
+      <div className="bg-primary text-white pt-16 pb-12 shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-start">
             <StatusBadge status={event.status} />
-            <span className="text-sm font-medium bg-blue-700/50 px-3 py-1 rounded-full flex items-center">
+            <span className="text-sm font-medium bg-primary px-3 py-1 rounded-full flex items-center">
               <Users className="w-4 h-4 mr-1" /> {event.type}
             </span>
           </div>
@@ -491,7 +490,7 @@ const SingleEventPage: React.FC = () => {
             {/* Event Description Card */}
             <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
               <h2 className="text-3xl font-bold text-gray-900 flex items-center mb-6 border-b pb-2">
-                <Zap className="w-6 h-6 mr-3 text-blue-600" /> About This Event
+                <Zap className="w-6 h-6 mr-3 text-primary" /> About This Event
               </h2>
               <p className="text-gray-600 text-lg leading-relaxed">
                 {event.fullDescription}
@@ -499,7 +498,7 @@ const SingleEventPage: React.FC = () => {
               {isUpcoming && (
                 <a
                   href={event.registrationLink}
-                  className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-blue-500 hover:bg-blue-600 transition duration-300 shadow-md"
+                  className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md"
                 >
                   Register Now
                 </a>
@@ -523,7 +522,7 @@ const SingleEventPage: React.FC = () => {
                 </h3>
                 <div className="space-y-4">
                   <div className="flex items-center text-gray-700">
-                    <Calendar className="w-5 h-5 mr-3 text-blue-500" />
+                    <Calendar className="w-5 h-5 mr-3 text-primary" />
                     <div>
                       <div className="font-semibold">Date & Time</div>
                       <div className="text-sm">
@@ -532,14 +531,14 @@ const SingleEventPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center text-gray-700">
-                    <MapPin className="w-5 h-5 mr-3 text-blue-500" />
+                    <MapPin className="w-5 h-5 mr-3 text-primary" />
                     <div>
                       <div className="font-semibold">Location</div>
                       <div className="text-sm">{event.location}</div>
                     </div>
                   </div>
                   <div className="flex items-center text-gray-700">
-                    <Users className="w-5 h-5 mr-3 text-blue-500" />
+                    <Users className="w-5 h-5 mr-3 text-primary" />
                     <div>
                       <div className="font-semibold">Format</div>
                       <div className="text-sm">{event.type}</div>
@@ -550,7 +549,7 @@ const SingleEventPage: React.FC = () => {
                 {isUpcoming && (
                   <a
                     href={event.registrationLink}
-                    className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-blue-500 hover:bg-blue-600 transition duration-300 shadow-xl"
+                    className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-xl"
                   >
                     <Link className="w-5 h-5 mr-2" /> Final Registration
                   </a>

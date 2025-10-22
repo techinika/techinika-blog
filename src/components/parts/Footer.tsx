@@ -73,15 +73,15 @@ export function Footer() {
 
   return (
     <footer className="bg-gray-50 border-t py-12">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-2">
-            <Link href="/" className="text-xl font-bold text-gray-900">
+            <Link href="/" className="text-2xl font-bold text-primary">
               Techinika
             </Link>
             <p className="mt-4 text-sm text-gray-600 max-w-sm">
               A global voice for technology, startups, and innovation. Covering
-              the latest trends, news, and know-how for a global audience.
+              the latest trends, news, and know-how for a global audience from Rwanda.
             </p>
             <div className="mt-6 flex space-x-2">
               <Link href="https://x.com/techinika">

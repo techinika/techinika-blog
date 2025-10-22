@@ -13,7 +13,6 @@ import {
   Calendar,
   Clock,
   Globe,
-  TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -34,15 +33,15 @@ export const ActivityContent: React.FC<{
               key={event.id}
               className="p-4 border border-blue-100 rounded-lg bg-blue-50 flex items-start"
             >
-              <Calendar className="w-5 h-5 text-blue-600 mt-1 mr-4 flex-shrink-0" />
+              <Calendar className="w-5 h-5 text-primary mt-1 mr-4 flex-shrink-0" />
               <div>
                 <h4 className="font-semibold text-lg text-gray-900">
                   {event.title}
                 </h4>
                 <p className="text-sm text-gray-600 flex items-center mt-1">
-                  <Clock className="w-4 h-4 mr-1.5 text-blue-400" />
+                  <Clock className="w-4 h-4 mr-1.5 text-primary" />
                   {event.created_at} | Role:{" "}
-                  <span className="ml-1 font-medium text-blue-700">
+                  <span className="ml-1 font-medium text-primary">
                     {/* {event.role} */}
                   </span>
                 </p>

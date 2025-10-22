@@ -37,7 +37,7 @@ function ContactPage() {
   }) => (
     <div className="flex p-4 rounded-xl hover:bg-blue-50 transition-colors duration-300">
       <div className="flex-shrink-0 mr-4 mt-1">
-        <Icon className="w-6 h-6 text-blue-600" />
+        <Icon className="w-6 h-6 text-primary" />
       </div>
       <div>
         <h3 className="text-xl font-semibold text-gray-900 mb-1">{title}</h3>
@@ -50,7 +50,7 @@ function ContactPage() {
     <div className="min-h-screen bg-gray-100 p-8 font-sans antialiased">
       <div className="max-w-7xl mx-auto">
         <header className="text-center mb-12 py-10 bg-blue-50 rounded-3xl shadow-lg border border-blue-200">
-          <h1 className="text-5xl font-extrabold text-blue-600 mb-4 tracking-tight">
+          <h1 className="text-5xl font-extrabold text-primary mb-4 tracking-tight">
             Get in Touch with Techinika
           </h1>
           <p className="text-xl text-gray-700 max-w-3xl mx-auto">

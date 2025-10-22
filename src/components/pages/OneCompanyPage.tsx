@@ -28,7 +28,6 @@ import {
 } from "@/supabase/crud/GET";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
-import NotFoundPage from "@/app/not-found";
 import { RatingSection } from "../parts/CompanyRatingSection";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
@@ -41,9 +40,9 @@ const roleIconMap: Record<CompanyRole, React.ReactNode> = {
 
 const roleColorMap: Record<CompanyRole, string> = {
   Hiring: "bg-yellow-100 text-yellow-800 border-yellow-300",
-  "Event Organizer": "bg-blue-100 text-blue-800 border-blue-300",
+  "Event Organizer": "bg-blue-100 text-primary border-blue-300",
   "Startup Company": "bg-green-100 text-green-800 border-green-300",
-  Partner: "bg-blue-100 text-blue-800 border-blue-300",
+  Partner: "bg-blue-100 text-primary border-blue-300",
   Other: "bg-gray-100 text-gray-700 border-gray-300",
 };
 
@@ -102,11 +101,10 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
   ];
 
   if (loading) return <Loading />;
-  if (!company) return <NotFoundPage />;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-blue-700 text-white pt-16 pb-20 shadow-xl">
+      <div className="bg-primary text-white pt-16 pb-20 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <img
             src={company?.logo_url ?? ""}
@@ -140,7 +138,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <p className="text-gray-700 flex items-center">
-                  <MapPin className="w-5 h-5 text-blue-500 mr-2" />
+                  <MapPin className="w-5 h-5 text-primary mr-2" />
                   <span className="font-semibold mr-1">Location:</span>{" "}
                   {company?.country}
                 </p>
@@ -148,7 +146,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
                   href={company?.website ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:text-blue-800 flex items-center transition duration-150 cursor-pointer"
+                  className="text-primary hover:text-primary flex items-center transition duration-150 cursor-pointer"
                 >
                   <Link className="w-5 h-5 mr-2" />
                   <span className="font-semibold mr-1">Website:</span>{" "}
@@ -186,7 +184,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
                                                 whitespace-nowrap py-3 px-1 border-b-2 font-medium text-lg transition duration-200
                                                 ${
                                                   activeTab === tab.id
-                                                    ? "border-blue-500 text-blue-600"
+                                                    ? "border-primary text-primary"
                                                     : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                                                 }
                                             `}
@@ -206,7 +204,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
           </div>
 
           <div className="lg:col-span-1">
-            <RatingSection companyId={company?.id} />
+            <RatingSection companyId={company?.id ?? ""} />
           </div>
         </div>
       </div>

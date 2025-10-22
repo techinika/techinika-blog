@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "./input";
 import { StarRating } from "./star-rating";
 
 export const RatingSlider = ({
@@ -11,16 +12,16 @@ export const RatingSlider = ({
 }) => (
   <div className="mb-4">
     <label className="text-sm font-medium block mb-2">
-      {criterion}: <span className="font-bold text-blue-600">{value} / 5</span>
+      {criterion}: <span className="font-bold text-primary">{value} / 5</span>
     </label>
-    <input
+    <Input
       type="range"
       min="1"
       max="5"
       step="0.5"
       value={value}
       disabled={true}
-      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-primary"
     />
   </div>
 );

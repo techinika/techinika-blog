@@ -76,7 +76,7 @@ export default function CategoriesPage() {
               key={category.id}
             >
               <div className="flex flex-col items-center justify-center bg-gray-50 rounded-xl p-8 border border-gray-200 shadow-md hover:shadow-xl hover:bg-blue-50 transition-all transform hover:-translate-y-1">
-                <div className="text-5xl text-blue-500 mb-4">{"📚"}</div>
+                <div className="text-5xl text-primary mb-4">{"📚"}</div>
                 <h2 className="text-xl font-bold text-gray-800 mb-1 text-center">
                   {category?.name}
                 </h2>

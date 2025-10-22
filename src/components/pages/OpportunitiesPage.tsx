@@ -16,6 +16,7 @@ import { Opportunity, OPPORTUNITY_TYPES } from "@/types/article";
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import Loading from "@/app/loading";
 import { getOpportunities } from "@/supabase/crud/GET";
+import { Input } from "../ui/input";
 
 const OpportunitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -129,7 +130,7 @@ const OpportunitiesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
-      <header className="bg-gradient-to-r from-blue-600 to-blue-700 text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
+      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> CAREER & FUNDING
@@ -147,7 +148,7 @@ const OpportunitiesPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 mb-10 -mt-16 relative">
           <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-            <Sliders className="w-6 h-6 mr-2 text-blue-600" /> Filter Listings
+            <Sliders className="w-6 h-6 mr-2 text-primary" /> Filter Listings
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative col-span-1 md:col-span-2">
@@ -156,7 +157,7 @@ const OpportunitiesPage: React.FC = () => {
                 placeholder="Search by title, organization, or description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 transition duration-150 text-base shadow-sm"
+                className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150 text-base shadow-sm"
               />
               <Search className="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
             </div>
@@ -166,7 +167,7 @@ const OpportunitiesPage: React.FC = () => {
                 <select
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value)}
-                  className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl appearance-none focus:ring-blue-500 focus:border-blue-500 transition duration-150 bg-white text-base shadow-sm cursor-pointer"
+                  className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl appearance-none focus:ring-primary focus:border-primary transition duration-150 bg-white text-base shadow-sm cursor-pointer"
                 >
                   {OPPORTUNITY_TYPES.map((type) => (
                     <option key={type} value={type}>

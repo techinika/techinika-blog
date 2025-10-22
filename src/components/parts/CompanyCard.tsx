@@ -21,9 +21,9 @@ const roleIconMap: Record<CompanyRole, React.ReactNode> = {
 
 const roleColorMap: Record<CompanyRole, string> = {
   Hiring: "bg-yellow-100 text-yellow-800",
-  "Event Organizer": "bg-blue-100 text-blue-800",
+  "Event Organizer": "bg-blue-100 text-primary",
   "Startup Company": "bg-green-100 text-green-800",
-  Partner: "bg-blue-100 text-blue-800",
+  Partner: "bg-blue-100 text-primary",
   Other: "bg-gray-100 text-gray-700",
 };
 
@@ -71,7 +71,7 @@ export const CompanyCard: React.FC<{
           {company.industry}
         </p>
         <p className="text-sm text-gray-500 flex items-center mb-4">
-          <MapPin className="w-4 h-4 mr-1.5 text-blue-500" />
+          <MapPin className="w-4 h-4 mr-1.5 text-primary" />
           {company.country}
         </p>
       </div>

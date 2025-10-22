@@ -46,7 +46,7 @@ const OpportunityCard = ({ opportunity }: { opportunity: Opportunity }) => {
           <Button
             variant="ghost"
             size="sm"
-            className="text-blue-600 hover:bg-blue-50 p-1.5 h-auto"
+            className="text-primary hover:bg-blue-50 p-1.5 h-auto"
           >
             Details <ArrowRight className="w-3 h-3 ml-1" />
           </Button>
@@ -76,16 +76,16 @@ export const OpportunitySection = () => {
     .sort((a, b) => {
       const aTime = a.expires_at ? new Date(a.expires_at).getTime() : 0;
       const bTime = b.expires_at ? new Date(b.expires_at).getTime() : 0;
-      return bTime - aTime; // Sort by expiry, newest first
+      return bTime - aTime;
     })
     .slice(0, 6);
 
   return (
     <section className="py-16 bg-white border-b border-gray-100">
-      <div className="container mx-auto px-4 sm:px-4 lg:px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-6">
         <div className="flex justify-between items-end mb-10 border-b pb-3">
           <div className="flex flex-col">
-            <p className="text-sm font-bold text-blue-500 uppercase tracking-wider flex items-center">
+            <p className="text-sm font-bold text-primary uppercase tracking-wider flex items-center">
               <Zap className="w-4 h-4 mr-2" /> Latest Listings
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mt-1">
@@ -94,7 +94,7 @@ export const OpportunitySection = () => {
           </div>
 
           <Link href={"/opportunities"}>
-            <Button className="hidden sm:flex bg-blue-50 text-blue-700 hover:bg-blue-100 transition duration-300">
+            <Button className="hidden sm:flex bg-blue-50 text-primary hover:bg-blue-100 transition duration-300">
               View All <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>
@@ -135,7 +135,7 @@ export const OpportunitySection = () => {
 
         <div className="sm:hidden mt-10 text-center">
           <Link href={"/opportunities"}>
-            <Button className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-3 shadow-lg">
+            <Button className="bg-primary text-white hover:bg-primary px-6 py-3 shadow-lg">
               Explore More Opportunities <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>

@@ -5,6 +5,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { TechinikaHeader } from "@/components/parts/Header";
 import { defaultTags } from "@/lib/utils";
 import { CookieConsentBanner } from "@/components/parts/ConsentBanner";
+import SubscribeModal from "@/components/parts/SubscribeModal";
 
 export const metadata: Metadata = {
   title: "Global Technology News, Trends, Startups, and Innovation | Techinika",
@@ -58,6 +59,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`antialiased`}>
         <TechinikaHeader />
+        <SubscribeModal />
         <CookieConsentBanner />
         {children}
         <Footer />
