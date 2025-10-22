@@ -508,6 +508,26 @@ export async function getCompanyRatingSummary(companyId: string) {
   return data as CompanyReview[];
 }
 
+export async function getAuthor(username: string) {
+  try {
+    const { data: author, error: authorError } = await supabase
+      .from("authors")
+      .select("*")
+      .eq("username", username)
+      .single();
+
+    if (authorError || !author) {
+      console.error("Error fetching author:", authorError?.message);
+      return null;
+    }
+
+    console.log("Fetched author:", author);
+    return author;
+  } catch (error) {
+    console.error("Unexpected error in getAuthorByUsername:", error);
+  }
+}
+
 export async function getAuthorByUsername(
   username: string
 ): Promise<Author | null> {

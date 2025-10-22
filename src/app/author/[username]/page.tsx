@@ -1,36 +1,40 @@
+import NotFoundPage from "@/app/not-found";
 import AuthorPage from "@/components/pages/AuthorPage";
+import { getAuthor } from "@/supabase/crud/GET";
 import React from "react";
-import { Metadata } from "next";
-import { getAuthorByUsername } from "@/supabase/crud/GET";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ username: string }>;
-}): Promise<Metadata> {
+}) {
   const { username } = await params;
+  const authorData = await getAuthor(username);
+  if (!authorData) {
+    return <NotFoundPage />;
+  }
 
-  const author = await getAuthorByUsername(username);
-
-  const fullName = author?.name || author?.username;
-  const title = author?.title ? `${author?.title} — ${fullName}` : fullName;
+  const fullName = authorData?.name || authorData?.username;
+  const title = authorData?.title
+    ? `${authorData?.title} — ${fullName}`
+    : fullName;
 
   return {
     title: `${fullName} | Techinika`,
     description:
-      author?.bio ||
+      authorData?.bio ||
       `Read articles and insights from ${fullName} on technology, startups, and innovation in Rwanda.`,
     openGraph: {
       title: `${title} | Techinika`,
       description:
-        author?.bio ||
+        authorData?.bio ||
         `Explore all articles and insights from ${fullName} on Techinika.`,
-      url: `https://techinika.com/author/${author?.username}`,
+      url: `https://techinika.com/author/${authorData?.username}`,
       siteName: "Techinika",
       images: [
         {
           url:
-            author?.image_url ||
+            authorData?.image_url ||
             "https://techinika.com/images/default-author.png",
           width: 800,
           height: 800,
@@ -44,10 +48,11 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `${fullName} | Techinika`,
       description:
-        author?.bio ||
+        authorData?.bio ||
         `Learn more about ${fullName} and their contributions to Techinika.`,
       images: [
-        author?.image_url || "https://techinika.com/images/default-author.png",
+        authorData?.image_url ||
+          "https://techinika.com/images/default-author.png",
       ],
     },
   };
