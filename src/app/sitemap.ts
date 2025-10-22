@@ -1,8 +1,14 @@
 import { baseUrl } from "@/lib/utils";
-import { MetadataRoute } from "next";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = [
+type SitemapIndexFile = {
+  url: string;
+  lastModified?: string | Date;
+  changeFrequency?: "daily" | "monthly" | "always" | "hourly" | "weekly" | "yearly" | "never";
+  priority?: number;
+};
+
+export default async function sitemap(): Promise<SitemapIndexFile[]> {
+  const staticEntries: SitemapIndexFile[] = [
     {
       url: `${baseUrl}`,
       lastModified: new Date(),
@@ -39,11 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/categories/sitemap.xml`,
       lastModified: new Date(),
     },
-     {
+    {
       url: `${baseUrl}/technology/sitemap.xml`,
       lastModified: new Date(),
     },
   ];
 
-  return [...staticEntries];
+  return staticEntries;
 }
