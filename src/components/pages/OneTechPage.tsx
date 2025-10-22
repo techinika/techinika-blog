@@ -127,7 +127,7 @@ function OneTechPage({ tech }: TechPageProps) {
         </div>
       )}
 
-      <div className="bg-primary pt-16 pb-12 shadow-inner">
+      <div className="bg-primary pt-16 pb-12 shadow-inner rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> TRENDING TECH SPOTLIGHT

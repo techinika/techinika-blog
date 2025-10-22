@@ -80,7 +80,8 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
           const opp = await getOpportunitiesByCompany(data?.id);
           setOpportunities(opp);
           const arts = await getArticlesByCompany(data?.id);
-          setArticles(arts);        }
+          setArticles(arts);
+        }
       } catch (error) {
         console.log(error);
       } finally {
@@ -104,7 +105,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-primary text-white pt-16 pb-20 shadow-xl">
+      <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <img
             src={company?.logo_url ?? ""}
@@ -175,7 +176,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
 
             <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
               <div className="border-b border-gray-200">
-                <nav className="-mb-px flex space-x-8">
+                <nav className="-mb-px flex space-x-8 overflow-x-auto">
                   {tabs.map((tab) => (
                     <button
                       key={tab.id}

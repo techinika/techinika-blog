@@ -63,13 +63,6 @@ const sharePlatforms = [
     color: "bg-primary",
     iconColor: "text-white",
   },
-  {
-    name: "Email",
-    Icon: Mail,
-    platform: "email",
-    color: "bg-red-500 hover:bg-red-600",
-    iconColor: "text-white",
-  },
 ];
 
 const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
@@ -246,7 +239,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
 
     if (platform === "copy") {
       const tempInput = document.createElement("textarea");
-      tempInput.value = url;
+      tempInput.value = shareText;
       document.body.appendChild(tempInput);
       tempInput.select();
 
@@ -263,19 +256,16 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
     }
     switch (platform) {
       case "whatsapp":
-        url = `https://web.whatsapp.com/send?text=${encodedShareText}`;
+        url = `https://api.whatsapp.com/send?text=${encodedShareText}`;
         break;
       case "x":
         url = `https://twitter.com/intent/tweet?text=${encodedShareText}`;
         break;
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?quote=${encodedShareText}`;
+        url = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
         break;
       case "linkedin":
-        url = `https://www.linkedin.com/shareArticle?mini=true&title=${opportunity?.type} opportunity at ${opportunity?.company?.name}&summary=${encodedShareText}`;
-        break;
-      case "email":
-        url = `mailto:?subject=${opportunity?.type} opportunity at ${opportunity?.company?.name} &body=${encodedShareText}`;
+        url = `https://www.linkedin.com/feed/?shareActive=true&text=${opportunity?.type} opportunity at ${opportunity?.company?.name}: ${url}`;
         break;
       default:
         return;
