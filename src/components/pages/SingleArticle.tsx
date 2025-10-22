@@ -113,7 +113,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
 
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <main className="flex-grow container mx-auto py-8 px-4">
+      <main className="flex-grow max-w-7xl mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
           <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
             <div className="sticky top-20 space-y-8">
@@ -197,7 +197,16 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             </h1>
             <div className="text-sm text-gray-500 mb-6 flex items-center">
               <User className="h-4 w-4 mr-2" />
-              <span>By {article?.author?.name ?? "Techinika Team"}</span>
+              <span>
+                By{" "}
+                {article?.author ? (
+                  <Link href={`/author/${article?.author?.username}`}>
+                    {article?.author?.name}
+                  </Link>
+                ) : (
+                  "Techinika Team"
+                )}
+              </span>
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>
@@ -237,7 +246,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or need to partner, reach out to us at{" "}
               <Link href="mailto:editorial@techinika.com" target="_blank">
                 editorial@techinika.com
-              </Link> or use <Link href="/contact">our contact page</Link>.
+              </Link>{" "}
+              or use <Link href="/contact">our contact page</Link>.
             </p>
 
             <NextArticleLink article={nextArticle} />

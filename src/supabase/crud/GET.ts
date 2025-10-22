@@ -22,7 +22,8 @@ export const getArticleBySlug = async (
         author:authors (
           id,
           name,
-          image_url
+          image_url,
+          username
         ),
         category:categories (
           id,
@@ -60,7 +61,8 @@ export async function getArticlesByCategory(categoryId: string) {
           lang,
           bio,
           image_url,
-          external_link       
+          external_link,
+          username       
         ),
         category:categories (
           id,
@@ -99,7 +101,8 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
           created_at,
           lang,
           bio,
-          external_link
+          external_link,
+          username
         ),
         category:categories (
           id,
@@ -470,7 +473,8 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
-        created_at
+        created_at,
+        username
       )
       `
       )

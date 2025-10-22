@@ -8,7 +8,6 @@ import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 
 export function MainArticleCard({ article }: { article: JoinedArticle }) {
-
   return (
     <article className="rounded-lg overflow-hidden border shadow-lg transition-all duration-300 ease-in-out hover:shadow-xl hover:scale-[1.01]">
       <Link href={`/${article.slug}`}>
@@ -34,16 +33,22 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               ...
             </p>
             <div className="flex items-center text-sm text-gray-500">
-              <span>{article?.author?.name ?? "Techinika Team"}</span>
+              <span>
+                {article?.author ? (
+                  <Link href={`/author/${article?.author?.username}`}>
+                    {article?.author?.name}
+                  </Link>
+                ) : (
+                  "Techinika Team"
+                )}
+              </span>
 
               <span className="mx-1">•</span>
               <span>
                 {formatDistanceToNow(article?.created_at, { addSuffix: true })}
               </span>
               <span className="mx-1">•</span>
-              <span>
-                {article?.read_time} minutes read
-              </span>
+              <span>{article?.read_time} minutes read</span>
             </div>
           </div>
         </div>
