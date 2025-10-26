@@ -8,16 +8,16 @@ import { CookieConsentBanner } from "@/components/parts/ConsentBanner";
 import SubscribeModal from "@/components/parts/SubscribeModal";
 
 export const metadata: Metadata = {
-  title: "Global Technology News, Trends, Startups, and Innovation | Techinika",
+  title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
   description:
-    "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
+    "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
   keywords: [...defaultTags],
   authors: [{ name: "Techinika Team" }],
   openGraph: {
     title:
-      "Global Technology News, Trends, Startups, and Innovation | Techinika",
+      "Rwanda’s #1 Tech News & Insights Platform | Techinika",
     description:
-      "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
+      "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
     url: "https://www.techinika.com",
     siteName: "Techinika",
     locale: "en_US",
@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title:
-      "Global Technology News, Trends, Startups, and Innovation | Techinika",
+      "Rwanda’s #1 Tech News & Insights Platform | Techinika",
     description:
-      "A global voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
+      "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
     creator: "@techinika",
   },
 
