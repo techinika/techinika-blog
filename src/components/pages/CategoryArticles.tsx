@@ -109,11 +109,16 @@ export default function CategoryArticlesPage({
                     </h2>
                     <div className="flex items-center justify-between text-sm text-slate-500 pt-2">
                       <span>
-                        By {article?.author?.name ?? "Techinika Team"}
+                        By{" "}
+                        {article?.author ? (
+                          <Link href={`/author/${article?.author?.username}`}>
+                            {article?.author?.name}
+                          </Link>
+                        ) : (
+                          "Techinika Team"
+                        )}
                       </span>
-                      <span>
-                        {article?.read_time} minutes read
-                      </span>
+                      <span>{article?.read_time} minutes read</span>
                     </div>
                   </CardContent>
                 </div>

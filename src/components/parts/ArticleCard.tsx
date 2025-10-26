@@ -23,7 +23,16 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
           {article?.summary}
         </p>
         <div className="text-xs text-gray-500">
-          <span>{article?.author?.name ?? "Techinika Team"} • </span>
+          <span>
+            {article?.author ? (
+              <Link href={`/author/${article?.author?.username}`}>
+                {article?.author?.name}
+              </Link>
+            ) : (
+              "Techinika Team"
+            )}{" "}
+            •{" "}
+          </span>
           <span>
             {formatDistanceToNow(new Date(article?.created_at), {
               addSuffix: true,

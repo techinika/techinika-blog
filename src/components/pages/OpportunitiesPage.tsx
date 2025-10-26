@@ -16,7 +16,6 @@ import { Opportunity, OPPORTUNITY_TYPES } from "@/types/article";
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import Loading from "@/app/loading";
 import { getOpportunities } from "@/supabase/crud/GET";
-import { Input } from "../ui/input";
 
 const OpportunitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -125,8 +124,6 @@ const OpportunitiesPage: React.FC = () => {
   );
 
   if (loading) return <Loading />;
-
-  console.log(active, expired);
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">

@@ -5,8 +5,6 @@ import { MetadataRoute } from "next";
 export default async function authorSitemap(): Promise<MetadataRoute.Sitemap> {
   const authors = await getAuthors();
 
-  console.log(authors);
-
   const authorEntries: MetadataRoute.Sitemap =
     authors.map((author) => ({
       url: `${baseUrl}/author/${author?.username}`,

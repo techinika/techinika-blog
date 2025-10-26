@@ -3,6 +3,7 @@
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET";
+import { updateOpportunityViewsField } from "@/supabase/crud/UPDATE";
 import { FeaturedStartup, Opportunity } from "@/types/article";
 import {
   Briefcase,
@@ -11,7 +12,6 @@ import {
   Clock,
   Facebook,
   Linkedin,
-  Mail,
   MapPin,
   MessageCircle,
   MessageSquare,
@@ -129,6 +129,9 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
         const data = await getOneOpportunity(oppo);
         setOpportunity(data);
         setCompany(data?.company ?? null);
+        if (data) {
+          await updateOpportunityViewsField(data.slug, data.views);
+        }
       } catch (error) {
         console.log(error);
       } finally {

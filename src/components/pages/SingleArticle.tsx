@@ -11,7 +11,7 @@ import { NextArticleLink } from "../parts/NextArticle";
 import { ArticleCard } from "../parts/ArticleCard";
 import { Button } from "../ui/button";
 
-import { getArticleBySlug, getArticles } from "@/supabase/crud/GET";
+import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET";
 import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
@@ -25,7 +25,7 @@ interface ArticlePageProps {
 
 export default function ArticlePage({ slug }: ArticlePageProps) {
   const [article, setArticle] = useState<JoinedArticle | null>(null);
-  const [allArticles, setAllArticles] = useState<JoinedArticle[]>([]);
+  const [relatedArticles, setRelatedArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -48,13 +48,14 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     async function fetchData() {
       try {
         setLoading(true);
-        const [fetchedArticle, fetchedAllArticles] = await Promise.all([
-          getArticleBySlug(slug),
-          getArticles(),
-        ]);
+        const [fetchedArticle] = await Promise.all([getArticleBySlug(slug)]);
         setArticle(fetchedArticle);
-        setAllArticles(fetchedAllArticles);
         if (fetchedArticle) {
+          const all = await getArticlesByCategory(
+            fetchedArticle?.category?.id ?? "all"
+          );
+          setRelatedArticles(all?.data ?? []);
+
           await updateViewsField(fetchedArticle.slug, fetchedArticle.views);
         }
       } catch (error) {
@@ -103,17 +104,14 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     }
   };
 
-  const relatedArticles = allArticles.filter(
-    (a) =>
-      a.category?.name === article.category?.name && a.title !== article.title
+  const currentIndex = relatedArticles.findIndex(
+    (a) => a.title === article.title
   );
-
-  const currentIndex = allArticles.findIndex((a) => a.title === article.title);
-  const nextArticle = allArticles[currentIndex + 1] || null;
+  const nextArticle = relatedArticles[currentIndex + 1] || null;
 
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <main className="flex-grow container mx-auto py-8 px-4">
+      <main className="flex-grow max-w-7xl mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
           <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
             <div className="sticky top-20 space-y-8">
@@ -197,7 +195,16 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             </h1>
             <div className="text-sm text-gray-500 mb-6 flex items-center">
               <User className="h-4 w-4 mr-2" />
-              <span>By {article?.author?.name ?? "Techinika Team"}</span>
+              <span>
+                By{" "}
+                {article?.author ? (
+                  <Link href={`/author/${article?.author?.username}`}>
+                    {article?.author?.name}
+                  </Link>
+                ) : (
+                  "Techinika Team"
+                )}
+              </span>
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>
@@ -225,6 +232,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
             <Separator className="mx-4" />
+
             <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
@@ -237,8 +245,16 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or need to partner, reach out to us at{" "}
               <Link href="mailto:editorial@techinika.com" target="_blank">
                 editorial@techinika.com
-              </Link> or use <Link href="/contact">our contact page</Link>.
+              </Link>{" "}
+              or use <Link href="/contact">our contact page</Link>.
             </p>
+
+            <Link
+              href={`/${slug}/discussion`}
+              className="w-full m-4 p-3 justify-center text-center bg-primary rounded text-white font-semibold hover:scale-110"
+            >
+              Join the Conversation
+            </Link>
 
             <NextArticleLink article={nextArticle} />
 

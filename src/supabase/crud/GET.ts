@@ -1,5 +1,6 @@
 import {
   Author,
+  Comment,
   CompanyReview,
   FeaturedStartup,
   JoinedArticle,
@@ -22,7 +23,8 @@ export const getArticleBySlug = async (
         author:authors (
           id,
           name,
-          image_url
+          image_url,
+          username
         ),
         category:categories (
           id,
@@ -46,6 +48,65 @@ export const getArticleBySlug = async (
   }
 };
 
+export const getCommentsByArticle = async (id: string) => {
+  try {
+    const { data, error } = await supabase
+      .from("comments")
+      .select(
+        `
+        *,
+        user:users (
+          id,
+          nickname
+        )
+      `
+      )
+      .eq("article_id", id)
+      .eq("status", "published");
+    if (error) {
+      console.error("Error fetching article:", error);
+      return null;
+    }
+
+    return data as unknown as Comment[];
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return [];
+  }
+};
+
+export const getSmallArticleBySlug = async (
+  slug: string
+): Promise<SmallArticle | null> => {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        id,
+        slug,
+        title,
+        summary,
+        created_at,
+        tags
+      `
+      )
+      .eq("slug", slug)
+      .eq("status", "published")
+      .single();
+
+    if (error) {
+      console.error("Error fetching article:", error);
+      return null;
+    }
+
+    return data as unknown as SmallArticle;
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return null;
+  }
+};
+
 export async function getArticlesByCategory(categoryId: string) {
   try {
     const { data, error } = await supabase
@@ -60,7 +121,8 @@ export async function getArticlesByCategory(categoryId: string) {
           lang,
           bio,
           image_url,
-          external_link       
+          external_link,
+          username       
         ),
         category:categories (
           id,
@@ -99,7 +161,8 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
           created_at,
           lang,
           bio,
-          external_link
+          external_link,
+          username
         ),
         category:categories (
           id,
@@ -470,7 +533,8 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
-        created_at
+        created_at,
+        username
       )
       `
       )
@@ -521,7 +585,6 @@ export async function getAuthor(username: string) {
       return null;
     }
 
-    console.log("Fetched author:", author);
     return author;
   } catch (error) {
     console.error("Unexpected error in getAuthorByUsername:", error);

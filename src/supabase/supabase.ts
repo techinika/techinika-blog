@@ -7,7 +7,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error("Supabase environment variables are not set.");
 }
 
-// Create a single supabase client for interacting with your database
 const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "");
 
 export default supabase;

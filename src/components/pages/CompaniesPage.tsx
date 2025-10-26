@@ -54,7 +54,6 @@ const CompaniesShowcasePage: React.FC = () => {
       try {
         const data = await getFeaturedStartups();
         setCompanies(data);
-        console.log(data);
       } catch (error) {
         console.log(error);
       } finally {
