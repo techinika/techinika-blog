@@ -252,3 +252,12 @@ export interface Author {
   github_handle: string | null;
   linkedin_handle: string | null;
 }
+
+export interface Comment {
+  id: string;
+  user: User;
+  user_id: string;
+  message: string;
+  created_at: string;
+  article_id: string;
+}

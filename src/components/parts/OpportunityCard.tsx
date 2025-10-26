@@ -9,7 +9,6 @@ import Link from "next/link";
 export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
   opportunity,
 }) => {
-    console.log(opportunity)
   const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));
 
   return (

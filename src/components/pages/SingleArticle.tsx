@@ -232,6 +232,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
             <Separator className="mx-4" />
+
             <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
@@ -247,6 +248,13 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               </Link>{" "}
               or use <Link href="/contact">our contact page</Link>.
             </p>
+
+            <Link
+              href={`/${slug}/discussion`}
+              className="w-full m-4 p-3 justify-center text-center bg-primary rounded text-white font-semibold hover:scale-110"
+            >
+              Join the Conversation
+            </Link>
 
             <NextArticleLink article={nextArticle} />
 

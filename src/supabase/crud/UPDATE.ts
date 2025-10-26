@@ -17,7 +17,6 @@ export async function updateViewsField(
       );
       return null;
     }
-    console.log(data);
   } catch (err) {
     console.error(
       "An unexpected error occurred during the update process:",
@@ -43,7 +42,6 @@ export async function updateOpportunityViewsField(
       );
       return null;
     }
-    console.log(data);
   } catch (err) {
     console.error(
       "An unexpected error occurred during the update process:",

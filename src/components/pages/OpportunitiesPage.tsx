@@ -126,8 +126,6 @@ const OpportunitiesPage: React.FC = () => {
 
   if (loading) return <Loading />;
 
-  console.log(active, expired);
-
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
