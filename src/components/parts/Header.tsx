@@ -210,7 +210,7 @@ export function TechinikaHeader() {
           />
 
           <div className="hidden items-center justify-center gap-3 md:flex space-x-2">
-            <Link href={"https://admin.techinika.com"} target="_blank">
+            <Link href={"https://auth.techinika.com"} target="_blank">
               <Button
                 variant="ghost"
                 className="flex items-center justify-center gap-2"
@@ -278,7 +278,7 @@ export function TechinikaHeader() {
             </div>
 
             <div className="pt-4 mt-2 border-t border-gray-100 flex flex-col space-y-2">
-              <Link href={"https://admin.techinika.com"} target="_blank">
+              <Link href={"https://auth.techinika.com"} target="_blank">
                 <Button
                   variant="ghost"
                   className=" flex items-center justify-center w-full"
