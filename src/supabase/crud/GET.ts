@@ -87,7 +87,8 @@ export const getSmallArticleBySlug = async (
         slug,
         title,
         summary,
-        created_at
+        created_at,
+        tags
       `
       )
       .eq("slug", slug)
