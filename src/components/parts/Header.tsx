@@ -102,7 +102,7 @@ export function TechinikaHeader() {
 
   const mainNavItems = [
     { name: "Home", href: "/", icon: BookOpen },
-    { name: "Tech Insights", href: "/technology", icon: Compass },
+    { name: "Events", href: "/events", icon: Compass },
     { name: "Opportunities", href: "/opportunities", icon: Zap },
     { name: "Contact Us", href: "/contact", icon: Send },
   ];

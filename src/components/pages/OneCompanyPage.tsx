@@ -15,7 +15,6 @@ import {
 import {
   CompanyRole,
   CompanyTab,
-  EventInterface,
   FeaturedStartup,
   Opportunity,
   SmallArticle,
@@ -29,6 +28,7 @@ import {
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { RatingSection } from "../parts/CompanyRatingSection";
+import { EventInterface } from "@/types/event";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,

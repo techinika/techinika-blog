@@ -81,7 +81,8 @@ export function Footer() {
             </Link>
             <p className="mt-4 text-sm text-gray-600 max-w-sm">
               A global voice for technology, startups, and innovation. Covering
-              the latest trends, news, and know-how for a global audience from Rwanda.
+              the latest trends, news, and know-how for a global audience from
+              Rwanda.
             </p>
             <div className="mt-6 flex space-x-2">
               <Link href="https://x.com/techinika">
@@ -115,9 +116,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-gray-800">
-              Quick Links
-            </h4>
+            <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
             <nav className="mt-4 space-y-2">
               <Link
                 href="https://www.techinika.co.rw"
@@ -145,6 +144,12 @@ export function Footer() {
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
                 Ecosystem Companies
+              </Link>
+              <Link
+                href="/technology"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Tech Insights
               </Link>
               <Link
                 href="/contact"

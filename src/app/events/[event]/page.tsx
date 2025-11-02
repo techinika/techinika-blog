@@ -5,7 +5,7 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
   const { event } = await params;
   return (
     <div>
-      {/* <SingleEventPage /> */}
+      <SingleEventPage eventSlug={event} />
     </div>
   );
 }
