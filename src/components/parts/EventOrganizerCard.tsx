@@ -1,5 +1,6 @@
 import { FeaturedStartup } from "@/types/article";
 import { Globe, Mail, User } from "lucide-react";
+import Link from "next/link";
 
 export const OrganizerContact = ({
   organizer,
@@ -15,12 +16,12 @@ export const OrganizerContact = ({
         <Mail className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
         <div>
           <div className="font-semibold">Email</div>
-          <a
+          <Link
             href={`mailto:${organizer?.email}`}
             className="text-sm text-primary hover:text-primary break-words"
           >
             {organizer.email}
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -28,14 +29,14 @@ export const OrganizerContact = ({
         <Globe className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
         <div>
           <div className="font-semibold">Website</div>
-          <a
+          <Link
             href={organizer?.website}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm text-primary hover:text-primary break-words"
           >
             {organizer.website.replace(/https?:\/\//, "")}
-          </a>
+          </Link>
         </div>
       </div>
       <div className="pt-2 border-t border-gray-100">

@@ -25,7 +25,10 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
           isOpen ? "max-h-96 opacity-100 py-3" : "max-h-0 opacity-0"
         }`}
       >
-        <p className="text-gray-600 pb-2 leading-relaxed">{answer}</p>
+        <div
+          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none text-gray-700"
+          dangerouslySetInnerHTML={{ __html: answer ?? "" }}
+        ></div>
       </div>
     </div>
   );
@@ -39,7 +42,11 @@ export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => (
     <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
       <div className="divide-y divide-gray-100">
         {faqs.map((faq, index) => (
-          <FAQItem key={index+1} question={faq.question} answer={faq.answer} />
+          <FAQItem
+            key={index + 1}
+            question={faq.question}
+            answer={faq.answer}
+          />
         ))}
       </div>
     </div>

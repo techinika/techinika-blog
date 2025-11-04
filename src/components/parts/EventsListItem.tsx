@@ -3,6 +3,7 @@ import { Calendar, MapPin, Users } from "lucide-react";
 import { StatusBadge } from "../ui/status-badge";
 import { EventInterface } from "@/types/event";
 import Link from "next/link";
+import { formatDate } from "@/lib/utils";
 
 export const EventListItem: React.FC<{ event: EventInterface }> = ({
   event,
@@ -46,7 +47,7 @@ export const EventListItem: React.FC<{ event: EventInterface }> = ({
       <div className="space-y-2 text-sm">
         <div className="flex items-center text-gray-600">
           <Calendar className={`w-4 h-4 mr-2 ${primaryColor}`} />
-          <span>{formatDistanceToNow(event.created_at)}</span>
+          <span>Starts on {formatDate(new Date(event.start_date))}</span>
         </div>
         <div className="flex items-center text-gray-600">
           <MapPin className={`w-4 h-4 mr-2 ${primaryColor}`} />

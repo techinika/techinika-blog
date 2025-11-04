@@ -168,7 +168,6 @@ const EventsPage: React.FC = () => {
               )}
             </div>
 
-            {/* Past Events Section (Filtered) */}
             {showPast && pastFiltered.length > 0 && (
               <div>
                 <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-2 flex items-center">
@@ -183,7 +182,6 @@ const EventsPage: React.FC = () => {
               </div>
             )}
 
-            {/* Fallback for no results */}
             {upcomingFiltered.length === 0 && pastFiltered.length === 0 && (
               <div className="bg-yellow-100 p-6 rounded-xl text-center shadow-lg border border-yellow-200">
                 <p className="text-xl font-semibold text-yellow-800">

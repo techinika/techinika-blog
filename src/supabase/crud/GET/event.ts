@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import supabase from "@/supabase/supabase";
-import { EventInterface, Speaker, SpeakerType } from "@/types/event";
+import { EventInterface, PartnerType, SpeakerType } from "@/types/event";
 
 export async function fetchAllEvents(): Promise<EventInterface[]> {
   const { data: events, error } = await supabase
@@ -41,6 +41,7 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
       event.event_companies
         ?.filter((c: any) => c.relationship === "partner")
         .map((c: any) => c.company) ?? [],
+    external_link: event?.external_link,
   }));
 
   return formattedEvents;
@@ -111,3 +112,51 @@ export const getEventSpeakers = async (
     return [];
   }
 };
+
+export const getEventCompanies = async (
+  eventId: string
+): Promise<PartnerType[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("event_companies")
+      .select(
+        `
+        *,
+        company:featured_startups (
+            id,
+            name,
+            logo_url,
+            created_at,
+            website
+        )
+      )
+      `
+      )
+      .eq("event_id", eventId);
+
+    if (error) {
+      console.error("Error fetching companies by event:", error);
+      return [];
+    }
+
+    return data as unknown as PartnerType[];
+  } catch (err) {
+    console.error("Unexpected error fetching event companies:", err);
+    return [];
+  }
+};
+
+export async function getEventSchedule(eventId: string) {
+  const { data, error } = await supabase
+    .from("event_schedule")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("session_start", { ascending: true });
+
+  if (error) {
+    console.error("Error fetching schedule:", error);
+    throw new Error(error.message);
+  }
+
+  return data;
+}

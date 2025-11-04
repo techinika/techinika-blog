@@ -26,8 +26,8 @@ export interface Speaker {
 }
 
 export interface SpeakerType {
-    speaker: Speaker,
-    note: string
+  speaker: Speaker;
+  note: string;
 }
 
 export interface EventInterface {
@@ -63,7 +63,26 @@ export const EVENT_TYPES: EventType[] = [
 ];
 
 export interface AgendaItem {
-  time: string;
-  title: string;
-  speaker_id: string | null;
+  id: string;
+  event_id: string;
+  session_title: string;
+  session_description: string;
+  description?: string;
+  session_start: string;
+  session_end: string;
+  location?: string;
+  speakers: string[];
+}
+
+export interface PartnerType {
+  id: string;
+  company: {
+    id: string;
+    name: string;
+    logo_url: string;
+    created_at: string;
+    website: string;
+  };
+  relationship: string;
+  note: string;
 }

@@ -2,7 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { MapPin, Calendar, Users, Zap, Link2 } from "lucide-react";
-import { EventInterface, Speaker } from "@/types/event";
+import {
+  AgendaItem,
+  EventInterface,
+  PartnerType,
+  Speaker,
+} from "@/types/event";
 import { StatusBadge } from "../ui/status-badge";
 import { PartnersSection } from "../parts/EventPartnerSection";
 import { FAQSection } from "../parts/EventFAQ";
@@ -10,9 +15,15 @@ import { SpeakerCard } from "../parts/EventSpeakerCard";
 import { formatDate, formatTime } from "@/lib/utils";
 import { OrganizerContact } from "../parts/EventOrganizerCard";
 import Loading from "@/app/loading";
-import { getEventBySlug, getEventSpeakers } from "@/supabase/crud/GET/event";
+import {
+  getEventBySlug,
+  getEventCompanies,
+  getEventSchedule,
+  getEventSpeakers,
+} from "@/supabase/crud/GET/event";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
+import { AgendaSection } from "../parts/EventAgendaSection";
 
 interface EventPageProps {
   eventSlug: string;
@@ -22,6 +33,8 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
   const [event, setEvent] = useState<EventInterface>();
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
   const [loading, setLoading] = useState(false);
+  const [partners, setPartners] = useState<PartnerType[]>([]);
+  const [agenda, setAgenda] = useState<AgendaItem[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,8 +43,12 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         const data = await getEventBySlug(eventSlug);
         const speak = await getEventSpeakers(data?.id);
         const speakers = speak?.map((s) => s.speaker);
+        const part = await getEventCompanies(data?.id);
+        const ag = await getEventSchedule(data?.id);
         setEvent(data);
         setSpeakers(speakers);
+        setPartners(part);
+        setAgenda(ag);
       } catch (error) {
         console.log(error);
       } finally {
@@ -40,8 +57,6 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
     };
     fetchData();
   }, [eventSlug]);
-
-  const isUpcoming = event && event.status === "Upcoming";
 
   if (loading) return <Loading />;
 
@@ -65,8 +80,11 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
               <div className="flex items-center text-lg font-medium">
                 <Calendar className="w-6 h-6 mr-3" />
                 <span>
-                  {formatDate(new Date(event?.start_date))} at{" "}
-                  {formatTime(new Date(event?.start_date))}
+                  {`${formatDate(new Date(event?.start_date))} ${
+                    !event?.end_date
+                      ? "at " + formatTime(new Date(event?.start_date))
+                      : " - " + formatDate(new Date(event?.end_date))
+                  }`}
                 </span>
               </div>
               <div className="flex items-center text-lg font-medium">
@@ -86,20 +104,21 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                 <Zap className="w-6 h-6 mr-3 text-primary" /> About This Event
               </h2>
               <div
-                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none text-gray-700"
                 dangerouslySetInnerHTML={{
                   __html: event?.full_description ?? "",
                 }}
               ></div>
               <Link
                 href={event?.external_link ?? "#"}
+                target="_blank"
                 className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md"
               >
                 Register Now
               </Link>
             </div>
 
-            {/* <AgendaSection agenda={event.agenda} speakers={speakers} /> */}
+            <AgendaSection agenda={agenda} speakers={speakers} />
           </div>
 
           <div className="lg:col-span-1 space-y-8">
@@ -141,6 +160,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
 
                   <Link
                     href={event?.external_link ?? "#"}
+                    target="_blank"
                     className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-xl"
                   >
                     <Link2 className="w-5 h-5 mr-2" /> Registration
@@ -168,29 +188,29 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
-          Meet the Speakers
-        </h2>
+      {speakers && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+          <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
+            Meet the Speakers
+          </h2>
 
-        {speakers && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
             {speakers.map((speaker) => (
               <SpeakerCard key={speaker.id} speaker={speaker} />
             ))}
           </div>
-        )}
-      </div>
-
-      {event?.partners && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <PartnersSection partners={event.partners} />
         </div>
       )}
 
       {event?.faqs && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
           <FAQSection faqs={event.faqs} />
+        </div>
+      )}
+
+      {partners && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <PartnersSection partners={partners} />
         </div>
       )}
     </div>
