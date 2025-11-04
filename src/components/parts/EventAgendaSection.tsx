@@ -8,17 +8,14 @@ export const AgendaSection: React.FC<{
   agenda: AgendaItem[];
   speakers: Speaker[];
 }> = ({ agenda, speakers }) => {
-  // Helper: get speaker objects by ID array
   const getSpeakers = (ids: string[]) =>
     ids.map((id) => speakers.find((s) => s.id === id)).filter(Boolean);
 
-  // Helper: format time nicely
   const formatTime = (time: string) => {
     const date = new Date(time);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  // Group agenda items by date
   const agendaByDate = agenda.reduce(
     (acc: Record<string, AgendaItem[]>, item) => {
       const date = new Date(item.session_start).toISOString().split("T")[0];

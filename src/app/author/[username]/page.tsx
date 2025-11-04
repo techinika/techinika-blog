@@ -1,4 +1,3 @@
-import NotFoundPage from "@/app/not-found";
 import AuthorPage from "@/components/pages/AuthorPage";
 import { getAuthor } from "@/supabase/crud/GET";
 import React from "react";
@@ -10,9 +9,6 @@ export async function generateMetadata({
 }) {
   const { username } = await params;
   const authorData = await getAuthor(username);
-  if (!authorData) {
-    return <NotFoundPage />;
-  }
 
   const fullName = authorData?.name || authorData?.username;
   const title = authorData?.title
@@ -31,16 +27,6 @@ export async function generateMetadata({
         `Explore all articles and insights from ${fullName} on Techinika.`,
       url: `https://techinika.com/author/${authorData?.username}`,
       siteName: "Techinika",
-      images: [
-        {
-          url:
-            authorData?.image_url ||
-            "https://techinika.com/images/default-author.png",
-          width: 800,
-          height: 800,
-          alt: `${fullName} — Techinika Author`,
-        },
-      ],
       locale: "en_US",
       type: "profile",
     },
@@ -50,10 +36,6 @@ export async function generateMetadata({
       description:
         authorData?.bio ||
         `Learn more about ${fullName} and their contributions to Techinika.`,
-      images: [
-        authorData?.image_url ||
-          "https://techinika.com/images/default-author.png",
-      ],
     },
   };
 }

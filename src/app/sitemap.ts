@@ -3,7 +3,14 @@ import { baseUrl } from "@/lib/utils";
 type SitemapIndexFile = {
   url: string;
   lastModified?: string | Date;
-  changeFrequency?: "daily" | "monthly" | "always" | "hourly" | "weekly" | "yearly" | "never";
+  changeFrequency?:
+    | "daily"
+    | "monthly"
+    | "always"
+    | "hourly"
+    | "weekly"
+    | "yearly"
+    | "never";
   priority?: number;
 };
 
@@ -47,6 +54,10 @@ export default async function sitemap(): Promise<SitemapIndexFile[]> {
     },
     {
       url: `${baseUrl}/technology/sitemap.xml`,
+      lastModified: new Date(),
+    },
+    {
+      url: `${baseUrl}/events/sitemap.xml`,
       lastModified: new Date(),
     },
   ];
