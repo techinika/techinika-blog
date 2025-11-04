@@ -168,22 +168,6 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                 </div>
               )}
             </div>
-
-            {/* <div className="rounded-xl overflow-hidden shadow-lg border border-gray-100">
-              <h3 className="bg-white p-4 text-xl font-bold text-gray-900">
-                Venue Map
-              </h3>
-              <iframe
-                title="Event Location Map"
-                src={event.mapEmbedUrl}
-                width="100%"
-                height="300"
-                style={{ border: 0 }}
-                allowFullScreen={false}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
-            </div> */}
           </div>
         </div>
       </div>
