@@ -46,7 +46,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         const part = await getEventCompanies(data?.id);
         const ag = await getEventSchedule(data?.id);
         setEvent(data);
-        setSpeakers(speakers);
+        setSpeakers(speakers ?? []);
         setPartners(part);
         setAgenda(ag);
       } catch (error) {
@@ -138,7 +138,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                       <div>
                         <div className="font-semibold">Date & Time</div>
                         <div className="text-sm">
-                          {formatDistanceToNow(new Date(event?.start_date))}
+                          In {formatDistanceToNow(new Date(event?.start_date))}
                         </div>
                       </div>
                     </div>
@@ -172,7 +172,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         </div>
       </div>
 
-      {speakers && (
+      {speakers.length > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
           <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
             Meet the Speakers
