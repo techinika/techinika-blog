@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Author,
   Comment,
@@ -10,6 +11,7 @@ import {
   TrendingTechnology,
 } from "@/types/article";
 import supabase from "../supabase";
+import { EventInterface } from "@/types/event";
 
 export const getArticleBySlug = async (
   slug: string
@@ -533,8 +535,7 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
-        created_at,
-        username
+        created_at
       )
       `
       )

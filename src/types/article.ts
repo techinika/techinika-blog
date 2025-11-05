@@ -197,35 +197,6 @@ export const OPPORTUNITY_TYPES = [
 ] as const;
 export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number];
 
-export type EventStatus = "Upcoming" | "Past" | "Featured";
-export type EventType =
-  | "Webinar"
-  | "Conference"
-  | "Workshop"
-  | "Networking"
-  | "Launch"
-  | "All";
-
-export interface EventInterface {
-  id: string;
-  title: string;
-  date: Date;
-  location: string;
-  type: Exclude<EventType, "All">;
-  description: string;
-  status: EventStatus;
-  created_at: string;
-}
-
-export const EVENT_TYPES: EventType[] = [
-  "All",
-  "Webinar",
-  "Conference",
-  "Workshop",
-  "Networking",
-  "Launch",
-];
-
 export interface CompanyReview {
   id: number;
   rating: number;

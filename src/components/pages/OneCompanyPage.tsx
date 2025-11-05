@@ -15,7 +15,6 @@ import {
 import {
   CompanyRole,
   CompanyTab,
-  EventInterface,
   FeaturedStartup,
   Opportunity,
   SmallArticle,
@@ -29,6 +28,8 @@ import {
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { RatingSection } from "../parts/CompanyRatingSection";
+import { CompanyEvent } from "@/types/event";
+import { getCompanyEvents } from "@/supabase/crud/GET/event";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,
@@ -48,7 +49,7 @@ const roleColorMap: Record<CompanyRole, string> = {
 
 const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
   const [activeTab, setActiveTab] = useState<CompanyTab>("events");
-  const [events, setEvents] = useState<EventInterface[]>([]);
+  const [events, setEvents] = useState<CompanyEvent[]>([]);
   const [articles, setArticles] = useState<SmallArticle[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [company, setCompany] = useState<FeaturedStartup | null>(null);
@@ -81,6 +82,8 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
           setOpportunities(opp);
           const arts = await getArticlesByCompany(data?.id);
           setArticles(arts);
+          const ev = await getCompanyEvents(data?.id);
+          setEvents(ev);
         }
       } catch (error) {
         console.log(error);
@@ -108,7 +111,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
       <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <img
-            src={company?.logo_url ?? ""}
+            src={company?.logo_url ?? "/placeholder.jpg"}
             alt={`${company?.name} Logo`}
             className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 flex-shrink-0 border-2 border-yellow-400"
           />

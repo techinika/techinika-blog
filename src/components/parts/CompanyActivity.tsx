@@ -1,28 +1,21 @@
 "use client";
 
-import {
-  CompanyTab,
-  EventInterface,
-  Opportunity,
-  SmallArticle,
-} from "@/types/article";
+import { formatDate } from "@/lib/utils";
+import { CompanyTab, Opportunity, SmallArticle } from "@/types/article";
+import { CompanyEvent } from "@/types/event";
 import { formatDistanceToNow } from "date-fns";
-import {
-  BookOpen,
-  Briefcase,
-  Calendar,
-  Clock,
-  Globe,
-} from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Clock, Globe } from "lucide-react";
 import Link from "next/link";
 
 export const ActivityContent: React.FC<{
   activeTab: CompanyTab;
-  events: EventInterface[];
+  events: CompanyEvent[];
   articles: SmallArticle[];
   opportunities: Opportunity[];
 }> = ({ activeTab, events, articles, opportunities }) => {
   let content: React.ReactNode;
+
+  console.log(events);
 
   switch (activeTab) {
     case "events":
@@ -35,14 +28,17 @@ export const ActivityContent: React.FC<{
             >
               <Calendar className="w-5 h-5 text-primary mt-1 mr-4 flex-shrink-0" />
               <div>
-                <h4 className="font-semibold text-lg text-gray-900">
-                  {event.title}
-                </h4>
+                <Link href={`/events/${event?.event?.slug}`}>
+                  <h4 className="font-semibold text-lg text-gray-900">
+                    {event?.event?.title}
+                  </h4>
+                </Link>
                 <p className="text-sm text-gray-600 flex items-center mt-1">
                   <Clock className="w-4 h-4 mr-1.5 text-primary" />
-                  {event.created_at} | Role:{" "}
+                  Starts on {formatDate(new Date(event?.event?.start_date))} |
+                  Role:{" "}
                   <span className="ml-1 font-medium text-primary">
-                    {/* {event.role} */}
+                    {event?.relationship}
                   </span>
                 </p>
               </div>
@@ -61,9 +57,11 @@ export const ActivityContent: React.FC<{
             >
               <Briefcase className="w-5 h-5 text-green-600 mt-1 mr-4 flex-shrink-0" />
               <div>
-                <h4 className="font-semibold text-lg text-gray-900">
-                  {opp.title}
-                </h4>
+                <Link href={`/opportunities/${opp?.slug}`}>
+                  <h4 className="font-semibold text-lg text-gray-900">
+                    {opp.title}
+                  </h4>
+                </Link>
                 <p className="text-sm text-gray-600 flex items-center mt-1">
                   Type:{" "}
                   <span className="ml-1 font-medium text-green-700">
