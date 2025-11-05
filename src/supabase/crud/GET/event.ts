@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import supabase from "@/supabase/supabase";
-import { EventInterface, PartnerType, SpeakerType } from "@/types/event";
+import {
+  CompanyEvent,
+  EventInterface,
+  PartnerType,
+  SpeakerType,
+} from "@/types/event";
 
 export async function fetchAllEvents(): Promise<EventInterface[]> {
   const { data: events, error } = await supabase
@@ -140,6 +145,38 @@ export const getEventCompanies = async (
     }
 
     return data as unknown as PartnerType[];
+  } catch (err) {
+    console.error("Unexpected error fetching event companies:", err);
+    return [];
+  }
+};
+
+export const getCompanyEvents = async (
+  companyId: string
+): Promise<CompanyEvent[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("event_companies")
+      .select(
+        `
+        *,
+        event:events (
+            id,
+            title,
+            slug,
+            start_date
+        )
+      )
+      `
+      )
+      .eq("company_id", companyId);
+
+    if (error) {
+      console.error("Error fetching companies by event:", error);
+      return [];
+    }
+
+    return data as unknown as CompanyEvent[];
   } catch (err) {
     console.error("Unexpected error fetching event companies:", err);
     return [];

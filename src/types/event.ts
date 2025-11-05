@@ -86,3 +86,15 @@ export interface PartnerType {
   relationship: string;
   note: string;
 }
+
+export interface CompanyEvent {
+  id: string;
+  event: {
+    id: string;
+    title: string;
+    slug: string;
+    start_date: string;
+  };
+  relationship: string;
+  note: string;
+}

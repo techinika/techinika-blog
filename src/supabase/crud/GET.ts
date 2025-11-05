@@ -535,8 +535,7 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
-        created_at,
-        username
+        created_at
       )
       `
       )
