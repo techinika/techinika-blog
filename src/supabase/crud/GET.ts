@@ -395,7 +395,7 @@ export const getFeaturedStartups = async (): Promise<FeaturedStartup[]> => {
       .select("*")
       .eq("status", "published");
     if (error) {
-      console.error("Error fetching featured startups:", error);
+      console.error("Error fetching featured companies:", error);
       return [];
     }
 

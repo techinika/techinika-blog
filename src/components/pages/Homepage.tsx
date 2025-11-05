@@ -15,6 +15,7 @@ import { FileWarning } from "lucide-react";
 import { CustomPagination } from "../parts/Pagination";
 import { googleAdsenseId } from "@/lib/utils";
 import { OpportunitySection } from "../parts/OpportunitySection";
+import HomepageEvents from "../parts/UpcomingEvents";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -204,6 +205,8 @@ export default function HomePage() {
             )}
           </div>
         </section>
+
+        <HomepageEvents />
 
         <section className="bg-gray-100 py-12">
           <div className="max-w-7xl mx-auto px-4">

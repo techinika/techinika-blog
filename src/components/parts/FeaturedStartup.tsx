@@ -18,13 +18,13 @@ export function FeaturedStartupBlock() {
       try {
         const data = await getFeaturedStartups();
         if (data && data.length > 0) {
-          setStartup(data[0]);
+          setStartup(data[Math.ceil(Math.random() * data.length)]);
         } else {
           setStartup(null);
         }
       } catch (err) {
-        console.error("Failed to fetch featured startup:", err);
-        setError("Failed to load featured startup data");
+        console.error("Failed to fetch featured company:", err);
+        setError("Failed to load featured company data");
       } finally {
         setIsLoading(false);
       }
@@ -50,7 +50,7 @@ export function FeaturedStartupBlock() {
   if (error) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-lg text-red-500">
-        <h3 className="text-xl font-bold mb-2">Featured Startup</h3>
+        <h3 className="text-xl font-bold mb-2">Featured Company</h3>
         <p className="text-sm">{error}</p>
       </div>
     );
@@ -74,10 +74,11 @@ export function FeaturedStartupBlock() {
     <div className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="flex items-center  space-x-2 mb-2">
         <h3 className="text-xl font-bold">{startup.name}</h3>
-        <Badge className="bg-primary">Featured Startup</Badge>
+        <Badge className="bg-primary">Featured Company</Badge>
       </div>
       <p className="text-gray-600 mb-4 text-sm">
-        {startup.description.slice(0, 150)}{startup.description.length > 150 ? "..." : ""}
+        {startup.description.slice(0, 150)}
+        {startup.description.length > 150 ? "..." : ""}
       </p>
       <Separator className="my-4" />
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">

@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { baseUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Tech Events in Rwanda | Discover, Attend & Connect",
+  title:
+    "Discover Tech Events, Webinars and Conferences in Rwanda | Discover, Attend & Connect",
   description:
     "Stay updated with all upcoming technology events, conferences, and meetups in Rwanda. Discover opportunities to learn, network, and showcase innovations.",
   keywords: [
