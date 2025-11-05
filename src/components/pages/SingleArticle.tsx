@@ -18,6 +18,8 @@ import { Separator } from "../ui/separator";
 import { updateViewsField } from "@/supabase/crud/UPDATE";
 import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
+import { AIArticleSummary } from "@/lib/AIGenerate";
+import ArticleSummary from "../parts/ArticleSummary";
 
 interface ArticlePageProps {
   slug: string;
@@ -48,8 +50,9 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     async function fetchData() {
       try {
         setLoading(true);
-        const [fetchedArticle] = await Promise.all([getArticleBySlug(slug)]);
+        const fetchedArticle = await getArticleBySlug(slug);
         setArticle(fetchedArticle);
+
         if (fetchedArticle) {
           const all = await getArticlesByCategory(
             fetchedArticle?.category?.id ?? "all"
@@ -226,7 +229,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                 />
               </div>
             )}
-
+            <ArticleSummary article={article} />
             <div
               className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: article.content }}

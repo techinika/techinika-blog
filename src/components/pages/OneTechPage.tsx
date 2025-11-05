@@ -81,7 +81,6 @@ function OneTechPage({ tech }: TechPageProps) {
     fetchData();
   }, [tech]);
 
-  // Submit Handler (Logic Preserved)
   const handleSubmit = async () => {
     await addNewRating(comment, ratings, technology?.id ?? "", nickname);
 
