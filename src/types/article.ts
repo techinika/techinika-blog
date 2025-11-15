@@ -185,6 +185,10 @@ export interface Opportunity {
   updated_at: string;
   expires_at?: string;
   seo_description?: string | null;
+  hints: {
+    bestCandidate: string;
+    winningTips: string[];
+  };
 }
 
 export const OPPORTUNITY_TYPES = [
