@@ -74,8 +74,6 @@ const DropdownMenuItem = ({
   </div>
 );
 
-// --- HEADER COMPONENT ---
-
 export function TechinikaHeader() {
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

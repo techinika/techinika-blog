@@ -126,19 +126,12 @@ export function Footer() {
                 Company
               </Link>
               <Link
-                href="https://www.securedot.tech"
-                target="_blank"
+                href="/about"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                SecureDot
+                About techinika.com
               </Link>
-              <Link
-                href="https://www.apprena.app"
-                target="_blank"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Apprena
-              </Link>
+
               <Link
                 href="/companies"
                 className="block text-sm text-gray-600 hover:text-gray-900"
@@ -218,11 +211,19 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
+        <div className="mt-12 pt-8 border-t border-gray-200 flex justify-between items-center text-sm text-gray-500 flex-wrap">
           <p>
             &copy; 2020 - {new Date().getFullYear()} Techinika. All rights
             reserved.
           </p>
+          <ul className="flex underline items-center gap-2">
+            <li>
+              <Link href="/privacy">Privacy</Link>
+            </li>
+            <li>
+              <Link href="/terms">Terms of Use</Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
