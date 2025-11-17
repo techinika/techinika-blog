@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Mail, Twitter, Linkedin, Facebook } from "lucide-react";
-import { addSubscriber } from "@/supabase/crud/INSERT";
 import { Category } from "@/types/article";
-import { getCategories } from "@/supabase/crud/GET";
 import { generateSlug } from "@/lib/utils";
+import { getCategories } from "@/supabase/crud/GET/category";
+import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
 
 export function Footer() {
   const [email, setEmail] = useState("");

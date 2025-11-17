@@ -1,6 +1,6 @@
 import OneTechPage from "@/components/pages/OneTechPage";
 import { defaultTags } from "@/lib/utils";
-import { getTechBySlug } from "@/supabase/crud/GET";
+import { getTechBySlug } from "@/supabase/crud/GET/technology";
 import { Metadata } from "next";
 import React from "react";
 

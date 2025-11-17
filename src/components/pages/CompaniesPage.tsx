@@ -11,11 +11,11 @@ import {
   MapPin,
   Cpu,
 } from "lucide-react";
-import { CompanyRole, FeaturedStartup } from "@/types/article";
 import { CompanyCard } from "../parts/CompanyCard";
 import { googleAdsenseId } from "@/lib/utils";
 import Loading from "@/app/loading";
-import { getFeaturedStartups } from "@/supabase/crud/GET";
+import { CompanyRole, FeaturedStartup } from "@/types/company";
+import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 
 const CompaniesShowcasePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");

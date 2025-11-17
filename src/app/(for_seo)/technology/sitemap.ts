@@ -1,5 +1,5 @@
 import { baseUrl, generateSlug } from "@/lib/utils";
-import { getTrendingTechnologies } from "@/supabase/crud/GET";
+import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { MetadataRoute } from "next";
 
 export default async function techSitemap(): Promise<MetadataRoute.Sitemap> {

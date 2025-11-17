@@ -1,7 +1,7 @@
 import NotFoundPage from "@/app/not-found";
 import ArticleCommentsPage from "@/components/pages/ArticleDiscussionPage";
 import { defaultTags } from "@/lib/utils";
-import { getArticleBySlug } from "@/supabase/crud/GET";
+import { getArticleBySlug } from "@/supabase/crud/GET/article";
 import React from "react";
 
 export async function generateMetadata({

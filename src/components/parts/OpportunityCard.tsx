@@ -1,7 +1,7 @@
 "use client";
 
 import { generateSlug, isExpired } from "@/lib/utils";
-import { Opportunity } from "@/types/article";
+import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
 import { Calendar } from "lucide-react";
 import Link from "next/link";

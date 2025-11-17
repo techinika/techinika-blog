@@ -3,19 +3,17 @@
 import {
   BookOpen,
   ChevronRight,
-  Cpu,
   MessageCircle,
-  MessageSquare,
-  Newspaper,
   Sparkles,
   User,
 } from "lucide-react";
 import { StarRating } from "../ui/star-rating";
-import { Review, SmallArticle, Tab, TrendingTechnology } from "@/types/article";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import GeminiTechAssistant from "./AIAssistant";
 import { formatDistanceToNow } from "date-fns";
+import { SmallArticle } from "@/types/article";
+import { Review, TrendingTechnology } from "@/types/technology";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <Link

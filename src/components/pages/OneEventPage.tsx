@@ -24,7 +24,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { AgendaSection } from "../parts/EventAgendaSection";
-import { updateEventViewsField } from "@/supabase/crud/UPDATE";
+import { updateEventViewsField } from "@/supabase/crud/UPDATE/event";
 
 interface EventPageProps {
   eventSlug: string;
@@ -55,8 +55,9 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
       try {
+        setLoading(true);
+
         const data = await getEventBySlug(eventSlug);
         const speak = await getEventSpeakers(data?.id);
         const speakers = speak?.map((s) => s.speaker);

@@ -1,10 +1,11 @@
-"use client"
+"use client";
 
 import { useState } from "react";
-import { PackageItem } from "../pages/AboutPage";
 import { InputGroup } from "../ui/input-group";
 import { TextAreaGroup } from "../ui/textarea-group";
 import { Check, Loader2, Send, X } from "lucide-react";
+import { PackageItem, ServiceRequest } from "@/types/about";
+import { sendRequest } from "@/supabase/crud/INSERT/contact";
 
 export const RequestForm: React.FC<{
   selectedPackage: PackageItem;
@@ -18,12 +19,28 @@ export const RequestForm: React.FC<{
     setIsSubmitting(true);
     setStatus("idle");
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const form = e.target as HTMLFormElement;
 
-    console.log("Request Submitted for:", selectedPackage.title);
+    const data: ServiceRequest = {
+      package_id: selectedPackage.id,
+      package_title: selectedPackage.title,
+      package_price: selectedPackage.price,
+      name: (form.querySelector("#req-name") as HTMLInputElement).value,
+      email: (form.querySelector("#req-email") as HTMLInputElement).value,
+      company: (form.querySelector("#req-company") as HTMLInputElement).value,
+      phone: (form.querySelector("#req-phone") as HTMLInputElement).value,
+      details: (form.querySelector("#req-details") as HTMLTextAreaElement)
+        .value,
+    };
 
-    setIsSubmitting(false);
-    setStatus("success");
+    try {
+      await sendRequest(data);
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (status === "success") {
@@ -62,7 +79,6 @@ export const RequestForm: React.FC<{
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Package Details Section */}
         <div className="p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-400">
           <p className="font-semibold text-gray-800">
             Price Estimate: {selectedPackage.price}
@@ -70,7 +86,6 @@ export const RequestForm: React.FC<{
           <p className="text-gray-600">{selectedPackage.description}</p>
         </div>
 
-        {/* Contact Information */}
         <div className="grid sm:grid-cols-2 gap-4">
           <InputGroup label="Your Name" type="text" id="req-name" required />
           <InputGroup
@@ -87,7 +102,6 @@ export const RequestForm: React.FC<{
           <InputGroup label="Phone Number" type="tel" id="req-phone" />
         </div>
 
-        {/* Project Requirements */}
         <TextAreaGroup
           label="Tell us about your project and requirements (e.g., specific dates, target audience, preferred language)"
           id="req-details"

@@ -2,13 +2,13 @@
 
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
-import { getTrendingTechnologies } from "@/supabase/crud/GET";
-import { TrendingTechnology } from "@/types/article";
 import { Code, Search } from "lucide-react";
 import { useEffect, useMemo, useState, ChangeEvent } from "react";
 import { CustomPagination } from "../parts/Pagination";
 import Link from "next/link";
 import { TechCard } from "../parts/OneTechCard";
+import { TrendingTechnology } from "@/types/technology";
+import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 
 const Input = ({
   type,

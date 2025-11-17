@@ -2,9 +2,10 @@
 
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
-import { getOneOpportunity } from "@/supabase/crud/GET";
-import { updateOpportunityViewsField } from "@/supabase/crud/UPDATE";
-import { FeaturedStartup, Opportunity } from "@/types/article";
+import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
+import { updateOpportunityViewsField } from "@/supabase/crud/UPDATE/opportunity";
+import { FeaturedStartup } from "@/types/company";
+import { Opportunity } from "@/types/opportunity";
 import {
   Briefcase,
   Building,

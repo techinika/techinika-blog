@@ -17,8 +17,8 @@ import {
 import Link from "next/link";
 import { generateSlug } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { getCategories } from "@/supabase/crud/GET";
 import { Button } from "../ui/button";
+import { getCategories } from "@/supabase/crud/GET/category";
 
 const DropdownMenu = ({
   trigger,
@@ -30,7 +30,6 @@ const DropdownMenu = ({
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
-  // Close menu on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node | null;

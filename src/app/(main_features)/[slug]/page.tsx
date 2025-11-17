@@ -1,7 +1,7 @@
 import ArticlePage from "@/components/pages/SingleArticle";
 import NotFoundPage from "../../not-found";
-import { getArticleBySlug } from "@/supabase/crud/GET";
 import { defaultTags } from "@/lib/utils";
+import { getArticleBySlug } from "@/supabase/crud/GET/article";
 
 export async function generateMetadata({
   params,

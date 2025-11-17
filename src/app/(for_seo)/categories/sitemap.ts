@@ -1,5 +1,5 @@
 import { baseUrl, generateSlug } from "@/lib/utils";
-import { getCategories } from "@/supabase/crud/GET";
+import { getCategories } from "@/supabase/crud/GET/category";
 import { MetadataRoute } from "next";
 
 export default async function categoriesSitemap(): Promise<MetadataRoute.Sitemap> {

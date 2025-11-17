@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Button } from "../ui/button";
 import { ArrowRight, Loader2, Zap } from "lucide-react";
 import { isExpired } from "@/lib/utils";
-import { Opportunity } from "@/types/article";
 import { useEffect, useState } from "react";
-import { getOpportunities } from "@/supabase/crud/GET";
+import { Opportunity } from "@/types/opportunity";
+import { getOpportunities } from "@/supabase/crud/GET/opportunity";
 
 const OpportunityCard = ({ opportunity }: { opportunity: Opportunity }) => {
   const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));

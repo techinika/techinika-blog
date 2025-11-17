@@ -1,5 +1,5 @@
 import AuthorPage from "@/components/pages/AuthorPage";
-import { getAuthor } from "@/supabase/crud/GET";
+import { getAuthor } from "@/supabase/crud/GET/author";
 import React from "react";
 
 export async function generateMetadata({

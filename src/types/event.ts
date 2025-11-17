@@ -1,4 +1,5 @@
-import { Author, FeaturedStartup } from "./article";
+import { FeaturedStartup } from "./company";
+import { Author } from "./users";
 
 export interface FAQ {
   question: string;

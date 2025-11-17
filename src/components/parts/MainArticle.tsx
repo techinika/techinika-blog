@@ -20,7 +20,6 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               className="object-cover"
             />
           </div>
-          {/* Text Content */}
           <div className="p-6 flex flex-col justify-center">
             <Badge variant="secondary" className="w-fit mb-2">
               {article?.category?.name}

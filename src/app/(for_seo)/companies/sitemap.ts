@@ -1,5 +1,5 @@
 import { baseUrl } from "@/lib/utils";
-import { getFeaturedStartups } from "@/supabase/crud/GET";
+import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { MetadataRoute } from "next";
 
 export default async function companiesSitemap(): Promise<MetadataRoute.Sitemap> {

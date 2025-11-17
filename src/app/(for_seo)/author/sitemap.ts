@@ -1,5 +1,5 @@
 import { baseUrl } from "@/lib/utils";
-import { getAuthors } from "@/supabase/crud/GET";
+import { getAuthors } from "@/supabase/crud/GET/author";
 import { MetadataRoute } from "next";
 
 export default async function authorSitemap(): Promise<MetadataRoute.Sitemap> {

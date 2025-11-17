@@ -1,5 +1,5 @@
+import { PackageItem } from "@/types/about";
 import { Check } from "lucide-react";
-import { PackageItem } from "../pages/AboutPage";
 
 export const PackageCard: React.FC<{
   pkg: PackageItem;

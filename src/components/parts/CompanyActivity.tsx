@@ -1,8 +1,10 @@
 "use client";
 
 import { formatDate } from "@/lib/utils";
-import { CompanyTab, Opportunity, SmallArticle } from "@/types/article";
+import { SmallArticle } from "@/types/article";
+import { CompanyTab } from "@/types/company";
 import { CompanyEvent } from "@/types/event";
+import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
 import { BookOpen, Briefcase, Calendar, Clock, Globe } from "lucide-react";
 import Link from "next/link";

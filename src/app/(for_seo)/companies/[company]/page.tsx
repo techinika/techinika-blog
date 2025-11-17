@@ -1,6 +1,6 @@
 import CompanyProfilePage from "@/components/pages/OneCompanyPage";
 import { defaultTags } from "@/lib/utils";
-import { getOneCompany } from "@/supabase/crud/GET";
+import { getOneCompany } from "@/supabase/crud/GET/company";
 import { Metadata } from "next";
 import React from "react";
 

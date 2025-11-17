@@ -3,24 +3,21 @@
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   Briefcase,
-  Award,
   Lightbulb,
-  Mail,
-  Upload,
-  BookOpen,
   Plus,
   ArrowRight,
   Loader2,
 } from "lucide-react";
 import Link from "next/link";
-import { Opportunity } from "@/types/article";
 import { PortfolioChip } from "../ui/chip";
 import { FileUploadInput } from "../ui/upload-input";
-import { getOneOpportunity } from "@/supabase/crud/GET";
 import { TextAreaGroup } from "../ui/textarea-group";
 import { InputGroup } from "../ui/input-group";
 import { SectionHeader } from "../parts/SectionHeader";
 import Loading from "@/app/loading";
+import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
+import { Opportunity } from "@/types/opportunity";
+import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 
 interface ApplyPageProps {
   opportunitySlug: string;
@@ -55,6 +52,10 @@ export default function OpportunityApplicationPage({
       setLoading(true);
       try {
         const data = await getOneOpportunity(opportunitySlug);
+        if (data?.application_link && data?.application_link !== "/apply") {
+          window.location.href = `/opportunities/${opportunitySlug}`;
+          return;
+        }
         setIsJobType(data?.type === "Job" ? true : false);
         setOpportunity(data);
       } catch (error) {
@@ -106,12 +107,36 @@ export default function OpportunityApplicationPage({
     setIsSubmitting(true);
     setFormStatus("idle");
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    try {
+      await sendApplication({
+        opportunity_id: opportunity!.id,
 
-    console.log("Form Data Submitted:", formData);
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        location: formData.location,
+
+        resume: formData.resume,
+        supportingDocs: formData.supportingDocs,
+        portfolios: formData.portfolios,
+        coverLetter: formData.coverLetter,
+
+        company_name: (
+          document.getElementById("company-name") as HTMLInputElement
+        )?.value,
+        tender_email: (
+          document.getElementById("tender-email") as HTMLInputElement
+        )?.value,
+        proposal: null,
+      });
+
+      setFormStatus("success");
+    } catch (err) {
+      console.error(err);
+      setFormStatus("error");
+    }
 
     setIsSubmitting(false);
-    setFormStatus("success");
   };
 
   const renderFormContent = useMemo(() => {

@@ -1,6 +1,6 @@
 import CategoryArticlesPage from "@/components/pages/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
-import { getCategories } from "@/supabase/crud/GET";
+import { getCategories } from "@/supabase/crud/GET/category";
 import React from "react";
 
 export async function generateMetadata({

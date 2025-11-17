@@ -1,5 +1,5 @@
 import { baseUrl, generateSlug } from "@/lib/utils";
-import { getArticles } from "@/supabase/crud/GET";
+import { getArticles } from "@/supabase/crud/GET/article";
 import { JoinedArticle } from "@/types/article";
 import { MetadataRoute } from "next";
 

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Mail } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { addSubscriber } from "@/supabase/crud/INSERT";
+import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
 
 export function SubscriptionCTA() {
   const [email, setEmail] = useState("");

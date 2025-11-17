@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "../ui/button";
-import { sendMessage } from "@/supabase/crud/INSERT";
-import { Input } from "../ui/input";
+import { sendMessage } from "@/supabase/crud/INSERT/contact";
 
 const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);

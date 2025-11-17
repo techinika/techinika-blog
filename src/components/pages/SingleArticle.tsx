@@ -11,15 +11,15 @@ import { NextArticleLink } from "../parts/NextArticle";
 import { ArticleCard } from "../parts/ArticleCard";
 import { Button } from "../ui/button";
 
-import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET";
 import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
-import { updateViewsField } from "@/supabase/crud/UPDATE";
 import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
 import { AIArticleSummary } from "@/lib/AIGenerate";
 import ArticleSummary from "../parts/ArticleSummary";
+import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
+import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
 interface ArticlePageProps {
   slug: string;

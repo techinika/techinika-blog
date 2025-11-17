@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api", "/auth", "/dashboard"],
     },
-    sitemap: "https://www.techinika.com/sitemap.xml",
+    sitemap: "https://techinika.com/sitemap.xml",
   };
 }

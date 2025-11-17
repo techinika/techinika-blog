@@ -2,7 +2,7 @@
 
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
-import { getCategories } from "@/supabase/crud/GET";
+import { getCategories } from "@/supabase/crud/GET/category";
 import { Category } from "@/types/article";
 import Link from "next/link";
 import { useEffect, useState } from "react";

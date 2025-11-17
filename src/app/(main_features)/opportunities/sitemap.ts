@@ -1,5 +1,5 @@
 import { baseUrl } from "@/lib/utils";
-import { getOpportunities } from "@/supabase/crud/GET";
+import { getOpportunities } from "@/supabase/crud/GET/opportunity";
 import { MetadataRoute } from "next";
 
 export default async function opportunitiesSitemap(): Promise<MetadataRoute.Sitemap> {

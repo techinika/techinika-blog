@@ -12,16 +12,14 @@ import {
   User,
 } from "lucide-react";
 import { Comment, SmallArticle } from "@/types/article";
-import {
-  getCommentsByArticle,
-  getSmallArticleBySlug,
-} from "@/supabase/crud/GET";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import Loading from "@/app/loading";
-import { addArticleComment } from "@/supabase/crud/INSERT";
 import { googleAdsenseId } from "@/lib/utils";
 import { getCookie } from "cookies-next";
+import { getSmallArticleBySlug } from "@/supabase/crud/GET/article";
+import { getCommentsByArticle } from "@/supabase/crud/GET/comment";
+import { addArticleComment } from "@/supabase/crud/INSERT/comment";
 
 const COMMENTS_PER_PAGE = 10;
 

@@ -1,5 +1,5 @@
 import { baseUrl } from "@/lib/utils";
-import { getArticles } from "@/supabase/crud/GET";
+import { getArticles } from "@/supabase/crud/GET/article";
 import { MetadataRoute } from "next";
 
 export default async function articleSitemap(): Promise<MetadataRoute.Sitemap> {

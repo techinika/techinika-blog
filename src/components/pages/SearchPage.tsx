@@ -1,7 +1,6 @@
 "use client";
 
 import Loading from "@/app/loading";
-import { getArticles } from "@/supabase/crud/GET";
 import { JoinedArticle } from "@/types/article";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +8,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { ArticleCard } from "../parts/ArticleCard";
 import { decodeSlug, googleAdsenseId } from "@/lib/utils";
+import { getArticles } from "@/supabase/crud/GET/article";
 
 interface KeyPageProps {
   keyword: string;
@@ -40,7 +40,7 @@ function SearchPage({ keyword }: KeyPageProps) {
     setIsLoading(true);
     const fetchData = async () => {
       try {
-        const [fetchedArticles] = await Promise.all([getArticles()]);
+        const fetchedArticles = await getArticles();
         setArticles(fetchedArticles);
       } catch (err) {
         console.error("Failed to fetch data:", err);

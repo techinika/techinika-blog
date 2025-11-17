@@ -13,23 +13,19 @@ import {
   Link,
 } from "lucide-react";
 import {
-  CompanyRole,
-  CompanyTab,
-  FeaturedStartup,
-  Opportunity,
   SmallArticle,
 } from "@/types/article";
 import { ActivityContent } from "../parts/CompanyActivity";
-import {
-  getArticlesByCompany,
-  getOneCompany,
-  getOpportunitiesByCompany,
-} from "@/supabase/crud/GET";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { RatingSection } from "../parts/CompanyRatingSection";
 import { CompanyEvent } from "@/types/event";
 import { getCompanyEvents } from "@/supabase/crud/GET/event";
+import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
+import { Opportunity } from "@/types/opportunity";
+import { getArticlesByCompany } from "@/supabase/crud/GET/article";
+import { getOpportunitiesByCompany } from "@/supabase/crud/GET/opportunity";
+import { getOneCompany } from "@/supabase/crud/GET/company";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,

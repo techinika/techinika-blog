@@ -1,4 +1,4 @@
-import { FeaturedStartup } from "@/types/article";
+import { FeaturedStartup } from "@/types/company";
 import { Globe, Mail, User } from "lucide-react";
 import Link from "next/link";
 

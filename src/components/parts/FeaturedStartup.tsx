@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
 import { Separator } from "../ui/separator";
-import { getFeaturedStartups } from "@/supabase/crud/GET";
-import { FeaturedStartup } from "@/types/article";
 import { Badge } from "../ui/badge";
+import { getFeaturedStartups } from "@/supabase/crud/GET/company";
+import { FeaturedStartup } from "@/types/company";
 
 export function FeaturedStartupBlock() {
   const [startup, setStartup] = useState<FeaturedStartup | null>(null);
