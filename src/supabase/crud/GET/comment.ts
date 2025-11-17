@@ -21,7 +21,7 @@ export const getCommentsByArticle = async (id: string) => {
       return null;
     }
 
-    return data as unknown as Comment[];
+    return data;
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
