@@ -12,7 +12,7 @@ import { StatusBadge } from "../ui/status-badge";
 import { PartnersSection } from "../parts/EventPartnerSection";
 import { FAQSection } from "../parts/EventFAQ";
 import { SpeakerCard } from "../parts/EventSpeakerCard";
-import { formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime, googleAdsenseId } from "@/lib/utils";
 import { OrganizerContact } from "../parts/EventOrganizerCard";
 import Loading from "@/app/loading";
 import {
@@ -24,6 +24,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { AgendaSection } from "../parts/EventAgendaSection";
+import { updateEventViewsField } from "@/supabase/crud/UPDATE";
 
 interface EventPageProps {
   eventSlug: string;
@@ -37,6 +38,22 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
 
   useEffect(() => {
+    const script = document.createElement("script");
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.error("Adsense push failed:", e);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
@@ -45,6 +62,9 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         const speakers = speak?.map((s) => s.speaker);
         const part = await getEventCompanies(data?.id);
         const ag = await getEventSchedule(data?.id);
+        if (data) {
+          await updateEventViewsField(data.slug, data.views);
+        }
         setEvent(data);
         setSpeakers(speakers ?? []);
         setPartners(part);
