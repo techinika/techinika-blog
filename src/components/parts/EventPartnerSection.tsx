@@ -26,7 +26,7 @@ export const PartnersSection: React.FC<{ partners: PartnerType[] }> = ({
         <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-start border-b pb-2">
           {title}
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-center mt-3">
           {list.map((partner) => (
             <Link
               key={partner.id}

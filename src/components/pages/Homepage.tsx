@@ -8,7 +8,6 @@ import { FeaturedStartupBlock } from "../parts/FeaturedStartup";
 import { QuickBytesCard } from "../parts/QuickBytes";
 import { ArticleCard } from "../parts/ArticleCard";
 import { TrendingTech } from "../parts/TrendingTech";
-import { getArticles, getCategories } from "@/supabase/crud/GET";
 import { Category, JoinedArticle } from "@/types/article";
 import Loading from "@/app/loading";
 import { FileWarning } from "lucide-react";
@@ -16,6 +15,8 @@ import { CustomPagination } from "../parts/Pagination";
 import { googleAdsenseId } from "@/lib/utils";
 import { OpportunitySection } from "../parts/OpportunitySection";
 import HomepageEvents from "../parts/UpcomingEvents";
+import { getArticles } from "@/supabase/crud/GET/article";
+import { getCategories } from "@/supabase/crud/GET/category";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);

@@ -1,4 +1,5 @@
-import { CompanyRole, FeaturedStartup } from "@/types/article";
+
+import { CompanyRole, FeaturedStartup } from "@/types/company";
 import {
   Briefcase,
   Calendar,

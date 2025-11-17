@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import { googleAdsenseId, isExpired } from "@/lib/utils";
 import { OpportunityCard } from "../parts/OpportunityCard";
-import { Opportunity, OPPORTUNITY_TYPES } from "@/types/article";
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import Loading from "@/app/loading";
-import { getOpportunities } from "@/supabase/crud/GET";
+import { Opportunity, OPPORTUNITY_TYPES } from "@/types/opportunity";
+import { getOpportunities } from "@/supabase/crud/GET/opportunity";
 
 const OpportunitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");

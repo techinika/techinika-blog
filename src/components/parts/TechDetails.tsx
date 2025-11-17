@@ -1,10 +1,10 @@
 "use client";
 
-import { TrendingTechnology } from "@/types/article";
 import { StarRating } from "../ui/star-rating";
 import { useMemo } from "react";
 import { Cpu, Star } from "lucide-react";
 import { Button } from "../ui/button";
+import { TrendingTechnology } from "@/types/technology";
 
 export const TechDetails = ({
   setIsDrawerOpen,

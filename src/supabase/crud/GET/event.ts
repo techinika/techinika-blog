@@ -16,7 +16,7 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
     `
     )
     .eq("publish_status", "published")
-    .order("start_date", { ascending: true });
+    .order("start_date", { ascending: false });
 
   if (error) {
     console.error("Error fetching events:", error);

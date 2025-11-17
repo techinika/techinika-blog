@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Lightbulb, CalendarDays } from "lucide-react";
-import { getQuickBytes } from "@/supabase/crud/GET";
 import { QuickByte } from "@/types/article";
 import { Badge } from "../ui/badge";
+import { getQuickBytes } from "@/supabase/crud/GET/did-you-know";
 
 export function QuickBytesCard() {
   const [quickByte, setQuickByte] = useState<QuickByte | null>(null);

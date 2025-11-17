@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { TrendingTechnology } from "@/types/article";
 import AIGenerate from "@/lib/AIGenerate";
 import { Button } from "../ui/button";
+import { TrendingTechnology } from "@/types/technology";
 
 interface GeminiTechAssistantProps {
   technology: TrendingTechnology | null;

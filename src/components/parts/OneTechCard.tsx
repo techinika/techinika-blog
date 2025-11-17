@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingTechnology } from "@/types/article";
+import { TrendingTechnology } from "@/types/technology";
 import { Star } from "lucide-react";
 
 export const TechCard = ({ tech }: { tech: TrendingTechnology }) => {

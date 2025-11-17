@@ -34,7 +34,7 @@ export const CookieConsentBanner = () => {
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-gray-900 text-white shadow-2xl transition-transform duration-300 ease-out animate-slide-up">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center">
-          <Info className="w-5 h-5 text-blue-400 mr-3 hidden sm:block flex-shrink-0" />
+          <Info className="w-5 h-5 text-primary mr-3 hidden sm:block flex-shrink-0" />
           <p className="text-sm md:text-base leading-relaxed">
             We use cookies to improve your experience and analyze site traffic.
             By clicking {`"Accept All"`}, you consent to our use of cookies.
@@ -58,7 +58,7 @@ export const CookieConsentBanner = () => {
           </Button>
           <Button
             onClick={handleAccept}
-            className="w-full text-sm bg-primary hover:bg-blue-400 text-white shadow-none"
+            className="w-full text-sm bg-primary hover:bg-primary text-white shadow-none"
           >
             Accept
           </Button>

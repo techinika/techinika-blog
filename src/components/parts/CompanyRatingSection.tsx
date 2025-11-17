@@ -1,15 +1,15 @@
 "use client";
 
-import { CompanyReview } from "@/types/article";
 import { getCookie } from "cookies-next";
 import { Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { StarRating } from "../ui/star-rating";
 import { formatDistanceToNow } from "date-fns";
-import { getCompanyRatingSummary } from "@/supabase/crud/GET";
-import { addCompanyRating } from "@/supabase/crud/INSERT";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { CompanyReview } from "@/types/company";
+import { getCompanyRatingSummary } from "@/supabase/crud/GET/company";
+import { addCompanyRating } from "@/supabase/crud/INSERT/company-rating";
 
 export const RatingSection = ({ companyId }: { companyId: string }) => {
   const [reviews, setReviews] = useState<CompanyReview[]>([]);
@@ -127,9 +127,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
           <Button
             type="submit"
             className={`w-full py-2 rounded-lg text-white font-semibold transition duration-200 ${
-              isSubmitting
-                ? "bg-blue-400 cursor-not-allowed"
-                : "bg-primary"
+              isSubmitting ? "bg-primary cursor-not-allowed" : "bg-primary"
             }`}
             disabled={isSubmitting}
           >

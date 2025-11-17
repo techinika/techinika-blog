@@ -27,7 +27,7 @@ const EventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
           {event.title}
         </h3>
         <div className="flex items-center text-sm text-gray-500">
-          <MapPin className="w-4 h-4 mr-1 text-blue-500" />
+          <MapPin className="w-4 h-4 mr-1 text-primary" />
           <span>{event.location}</span>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function HomepageEvents() {
         <div className="text-center mt-12">
           <Link
             href="/events"
-            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-primary focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition duration-300"
+            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-primary focus:outline-none focus:ring-4 focus:ring-primary focus:ring-opacity-50 transition duration-300"
           >
             See the Full Calendar ({events.length} Events)
           </Link>

@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { StatusBadge } from "../ui/status-badge";
 import { EventInterface } from "@/types/event";

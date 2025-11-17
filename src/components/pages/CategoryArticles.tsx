@@ -6,11 +6,12 @@ import React, { useState, useEffect } from "react";
 import { CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getArticlesByCategory, getCategories } from "@/supabase/crud/GET";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import Link from "next/link";
 import Loading from "@/app/loading";
 import { JoinedArticle } from "@/types/article";
+import { getCategories } from "@/supabase/crud/GET/category";
+import { getArticlesByCategory } from "@/supabase/crud/GET/article";
 
 export default function CategoryArticlesPage({
   category_slug,

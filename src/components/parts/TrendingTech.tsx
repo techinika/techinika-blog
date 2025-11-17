@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, TrendingUp } from "lucide-react";
 
-import { getTrendingTechnologies } from "@/supabase/crud/GET";
-import { TrendingTechnology } from "@/types/article";
 import { Button } from "../ui/button";
+import { TrendingTechnology } from "@/types/technology";
+import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 
 export function TrendingTech() {
   const [trendingTechnologies, setTrendingTechnologies] = useState<

@@ -1,22 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  CheckCircle,
-  TrendingUp,
-} from "lucide-react";
-import { Review, SmallArticle, TrendingTechnology } from "@/types/article";
+import { CheckCircle, TrendingUp } from "lucide-react";
+import { SmallArticle } from "@/types/article";
 import { googleAdsenseId } from "@/lib/utils";
-import {
-  getArticlesByTechnology,
-  getTechBySlug,
-  getTechReviews,
-} from "@/supabase/crud/GET";
-import { addNewRating } from "@/supabase/crud/INSERT";
 import Loading from "@/app/loading";
 import { TechDetails } from "../parts/TechDetails";
 import { ContentSection } from "../parts/TechContentSection";
 import { RatingDrawer } from "../parts/RatingDrawer";
+import { Review, TrendingTechnology } from "@/types/technology";
+import { getArticlesByTechnology } from "@/supabase/crud/GET/article";
+import { getTechBySlug, getTechReviews } from "@/supabase/crud/GET/technology";
+import { addNewRating } from "@/supabase/crud/INSERT/tech-rating";
 interface TechPageProps {
   tech: string;
 }
@@ -62,7 +57,7 @@ function OneTechPage({ tech }: TechPageProps) {
       try {
         setLoading(true);
         setIsLoadingReviews(true);
-        const [fetchedTech] = await Promise.all([getTechBySlug(tech)]);
+        const fetchedTech = await getTechBySlug(tech);
         setTechnology(fetchedTech);
         if (fetchedTech) {
           const reviews = await getTechReviews(fetchedTech.id);

@@ -14,13 +14,14 @@ import {
   Globe,
 } from "lucide-react";
 import { Input } from "../ui/input";
-import { Author, SmallArticle } from "@/types/article";
+import { SmallArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Loading from "@/app/loading";
 import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import Link from "next/link";
-import { getAuthorByUsername } from "@/supabase/crud/GET";
 import { CustomPagination } from "../parts/Pagination";
+import { Author } from "@/types/users";
+import { getAuthorByUsername } from "@/supabase/crud/GET/author";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <div className="bg-white p-5 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">

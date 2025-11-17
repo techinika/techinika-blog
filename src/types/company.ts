@@ -1,0 +1,42 @@
+import { User } from "./users";
+
+export interface FeaturedStartup {
+  id: string;
+  created_at: string;
+  lang: string;
+  name: string;
+  country: string;
+  logo_url: string | null;
+  description: string;
+  learn_more_links: string[] | null;
+  industry: string;
+  location: string;
+  avg_rating: number;
+  reviews_count: number;
+  status: string;
+  roles: string[];
+  is_featured: boolean;
+  website: string;
+  email: string;
+  tags: string;
+  slug: string;
+}
+
+export type CompanyRole =
+  | "Hiring"
+  | "Event Organizer"
+  | "Startup Company"
+  | "Partner"
+  | "Other";
+
+export type CompanyTab = "events" | "opportunities" | "articles";
+
+export interface CompanyReview {
+  id: number;
+  rating: number;
+  comment: string;
+  user: User | null;
+  user_id: string;
+  created_at: string;
+  company_id: string;
+}
