@@ -1,22 +1,5 @@
 import supabase from "@/supabase/supabase";
-
-export type ApplicationPayload = {
-  opportunity_id: string;
-
-  name?: string;
-  email?: string;
-  phone?: string;
-  location?: string;
-
-  resume?: File | null;
-  supportingDocs?: (File | null)[];
-  portfolios?: string[];
-  coverLetter?: string;
-
-  company_name?: string;
-  tender_email?: string;
-  proposal?: File | null;
-};
+import { ApplicationPayload } from "@/types/opportunity";
 
 export async function sendApplication(data: ApplicationPayload) {
   const uploadedSupportingDocs: string[] = [];
@@ -75,7 +58,7 @@ export async function sendApplication(data: ApplicationPayload) {
       : [],
 
     portfolio_links: data.portfolios ?? null,
-    cover_letter: data.coverLetter ?? null,
+    cover_letter: data.cover_letter ?? null,
 
     company_name: data.company_name ?? null,
     tender_email: data.tender_email ?? null,

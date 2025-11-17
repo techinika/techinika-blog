@@ -54,7 +54,7 @@ export const RequestForm: React.FC<{
         </p>
         <button
           onClick={onCancel}
-          className="mt-6 text-sm text-blue-600 hover:text-blue-800 flex items-center mx-auto"
+          className="mt-6 text-sm text-primary hover:text-primary flex items-center mx-auto"
         >
           <X className="w-4 h-4 mr-1" /> View other packages
         </button>
@@ -67,7 +67,7 @@ export const RequestForm: React.FC<{
       <div className="flex justify-between items-start border-b pb-4 mb-6">
         <h2 className="text-2xl font-bold text-gray-800">
           Request Quote for:{" "}
-          <span className="text-blue-600">{selectedPackage.title}</span>
+          <span className="text-primary">{selectedPackage.title}</span>
         </h2>
         <button
           onClick={onCancel}
@@ -79,7 +79,7 @@ export const RequestForm: React.FC<{
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-400">
+        <div className="p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-primary">
           <p className="font-semibold text-gray-800">
             Price Estimate: {selectedPackage.price}
           </p>
@@ -114,8 +114,8 @@ export const RequestForm: React.FC<{
           className={`mt-4 w-full py-3 px-4 rounded-full text-white font-semibold transition duration-300 flex items-center justify-center 
                         ${
                           isSubmitting
-                            ? "bg-blue-400 cursor-not-allowed"
-                            : "bg-blue-600 hover:bg-blue-700 shadow-md"
+                            ? "bg-primary cursor-not-allowed"
+                            : "bg-primary hover:bg-primary shadow-md"
                         }
                     `}
         >

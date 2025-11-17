@@ -127,9 +127,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
           <Button
             type="submit"
             className={`w-full py-2 rounded-lg text-white font-semibold transition duration-200 ${
-              isSubmitting
-                ? "bg-blue-400 cursor-not-allowed"
-                : "bg-primary"
+              isSubmitting ? "bg-primary cursor-not-allowed" : "bg-primary"
             }`}
             disabled={isSubmitting}
           >

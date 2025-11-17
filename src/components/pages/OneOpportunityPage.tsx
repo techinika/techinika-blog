@@ -128,6 +128,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
       setLoading(true);
       try {
         const data = await getOneOpportunity(oppo);
+
         setOpportunity(data);
         setCompany(data?.company ?? null);
         if (data) {
@@ -140,22 +141,19 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
       }
     };
     fetchData();
-  }, []);
+  }, [oppo]);
 
   useEffect(() => {
     if (showShareMenu && shareButtonRef.current) {
       const rect = shareButtonRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
 
-      // We need about 250px of space for the dropdown menu (it has 6 items)
       const MIN_SPACE_NEEDED = 250;
       const spaceBelow = viewportHeight - rect.bottom;
 
-      // If there's less than 250px of space below the button, open the menu above it.
       if (spaceBelow < MIN_SPACE_NEEDED) {
         setMenuPosition("above");
       } else {
-        // Otherwise, open the menu below the button.
         setMenuPosition("below");
       }
     }
@@ -286,6 +284,12 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
       ? "bottom-full mb-2 origin-bottom-right"
       : "top-full mt-2 origin-top-right";
 
+  const linkToApply = isExpired
+    ? "#"
+    : opportunity?.application_link === "apply"
+    ? `/opportunities/${oppo}/apply`
+    : opportunity?.application_link || "#";
+
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -317,13 +321,15 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
           <div className="lg:sticky lg:top-8 space-y-6">
             <div className="flex flex-col space-y-4">
               <Link
-                href={isExpired ? "#" : opportunity?.application_link ?? "#"}
+                href={linkToApply}
                 target={
-                  isExpired || !opportunity?.application_link ? "" : "_blank"
+                  isExpired || opportunity?.application_link === "apply"
+                    ? ""
+                    : "_blank"
                 }
                 className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 
                   ${
-                    isExpired || !opportunity?.application_link
+                    isExpired || !linkToApply
                       ? "bg-gray-400 text-gray-700 cursor-not-allowed"
                       : "bg-primary text-white hover:bg-primary shadow-md hover:shadow-lg"
                   }`}

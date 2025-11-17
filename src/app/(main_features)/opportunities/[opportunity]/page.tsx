@@ -1,6 +1,6 @@
 import OpportunityDetailPage from "@/components/pages/OneOpportunityPage";
 import { defaultTags } from "@/lib/utils";
-import { getOneOpportunity } from "@/supabase/crud/GET";
+import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
 import React from "react";
 

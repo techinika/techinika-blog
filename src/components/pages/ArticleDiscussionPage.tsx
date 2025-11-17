@@ -180,7 +180,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
                 value={userId ? userId : commenterName}
                 onChange={(e) => setCommenterName(e.target.value)}
                 disabled={userId ? true : false}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
               />
             </div>
 
@@ -189,7 +189,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
               rows={3}
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-blue-500 focus:border-blue-500 transition"
+              className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-primary focus:border-primary transition"
               disabled={isSubmitting}
             />
 
@@ -226,8 +226,8 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
               className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300"
             >
               <div className="flex items-center justify-between mb-3 border-b pb-3">
-                <div className="font-extrabold text-blue-600 text-lg flex items-center">
-                  <User className="w-5 h-5 mr-2 text-blue-400" />
+                <div className="font-extrabold text-primary text-lg flex items-center">
+                  <User className="w-5 h-5 mr-2 text-primary" />
                   {comment?.user?.nickname}
                 </div>
                 <div className="flex items-center text-sm text-gray-500">

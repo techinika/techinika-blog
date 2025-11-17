@@ -39,3 +39,21 @@ export const OPPORTUNITY_TYPES = [
   "Other",
 ] as const;
 export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number];
+
+export type ApplicationPayload = {
+  opportunity_id: string;
+
+  name?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+
+  resume?: File | null;
+  supportingDocs?: (File | null)[];
+  portfolios?: string[];
+  cover_letter?: string;
+
+  company_name?: string;
+  tender_email?: string;
+  proposal?: File | null;
+};

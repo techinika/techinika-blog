@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo, useEffect } from "react";
-import {
-  Briefcase,
-  Lightbulb,
-  Plus,
-  ArrowRight,
-  Loader2,
-} from "lucide-react";
+import { Briefcase, Lightbulb, Plus, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { PortfolioChip } from "../ui/chip";
 import { FileUploadInput } from "../ui/upload-input";
@@ -35,7 +29,7 @@ export default function OpportunityApplicationPage({
     email: "",
     phone: "",
     location: "",
-    coverLetter: "",
+    cover_letter: "",
     resume: null as File | null,
     portfolios: [] as string[],
     newPortfolioLink: "",
@@ -52,11 +46,13 @@ export default function OpportunityApplicationPage({
       setLoading(true);
       try {
         const data = await getOneOpportunity(opportunitySlug);
-        if (data?.application_link && data?.application_link !== "/apply") {
+        if (data?.application_link && data?.application_link !== "apply") {
           window.location.href = `/opportunities/${opportunitySlug}`;
           return;
         }
-        setIsJobType(data?.type === "Job" ? true : false);
+        setIsJobType(
+          data?.type === "Job" || data?.type === "Internship" ? true : false
+        );
         setOpportunity(data);
       } catch (error) {
         console.log(error);
@@ -111,15 +107,18 @@ export default function OpportunityApplicationPage({
       await sendApplication({
         opportunity_id: opportunity!.id,
 
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        location: formData.location,
+        name: (document.getElementById("name") as HTMLInputElement)?.value,
+        email: (document.getElementById("email") as HTMLInputElement)?.value,
+        phone: (document.getElementById("phone") as HTMLInputElement)?.value,
+        location: (document.getElementById("location") as HTMLInputElement)
+          ?.value,
 
         resume: formData.resume,
         supportingDocs: formData.supportingDocs,
         portfolios: formData.portfolios,
-        coverLetter: formData.coverLetter,
+        cover_letter: (
+          document.getElementById("cover-letter") as HTMLTextAreaElement
+        )?.value,
 
         company_name: (
           document.getElementById("company-name") as HTMLInputElement
@@ -127,10 +126,36 @@ export default function OpportunityApplicationPage({
         tender_email: (
           document.getElementById("tender-email") as HTMLInputElement
         )?.value,
+
         proposal: null,
       });
 
       setFormStatus("success");
+
+      [
+        "name",
+        "email",
+        "phone",
+        "location",
+        "cover-letter",
+        "company-name",
+        "tender-email",
+      ].forEach((id) => {
+        const el = document.getElementById(id) as HTMLInputElement | null;
+        if (el) el.value = "";
+      });
+
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        location: "",
+        cover_letter: "",
+        resume: null,
+        portfolios: [],
+        newPortfolioLink: "",
+        supportingDocs: [null, null, null],
+      });
     } catch (err) {
       console.error(err);
       setFormStatus("error");
