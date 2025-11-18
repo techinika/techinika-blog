@@ -34,7 +34,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="font-sans min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
@@ -55,9 +55,7 @@ export default function AboutPage() {
         </div>
       </header>
 
-      {/* Main Content Sections */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10">
-        {/* --- WHO WE ARE Section --- */}
         <section
           id="who-we-are"
           className="bg-white p-6 sm:p-10 rounded-xl shadow-xl mb-12 border border-gray-100"

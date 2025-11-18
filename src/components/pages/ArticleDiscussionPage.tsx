@@ -149,7 +149,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-primary text-white p-6 md:p-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">

@@ -86,7 +86,7 @@ function SearchPage({ keyword }: KeyPageProps) {
   };
 
   return (
-    <div className="bg-slate-50 p-8 md:p-12 font-sans">
+    <div className="bg-slate-50 p-8 md:p-12">
       <div className="max-w-7xl mx-auto">
         <header className="flex items-center gap-4 mb-8">
           <Link href="/">

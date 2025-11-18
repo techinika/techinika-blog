@@ -78,7 +78,7 @@ export default function CategoryArticlesPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8 md:p-12 font-sans">
+    <div className="min-h-screen bg-slate-50 p-8 md:p-12">
       <div className="max-w-7xl mx-auto">
         <header className="flex items-center gap-4 mb-8">
           <Link href="/">
