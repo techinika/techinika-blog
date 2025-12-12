@@ -6,7 +6,7 @@ export interface FAQ {
   answer: string;
 }
 
-export type EventStatus = "Upcoming" | "Past" | "Featured";
+export type EventStatus = "Upcoming" | "Past" | "Featured" | "Happening";
 export type EventType =
   | "Webinar"
   | "Conference"

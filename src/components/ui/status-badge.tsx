@@ -6,8 +6,12 @@ export const StatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
 
   if (status === "Featured" || status === "Upcoming") {
     colorClasses = "bg-green-100 text-green-700 border border-green-300";
+  }
+  if (status === "Happening") {
+    colorClasses = "bg-green-100 text-green-700 border border-green-300";
   } else if (status === "Past") {
-    colorClasses = "bg-gray-100 text-gray-500 border border-gray-300";
+    colorClasses =
+      "bg-primary text-gray-500 border border-gray-300 animate-pulse";
   }
 
   return <span className={`${baseClasses} ${colorClasses}`}>{status}</span>;
