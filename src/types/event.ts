@@ -42,6 +42,7 @@ export interface EventInterface {
   full_description: string;
   status: EventStatus;
   publish_status: string;
+  external_link_clicks: string;
   created_at: string;
   updated_at: string;
   start_date: string;

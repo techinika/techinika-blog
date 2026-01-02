@@ -41,7 +41,7 @@ export async function POST() {
           .select("title, slug, created_at, start_date")
           .gte("created_at", today.toISOString())
           .order("created_at", { ascending: true })
-          .eq("status", "published")
+          .eq("publish_status", "published")
           .limit(5),
       ]);
 

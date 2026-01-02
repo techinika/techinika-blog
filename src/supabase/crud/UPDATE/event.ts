@@ -24,3 +24,29 @@ export async function updateEventViewsField(
     );
   }
 }
+
+export async function countExternalLinkClicks(
+  eventId: string,
+  currentValue: string
+) {
+  const newValue = String(currentValue + 1);
+  try {
+    const { data, error } = await supabase
+      .from("events")
+      .update({ external_link_clicks: newValue })
+      .eq("slug", eventId);
+
+    if (error) {
+      console.error(
+        `Supabase Error: Failed to update event ${eventId} field external_link_clicks.`,
+        error.message
+      );
+      return null;
+    }
+  } catch (err) {
+    console.error(
+      "An unexpected error occurred during the update process:",
+      err
+    );
+  }
+}

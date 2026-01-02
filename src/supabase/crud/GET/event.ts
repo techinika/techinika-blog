@@ -47,6 +47,7 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
         ?.filter((c: any) => c.relationship === "partner")
         .map((c: any) => c.company) ?? [],
     external_link: event?.external_link,
+    external_link_clicks: event?.external_link_clicks || "0",
   }));
 
   return formattedEvents;
