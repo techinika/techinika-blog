@@ -1,21 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { Clipboard, Users, Zap, Mail, MessageCircle, Info } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "../parts/ContactForm";
 
 export default function ContactPage() {
-  // Load Tailwind CSS CDN for styling
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.tailwindcss.com";
-    document.head.appendChild(script);
-    return () => {
-      document.head.removeChild(script);
-    };
-  }, []);
-
   const contactReasons = [
     {
       icon: Zap,
@@ -67,7 +57,7 @@ export default function ContactPage() {
       href={link}
       className="flex items-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition duration-200 shadow-sm border border-gray-200"
     >
-      <Icon className="w-6 h-6 mr-4 text-primary flex-shrink-0" />
+      <Icon className="w-6 h-6 mr-4 text-primary shrink-0" />
       <div>
         <p className="text-xs font-medium text-gray-500 uppercase">{title}</p>
         <p className="text-lg font-semibold text-gray-800">{value}</p>

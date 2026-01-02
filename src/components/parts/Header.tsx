@@ -20,6 +20,13 @@ import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { getCategories } from "@/supabase/crud/GET/category";
 
+export const mainNavItems = [
+  { name: "Home", href: "/", icon: BookOpen },
+  { name: "Events", href: "/events", icon: Compass },
+  { name: "Opportunities", href: "/opportunities", icon: Zap },
+  { name: "Contact Us", href: "/contact", icon: Send },
+];
+
 const DropdownMenu = ({
   trigger,
   content,
@@ -96,13 +103,6 @@ export function TechinikaHeader() {
     };
     fetchCategories();
   }, []);
-
-  const mainNavItems = [
-    { name: "Home", href: "/", icon: BookOpen },
-    { name: "Events", href: "/events", icon: Compass },
-    { name: "Opportunities", href: "/opportunities", icon: Zap },
-    { name: "Contact Us", href: "/contact", icon: Send },
-  ];
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur-sm shadow-sm">
@@ -244,7 +244,8 @@ export function TechinikaHeader() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="flex items-center px-3 py-2 text-base text-gray-800 rounded-lg hover:bg-blue-50 hover:text-primary transition !font-bold"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center px-3 py-2 text-base text-gray-800 rounded-lg hover:bg-blue-50 hover:text-primary transition font-bold`}
               >
                 <item.icon className="h-5 w-5 mr-3 text-primary" />
                 {item.name}
@@ -253,6 +254,7 @@ export function TechinikaHeader() {
 
             <Link
               href={`/categories/all`}
+              onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center px-3 py-2 text-base font-medium text-gray-800 rounded-lg hover:bg-blue-50 hover:text-primary transition"
             >
               <Book className="h-5 w-5 mr-3 text-primary" />
@@ -267,6 +269,7 @@ export function TechinikaHeader() {
                 <Link
                   key={category.name}
                   href={`/categories/${generateSlug(category?.name)}`}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className="block px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-blue-50 hover:text-primary transition ml-4"
                 >
                   - {category.name}
@@ -275,7 +278,11 @@ export function TechinikaHeader() {
             </div>
 
             <div className="pt-4 mt-2 border-t border-gray-100 flex flex-col space-y-2">
-              <Link href={"https://auth.techinika.com"} target="_blank">
+              <Link
+                href={"https://auth.techinika.com"}
+                target="_blank"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 <Button
                   variant="ghost"
                   className=" flex items-center justify-center w-full"
@@ -283,7 +290,11 @@ export function TechinikaHeader() {
                   <LogIn className="h-4 w-4 mr-2" /> Sign in
                 </Button>
               </Link>
-              <Link href="https://buymeacoffee.com/techinika" target="_blank">
+              <Link
+                href="https://buymeacoffee.com/techinika"
+                target="_blank"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 <Button className=" flex items-center justify-center w-full">
                   <Coffee className="h-4 w-4 mr-2" /> Buy us a Coffee
                 </Button>

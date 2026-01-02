@@ -16,9 +16,11 @@ import Loading from "@/app/loading";
 import { Separator } from "../ui/separator";
 import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
-import { AIArticleSummary } from "@/lib/AIGenerate";
 import ArticleSummary from "../parts/ArticleSummary";
-import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
+import {
+  getArticleBySlug,
+  getArticlesByCategory,
+} from "@/supabase/crud/GET/article";
 import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
 interface ArticlePageProps {
@@ -114,7 +116,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
 
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <main className="flex-grow max-w-7xl mx-auto py-8 px-4">
+      <main className="grow max-w-7xl mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
           <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
             <div className="sticky top-20 space-y-8">
@@ -196,7 +198,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <h1 className="md:text-5xl font-bold mb-4 prose">
               {article.title}
             </h1>
-            <div className="text-sm text-gray-500 mb-6 flex items-center">
+            <div className="text-sm text-gray-500 mb-6 flex items-center flex-wrap">
               <User className="h-4 w-4 mr-2" />
               <span>
                 By{" "}

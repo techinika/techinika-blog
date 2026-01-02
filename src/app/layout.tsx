@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+//@ts-ignore
 import "./globals.css";
 import { Footer } from "@/components/parts/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -12,10 +13,10 @@ export const metadata: Metadata = {
   description:
     "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
   keywords: [...defaultTags],
+  manifest: "/manifest.json",
   authors: [{ name: "Techinika Team" }],
   openGraph: {
-    title:
-      "Rwanda’s #1 Tech News & Insights Platform | Techinika",
+    title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
     description:
       "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
     url: "https://www.techinika.com",
@@ -26,8 +27,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "Rwanda’s #1 Tech News & Insights Platform | Techinika",
+    title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
     description:
       "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
     creator: "@techinika",
@@ -57,7 +57,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`antialiased`}>
+      <body className={`antialiased relative`}>
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
