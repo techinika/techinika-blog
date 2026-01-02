@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Loader2, Bot } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import { AIArticleSummary } from "@/lib/AIGenerate";
+import { updateAISummaryField } from "@/supabase/crud/UPDATE/article";
 
 const SummarySkeleton: React.FC = () => (
   <div className="space-y-5 animate-pulse pt-2">
@@ -23,12 +24,16 @@ export default function ArticleSummary({
 }: {
   article: JoinedArticle;
 }) {
-  const [summary, setSummary] = useState<string>("");
+  const [summary, setSummary] = useState<string>(article?.ai_summary || "");
   const [summaryLoading, setSummaryLoading] = useState(false);
 
   useEffect(() => {
     const summarizeArticle = async () => {
       if (!article?.content) return;
+      if (article?.ai_summary) {
+        setSummary(article.ai_summary);
+        return;
+      }
       setSummaryLoading(true);
       setSummary("");
 
@@ -36,10 +41,12 @@ export default function ArticleSummary({
         const prompt = `Summarize this article for me. Keep it concise, with short lines and clear structure but no heading, I just need the result:\n\n${article?.content}`;
         const res = await AIArticleSummary(prompt, article?.created_at);
         setSummary(res?.html ?? `<p>No summary available.</p>`);
+        await updateAISummaryField(article.slug, res?.html ?? "");
       } catch (err) {
         setSummary(
           `<p class="text-red-500">Failed to generate summary. Please try again later.</p>`
         );
+        console.error("Error generating article summary:", err);
       } finally {
         setSummaryLoading(false);
       }

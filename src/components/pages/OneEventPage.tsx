@@ -24,7 +24,10 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { AgendaSection } from "../parts/EventAgendaSection";
-import { updateEventViewsField } from "@/supabase/crud/UPDATE/event";
+import {
+  countExternalLinkClicks,
+  updateEventViewsField,
+} from "@/supabase/crud/UPDATE/event";
 
 interface EventPageProps {
   eventSlug: string;
@@ -79,6 +82,12 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
     fetchData();
   }, [eventSlug]);
 
+  const handleExternalLinkClick = async () => {
+    if (event?.external_link) {
+      await countExternalLinkClicks(event.slug, event.external_link_clicks);
+    }
+  };
+
   if (loading) return <Loading />;
 
   return (
@@ -125,7 +134,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                 <Zap className="w-6 h-6 mr-3 text-primary" /> About This Event
               </h2>
               <div
-                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none text-gray-700"
+                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
                 dangerouslySetInnerHTML={{
                   __html: event?.full_description ?? "",
                 }}
@@ -133,6 +142,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
               <Link
                 href={event?.external_link ?? "#"}
                 target="_blank"
+                onClick={handleExternalLinkClick}
                 className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md"
               >
                 Register Now
@@ -182,6 +192,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                   <Link
                     href={event?.external_link ?? "#"}
                     target="_blank"
+                    onClick={handleExternalLinkClick}
                     className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-xl"
                   >
                     <Link2 className="w-5 h-5 mr-2" /> Registration

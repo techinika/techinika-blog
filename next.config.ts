@@ -1,9 +1,18 @@
 import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
-const withNextIntl = createNextIntlPlugin();
+
+const withPWA = require("@ducanh2912/next-pwa").default({
+  dest: "public",
+  cacheOnFrontEndNav: true,
+  aggressiveFrontendNavCaching: true,
+  reloadOnOnline: true,
+  swMinify: true,
+  workboxOptions: {
+    disableDevLogs: true,
+  },
+});
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  turbopack: {},
   images: {
     remotePatterns: [
       {
@@ -28,4 +37,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withPWA(nextConfig);

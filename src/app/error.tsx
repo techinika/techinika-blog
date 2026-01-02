@@ -8,7 +8,7 @@ import Link from "next/link";
 
 export default function GlobalErrorPage({ reset }: { reset: () => void }) {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-50 p-4 font-sans">
+    <div className="flex items-center justify-center min-h-screen bg-slate-50 p-4">
       <Card className="rounded-3xl shadow-xl w-full max-w-2xl text-center p-8 sm:p-12">
         <CardContent className="flex flex-col items-center justify-center space-y-6">
           <div className="flex items-center justify-center h-24 w-24 rounded-full bg-slate-200 text-slate-800">

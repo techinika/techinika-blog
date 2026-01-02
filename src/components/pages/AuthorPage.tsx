@@ -120,7 +120,7 @@ const AuthorPage = ({ username }: AuthorPageProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-primary text-white pt-16 pb-32 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p

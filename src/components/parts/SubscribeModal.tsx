@@ -1,9 +1,13 @@
 "use client";
 
-import React, { JSX, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SubscriptionCTA } from "./SubscriptionCTA";
+import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { Mail } from "lucide-react";
+import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+
+const COOKIE_NAME = "techinika_subscribe_modal";
 
 const setCookie = (name: string, value: string, days: number) => {
   const expires = new Date();
@@ -37,35 +41,38 @@ const backdropStyle: React.CSSProperties = {
   paddingTop: "6vh",
 };
 
-const COOKIE_NAME = "techinika_subscribe_modal";
-
-export default function SubscribeModal(): JSX.Element | null {
+export default function SubscribeModal() {
   const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const [message, setMessage] = useState("");
+
   const timerRef = useRef<number | null>(null);
   const startedRef = useRef(false);
 
+  // Show modal on first scroll if cookie not set
   useEffect(() => {
     if (getCookie(COOKIE_NAME)) return;
 
-    const onFirstScroll = () => {
+    const onFirstInteraction = () => {
       if (startedRef.current) return;
       startedRef.current = true;
-      timerRef.current = window.setTimeout(() => {
-        setOpen(true);
-      }, 10000);
+      timerRef.current = window.setTimeout(() => setOpen(true), 8000);
     };
 
-    window.addEventListener("scroll", onFirstScroll, { passive: true });
-    window.addEventListener("wheel", onFirstScroll, { passive: true });
-    window.addEventListener("touchstart", onFirstScroll, { passive: true });
+    window.addEventListener("scroll", onFirstInteraction, { passive: true });
+    window.addEventListener("wheel", onFirstInteraction, { passive: true });
+    window.addEventListener("touchstart", onFirstInteraction, {
+      passive: true,
+    });
 
     return () => {
-      window.removeEventListener("scroll", onFirstScroll);
-      window.removeEventListener("wheel", onFirstScroll);
-      window.removeEventListener("touchstart", onFirstScroll);
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      window.removeEventListener("scroll", onFirstInteraction);
+      window.removeEventListener("wheel", onFirstInteraction);
+      window.removeEventListener("touchstart", onFirstInteraction);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
@@ -83,16 +90,93 @@ export default function SubscribeModal(): JSX.Element | null {
     setOpen(false);
   };
 
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === "loading") return;
+    if (!email) {
+      setStatus("error");
+      setMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setStatus("loading");
+    setMessage("");
+
+    try {
+      const result: any = await addSubscriber(email.trim().toLowerCase());
+
+      if (result.error) {
+        setStatus("error");
+        setMessage("Something went wrong. Please try again.");
+      } else if (result.message) {
+        setStatus("success");
+        setMessage(result.message);
+        setEmail("");
+        // Optional: auto-dismiss after a few seconds
+        setTimeout(() => setOpen(false), 4000);
+      } else {
+        setStatus("success");
+        setMessage("Subscribed successfully!");
+        setEmail("");
+        setTimeout(() => setOpen(false), 4000);
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+      setMessage("Unexpected error. Please try again.");
+    }
+  };
+
   if (!open) return null;
 
   return createPortal(
     <div style={backdropStyle}>
-      <div className="bg-white shadow p-5 rounded-md">
-        <div className="flex flex-col gap-2">
-          <SubscriptionCTA />
-          <Button onClick={handleDismiss} variant="link">
-            Close
-          </Button>
+      <div className="bg-white shadow-lg rounded-md p-6 w-full max-w-md relative">
+        {/* Close button */}
+        <button
+          onClick={handleDismiss}
+          className="absolute top-3 right-3 text-gray-400 hover:text-gray-700 font-bold text-xl"
+        >
+          ×
+        </button>
+
+        <div className="text-center flex flex-col gap-4">
+          <Mail className="h-10 w-10 mx-auto text-primary" />
+          <h3 className="text-2xl font-bold">Subscribe to Our Newsletter</h3>
+          <p className="text-gray-600">
+            Get the latest tech news, startup updates, and insights delivered to
+            your inbox.
+          </p>
+
+          <form
+            onSubmit={handleSubscribe}
+            className="flex flex-col sm:flex-row gap-2 mt-4"
+          >
+            <Input
+              type="email"
+              placeholder="Enter your email"
+              className="w-full"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={status === "loading" || status === "success"}
+            />
+            <Button
+              type="submit"
+              disabled={status === "loading" || status === "success"}
+            >
+              {status === "loading" ? "Subscribing..." : "Subscribe"}
+            </Button>
+          </form>
+
+          {message && (
+            <div
+              className={`mt-4 text-sm font-semibold ${
+                status === "success" ? "text-green-600" : "text-red-600"
+              }`}
+            >
+              {message}
+            </div>
+          )}
         </div>
       </div>
     </div>,

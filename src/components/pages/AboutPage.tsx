@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Goal,
   Eye,
@@ -34,7 +34,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="font-sans min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
@@ -55,9 +55,7 @@ export default function AboutPage() {
         </div>
       </header>
 
-      {/* Main Content Sections */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10">
-        {/* --- WHO WE ARE Section --- */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10">
         <section
           id="who-we-are"
           className="bg-white p-6 sm:p-10 rounded-xl shadow-xl mb-12 border border-gray-100"
@@ -67,21 +65,18 @@ export default function AboutPage() {
           </h2>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {/* Mission */}
             <InfoCard
               icon={Goal}
               title="Our Mission"
               text="To report, preserve, and promote Rwanda’s technology journey while empowering individuals, businesses, and communities to share stories that inspire innovation and digital growth."
               color="text-primary"
             />
-            {/* Vision */}
             <InfoCard
               icon={Eye}
               title="Our Vision"
               text="To become Rwanda’s most trusted and dynamic tech publishing platform; supporting visibility, awareness, and collaboration across the entire technology ecosystem."
               color="text-primary"
             />
-            {/* Summary */}
             <InfoCard
               icon={Zap}
               title="What We Do"
@@ -97,7 +92,7 @@ export default function AboutPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               {[
                 "Accuracy",
-                "Inclusivity (EN & RW)",
+                "Inclusive",
                 "Community",
                 "Integrity",
                 "Impact-Focused",
@@ -107,7 +102,7 @@ export default function AboutPage() {
                   key={val}
                   className="flex items-center text-sm font-medium text-gray-700 bg-gray-50 p-3 rounded-full justify-center"
                 >
-                  <Check className="w-4 h-4 mr-1 text-green-500 flex-shrink-0" />
+                  <Check className="w-4 h-4 mr-1 text-green-500 shrink-0" />
                   {val}
                 </div>
               ))}
@@ -158,7 +153,7 @@ export default function AboutPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

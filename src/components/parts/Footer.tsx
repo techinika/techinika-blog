@@ -9,6 +9,7 @@ import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { mainNavItems } from "./Header";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -55,19 +56,25 @@ export function Footer() {
       return;
     }
 
-    const { error } = await addSubscriber(email);
+    try {
+      const result: any = await addSubscriber(email.trim().toLowerCase());
 
-    if (error) {
-      if ((error as { code?: string })?.code === "23505") {
-        setMessage("You are already subscribed!");
+      if (result.error) {
+        setStatus("error");
+        setMessage("Something went wrong. Please try again.");
+      } else if (result.message) {
+        setStatus("success");
+        setMessage(result.message);
+        setEmail("");
       } else {
-        setMessage("An error occurred. Please try again.");
+        setStatus("success");
+        setMessage("Subscribed successfully!");
+        setEmail("");
       }
+    } catch (err) {
+      console.error(err);
       setStatus("error");
-    } else {
-      setMessage("Thank you for subscribing!");
-      setStatus("success");
-      setEmail("");
+      setMessage("Unexpected error. Please try again.");
     }
   };
 
@@ -225,6 +232,18 @@ export function Footer() {
             </li>
           </ul>
         </div>
+      </div>
+      <div className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-white border-t border-gray-200 shadow-t z-50 flex justify-around items-center py-2">
+        {mainNavItems.map((item) => (
+          <Link
+            key={item.name}
+            href={item.href}
+            className={`flex flex-col items-center justify-center text-gray-600 hover:text-primary text-xs`}
+          >
+            <item.icon className="w-6 h-6 mb-1" />
+            {item.name}
+          </Link>
+        ))}
       </div>
     </footer>
   );

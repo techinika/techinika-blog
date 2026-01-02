@@ -25,8 +25,9 @@ export type Article = {
   date: string;
   image: string;
   category_id: string;
-  views: number;
+  views: string;
   summary: string;
+  ai_summary: string | null;
   tags: string;
   content: string;
   table_of_contents?: TableOfContentsItem[];
