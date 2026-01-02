@@ -35,6 +35,24 @@ export default async function sitemap(): Promise<SitemapIndexFile[]> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/events`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/opportunities`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/companies`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
       changeFrequency: "monthly",
@@ -47,36 +65,10 @@ export default async function sitemap(): Promise<SitemapIndexFile[]> {
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/articles/sitemap.xml`,
+      url: `${baseUrl}/subscribe`,
       lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/author/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/companies/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/opportunities/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/keyword/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/categories/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/technology/sitemap.xml`,
-      lastModified: new Date(),
-    },
-    {
-      url: `${baseUrl}/events/sitemap.xml`,
-      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
   ];
 

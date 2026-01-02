@@ -7,7 +7,7 @@ export default function NotFoundPage() {
   
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
-      <main className="flex-grow flex items-center justify-center py-12">
+      <main className="grow flex items-center justify-center py-12">
         <div className="text-center max-w-xl px-4">
           <div className="mb-8">
             <svg

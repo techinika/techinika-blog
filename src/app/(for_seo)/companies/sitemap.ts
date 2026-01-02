@@ -12,13 +12,5 @@ export default async function companiesSitemap(): Promise<MetadataRoute.Sitemap>
     priority: 0.8,
   }));
 
-  return [
-    {
-      url: `${baseUrl}/companies`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    ...companyEntries,
-  ];
+  return [...companyEntries];
 }

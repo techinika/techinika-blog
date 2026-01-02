@@ -12,13 +12,5 @@ export default async function opportunitiesSitemap(): Promise<MetadataRoute.Site
     priority: 0.8,
   }));
 
-  return [
-    {
-      url: `${baseUrl}/events`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    ...eventsEntries,
-  ];
+  return [...eventsEntries];
 }
