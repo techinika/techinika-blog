@@ -118,8 +118,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <main className="grow max-w-7xl mx-auto py-8 px-4">
-        <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
-          <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
+        <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
+          <aside className="md:col-span-1 lg:col-span-3 hidden md:block">
             <div className="sticky top-20 space-y-8">
               {article.table_of_contents &&
                 article.table_of_contents.length > 0 && (
@@ -176,7 +176,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             </div>
           </aside>
 
-          <article className="md:col-span-3 lg:col-span-4">
+          <article className="md:col-span-3 lg:col-span-9">
             <h1 className="md:text-5xl font-bold mb-4 prose">
               {article.title}
             </h1>

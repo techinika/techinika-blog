@@ -6,6 +6,13 @@ import { TechinikaHeader } from "@/components/parts/Header";
 import { defaultTags } from "@/lib/utils";
 import { CookieConsentBanner } from "@/components/parts/ConsentBanner";
 import SubscribeModal from "@/components/parts/SubscribeModal";
+import { Work_Sans } from "next/font/google";
+
+const workSans = Work_Sans({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-work-sans",
+});
 
 export const metadata: Metadata = {
   title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
@@ -56,7 +63,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`antialiased`}>
+      <body className={`antialiased ${workSans.variable}`}>
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
