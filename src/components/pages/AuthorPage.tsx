@@ -53,7 +53,7 @@ const AuthorPage = ({ username }: AuthorPageProps) => {
   const [author, setAuthor] = useState<Author | null>(null);
   const [articles, setArticles] = useState<SmallArticle[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
 

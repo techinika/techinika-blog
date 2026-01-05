@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { MainArticleCard } from "../parts/MainArticle";
 import { FeaturedStartupBlock } from "../parts/FeaturedStartup";
-import { QuickBytesCard } from "../parts/QuickBytes";
 import { ArticleCard } from "../parts/ArticleCard";
 import { TrendingTech } from "../parts/TrendingTech";
 import { Category, JoinedArticle } from "@/types/article";
@@ -17,6 +16,7 @@ import { OpportunitySection } from "../parts/OpportunitySection";
 import HomepageEvents from "../parts/UpcomingEvents";
 import { getArticles } from "@/supabase/crud/GET/article";
 import { getCategories } from "@/supabase/crud/GET/category";
+import { DidYouKnowCard } from "../parts/DidYouKnow";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
@@ -136,7 +136,7 @@ export default function HomePage() {
         <section className="bg-gray-100 py-12">
           <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8">
             <FeaturedStartupBlock />
-            <QuickBytesCard />
+            <DidYouKnowCard />
           </div>
         </section>
 

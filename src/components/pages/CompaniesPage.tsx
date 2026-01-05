@@ -23,7 +23,7 @@ const CompaniesShowcasePage: React.FC = () => {
   const [industryFilter, setIndustryFilter] = useState<string>("All");
   const [cityFilter, setCityFilter] = useState<string>("All");
   const [companies, setCompanies] = useState<FeaturedStartup[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const script = document.createElement("script");

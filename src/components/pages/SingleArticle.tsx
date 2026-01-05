@@ -22,6 +22,7 @@ import {
   getArticlesByCategory,
 } from "@/supabase/crud/GET/article";
 import { updateViewsField } from "@/supabase/crud/UPDATE/article";
+import WhatsAppChannel from "../parts/WhatsAppChannel";
 
 interface ArticlePageProps {
   slug: string;
@@ -117,8 +118,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <main className="grow max-w-7xl mx-auto py-8 px-4">
-        <div className="grid md:grid-cols-4 lg:grid-cols-5 gap-8">
-          <aside className="md:col-span-1 lg:col-span-1 hidden md:block">
+        <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
+          <aside className="md:col-span-1 lg:col-span-3 hidden md:block">
             <div className="sticky top-20 space-y-8">
               {article.table_of_contents &&
                 article.table_of_contents.length > 0 && (
@@ -171,30 +172,11 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                   </Button>
                 </div>
               </div>
-              <div className="pt-4 border-t">
-                <span className="text-sm text-gray-500 block mb-2">
-                  Follow our WhatsApp Channel
-                </span>
-
-                <Link
-                  href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-3 text-sm text-green-600 font-bold border-2 rounded border-green-600 p-2"
-                >
-                  <img
-                    src="/channel.jpeg"
-                    width={24}
-                    alt="WhatsApp Channel"
-                    className=" rounded"
-                  />
-                  <span>Techinika Updates</span>
-                </Link>
-              </div>
+              <WhatsAppChannel />
             </div>
           </aside>
 
-          <article className="md:col-span-3 lg:col-span-4">
+          <article className="md:col-span-3 lg:col-span-9">
             <h1 className="md:text-5xl font-bold mb-4 prose">
               {article.title}
             </h1>

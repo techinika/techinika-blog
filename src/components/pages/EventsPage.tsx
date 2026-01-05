@@ -14,7 +14,7 @@ const EventsPage: React.FC = () => {
   const [selectedType, setSelectedType] = useState<EventType>("All");
   const [showPast, setShowPast] = useState(false);
   const [events, setEvents] = useState<EventInterface[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const primaryColorClass = "text-primary";
 

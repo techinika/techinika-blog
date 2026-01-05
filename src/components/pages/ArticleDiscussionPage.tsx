@@ -34,7 +34,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
   const [commenterName, setCommenterName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [refetch, setRefetch] = useState(false);
 
@@ -216,7 +216,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
 
         <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
           <Users className="w-6 h-6 mr-2 text-gray-600" />
-          {totalComments} Comment{totalComments !== 1 ? "s" : ""}
+          {totalComments} Comment{totalComments === 1 ? "" : "s"}
         </h3>
 
         <div className="space-y-6">

@@ -96,7 +96,7 @@ const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
 const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
   const [company, setCompany] = useState<FeaturedStartup | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const [menuPosition, setMenuPosition] = useState("above");

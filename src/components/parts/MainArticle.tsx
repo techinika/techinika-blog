@@ -31,7 +31,7 @@ export function MainArticleCard({ article }: { article: JoinedArticle }) {
               {article.summary}
               ...
             </p>
-            <div className="flex items-center text-sm text-gray-500">
+            <div className="flex items-center flex-wrap text-sm text-gray-500">
               <span>
                 {article?.author ? (
                   <Link href={`/author/${article?.author?.username}`}>

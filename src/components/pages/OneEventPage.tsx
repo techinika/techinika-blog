@@ -36,7 +36,7 @@ interface EventPageProps {
 const SingleEventPage = ({ eventSlug }: EventPageProps) => {
   const [event, setEvent] = useState<EventInterface>();
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [partners, setPartners] = useState<PartnerType[]>([]);
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
 
