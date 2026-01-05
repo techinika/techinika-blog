@@ -34,7 +34,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
   const [commenterName, setCommenterName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [refetch, setRefetch] = useState(false);
 

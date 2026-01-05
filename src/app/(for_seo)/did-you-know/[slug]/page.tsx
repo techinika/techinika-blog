@@ -1,0 +1,52 @@
+import SingleFactPage from "@/components/pages/OneDidYouKnowPage";
+import { getDidYouKnowBySlug } from "@/supabase/crud/GET/did-you-know";
+import { baseUrl } from "@/lib/utils";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const fact = await getDidYouKnowBySlug(slug);
+
+  if (!fact) {
+    return {
+      title: "Did You Know? | Techinika",
+      description: "Interesting tech facts and trivia from Techinika.",
+    };
+  }
+
+  const title = `${fact.title} | Did You Know`;
+  const description =
+    fact.summary ||
+    "Discover fascinating insights and little-known facts from the world of technology.";
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `${baseUrl}/did-you-know/${fact.slug}`,
+      siteName: "Techinika",
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
+
+async function page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return (
+    <div>
+      <SingleFactPage slugString={slug} />
+    </div>
+  );
+}
+
+export default page;

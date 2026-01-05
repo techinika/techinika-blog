@@ -1,0 +1,103 @@
+"use client";
+
+import { useState, useMemo, useEffect } from "react";
+import { Search, BookOpen, Sparkles } from "lucide-react";
+import { FactCard } from "../parts/FactCard";
+import { DidYouKnow } from "@/types/article";
+import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
+import Loading from "@/app/loading";
+
+export default function DidYouKnowPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [facts, setFacts] = useState<DidYouKnow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const getData = async () => {
+      setLoading(true);
+      const data = await getAllDidYouKnows();
+      setFacts(data ?? []);
+      setLoading(false);
+    };
+    getData();
+  }, []);
+
+  const filteredFacts = useMemo(() => {
+    return facts.filter((fact) => {
+      const matchesSearch =
+        fact.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        fact.content.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesSearch;
+    });
+  }, [searchQuery, facts]);
+
+  if (loading) return <Loading />;
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100">
+      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10 p-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
+            <Sparkles className="w-4 h-4 mr-1.5" /> UNLIMITED KNOWLEDGE
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
+            Did You Know?
+          </h1>
+          <p className="text-lg text-blue-200">
+            A curated collection of tech trivia, historical milestones, and
+            fascinating facts from the ever-evolving world of technology.
+          </p>
+        </div>
+      </header>
+
+      <div className="max-w-6xl  mx-auto bg-white p-6 rounded-xl shadow-xl border border-gray-100 mb-10 -mt-16 relative">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col md:flex-row gap-4 items-center">
+          <div className="relative grow w-full">
+            <Search
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              size={18}
+            />
+            <input
+              type="text"
+              placeholder="Search facts, technologies, or keywords..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 bg-slate-100/50 border-2 border-transparent focus:border-primary focus:bg-white rounded-2xl outline-none transition-all text-slate-900"
+            />
+          </div>
+        </div>
+      </div>
+
+      <main className="max-w-6xl mx-auto p-6 mb-10">
+        {filteredFacts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredFacts.map((fact) => (
+              <FactCard key={fact.id} fact={fact} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
+              <BookOpen size={40} />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
+              No facts found
+            </h3>
+            <p className="text-slate-500">
+              Try adjusting your search or filters to find what you're looking
+              for.
+            </p>
+            <button
+              onClick={() => {
+                setSearchQuery("");
+              }}
+              className="mt-6 text-primary font-bold hover:underline"
+            >
+              Clear all filters
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

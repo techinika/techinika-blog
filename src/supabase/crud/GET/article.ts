@@ -204,3 +204,28 @@ export const getArticlesByCompany = async (
     return [];
   }
 };
+
+export const getLatestArticles = async () => {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `slug, title, image, read_time, category:categories (
+          id,
+          name
+        )`
+      )
+      .order("created_at", { ascending: false })
+      .limit(6);
+
+    if (error) {
+      console.error("Error fetching latest articles:", error);
+      return [];
+    }
+
+    return data ?? [];
+  } catch (err) {
+    console.error("Unexpected error fetching articles:", err);
+    return [];
+  }
+};

@@ -22,7 +22,7 @@ export default function OpportunityApplicationPage({
 }: ApplyPageProps) {
   const [isJobType, setIsJobType] = useState(true);
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [formData, setFormData] = useState({
     name: "",

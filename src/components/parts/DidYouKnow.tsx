@@ -3,29 +3,29 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Lightbulb, CalendarDays } from "lucide-react";
-import { QuickByte } from "@/types/article";
 import { Badge } from "../ui/badge";
-import { getQuickBytes } from "@/supabase/crud/GET/did-you-know";
+import { getDidYouKnow } from "@/supabase/crud/GET/did-you-know";
+import { DidYouKnow } from "@/types/article";
 
-export function QuickBytesCard() {
-  const [quickByte, setQuickByte] = useState<QuickByte | null>(null);
+export function DidYouKnowCard() {
+  const [didYouKnow, setDidYouKnow] = useState<DidYouKnow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchQuickByte = async () => {
+    const fetchDidYouKnow = async () => {
       try {
-        const data = await getQuickBytes();
-        setQuickByte(data && data.length > 0 ? data[0] : null);
+        const data = await getDidYouKnow();
+        setDidYouKnow(data && data.length > 0 ? data[0] : null);
       } catch (err) {
-        console.error("Failed to fetch quick byte:", err);
-        setError("Failed to load quick byte data.");
+        console.error("Failed to fetch a did you know:", err);
+        setError("Failed to load a did you know data.");
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchQuickByte();
+    fetchDidYouKnow();
   }, []);
 
   if (isLoading) {
@@ -42,7 +42,7 @@ export function QuickBytesCard() {
     return <div className="p-6 text-red-500">{error}</div>;
   }
 
-  if (!quickByte) {
+  if (!didYouKnow) {
     return (
       <div className="bg-gray-100 p-6 rounded-lg shadow-inner flex flex-col items-center text-center">
         <div className="p-4 bg-gray-200 rounded-full mb-4">
@@ -50,7 +50,7 @@ export function QuickBytesCard() {
         </div>
         <h3 className="text-lg font-bold mb-1">Nothing new today!</h3>
         <p className="text-sm text-gray-600">
-          Check back tomorrow for the next quick byte.
+          Check back tomorrow for the next fact.
         </p>
       </div>
     );
@@ -61,21 +61,19 @@ export function QuickBytesCard() {
       <div className="flex items-center gap-2 mb-2">
         <div className="flex items-center">
           <Lightbulb className="h-5 w-5 text-yellow-500 mr-2" />
-          <h3 className="text-lg font-bold">{quickByte.title}</h3>
+          <h3 className="text-lg font-bold">{didYouKnow.title}</h3>
         </div>
-        <Badge className="bg-primary">Quick Byte</Badge>
+        <Badge className="bg-primary">Did you Know?</Badge>
       </div>
-      <p className="text-sm text-gray-600 mb-4">{quickByte.content}</p>
-      {quickByte.link && (
-        <Link
-          href={quickByte.link}
-          className="text-primary hover:underline text-sm font-semibold"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn More &rarr;
-        </Link>
-      )}
+      <p className="text-sm text-gray-600 mb-4">{didYouKnow.summary}</p>
+      <Link
+        href={`/did-you-know/${didYouKnow?.slug}`}
+        className="text-primary hover:underline text-sm font-semibold"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Learn More &rarr;
+      </Link>
     </div>
   );
 }

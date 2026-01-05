@@ -47,12 +47,14 @@ export interface Category {
   name: string;
 }
 
-export interface QuickByte {
+export interface DidYouKnow {
   id: string;
   created_at: string;
   lang: string;
   title: string;
   content: string;
+  summary: string;
+  slug: string;
   link: string | null;
 }
 

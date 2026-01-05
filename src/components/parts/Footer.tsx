@@ -146,6 +146,12 @@ export function Footer() {
                 Ecosystem Companies
               </Link>
               <Link
+                href="/did-you-know"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Did You Know Facts
+              </Link>
+              <Link
                 href="/technology"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >

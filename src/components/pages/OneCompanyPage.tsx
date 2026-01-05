@@ -49,7 +49,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
   const [articles, setArticles] = useState<SmallArticle[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [company, setCompany] = useState<FeaturedStartup | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const script = document.createElement("script");
