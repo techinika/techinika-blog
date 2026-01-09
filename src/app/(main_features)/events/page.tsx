@@ -1,7 +1,7 @@
-import EventsPage from "@/components/pages/EventsPage";
 import React from "react";
 import type { Metadata } from "next";
 import { baseUrl } from "@/lib/utils";
+import EventsPage from "@/components/pages/events/EventsPage";
 
 export const metadata: Metadata = {
   title:

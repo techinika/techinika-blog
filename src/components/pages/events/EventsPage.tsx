@@ -3,11 +3,11 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Calendar, Clock, X } from "lucide-react";
 import { EventInterface, EventType } from "@/types/event";
-import { FilterSidebar } from "../parts/EventsSidebarFilter";
-import { EventListItem } from "../parts/EventsListItem";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { fetchAllEvents } from "@/supabase/crud/GET/event";
+import { EventListItem } from "@/components/parts/EventsListItem";
+import { FilterSidebar } from "@/components/parts/EventsSidebarFilter";
 
 const EventsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");

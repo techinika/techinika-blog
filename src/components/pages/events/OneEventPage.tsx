@@ -8,12 +8,7 @@ import {
   PartnerType,
   Speaker,
 } from "@/types/event";
-import { StatusBadge } from "../ui/status-badge";
-import { PartnersSection } from "../parts/EventPartnerSection";
-import { FAQSection } from "../parts/EventFAQ";
-import { SpeakerCard } from "../parts/EventSpeakerCard";
 import { formatDate, formatTime, googleAdsenseId } from "@/lib/utils";
-import { OrganizerContact } from "../parts/EventOrganizerCard";
 import Loading from "@/app/loading";
 import {
   getEventBySlug,
@@ -23,11 +18,16 @@ import {
 } from "@/supabase/crud/GET/event";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
-import { AgendaSection } from "../parts/EventAgendaSection";
 import {
   countExternalLinkClicks,
   updateEventViewsField,
 } from "@/supabase/crud/UPDATE/event";
+import { AgendaSection } from "@/components/parts/EventAgendaSection";
+import { OrganizerContact } from "@/components/parts/EventOrganizerCard";
+import { PartnersSection } from "@/components/parts/EventPartnerSection";
+import { FAQSection } from "@/components/parts/EventFAQ";
+import { SpeakerCard } from "@/components/parts/EventSpeakerCard";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 interface EventPageProps {
   eventSlug: string;

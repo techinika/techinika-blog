@@ -198,3 +198,56 @@ export async function getEventSchedule(eventId: string) {
 
   return data;
 }
+
+export async function getEventMetaDetails(eventId: string) {
+  if (!eventId) throw new Error("eventId is required");
+
+  try {
+    const { data } = await supabase
+      .from("event_meta_details")
+      .select("*")
+      .eq("event_id", eventId)
+      .single();
+
+    return data ?? null;
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+export async function getEventTickets(eventId: string) {
+  if (!eventId) throw new Error("eventId is required");
+
+  try {
+    const { data } = await supabase
+      .from("event_tickets")
+      .select("*")
+      .eq("event_id", eventId)
+      .eq("is_active", true)
+      .order("price", { ascending: true });
+
+    return data ?? [];
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
+
+export async function getEventFormFields(eventId: string) {
+  if (!eventId) throw new Error("eventId is required");
+
+  try {
+    const { data } = await supabase
+      .from("event_form_fields")
+      .select("*")
+      .eq("event_id", eventId)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+
+    return data ?? [];
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
