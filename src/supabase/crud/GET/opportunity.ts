@@ -29,7 +29,7 @@ export const getOpportunities = async (): Promise<Opportunity[]> => {
             tags,
             slug
         )
-      `
+      `,
       )
       .order("created_at", { ascending: false })
       .eq("status", "published");
@@ -46,7 +46,7 @@ export const getOpportunities = async (): Promise<Opportunity[]> => {
 };
 
 export const getOneOpportunity = async (
-  slug: string
+  slug: string,
 ): Promise<Opportunity | null> => {
   try {
     const { data, error } = await supabase
@@ -75,7 +75,7 @@ export const getOneOpportunity = async (
             tags,
             slug
         )
-      `
+      `,
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -93,7 +93,7 @@ export const getOneOpportunity = async (
 };
 
 export const getOpportunitiesByCompany = async (
-  companyId: string
+  companyId: string,
 ): Promise<Opportunity[]> => {
   try {
     const { data, error } = await supabase
@@ -113,7 +113,7 @@ export const getOpportunitiesByCompany = async (
         full_description,
         created_at,
         company_id
-      `
+      `,
       )
       .eq("company_id", companyId)
       .order("created_at", { ascending: false });
@@ -126,6 +126,55 @@ export const getOpportunitiesByCompany = async (
     return data as unknown as Opportunity[];
   } catch (err) {
     console.error("Unexpected error fetching opportunities:", err);
+    return [];
+  }
+};
+
+export const getUpcomingOpportunities = async (): Promise<Opportunity[]> => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select(
+        `
+        *,
+        company:featured_startups (
+          id,
+          created_at,
+          lang,
+          name,
+          country,
+          logo_url,
+          description,
+          learn_more_links,
+          industry,
+          location,
+          avg_rating,
+          reviews_count,
+          status,
+          roles,
+          is_featured,
+          website,
+          email,
+          tags,
+          slug
+        )
+      `,
+      )
+      .eq("status", "published")
+      .gte("expires_at", today.toISOString())
+      .order("expires_at", { ascending: true });
+
+    if (error) {
+      console.error("Error fetching opportunities:", error);
+      return [];
+    }
+
+    return data as unknown as Opportunity[];
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
     return [];
   }
 };

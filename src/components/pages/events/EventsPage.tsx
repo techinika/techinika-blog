@@ -8,6 +8,8 @@ import { googleAdsenseId } from "@/lib/utils";
 import { fetchAllEvents } from "@/supabase/crud/GET/event";
 import { EventListItem } from "@/components/parts/EventsListItem";
 import { FilterSidebar } from "@/components/parts/EventsSidebarFilter";
+import LatestArticlesSection from "@/components/parts/LatestArticlesSection";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 const EventsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -15,6 +17,7 @@ const EventsPage: React.FC = () => {
   const [showPast, setShowPast] = useState(false);
   const [events, setEvents] = useState<EventInterface[]>([]);
   const [loading, setLoading] = useState(true);
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   const primaryColorClass = "text-primary";
 
@@ -23,6 +26,8 @@ const EventsPage: React.FC = () => {
       setLoading(true);
       try {
         const data = await fetchAllEvents();
+        const latest = await getLatestArticles();
+        setLatestArticles(latest ?? []);
         setEvents(data);
       } catch (error) {
         console.log(error);
@@ -66,7 +71,7 @@ const EventsPage: React.FC = () => {
         (event) =>
           event.title.toLowerCase().includes(lowerSearchTerm) ||
           event.seo_description.toLowerCase().includes(lowerSearchTerm) ||
-          event.full_description.toLowerCase().includes(lowerSearchTerm)
+          event.full_description.toLowerCase().includes(lowerSearchTerm),
       );
     }
 
@@ -115,7 +120,6 @@ const EventsPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-9 space-y-10">
-            {/* Active Filters Summary */}
             {(searchTerm || selectedType !== "All" || !showPast) && (
               <div className="bg-blue-50 p-4 rounded-xl text-sm text-primary font-medium flex flex-wrap items-center space-x-3 space-y-2">
                 <span className="flex-shrink-0">Active Filters:</span>
@@ -156,9 +160,14 @@ const EventsPage: React.FC = () => {
               </h2>
               {upcomingFiltered.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                  {upcomingFiltered.map((event) => (
-                    <EventListItem key={event.id} event={event} />
-                  ))}
+                  {upcomingFiltered
+                    .toSorted(
+                      (a, b) =>
+                        Date.parse(a.start_date) - Date.parse(b.start_date),
+                    )
+                    .map((event) => (
+                      <EventListItem key={event.id} event={event} />
+                    ))}
                 </div>
               ) : (
                 <p className="text-lg text-gray-500 p-6 bg-white rounded-xl shadow">
@@ -174,9 +183,14 @@ const EventsPage: React.FC = () => {
                   Filtered Past Events ({pastFiltered.length})
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                  {pastFiltered.map((event) => (
-                    <EventListItem key={event.id} event={event} />
-                  ))}
+                  {pastFiltered
+                    .toSorted(
+                      (a, b) =>
+                        Date.parse(b.start_date) - Date.parse(a.start_date),
+                    )
+                    .map((event) => (
+                      <EventListItem key={event.id} event={event} />
+                    ))}
                 </div>
               </div>
             )}
@@ -194,6 +208,7 @@ const EventsPage: React.FC = () => {
           </div>
         </div>
       </div>
+      <LatestArticlesSection latestArticles={latestArticles} />
     </div>
   );
 };

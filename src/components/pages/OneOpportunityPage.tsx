@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
+import LatestArticlesSection from "../parts/LatestArticlesSection";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 interface OpportunityPageProps {
   oppo: string;
@@ -82,11 +84,11 @@ const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
             isFilled
               ? "fill-yellow-400 text-yellow-400"
               : isHalf
-              ? "fill-yellow-400 text-yellow-400"
-              : "text-gray-300"
+                ? "fill-yellow-400 text-yellow-400"
+                : "text-gray-300"
           }`}
         fill={isFilled || isHalf ? "currentColor" : "none"}
-      />
+      />,
     );
   }
 
@@ -100,10 +102,12 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const [menuPosition, setMenuPosition] = useState("above");
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
+
   const shareButtonRef = useRef<HTMLButtonElement | null>(null);
   const daysLeft = Math.ceil(
     (new Date(opportunity?.expires_at ?? new Date()).getTime() - Date.now()) /
-      86400000
+      86400000,
   );
   const isExpired = daysLeft < 0;
 
@@ -128,6 +132,8 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
       setLoading(true);
       try {
         const data = await getOneOpportunity(oppo);
+        const latest = await getLatestArticles();
+        setLatestArticles(latest ?? []);
 
         setOpportunity(data);
         setCompany(data?.company ?? null);
@@ -273,7 +279,6 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
         return;
     }
 
-    // Open the generated URL in a new window/tab
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -287,8 +292,8 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const linkToApply = isExpired
     ? "#"
     : opportunity?.application_link === "apply"
-    ? `/opportunities/${oppo}/apply`
-    : opportunity?.application_link || "#";
+      ? `/opportunities/${oppo}/apply`
+      : opportunity?.application_link || "#";
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
@@ -405,6 +410,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
           </div>
         </div>
       </div>
+      <LatestArticlesSection latestArticles={latestArticles} />
     </div>
   );
 };

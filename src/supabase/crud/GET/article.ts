@@ -217,7 +217,7 @@ export const getLatestArticles = async () => {
       )
       .eq("status", "published")
       .order("created_at", { ascending: false })
-      .limit(6);
+      .limit(3);
 
     if (error) {
       console.error("Error fetching latest articles:", error);

@@ -28,6 +28,8 @@ import { PartnersSection } from "@/components/parts/EventPartnerSection";
 import { FAQSection } from "@/components/parts/EventFAQ";
 import { SpeakerCard } from "@/components/parts/EventSpeakerCard";
 import { StatusBadge } from "@/components/ui/status-badge";
+import LatestArticlesSection from "@/components/parts/LatestArticlesSection";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 interface EventPageProps {
   eventSlug: string;
@@ -39,6 +41,7 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
   const [loading, setLoading] = useState(true);
   const [partners, setPartners] = useState<PartnerType[]>([]);
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -66,6 +69,8 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
         const speakers = speak?.map((s) => s.speaker);
         const part = await getEventCompanies(data?.id);
         const ag = await getEventSchedule(data?.id);
+        const latest = await getLatestArticles();
+        setLatestArticles(latest ?? []);
         if (data) {
           await updateEventViewsField(data.slug, data.views);
         }
@@ -229,6 +234,8 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
           <PartnersSection partners={partners} />
         </div>
       )}
+
+      <LatestArticlesSection latestArticles={latestArticles} />
     </div>
   );
 };

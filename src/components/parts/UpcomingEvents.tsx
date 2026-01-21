@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, MapPin, Calendar, Clock, Loader2 } from "lucide-react";
 import { EventInterface } from "@/types/event";
 import Link from "next/link";
-import { fetchAllEvents } from "@/supabase/crud/GET/event";
+import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 
 const formatDateForCard = (date: Date) => ({
   day: date.getDate(),
@@ -16,13 +16,12 @@ const EventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
 
   return (
     <div className="flex bg-white rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-1 overflow-hidden">
-      {/* Date Block */}
-      <div className="flex-shrink-0 w-20 flex flex-col items-center justify-center bg-primary text-white p-2">
+      <div className="shrink-0 w-20 flex flex-col items-center justify-center bg-primary text-white p-2">
         <span className="text-sm font-medium">{month}</span>
         <span className="text-3xl font-extrabold leading-none">{day}</span>
       </div>
 
-      <div className="p-4 flex-grow">
+      <div className="p-4 grow">
         <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1">
           {event.title}
         </h3>
@@ -47,7 +46,7 @@ export default function HomepageEvents() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const data = await fetchAllEvents();
+        const data = await fetchUpcomingEvents();
         setEvents(data);
       } catch (error) {
         console.log(error);
@@ -86,9 +85,14 @@ export default function HomepageEvents() {
 
         {events.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {events.slice(0, 6).map((event) => (
-              <EventCard key={event?.id} event={event} />
-            ))}
+            {events
+              .toSorted(
+                (a, b) => Date.parse(a.start_date) - Date.parse(b.start_date),
+              )
+              .slice(0, 6)
+              .map((event) => (
+                <EventCard key={event?.id} event={event} />
+              ))}
           </div>
         ) : (
           <div className="p-8 bg-white rounded-xl text-center text-gray-500 border border-dashed border-gray-300">
@@ -104,7 +108,7 @@ export default function HomepageEvents() {
             href="/events"
             className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-primary focus:outline-none focus:ring-4 focus:ring-primary focus:ring-opacity-50 transition duration-300"
           >
-            See the Full Calendar ({events.length} Events)
+            See All Upcoming ({events.length} Events)
           </Link>
         </div>
       </div>

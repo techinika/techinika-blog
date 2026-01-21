@@ -13,7 +13,7 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
     .select(
       `
       *
-    `
+    `,
     )
     .eq("publish_status", "published")
     .order("start_date", { ascending: false });
@@ -65,7 +65,7 @@ export async function getEventBySlug(eventId: string) {
       website,
       email
       )
-    `
+    `,
     )
     .eq("slug", eventId)
     .eq("publish_status", "published")
@@ -80,7 +80,7 @@ export async function getEventBySlug(eventId: string) {
 }
 
 export const getEventSpeakers = async (
-  eventId: string
+  eventId: string,
 ): Promise<SpeakerType[]> => {
   try {
     const { data, error } = await supabase
@@ -103,7 +103,7 @@ export const getEventSpeakers = async (
 
         )
       )
-      `
+      `,
       )
       .eq("event_id", eventId);
 
@@ -120,7 +120,7 @@ export const getEventSpeakers = async (
 };
 
 export const getEventCompanies = async (
-  eventId: string
+  eventId: string,
 ): Promise<PartnerType[]> => {
   try {
     const { data, error } = await supabase
@@ -136,7 +136,7 @@ export const getEventCompanies = async (
             website
         )
       )
-      `
+      `,
       )
       .eq("event_id", eventId);
 
@@ -153,7 +153,7 @@ export const getEventCompanies = async (
 };
 
 export const getCompanyEvents = async (
-  companyId: string
+  companyId: string,
 ): Promise<CompanyEvent[]> => {
   try {
     const { data, error } = await supabase
@@ -168,7 +168,7 @@ export const getCompanyEvents = async (
             start_date
         )
       )
-      `
+      `,
       )
       .eq("company_id", companyId);
 
@@ -250,4 +250,49 @@ export async function getEventFormFields(eventId: string) {
     console.log(error);
     return [];
   }
+}
+
+export async function fetchUpcomingEvents(): Promise<EventInterface[]> {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const { data: events, error } = await supabase
+    .from("events")
+    .select(`*`)
+    .eq("publish_status", "published")
+    .gte("start_date", today.toISOString());
+
+  if (error) {
+    console.error("Error fetching upcoming events:", error);
+    throw error;
+  }
+
+  const formattedEvents: EventInterface[] = events.map((event: any) => ({
+    id: event.id,
+    title: event.title,
+    slug: event.slug,
+    lang: event.lang,
+    location: event.location,
+    format: event.format,
+    seo_description: event.seo_description,
+    full_description: event.full_description,
+    status: event.status,
+    publish_status: event.publish_status,
+    created_at: event.created_at,
+    updated_at: event.updated_at,
+    start_date: event.start_date,
+    end_date: event.end_date,
+    faqs: event.faqs || [],
+    organizer: event.organizer,
+    contact_person: event.contact_person,
+    speakers: event.event_speakers?.map((s: any) => s.speaker) ?? [],
+    partners:
+      event.event_companies
+        ?.filter((c: any) => c.relationship === "partner")
+        .map((c: any) => c.company) ?? [],
+    external_link: event.external_link,
+    external_link_clicks: event.external_link_clicks || "0",
+  }));
+
+  return formattedEvents;
 }
