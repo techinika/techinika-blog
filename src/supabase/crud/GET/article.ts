@@ -2,7 +2,7 @@ import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 
 export const getArticleBySlug = async (
-  slug: string
+  slug: string,
 ): Promise<JoinedArticle | null> => {
   try {
     const { data, error } = await supabase
@@ -20,7 +20,7 @@ export const getArticleBySlug = async (
           id,
           name
         )
-      `
+      `,
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -39,7 +39,7 @@ export const getArticleBySlug = async (
 };
 
 export const getSmallArticleBySlug = async (
-  slug: string
+  slug: string,
 ): Promise<SmallArticle | null> => {
   try {
     const { data, error } = await supabase
@@ -52,7 +52,7 @@ export const getSmallArticleBySlug = async (
         summary,
         created_at,
         tags
-      `
+      `,
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -91,7 +91,7 @@ export async function getArticlesByCategory(categoryId: string) {
           id,
           name
         )
-      `
+      `,
       )
       .eq("category_id", categoryId)
       .eq("status", "published");
@@ -131,7 +131,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
           id,
           name
         )
-      `
+      `,
       )
       .order("created_at", { ascending: false })
       .eq("status", "published");
@@ -149,7 +149,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
 };
 
 export async function getArticlesByTechnology(
-  technologyId: string
+  technologyId: string,
 ): Promise<SmallArticle[]> {
   const { data, error } = await supabase
     .from("article_technologies")
@@ -163,7 +163,7 @@ export async function getArticlesByTechnology(
         image,
         created_at
       )
-    `
+    `,
     )
     .eq("technology_id", technologyId);
 
@@ -173,7 +173,7 @@ export async function getArticlesByTechnology(
 }
 
 export const getArticlesByCompany = async (
-  companyId: string
+  companyId: string,
 ): Promise<SmallArticle[]> => {
   try {
     const { data, error } = await supabase
@@ -188,7 +188,7 @@ export const getArticlesByCompany = async (
         image,
         created_at
       )
-      `
+      `,
       )
       .eq("company_id", companyId);
     if (error) {
@@ -197,7 +197,7 @@ export const getArticlesByCompany = async (
     }
 
     return (data ?? []).map(
-      (item) => item.article
+      (item) => item.article,
     ) as unknown as SmallArticle[];
   } catch (err) {
     console.error("Unexpected error fetching company articles:", err);
@@ -213,8 +213,9 @@ export const getLatestArticles = async () => {
         `slug, title, image, read_time, category:categories (
           id,
           name
-        )`
+        )`,
       )
+      .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(6);
 
