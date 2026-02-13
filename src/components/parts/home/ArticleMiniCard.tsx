@@ -1,0 +1,52 @@
+import { JoinedArticle } from "@/types/article";
+import clsx from "clsx";
+import { User } from "lucide-react";
+import Link from "next/link";
+
+export const ArticleMiniCard = ({
+  article,
+  horizontal = false,
+}: {
+  article: JoinedArticle;
+  horizontal?: boolean;
+}) => (
+  <div
+    className={clsx(
+      "group flex gap-4 items-start p-2 rounded-xl transition-all hover:bg-slate-50",
+      horizontal ? "flex-col" : "flex-row",
+    )}
+  >
+    <Link href={`/${article?.slug}`}>
+      <div
+        className={clsx(
+          "relative overflow-hidden rounded-lg bg-gray-100 flex-shrink-0",
+          horizontal ? "w-full aspect-video" : "w-24 h-24",
+        )}
+      >
+        {article.image ? (
+          <img
+            src={article.image}
+            alt={article.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-gray-400">
+            <User size={32} />
+          </div>
+        )}
+      </div>
+    </Link>
+    <div className="flex-grow">
+      <Link href={`/${article?.slug}`}>
+        <h4 className="font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+          {article.title}
+        </h4>
+      </Link>
+      <Link href={`/author/${article?.author?.username}`}>
+        <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">
+          {article.author?.name || "By Techinika Staff"}
+        </p>
+      </Link>
+    </div>
+  </div>
+);

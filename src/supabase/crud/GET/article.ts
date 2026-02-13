@@ -230,3 +230,87 @@ export const getLatestArticles = async () => {
     return [];
   }
 };
+
+export async function getPeopleArticles() {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at, 
+          lang,
+          bio,
+          image_url,
+          external_link,
+          username       
+        ),
+        category:categories!inner (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .eq("categories.name", "People")
+      .order("created_at", { ascending: false })
+      .limit(9);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching People articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function getLatestHomeArticles(limit = 5) {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at,
+          lang,
+          bio,
+          image_url,
+          external_link,
+          username
+        ),
+        category:categories (
+          id,
+          name,
+          slug
+        )
+      `,
+      )
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching latest articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}

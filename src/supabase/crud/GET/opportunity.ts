@@ -102,6 +102,7 @@ export const getOpportunitiesByCompany = async (
         `
         id,
         title,
+        slug,
         description,
         type,
         organization,

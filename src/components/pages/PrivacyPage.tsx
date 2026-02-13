@@ -127,9 +127,7 @@ export default function PrivacyPolicyPage() {
                   This Privacy Policy governs the manner in which Techinika
                   collects, uses, maintains, and discloses information collected
                   from users (each, a &quot;User&quot;) of the{" "}
-                  <a href="http://www.techinika.com">
-                    http://www.techinika.com
-                  </a>{" "}
+                  <a href="http://techinika.com">http://techinika.com</a>{" "}
                   website (&quot;Site&quot;). This privacy policy applies to the
                   Site and all products and services offered by Techinika.
                 </p>

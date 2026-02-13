@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: "https://www.techinika.com",
+    canonical: "https://techinika.com",
   },
 
   robots: {
@@ -70,7 +70,7 @@ export default function RootLayout({
         {children}
         <Footer />
       </body>
-      <GoogleAnalytics gaId="G-KCHNK2L43X" />
+      <GoogleAnalytics gaId="G-6DP23NWS5P" />
     </html>
   );
 }

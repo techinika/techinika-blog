@@ -20,7 +20,7 @@ export async function generateMetadata({
     title: `Discussions on: ${article.title} | Techinika`,
     description: article?.summary,
     alternates: {
-      canonical: `https://www.techinika.com/${slug}/discussion`,
+      canonical: `https://techinika.com/${slug}/discussion`,
     },
     keywords: [article?.tags, ...defaultTags],
     openGraph: {
