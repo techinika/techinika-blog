@@ -1,9 +1,9 @@
-import SingleEventPage from "@/components/pages/OneEventPage";
 import React from "react";
 import type { Metadata } from "next";
 import { getEventBySlug } from "@/supabase/crud/GET/event";
 import { EventInterface } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
+import SingleEventPage from "@/components/pages/events/OneEventPage";
 
 export async function generateMetadata({
   params,

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Mail, Twitter, Linkedin, Facebook } from "lucide-react";
+import { Mail, Twitter, Linkedin, Facebook, Youtube } from "lucide-react";
 import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
@@ -119,6 +119,15 @@ export function Footer() {
                   <Facebook className="h-5 w-5" />
                 </Button>
               </Link>
+              <Link href="https://youtube.com/@techinika">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-500 hover:text-gray-900"
+                >
+                  <Youtube className="h-5 w-5" />
+                </Button>
+              </Link>
             </div>
           </div>
 
@@ -126,7 +135,7 @@ export function Footer() {
             <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
             <nav className="mt-4 space-y-2">
               <Link
-                href="https://www.techinika.co.rw"
+                href="https://techinika.co.rw"
                 target="_blank"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
@@ -136,7 +145,7 @@ export function Footer() {
                 href="/about"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                About techinika.com
+                About Techinika News
               </Link>
 
               <Link

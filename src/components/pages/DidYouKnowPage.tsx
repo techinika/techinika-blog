@@ -6,16 +6,22 @@ import { FactCard } from "../parts/FactCard";
 import { DidYouKnow } from "@/types/article";
 import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
 import Loading from "@/app/loading";
+import LatestArticlesSection from "../parts/LatestArticlesSection";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 export default function DidYouKnowPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [facts, setFacts] = useState<DidYouKnow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
       const data = await getAllDidYouKnows();
+      const latest = await getLatestArticles();
+      setLatestArticles(latest ?? []);
+
       setFacts(data ?? []);
       setLoading(false);
     };
@@ -98,6 +104,7 @@ export default function DidYouKnowPage() {
           </div>
         )}
       </main>
+      <LatestArticlesSection latestArticles={latestArticles} />
     </div>
   );
 }

@@ -156,7 +156,7 @@ export function TechinikaHeader() {
                       key={category.name}
                       onClick={() =>
                         router.push(
-                          `/categories/${generateSlug(category?.name)}`
+                          `/categories/${generateSlug(category?.name)}`,
                         )
                       }
                     >
@@ -215,9 +215,9 @@ export function TechinikaHeader() {
                 <LogIn className="h-4 w-4 mr-1" /> Sign in
               </Button>
             </Link>
-            <Link href={"https://buymeacoffee.com/techinika"} target="_blank">
+            <Link href={"https://agaseke.me/techinika"} target="_blank">
               <Button className="flex items-center justify-center gap-2">
-                <Coffee className="h-4 w-4 mr-1" /> Buy us a Coffee
+                <Coffee className="h-4 w-4 mr-1" /> Support Our Work
               </Button>
             </Link>
           </div>
@@ -291,12 +291,12 @@ export function TechinikaHeader() {
                 </Button>
               </Link>
               <Link
-                href="https://buymeacoffee.com/techinika"
+                href="https://agaseke.me/techinika"
                 target="_blank"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <Button className=" flex items-center justify-center w-full">
-                  <Coffee className="h-4 w-4 mr-2" /> Buy us a Coffee
+                  <Coffee className="h-4 w-4 mr-2" /> Support Our Work
                 </Button>
               </Link>
             </div>

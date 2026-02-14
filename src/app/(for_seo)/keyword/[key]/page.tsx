@@ -21,7 +21,7 @@ export async function generateMetadata({
     description: `Articles and resources related to the keyword: ${decodedKey} on Techinika.`,
     authors: ["Techinika Team"],
     alternates: {
-      canonical: `https://www.techinika.com/keyword/${key}`,
+      canonical: `https://techinika.com/keyword/${key}`,
     },
     keywords: [...defaultTags],
     openGraph: {

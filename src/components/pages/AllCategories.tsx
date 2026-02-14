@@ -2,15 +2,18 @@
 
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { Category } from "@/types/article";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import LatestArticlesSection from "../parts/LatestArticlesSection";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -32,6 +35,8 @@ export default function CategoriesPage() {
     const fetchCategories = async () => {
       try {
         const data = await getCategories();
+        const latest = await getLatestArticles();
+        setLatestArticles(latest ?? []);
         setCategories(data as Category[]);
       } catch (err) {
         console.error("Failed to fetch categories:", err);
@@ -64,7 +69,7 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 flex items-center justify-center">
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto">
       <div className="w-full container rounded-xl p-3 sm:p-10">
         <h1 className="text-4xl font-extrabold text-gray-800 mb-8 text-center">
           Article Categories
@@ -85,6 +90,7 @@ export default function CategoriesPage() {
           ))}
         </div>
       </div>
+      <LatestArticlesSection latestArticles={latestArticles} />
     </div>
   );
 }

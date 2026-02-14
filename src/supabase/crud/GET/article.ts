@@ -2,7 +2,7 @@ import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 
 export const getArticleBySlug = async (
-  slug: string
+  slug: string,
 ): Promise<JoinedArticle | null> => {
   try {
     const { data, error } = await supabase
@@ -20,7 +20,7 @@ export const getArticleBySlug = async (
           id,
           name
         )
-      `
+      `,
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -39,7 +39,7 @@ export const getArticleBySlug = async (
 };
 
 export const getSmallArticleBySlug = async (
-  slug: string
+  slug: string,
 ): Promise<SmallArticle | null> => {
   try {
     const { data, error } = await supabase
@@ -52,7 +52,7 @@ export const getSmallArticleBySlug = async (
         summary,
         created_at,
         tags
-      `
+      `,
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -91,7 +91,7 @@ export async function getArticlesByCategory(categoryId: string) {
           id,
           name
         )
-      `
+      `,
       )
       .eq("category_id", categoryId)
       .eq("status", "published");
@@ -131,7 +131,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
           id,
           name
         )
-      `
+      `,
       )
       .order("created_at", { ascending: false })
       .eq("status", "published");
@@ -149,7 +149,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
 };
 
 export async function getArticlesByTechnology(
-  technologyId: string
+  technologyId: string,
 ): Promise<SmallArticle[]> {
   const { data, error } = await supabase
     .from("article_technologies")
@@ -163,7 +163,7 @@ export async function getArticlesByTechnology(
         image,
         created_at
       )
-    `
+    `,
     )
     .eq("technology_id", technologyId);
 
@@ -173,7 +173,7 @@ export async function getArticlesByTechnology(
 }
 
 export const getArticlesByCompany = async (
-  companyId: string
+  companyId: string,
 ): Promise<SmallArticle[]> => {
   try {
     const { data, error } = await supabase
@@ -188,7 +188,7 @@ export const getArticlesByCompany = async (
         image,
         created_at
       )
-      `
+      `,
       )
       .eq("company_id", companyId);
     if (error) {
@@ -197,7 +197,7 @@ export const getArticlesByCompany = async (
     }
 
     return (data ?? []).map(
-      (item) => item.article
+      (item) => item.article,
     ) as unknown as SmallArticle[];
   } catch (err) {
     console.error("Unexpected error fetching company articles:", err);
@@ -213,10 +213,11 @@ export const getLatestArticles = async () => {
         `slug, title, image, read_time, category:categories (
           id,
           name
-        )`
+        )`,
       )
+      .eq("status", "published")
       .order("created_at", { ascending: false })
-      .limit(6);
+      .limit(3);
 
     if (error) {
       console.error("Error fetching latest articles:", error);
@@ -229,3 +230,173 @@ export const getLatestArticles = async () => {
     return [];
   }
 };
+
+export async function getPeopleArticles() {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at, 
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username       
+        ),
+        category:categories!inner (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .eq("categories.name", "People")
+      .order("created_at", { ascending: false })
+      .limit(9);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching People articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function getStartupArticles() {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at, 
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username       
+        ),
+        category:categories!inner (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .eq("categories.name", "Startups")
+      .order("created_at", { ascending: false })
+      .limit(6);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching People articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function getLatestHomeArticles(limit = 5) {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at,
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username
+        ),
+        category:categories (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching latest articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function getTopViewedArticles(limit = 10) {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at,
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username
+        ),
+        category:categories (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .order("views", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching top viewed articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}

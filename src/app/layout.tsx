@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: "https://www.techinika.com",
+    canonical: "https://techinika.com",
   },
 
   robots: {

@@ -7,7 +7,7 @@ export async function generateMetadata() {
     description: `Explore articles by categories on Techinika, your source for the latest in technology, startups, and innovation.`,
     authors: ["Techinika Team"],
     alternates: {
-      canonical: `https://www.techinika.com/categories/all`,
+      canonical: `https://techinika.com/categories/all`,
     },
     keywords: [
       "tech",

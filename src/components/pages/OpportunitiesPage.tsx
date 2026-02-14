@@ -16,12 +16,15 @@ import { SubscriptionCTA } from "../parts/SubscriptionCTA";
 import Loading from "@/app/loading";
 import { Opportunity, OPPORTUNITY_TYPES } from "@/types/opportunity";
 import { getOpportunities } from "@/supabase/crud/GET/opportunity";
+import LatestArticlesSection from "../parts/LatestArticlesSection";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 const OpportunitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -44,6 +47,8 @@ const OpportunitiesPage: React.FC = () => {
       setLoading(true);
       try {
         const opp = await getOpportunities();
+        const latest = await getLatestArticles();
+        setLatestArticles(latest ?? []);
         setOpportunities(opp);
       } catch (error) {
         console.log(error);
@@ -68,10 +73,10 @@ const OpportunitiesPage: React.FC = () => {
     });
 
     const activeOpportunities = filtered.filter(
-      (opp) => !isExpired(new Date(opp?.expires_at ?? new Date()))
+      (opp) => !isExpired(new Date(opp?.expires_at ?? new Date())),
     );
     const expiredOpportunities = filtered.filter((opp) =>
-      isExpired(new Date(opp?.expires_at ?? new Date()))
+      isExpired(new Date(opp?.expires_at ?? new Date())),
     );
 
     activeOpportunities.sort((a, b) => {
@@ -120,7 +125,7 @@ const OpportunitiesPage: React.FC = () => {
         </div>
       );
     },
-    []
+    [],
   );
 
   if (loading) return <Loading />;
@@ -177,7 +182,6 @@ const OpportunitiesPage: React.FC = () => {
             </div>
           </div>
         </div>
-
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
             <Zap className="w-6 h-6 mr-2 text-green-600" /> Active Opportunities
@@ -187,7 +191,6 @@ const OpportunitiesPage: React.FC = () => {
           </h2>
           {renderOpportunities(active, true)}
         </section>
-
         <section>
           <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
             <Clock className="w-6 h-6 mr-2 text-gray-500" /> Expired
@@ -198,8 +201,7 @@ const OpportunitiesPage: React.FC = () => {
           </h2>
           {renderOpportunities(expired, false)}
         </section>
-
-        <SubscriptionCTA />
+        <LatestArticlesSection latestArticles={latestArticles} />
       </div>
     </div>
   );

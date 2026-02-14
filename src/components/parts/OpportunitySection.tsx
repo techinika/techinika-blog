@@ -4,26 +4,26 @@ import { ArrowRight, Loader2, Zap } from "lucide-react";
 import { isExpired } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Opportunity } from "@/types/opportunity";
-import { getOpportunities } from "@/supabase/crud/GET/opportunity";
+import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 
 const OpportunityCard = ({ opportunity }: { opportunity: Opportunity }) => {
   const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));
   const timeLeft = Math.ceil(
     (new Date(opportunity.expires_at ?? new Date()).getTime() - Date.now()) /
-      (1000 * 60 * 60 * 24)
+      (1000 * 60 * 60 * 24),
   );
 
   const statusClasses = expired
     ? "bg-red-100 text-red-700"
     : timeLeft <= 7
-    ? "bg-yellow-100 text-yellow-700"
-    : "bg-green-100 text-green-700";
+      ? "bg-yellow-100 text-yellow-700"
+      : "bg-green-100 text-green-700";
 
   const timeLabel = expired
     ? "Expired"
     : timeLeft <= 7
-    ? `${timeLeft} days left`
-    : opportunity.type;
+      ? `${timeLeft} days left`
+      : opportunity.type;
 
   return (
     <div className="bg-white p-5 rounded-xl shadow-lg flex flex-col justify-between border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">
@@ -64,7 +64,7 @@ export const OpportunitySection = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const data = await getOpportunities();
+        const data = await getUpcomingOpportunities();
         setOpportunities(data);
       } catch (error) {
         console.log(error);
@@ -74,15 +74,6 @@ export const OpportunitySection = () => {
     };
     fetchData();
   }, []);
-
-  const latestOpportunities = opportunities
-    .filter((opp) => !isExpired(new Date(opp.expires_at ?? new Date())))
-    .sort((a, b) => {
-      const aTime = a.expires_at ? new Date(a.expires_at).getTime() : 0;
-      const bTime = b.expires_at ? new Date(b.expires_at).getTime() : 0;
-      return bTime - aTime;
-    })
-    .slice(0, 6);
 
   if (loading)
     return (
@@ -113,10 +104,10 @@ export const OpportunitySection = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {latestOpportunities.length > 0 ? (
-            latestOpportunities.map((opp) => (
-              <OpportunityCard key={opp.id} opportunity={opp} />
-            ))
+          {opportunities.length > 0 ? (
+            opportunities
+              .slice(0, 6)
+              .map((opp) => <OpportunityCard key={opp.id} opportunity={opp} />)
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-12 px-4 bg-gray-50 rounded-xl shadow-inner text-gray-500">
               <svg
