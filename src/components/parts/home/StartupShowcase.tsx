@@ -1,131 +1,142 @@
-import React from "react";
+"use client";
+
 import {
-  BookOpen,
-  Clock,
-  ArrowRight,
-  TrendingUp,
-  Sparkles,
   User,
+  ArrowRight,
+  Rocket,
+  Calendar,
+  ChevronRight,
+  Building,
 } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 
-export default function StartupShowcase({
-  articles,
+export const StartupSection = ({
+  articles = [],
 }: {
   articles: JoinedArticle[];
-}) {
-  const featured = articles[0];
-  const list = articles.slice(1);
+}) => {
+  const startupArticles =
+    articles.length > 0
+      ? articles
+          .filter((a) => a.category?.name?.toLowerCase() === "startups")
+          .slice(0, 6)
+      : [];
+
+  if (startupArticles.length === 0) return null;
+
+  const hero = startupArticles[0];
+  const gridItems = startupArticles.slice(1);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <section className="max-w-7xl mx-auto px-6 py-24">
-        <div className="mb-16 border-b border-slate-200 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className="bg-[#0f172a] py-20 font-sans overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div className="space-y-2">
-            <h2 className="text-3xl font-black text-gray-900 tracking-tight uppercase">
-              Startup <span className="text-primary">Stories</span>
+            <div className="flex items-center gap-2 text-primary font-bold tracking-widest text-xs uppercase">
+              <Building size={16} />
+              <span>Ecosystem Spotlight</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">
+              The{" "}
+              <span className="text-primary underline decoration-4 underline-offset-8">
+                Startups
+              </span>
             </h2>
-            <p className="text-gray-500 mt-2">
-              Highlighting the people shaping Rwanda and Africa's tech future
+            <p className="text-slate-400 max-w-xl text-lg">
+              Tracking the innovations, disruptive products, and the builders
+              shaping Africa's economic future.
             </p>
           </div>
-          <Link href="/categories/startups">
-            <button className="hidden md:flex items-center gap-2 text-sm font-bold text-primary hover:gap-3 transition-all">
-              VIEW ALL PEOPLE <ArrowRight size={16} />
-            </button>
+          <Link
+            href="/categories/startups"
+            className="group flex items-center gap-3 bg-slate-800 hover:bg-primary/80 text-white px-6 py-3 rounded-full text-sm font-bold transition-all duration-300"
+          >
+            EXPLORE THE DIRECTORY
+            <ArrowRight
+              size={18}
+              className="group-hover:translate-x-1 transition-transform"
+            />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 group cursor-pointer">
-            <div
-              className={`relative h-[500px] w-full rounded-3xl overflow-hidden bg-linear-to-br from-primary/40 to-primary/80 p-12 flex flex-col justify-end shadow-2xl transition-transform duration-500 group-hover:scale-[1.01]`}
-            >
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-
-              <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-3">
-                  <span className="bg-white/20 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-white/30">
-                    {featured.category?.name}
-                  </span>
-                  <span className="flex items-center gap-1 text-white/80 text-xs font-medium">
-                    <Clock size={14} /> {featured.read_time} Mins
-                  </span>
-                </div>
-                <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-                  {featured.title}
-                </h2>
-                <p className="text-white/80 text-lg max-w-lg leading-relaxed">
-                  {featured.summary}
-                </p>
-                <div className="pt-6 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                      <User size={20} className="text-white" />
-                    </div>
-                    <div>
-                      <div className="text-white font-bold text-sm">
-                        {featured.author?.name}
-                      </div>
-                      <div className="text-white/60 text-xs italic">
-                        {featured.author?.title}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white text-slate-900 p-4 rounded-full shadow-lg group-hover:translate-x-2 transition-transform">
-                    <ArrowRight size={24} />
-                  </div>
-                </div>
+        <div className="relative group rounded-[2rem] overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
+          <div className="grid lg:grid-cols-2">
+            <div className="relative h-64 lg:h-[480px] overflow-hidden">
+              <img
+                src={hero.image}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                alt={hero.title}
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 to-transparent hidden lg:block" />
+            </div>
+            <div className="p-8 lg:p-12 flex flex-col justify-center">
+              <div className="flex items-center gap-3 text-primary mb-6">
+                <span className="h-px w-8 bg-primary" />
+                <span className="text-xs font-bold uppercase tracking-widest">
+                  Must Read Article
+                </span>
               </div>
-            </div>
-          </div>
-
-          {/* Side Feed of Articles */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-2 px-2 flex items-center gap-2">
-              <BookOpen size={14} /> More from the series
-            </h3>
-
-            <div className="space-y-6">
-              {list.map((article) => (
-                <div
-                  key={article?.slug}
-                  className="group cursor-pointer flex gap-6 p-4 rounded-2xl hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 transition-all border border-transparent hover:border-slate-100"
-                >
-                  <div
-                    className={`shrink-0 w-24 h-24 rounded-xl bg-gradient-to-br flex items-center justify-center text-white font-black text-2xl shadow-inner`}
-                  >
-                    {article.title.charAt(0)}
-                  </div>
-                  <div className="flex flex-col justify-between py-1">
+              <Link href={`/${hero?.slug}`}>
+                <h3 className="text-2xl lg:text-4xl font-bold text-white mb-6 leading-tight group-hover:text-primary transition-colors">
+                  {hero.title}
+                </h3>
+              </Link>
+              <p className="text-slate-300 text-lg mb-8 line-clamp-3 font-light leading-relaxed">
+                {hero.summary}
+              </p>
+              <Link href={`/author/${hero?.author?.username}`}>
+                <div className="flex items-center justify-between mt-auto pt-8 border-t border-slate-700/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+                      {hero.author?.name?.charAt(0) || "S"}
+                    </div>
                     <div>
-                      <div className="flex items-center gap-3 mb-1">
-                        <span className="text-[10px] font-black text-blue-600 uppercase tracking-wider">
-                          {article?.category?.name}
-                        </span>
-                      </div>
-                      <h4 className="font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
-                        {article.title}
-                      </h4>
-                    </div>
-                    <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
-                      <span className="flex items-center gap-1">
-                        <Clock size={12} /> {article?.read_time} Mins
-                      </span>
-                      <span>By {article?.author?.name}</span>
+                      <p className="text-white font-bold text-sm">
+                        {hero.author?.name}
+                      </p>
+                      <p className="text-slate-500 text-xs">
+                        {hero?.author?.title ?? "Principal Contributor"}
+                      </p>
                     </div>
                   </div>
+                  <ChevronRight className="text-slate-500 group-hover:text-white transition-colors" />
                 </div>
-              ))}
+              </Link>
             </div>
-
-            <button className="mt-4 w-full py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all">
-              View All Articles <ArrowRight size={18} />
-            </button>
           </div>
         </div>
-      </section>
-    </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          {gridItems.map((article, idx) => (
+            <Link href={`/${article?.slug}`} key={article?.slug || idx}>
+              <div className="group relative bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 hover:bg-slate-800 hover:border-primary/50 transition-all duration-300">
+                <div className="aspect-square rounded-xl overflow-hidden mb-4">
+                  <img
+                    src={
+                      article.image ||
+                      "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=400"
+                    }
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                    alt=""
+                  />
+                </div>
+                <h4 className="text-white font-bold text-sm leading-snug line-clamp-2 group-hover:text-blue-300">
+                  {article.title}
+                </h4>
+                <div className="mt-4 flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase tracking-tighter">
+                  <span>{article.category?.name}</span>
+                  <span className="bg-slate-700/50 px-2 py-0.5 rounded text-primary tracking-normal capitalize font-normal italic">
+                    Analysis
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
-}
+};
+
+export default StartupSection;

@@ -244,6 +244,7 @@ export async function getPeopleArticles() {
           created_at, 
           lang,
           bio,
+          title,
           image_url,
           external_link,
           username       
@@ -273,6 +274,49 @@ export async function getPeopleArticles() {
   }
 }
 
+export async function getStartupArticles() {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at, 
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username       
+        ),
+        category:categories!inner (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .eq("categories.name", "Startups")
+      .order("created_at", { ascending: false })
+      .limit(6);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching People articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
 export async function getLatestHomeArticles(limit = 5) {
   try {
     const { data, error } = await supabase
@@ -286,14 +330,14 @@ export async function getLatestHomeArticles(limit = 5) {
           created_at,
           lang,
           bio,
+          title,
           image_url,
           external_link,
           username
         ),
         category:categories (
           id,
-          name,
-          slug
+          name
         )
       `,
       )
@@ -308,6 +352,48 @@ export async function getLatestHomeArticles(limit = 5) {
     return { data, error: null };
   } catch (err) {
     console.error("Error fetching latest articles:", err);
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function getTopViewedArticles(limit = 10) {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        *,
+        author:authors (
+          id,
+          name,
+          created_at,
+          lang,
+          bio,
+          title,
+          image_url,
+          external_link,
+          username
+        ),
+        category:categories (
+          id,
+          name
+        )
+      `,
+      )
+      .eq("status", "published")
+      .order("views", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return { data, error: null };
+  } catch (err) {
+    console.error("Error fetching top viewed articles:", err);
     return {
       data: null,
       error: err instanceof Error ? err.message : String(err),

@@ -22,9 +22,6 @@ export default function Loading() {
       <p className="mt-6 text-xl font-semibold text-gray-700 tracking-widest">
         L O A D I N G
       </p>
-      <style jsx>{`
-        /* 
-      `}</style>
     </div>
   );
 }

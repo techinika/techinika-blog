@@ -12,14 +12,20 @@ import HomepageEvents from "../parts/UpcomingEvents";
 import {
   getLatestHomeArticles,
   getPeopleArticles,
+  getStartupArticles,
+  getTopViewedArticles,
 } from "@/supabase/crud/GET/article";
 import { DidYouKnowCard } from "../parts/DidYouKnow";
 import { PeopleSection } from "../parts/home/PeopleSection";
 import { LatestNewsSection } from "../parts/home/LatestNews";
+import StartupSection from "../parts/home/StartupShowcase";
+import TopReadSection from "../parts/home/TopReadsSection";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);
   const [latestArticles, setLatestArticles] = useState<JoinedArticle[]>([]);
+  const [startupArticles, setStartupArticles] = useState<JoinedArticle[]>([]);
+  const [topArticles, setTopArticles] = useState<JoinedArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,12 +49,16 @@ export default function HomePage() {
     setIsLoading(true);
     const fetchData = async () => {
       try {
-        const [peopleArticles, latest] = await Promise.all([
+        const [peopleArticles, latest, startup, top] = await Promise.all([
           getPeopleArticles(),
           getLatestHomeArticles(),
+          getStartupArticles(),
+          getTopViewedArticles(),
         ]);
         setArticles(peopleArticles?.data ?? []);
         setLatestArticles(latest?.data ?? []);
+        setStartupArticles(startup?.data ?? []);
+        setTopArticles(top?.data ?? []);
       } catch (err) {
         console.error("Failed to fetch data:", err);
         setError("Failed to load content.");
@@ -85,6 +95,10 @@ export default function HomePage() {
         </section>
 
         <PeopleSection articles={articles} />
+
+        <StartupSection articles={startupArticles} />
+
+        <TopReadSection articles={topArticles} />
 
         <HomepageEvents />
 

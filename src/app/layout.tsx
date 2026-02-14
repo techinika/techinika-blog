@@ -70,7 +70,7 @@ export default function RootLayout({
         {children}
         <Footer />
       </body>
-      <GoogleAnalytics gaId="G-6DP23NWS5P" />
+      <GoogleAnalytics gaId="G-KCHNK2L43X" />
     </html>
   );
 }
