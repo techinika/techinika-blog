@@ -1,4 +1,4 @@
-import OpportunityDetailPage from "@/components/pages/OneOpportunityPage";
+import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportunityPage";
 import { defaultTags } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";

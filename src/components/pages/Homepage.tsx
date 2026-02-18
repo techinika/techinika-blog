@@ -2,24 +2,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FeaturedStartupBlock } from "../parts/FeaturedStartup";
-import { TrendingTech } from "../parts/TrendingTech";
+import { TrendingTech } from "../parts/home/TrendingTech";
 import { JoinedArticle } from "@/types/article";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
-import { OpportunitySection } from "../parts/OpportunitySection";
-import HomepageEvents from "../parts/UpcomingEvents";
+import HomepageEvents from "../parts/home/UpcomingEvents";
 import {
   getLatestHomeArticles,
   getPeopleArticles,
   getStartupArticles,
   getTopViewedArticles,
 } from "@/supabase/crud/GET/article";
-import { DidYouKnowCard } from "../parts/DidYouKnow";
 import { PeopleSection } from "../parts/home/PeopleSection";
 import { LatestNewsSection } from "../parts/home/LatestNews";
 import StartupSection from "../parts/home/StartupShowcase";
 import TopReadSection from "../parts/home/TopReadsSection";
+import { FeaturedStartupBlock } from "../parts/home/FeaturedStartup";
+import { DidYouKnowCard } from "../parts/did-you-know/DidYouKnow";
+import { OpportunitySection } from "../parts/opportunities/OpportunitySection";
 
 export default function HomePage() {
   const [articles, setArticles] = useState<JoinedArticle[]>([]);

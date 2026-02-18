@@ -1,6 +1,5 @@
-import PrivacyPolicyPage from "@/components/pages/PrivacyPage";
+import PrivacyPolicyPage from "@/components/pages/legal/PrivacyPage";
 import { baseUrl } from "@/lib/utils";
-import React from "react";
 
 export const metadata = {
   title: "Privacy Policy | Techinika",

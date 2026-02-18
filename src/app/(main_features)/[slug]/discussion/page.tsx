@@ -1,5 +1,5 @@
 import NotFoundPage from "@/app/not-found";
-import ArticleCommentsPage from "@/components/pages/ArticleDiscussionPage";
+import ArticleCommentsPage from "@/components/pages/articles/ArticleDiscussionPage";
 import { defaultTags } from "@/lib/utils";
 import { getArticleBySlug } from "@/supabase/crud/GET/article";
 import React from "react";

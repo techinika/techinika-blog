@@ -5,7 +5,7 @@ import { baseUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title:
-    "About Techinika: Mission, Vision, and Services | Rwanda Tech Platform",
+    "About Techinika: Professional Storytelling Services | Rwanda Tech Platform",
   description:
     "Learn about Techinika's mission to document and promote Rwanda's vibrant technology ecosystem. We provide comprehensive bilingual (English/Kinyarwanda) content, event coverage, and corporate storytelling solutions.",
 

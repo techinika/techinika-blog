@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Footer } from "@/components/parts/Footer";
+import { Footer } from "@/components/parts/navigation/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { TechinikaHeader } from "@/components/parts/Header";
 import { defaultTags } from "@/lib/utils";
-import { CookieConsentBanner } from "@/components/parts/ConsentBanner";
-import SubscribeModal from "@/components/parts/SubscribeModal";
+import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBanner";
 import { Work_Sans } from "next/font/google";
+import { TechinikaHeader } from "@/components/parts/navigation/Header";
+import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 
 const workSans = Work_Sans({
   subsets: ["latin"],

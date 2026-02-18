@@ -1,4 +1,4 @@
-import UnsubscribePage from "@/components/pages/UnsubscribePage";
+import UnsubscribePage from "@/components/pages/subscription/UnsubscribePage";
 import React from "react";
 
 function page() {

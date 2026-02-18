@@ -1,4 +1,4 @@
-import TermsOfUsePage from "@/components/pages/TermsPage";
+import TermsOfUsePage from "@/components/pages/legal/TermsPage";
 import { baseUrl } from "@/lib/utils";
 import React from "react";
 

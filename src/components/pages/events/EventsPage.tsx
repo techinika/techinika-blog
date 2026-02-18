@@ -6,10 +6,10 @@ import { EventInterface, EventType } from "@/types/event";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { fetchAllEvents } from "@/supabase/crud/GET/event";
-import { EventListItem } from "@/components/parts/EventsListItem";
-import { FilterSidebar } from "@/components/parts/EventsSidebarFilter";
-import LatestArticlesSection from "@/components/parts/LatestArticlesSection";
+import { FilterSidebar } from "@/components/parts/events/EventsSidebarFilter";
+import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
+import { EventListItem } from "@/components/parts/events/EventsListItem";
 
 const EventsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");

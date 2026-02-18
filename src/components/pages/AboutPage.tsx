@@ -8,11 +8,11 @@ import {
   Package,
   Check
 } from "lucide-react";
-import { PackageCard } from "../parts/PackageCard";
-import { RequestForm } from "../parts/RequestForm";
-import { InfoCard } from "../parts/AboutInfoCard";
+import { PackageCard } from "../parts/about/PackageCard";
+import { InfoCard } from "../parts/about/AboutInfoCard";
 import { PackageItem } from "@/types/about";
 import { PACKAGE_GROUPS } from "@/lib/static-data/packages";
+import { RequestForm } from "../parts/about/RequestForm";
 
 export default function AboutPage() {
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(

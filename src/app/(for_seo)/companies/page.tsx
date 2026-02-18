@@ -1,4 +1,4 @@
-import CompaniesPage from "@/components/pages/CompaniesPage";
+import CompaniesShowcasePage from "@/components/pages/companies/CompaniesPage";
 import { defaultTags } from "@/lib/utils";
 import React from "react";
 
@@ -37,7 +37,7 @@ export const metadata = {
 function page() {
   return (
     <div>
-      <CompaniesPage />
+      <CompaniesShowcasePage />
     </div>
   );
 }

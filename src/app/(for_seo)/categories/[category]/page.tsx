@@ -1,4 +1,4 @@
-import CategoryArticlesPage from "@/components/pages/CategoryArticles";
+import CategoryArticlesPage from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
 import React from "react";

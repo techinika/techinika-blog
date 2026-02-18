@@ -1,4 +1,4 @@
-import CategoriesPage from "@/components/pages/AllCategories";
+import CategoriesPage from "@/components/pages/articles/AllCategories";
 import React from "react";
 
 export async function generateMetadata() {

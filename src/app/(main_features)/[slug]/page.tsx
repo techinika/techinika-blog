@@ -1,4 +1,4 @@
-import ArticlePage from "@/components/pages/SingleArticle";
+import ArticlePage from "@/components/pages/articles/SingleArticle";
 import NotFoundPage from "../../not-found";
 import { defaultTags } from "@/lib/utils";
 import { getArticleBySlug } from "@/supabase/crud/GET/article";

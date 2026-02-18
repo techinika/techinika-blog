@@ -22,14 +22,14 @@ import {
   countExternalLinkClicks,
   updateEventViewsField,
 } from "@/supabase/crud/UPDATE/event";
-import { AgendaSection } from "@/components/parts/EventAgendaSection";
-import { OrganizerContact } from "@/components/parts/EventOrganizerCard";
-import { PartnersSection } from "@/components/parts/EventPartnerSection";
-import { FAQSection } from "@/components/parts/EventFAQ";
-import { SpeakerCard } from "@/components/parts/EventSpeakerCard";
+import { OrganizerContact } from "@/components/parts/events/EventOrganizerCard";
+import { PartnersSection } from "@/components/parts/events/EventPartnerSection";
+import { FAQSection } from "@/components/parts/events/EventFAQ";
+import { SpeakerCard } from "@/components/parts/events/EventSpeakerCard";
 import { StatusBadge } from "@/components/ui/status-badge";
-import LatestArticlesSection from "@/components/parts/LatestArticlesSection";
+import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
+import { AgendaSection } from "@/components/parts/events/EventAgendaSection";
 
 interface EventPageProps {
   eventSlug: string;
