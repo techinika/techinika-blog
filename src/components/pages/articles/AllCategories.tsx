@@ -15,7 +15,7 @@ export default function CategoriesPage() {
   const [error, setError] = useState("");
   const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
-  useEffect(() => {
+  useEffect(() => {;
     const script = document.createElement("script");
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
     script.async = true;
