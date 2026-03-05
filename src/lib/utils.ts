@@ -22,6 +22,10 @@ export const decodeSlug = (slug: string): string => {
   return result;
 };
 
+export function slugToName(slug: string) {
+  return slug.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
 export const formatDate = (date: Date) => {
   return date.toLocaleDateString("en-US", {
     weekday: "long",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +22,8 @@ import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
 import { SubscriptionCTA } from "@/components/parts/subscription/SubscriptionCTA";
 import { ArticleCard } from "@/components/parts/articles/ArticleCard";
+import JoinConversation from "@/components/parts/articles/JoinConvo";
+import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
 
 interface ArticlePageProps {
   slug: string;
@@ -31,6 +33,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [article, setArticle] = useState<JoinedArticle | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [readingProgress, setReadingProgress] = useState(0);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -46,6 +49,21 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         console.error("Adsense push failed:", e);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const updateScrollProgress = () => {
+      const currentProgress = window.scrollY;
+      const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollHeight > 0) {
+        setReadingProgress(
+          Number((currentProgress / scrollHeight).toFixed(2)) * 100,
+        );
+      }
+    };
+    window.addEventListener("scroll", updateScrollProgress);
+    return () => window.removeEventListener("scroll", updateScrollProgress);
   }, []);
 
   useEffect(() => {
@@ -73,6 +91,50 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     fetchData();
   }, [slug]);
 
+  const processedContent = useMemo(() => {
+    if (!article) return "";
+
+    const hasRelated = relatedArticles && relatedArticles.length > 0;
+    const randomArticle = hasRelated
+      ? relatedArticles[Math.floor(Math.random() * relatedArticles.length)]
+      : null;
+
+    if (!randomArticle) return article.content;
+
+    const readAlsoHtml = `
+      <div class="my-10 py-6 border-y-2 border-gray-100 flex items-center group cursor-pointer not-prose">
+        <div class="bg-primary w-1 h-12 rounded-full mr-6 group-hover:h-16 transition-all duration-300"></div>
+        <div>
+          <span class="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1 block">Read Also</span>
+          <a href="/${randomArticle?.slug}" class="text-xl md:text-2xl font-black text-gray-900 leading-tight hover:text-primary transition-colors">
+            ${randomArticle?.title}
+          </a>
+        </div>
+        <div class="ml-auto pl-4 opacity-0 group-hover:opacity-100 transition-opacity">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </div>
+    `;
+
+    const paragraphs = article?.content.split("</p>");
+    const totalParagraphs = paragraphs.length - 1;
+
+    if (totalParagraphs > 2) {
+      const middleIndex = Math.floor(totalParagraphs / 2);
+
+      return paragraphs
+        .map((p, idx) => {
+          if (idx === middleIndex) {
+            return p + "</p>" + readAlsoHtml;
+          }
+          return idx < paragraphs.length - 1 ? p + "</p>" : p;
+        })
+        .join("");
+    }
+
+    return randomArticle?.content + readAlsoHtml;
+  }, [article, relatedArticles]);
+
   if (loading) {
     return <Loading />;
   }
@@ -80,7 +142,6 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   if (!article) {
     return notFound();
   }
-
   const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
     const shareUrl = window.location.href;
     const shareTitle = article.title;
@@ -114,8 +175,44 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   );
   const nextArticle = relatedArticles[currentIndex + 1] || null;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: article.title,
+    image: article.image,
+    author: {
+      "@type": "Person",
+      name: article.author?.name || "Techinika Team",
+      url: `https://techinika.com/author/${article.author?.username || "team"}`,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Techinika",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://techinika.com/techinika.png",
+      },
+    },
+    datePublished: article.created_at,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://techinika.com/${article.slug}`,
+    },
+    description: article.summary || article.title,
+  };
+
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div
+        className="fixed top-0 left-0 h-1.5 bg-primary z-50 transition-all duration-75 rounded-r-full"
+        style={{ width: `${readingProgress}%` }}
+      />
+
       <main className="grow max-w-7xl mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
           <aside className="md:col-span-1 lg:col-span-3 hidden md:block">
@@ -215,7 +312,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <ArticleSummary article={article} />
             <div
               className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
-              dangerouslySetInnerHTML={{ __html: article.content }}
+              dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />
 
@@ -235,18 +332,15 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-            <Link
-              href={`/${slug}/discussion`}
-              className="w-full m-4 p-3 justify-center text-center bg-primary rounded text-white font-semibold hover:scale-110"
-            >
-              Join the Conversation
-            </Link>
+            <JoinConversation
+              commentCount={12}
+              onJoin={`/${slug}/discussion`}
+            />
 
             <NextArticleLink article={nextArticle} />
-
-            <SubscriptionCTA />
           </article>
         </div>
+        <ArticleSubscriptionSection />
 
         {relatedArticles && relatedArticles.length > 0 && (
           <section className="mt-12 py-8 border-t">

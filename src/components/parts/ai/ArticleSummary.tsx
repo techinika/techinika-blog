@@ -44,7 +44,7 @@ export default function ArticleSummary({
         await updateAISummaryField(article.slug, res?.html ?? "");
       } catch (err) {
         setSummary(
-          `<p class="text-red-500">Failed to generate summary. Please try again later.</p>`
+          `<p class="text-red-500">Failed to generate summary. Please try again later.</p>`,
         );
         console.error("Error generating article summary:", err);
       } finally {
@@ -55,10 +55,10 @@ export default function ArticleSummary({
   }, [article?.content, article?.created_at]);
 
   return (
-    <div>
+    <div className="text-[9px]">
       <div
-        className={`rounded-2xl m-3 mb-0 bg-white 
-                           border border-gray-200 shadow transition duration-500 ease-in-out text-sm
+        className={`rounded-xl m-3 mb-0 bg-white 
+                           border border-gray-200 shadow transition duration-500 ease-in-out text-[10px]
                            ${
                              summaryLoading
                                ? "border-l-4 border-primary/40"
@@ -85,7 +85,7 @@ export default function ArticleSummary({
             summary && (
               <div
                 dangerouslySetInnerHTML={{ __html: summary }}
-                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
+                className="prose prose-[9px] sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
               ></div>
             )
           )}

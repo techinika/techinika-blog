@@ -1,7 +1,6 @@
-import CategoryArticlesPage from "@/components/pages/articles/CategoryArticles";
+import OneCategory from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
-import React from "react";
 
 export async function generateMetadata({
   params,
@@ -48,7 +47,7 @@ async function page({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   return (
     <div>
-      <CategoryArticlesPage category_slug={category} />
+      <OneCategory category_slug={category} />
     </div>
   );
 }
