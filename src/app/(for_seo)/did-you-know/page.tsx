@@ -1,4 +1,4 @@
-import DidYouKnowPage from "@/components/pages/DidYouKnowPage";
+import DidYouKnowPage from "@/components/pages/did-you-know/DidYouKnowPage";
 import { baseUrl } from "@/lib/utils";
 import { Metadata } from "next";
 

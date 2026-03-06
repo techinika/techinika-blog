@@ -17,9 +17,9 @@ import { Input } from "../ui/input";
 import { SmallArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Loading from "@/app/loading";
-import { SubscriptionCTA } from "../parts/SubscriptionCTA";
+import { SubscriptionCTA } from "../parts/subscription/SubscriptionCTA";
 import Link from "next/link";
-import { CustomPagination } from "../parts/Pagination";
+import { CustomPagination } from "../parts/miscelaneous/Pagination";
 import { Author } from "@/types/users";
 import { getAuthorByUsername } from "@/supabase/crud/GET/author";
 

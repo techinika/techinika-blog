@@ -50,9 +50,11 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
                 <span className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
                   Featured Builder
                 </span>
-                <h3 className="text-2xl lg:text-4xl font-extrabold leading-tight mb-4 group-hover:underline decoration-primary underline-offset-4">
-                  {featured.title}
-                </h3>
+                <Link href={`/${featured?.slug}`}>
+                  <h3 className="text-2xl lg:text-4xl font-extrabold leading-tight mb-4 group-hover:underline decoration-primary underline-offset-4">
+                    {featured.title}
+                  </h3>
+                </Link>
                 <div
                   dangerouslySetInnerHTML={{
                     __html:

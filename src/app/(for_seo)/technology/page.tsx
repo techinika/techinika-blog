@@ -1,4 +1,4 @@
-import RateTechnologyPage from "@/components/pages/RateTechnologyPage";
+import RateTechnologyPage from "@/components/pages/technologies/RateTechnologyPage";
 import { defaultTags } from "@/lib/utils";
 import React from "react";
 

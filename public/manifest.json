@@ -1,8 +1,8 @@
 {
-    "id": "techinika-one-app",
-    "name": "Techinika One",
+    "id": "techinika-news-app",
+    "name": "Techinika News",
     "short_name": "Techinika",
-    "description": "Techinika One is a tech news platform with opportunities for startups and innovation.",
+    "description": "Techinika News is a tech news platform that tells stories of people and startups solving problems with technology and opportunities/events for startups and innovation.",
     "icons": [
         {
             "src": "/icons/techinika-1.png",

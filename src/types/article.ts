@@ -34,8 +34,10 @@ export type Article = {
   read_time: string;
 };
 
-export interface JoinedArticle
-  extends Omit<Article, "author_id" | "category_id"> {
+export interface JoinedArticle extends Omit<
+  Article,
+  "author_id" | "category_id"
+> {
   author: Author | null;
   category: Category | null;
 }

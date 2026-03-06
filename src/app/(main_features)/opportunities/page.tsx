@@ -1,4 +1,5 @@
-import OpportunitiesPage from "@/components/pages/OpportunitiesPage";
+
+import OpportunitiesPage from "@/components/pages/opportunities/OpportunitiesPage";
 import { defaultTags } from "@/lib/utils";
 import { Metadata } from "next";
 import React from "react";

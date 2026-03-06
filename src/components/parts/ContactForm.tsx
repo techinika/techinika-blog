@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "../ui/button";
 import { sendMessage } from "@/supabase/crud/INSERT/contact";
+import { Button } from "../ui/button";
 
 const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,7 +24,7 @@ const ContactForm = () => {
       setOutput("Your message was submitted successfully!");
     } else {
       setOutput(
-        "Submission failed: Please ensure all required fields are filled."
+        "Submission failed: Please ensure all required fields are filled.",
       );
     }
 

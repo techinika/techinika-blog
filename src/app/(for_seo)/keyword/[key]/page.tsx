@@ -1,7 +1,6 @@
 import NotFoundPage from "@/app/not-found";
-import SearchPage from "@/components/pages/SearchPage";
+import SearchPage from "@/components/pages/articles/SearchPage";
 import { decodeSlug, defaultTags } from "@/lib/utils";
-import React from "react";
 
 export async function generateMetadata({
   params,

@@ -1,6 +1,6 @@
-import SingleFactPage from "@/components/pages/OneDidYouKnowPage";
 import { getDidYouKnowBySlug } from "@/supabase/crud/GET/did-you-know";
 import { baseUrl } from "@/lib/utils";
+import SingleFactPage from "@/components/pages/did-you-know/OneDidYouKnowPage";
 
 export async function generateMetadata({
   params,

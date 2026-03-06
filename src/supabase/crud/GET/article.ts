@@ -400,3 +400,27 @@ export async function getTopViewedArticles(limit = 10) {
     };
   }
 }
+
+export async function getLatestArticlePerCategory() {
+  const { data, error } = await supabase.rpc("get_latest_article_per_category")
+    .select(`
+      *,
+      author:authors!author_id (
+        id,
+        name,
+        image_url,
+        username
+      ),
+      category:categories (
+        id,
+        name
+      )
+    `);
+
+  if (error) {
+    console.error(error);
+    return [];
+  }
+
+  return data as JoinedArticle[];
+}

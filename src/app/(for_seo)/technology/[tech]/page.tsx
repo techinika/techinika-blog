@@ -1,4 +1,4 @@
-import OneTechPage from "@/components/pages/OneTechPage";
+import OneTechPage from "@/components/pages/technologies/OneTechPage";
 import { defaultTags } from "@/lib/utils";
 import { getTechBySlug } from "@/supabase/crud/GET/technology";
 import { Metadata } from "next";
@@ -9,7 +9,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ tech: string }>;
 }): Promise<Metadata> {
-    const {tech} = await params;
+  const { tech } = await params;
 
   const technology = await getTechBySlug(tech);
 
@@ -21,7 +21,7 @@ export async function generateMetadata({
   const image = technology?.icon || "";
 
   const tags = [technology?.tags, ...defaultTags].filter(
-    (tag): tag is string => typeof tag === "string"
+    (tag): tag is string => typeof tag === "string",
   );
 
   return {

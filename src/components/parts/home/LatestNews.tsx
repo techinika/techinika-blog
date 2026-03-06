@@ -3,10 +3,6 @@ import { Clock, ChevronRight, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 
-/**
- * A featured grid for the 5 latest articles.
- * The most recent article is highlighted with a larger layout.
- */
 export const LatestNewsSection = ({
   articles,
 }: {
@@ -95,7 +91,7 @@ export const LatestNewsSection = ({
                   <span className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">
                     {article.category?.name}
                   </span>
-                  <Link href={`/${featured?.slug}`}>
+                  <Link href={`/${article?.slug}`}>
                     <h4 className="text-sm sm:text-base font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
                       {article.title}
                     </h4>

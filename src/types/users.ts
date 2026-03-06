@@ -32,3 +32,10 @@ export interface Author {
   github_handle: string | null;
   linkedin_handle: string | null;
 }
+
+export interface AuthorCard {
+  name: string;
+  title: string | null;
+  image_url: string | null;
+  username: string;
+}
