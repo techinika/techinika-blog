@@ -26,20 +26,14 @@ export async function POST(req: Request) {
         featured_images,
         sources,
         slug,
+        author_name,
         status: "draft",
+        drafted_at: new Date(),
       })
       .select()
       .single();
 
     if (articleError) throw articleError;
-
-    const { error: authorError } = await supabaseAdmin.from("authors").insert({
-      name: author_name,
-      role: "contributor",
-      status: "pending",
-    });
-
-    if (authorError) throw authorError;
 
     return NextResponse.json({
       success: true,

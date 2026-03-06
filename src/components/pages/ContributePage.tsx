@@ -7,10 +7,6 @@ import { Category } from "@/types/article";
 import React, { useState, useRef, useEffect } from "react";
 
 export default function SubmitPage() {
-  const CLOUDINARY_URL =
-    "https://api.cloudinary.com/v1_1/YOUR_CLOUD_NAME/image/upload";
-  const UPLOAD_PRESET = "YOUR_UNSIGNED_PRESET";
-
   const [formData, setFormData] = useState({
     title: "",
     summary: "",
@@ -20,18 +16,17 @@ export default function SubmitPage() {
     content: ``,
   });
 
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>("");
-  const editorRef: any = useRef(null);
+  const editorRef: any = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML === "") {
-      // We keep it truly empty to trigger the CSS placeholder
     }
   }, []);
 
@@ -52,13 +47,13 @@ export default function SubmitPage() {
     fetchData();
   }, []);
 
-  const execCommand = (command, value = null) => {
+  const execCommand = (command: string, value: any = null) => {
     document.execCommand(command, false, value);
     editorRef.current.focus();
   };
 
   const applyLeadClass = () => {
-    const selection = window.getSelection();
+    const selection: any = window.getSelection();
     if (!selection.rangeCount) return;
 
     const range = selection.getRangeAt(0);
@@ -68,7 +63,7 @@ export default function SubmitPage() {
     }
 
     if (parent && parent.nodeName === "P") {
-      if (parent.classList.contains("lead")) {
+      if (parent?.classList.contains("lead")) {
         parent.className = "";
       } else {
         parent.className =
@@ -80,21 +75,27 @@ export default function SubmitPage() {
     }
   };
 
-  const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files);
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+
     setIsUploading(true);
+
     const uploadedUrls = [...images];
 
     for (const file of files) {
       const data = new FormData();
       data.append("file", file);
-      data.append("upload_preset", UPLOAD_PRESET);
 
       try {
-        const res = await fetch(CLOUDINARY_URL, { method: "POST", body: data });
+        const res = await fetch("/api/upload/article-image", {
+          method: "POST",
+          body: data,
+        });
+
         const result = await res.json();
-        if (result.secure_url) {
-          uploadedUrls.push(result.secure_url);
+
+        if (result.url) {
+          uploadedUrls.push(result.url);
         }
       } catch (err) {
         console.error("Upload failed", err);
@@ -120,12 +121,10 @@ export default function SubmitPage() {
       return;
     }
 
-    if (
-      !contentHtml ||
-      contentHtml === "<p><br></p>" ||
-      contentHtml.length < 20
-    ) {
-      alert("Please enter some content for the article.");
+    const textContent = editorRef.current?.innerText.trim();
+
+    if (!textContent || textContent.length < 20) {
+      alert("Please write a longer article.");
       return;
     }
 
@@ -136,8 +135,8 @@ export default function SubmitPage() {
       summary: formData.summary,
       category_id: formData.category_id,
       author_name: formData.author_name,
-      sources: formData.sources,
-      featured_images: images,
+      sources: JSON.stringify(formData.sources),
+      featured_images: JSON.stringify(images),
       content: contentHtml,
       slug: generateSlug(formData.title),
     };
@@ -527,7 +526,7 @@ export default function SubmitPage() {
                   </label>
                   <textarea
                     required
-                    rows="3"
+                    rows={4}
                     className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"
                     placeholder="Short description for the feed..."
                     value={formData.summary}
