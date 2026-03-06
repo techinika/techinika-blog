@@ -76,6 +76,12 @@ export default async function sitemap(): Promise<SitemapIndexFile[]> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/search`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
 
   return staticEntries;
