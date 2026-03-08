@@ -87,8 +87,7 @@ export function FeaturedStartupBlock() {
           key={startup?.id}
           href={`/companies/${startup?.slug}`}
           className="flex items-center text-primary hover:underline transition-colors font-bold"
-          target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
         >
           <ArrowUpRight className="h-3 w-3 mr-1" />
           Learn More

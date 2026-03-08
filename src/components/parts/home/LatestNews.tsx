@@ -2,6 +2,7 @@ import React from "react";
 import { Clock, ChevronRight, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 export const LatestNewsSection = ({
   articles,
@@ -63,9 +64,10 @@ export const LatestNewsSection = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                   <span>
                     By{" "}
-                    <Link href={`/author/${featured?.author?.username}`}>
-                      {featured?.author?.name || "Techinika Staff"}
-                    </Link>
+                    <AuthorList
+                      mainAuthor={featured?.author ?? undefined}
+                      contributors={featured?.contributors ?? []}
+                    />
                   </span>
                 </div>
               </div>

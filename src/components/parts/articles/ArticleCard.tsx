@@ -1,4 +1,5 @@
 "use client";
+import { AuthorList } from "@/lib/AuthorFormatter";
 import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Image from "next/image";
@@ -25,9 +26,10 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
         <div className="text-xs text-gray-500">
           <span>
             {article?.author ? (
-              <Link href={`/author/${article?.author?.username}`}>
-                {article?.author?.name}
-              </Link>
+              <AuthorList
+                mainAuthor={article?.author ?? undefined}
+                contributors={article?.contributors ?? []}
+              />
             ) : (
               "Techinika Team"
             )}{" "}

@@ -19,6 +19,15 @@ export const getArticleBySlug = async (
         category:categories (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -90,6 +99,15 @@ export async function getArticlesByCategory(categoryId: string) {
         category:categories (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -130,6 +148,15 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
         category:categories (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -213,6 +240,14 @@ export const getLatestArticles = async () => {
         `slug, title, image, read_time, category:categories (
           id,
           name
+        ), contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )`,
       )
       .eq("status", "published")
@@ -252,6 +287,15 @@ export async function getPeopleArticles() {
         category:categories!inner (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -295,6 +339,15 @@ export async function getStartupArticles() {
         category:categories!inner (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -338,6 +391,15 @@ export async function getLatestHomeArticles(limit = 5) {
         category:categories (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )
@@ -380,6 +442,15 @@ export async function getTopViewedArticles(limit = 10) {
         category:categories (
           id,
           name
+        ),
+         contributors:article_contributors (
+          author:authors (
+            id,
+            name,
+            title,
+            image_url,
+            username
+          )
         )
       `,
       )

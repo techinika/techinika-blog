@@ -18,6 +18,77 @@ import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { OpportunityCard } from "@/components/parts/opportunities/OpportunityCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 
+const jsonSchema = {
+  $schema:
+    "[http://json-schema.org/draft-07/schema#](http://json-schema.org/draft-07/schema#)",
+  title: "SEOMetadata",
+  description:
+    "Standardized metadata for SEO, Open Graph, and Twitter integration.",
+  type: "object",
+  required: ["title", "description", "canonicalUrl"],
+  properties: {
+    title: {
+      type: "string",
+      maxLength: 60,
+      description:
+        "Primary page title (appearing in browser tabs and search results).",
+    },
+    description: {
+      type: "string",
+      minLength: 50,
+      maxLength: 160,
+      description:
+        "Short summary of the page content for search engine snippets.",
+    },
+    canonicalUrl: {
+      type: "string",
+      format: "uri",
+      description:
+        "The preferred URL for this page to prevent duplicate content issues.",
+    },
+    keywords: {
+      type: "array",
+      items: { type: "string" },
+      description:
+        "List of relevant keywords (though less significant for modern Google SEO).",
+    },
+    openGraph: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        description: { type: "string" },
+        type: {
+          type: "string",
+          enum: ["website", "article", "profile", "job_listing"],
+          default: "website",
+        },
+        url: { type: "string", format: "uri" },
+        images: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              url: { type: "string", format: "uri" },
+              width: { type: "integer" },
+              height: { type: "integer" },
+              alt: { type: "string" },
+            },
+          },
+        },
+        siteName: { type: "string" },
+      },
+    },
+    robots: {
+      type: "object",
+      properties: {
+        index: { type: "boolean", default: true },
+        follow: { type: "boolean", default: true },
+        nocache: { type: "boolean", default: false },
+      },
+    },
+  },
+};
+
 const OpportunitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
@@ -131,6 +202,11 @@ const OpportunitiesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
+      />
+
       <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">

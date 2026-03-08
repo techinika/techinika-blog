@@ -4,6 +4,7 @@ import { User, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 import { ArticleMiniCard } from "./ArticleMiniCard";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
   const peopleArticles = articles
@@ -15,6 +16,7 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
   const featured = peopleArticles[0];
   const rightStack = peopleArticles.slice(1, 6);
   const bottomRow = peopleArticles.slice(4, 7);
+
 
   return (
     <section className="bg-white py-16 border-t border-b border-gray-100">
@@ -62,16 +64,15 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
                   }}
                   className="text-gray-200 line-clamp-2 max-w-2xl text-sm lg:text-base mb-4 opacity-90"
                 ></div>
-                <Link href={`/author/${featured?.author?.username}`}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
-                      <User size={14} className="text-primary" />
-                    </div>
-                    <span className="text-sm font-medium">
-                      {featured.author?.name || "Ecosystem Reporter"}
-                    </span>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
+                    <User size={14} className="text-primary" />
                   </div>
-                </Link>
+                  <AuthorList
+                    mainAuthor={featured?.author ?? undefined}
+                    contributors={featured?.contributors ?? []}
+                  />
+                </div>
               </div>
             </div>
 

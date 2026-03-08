@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 export const StartupSection = ({
   articles = [],
@@ -85,24 +86,28 @@ export const StartupSection = ({
               <p className="text-slate-300 text-lg mb-8 line-clamp-3 font-light leading-relaxed">
                 {hero.summary}
               </p>
-              <Link href={`/author/${hero?.author?.username}`}>
-                <div className="flex items-center justify-between mt-auto pt-8 border-t border-slate-700/50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">
-                      {hero.author?.name?.charAt(0) || "S"}
-                    </div>
-                    <div>
-                      <p className="text-white font-bold text-sm">
-                        {hero.author?.name}
-                      </p>
+              <div className="flex items-center justify-between mt-auto pt-8 border-t border-slate-700/50">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+                    {hero.author?.name?.charAt(0) || "S"}
+                  </div>
+                  <div>
+                    <p className="text-white font-bold text-sm">
+                      <AuthorList
+                        mainAuthor={hero?.author ?? undefined}
+                        contributors={hero?.contributors ?? []}
+                      />{" "}
+                    </p>
+                    {hero.contributors &&
+                    hero?.contributors?.length > 0 ? null : (
                       <p className="text-slate-500 text-xs">
                         {hero?.author?.title ?? "Principal Contributor"}
                       </p>
-                    </div>
+                    )}
                   </div>
-                  <ChevronRight className="text-slate-500 group-hover:text-white transition-colors" />
                 </div>
-              </Link>
+                <ChevronRight className="text-slate-500 group-hover:text-white transition-colors" />
+              </div>
             </div>
           </div>
         </div>
