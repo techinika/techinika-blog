@@ -14,6 +14,7 @@ import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
 import { getCategoryPage } from "@/supabase/crud/GET/category";
 import Loading from "@/app/loading";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 export default function OneCategory({
   category_slug,
@@ -207,7 +208,10 @@ function ArticleCard({
                 <User size={12} />
               </div>
               <span className="text-xs font-semibold text-gray-600">
-                {article?.author?.name || "Techinika Team"}
+                <AuthorList
+                  mainAuthor={article?.author ?? undefined}
+                  contributors={article?.contributors ?? []}
+                />
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">

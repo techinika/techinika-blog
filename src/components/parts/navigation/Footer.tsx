@@ -178,6 +178,12 @@ export function Footer() {
           <div>
             <h4 className="text-sm font-semibold text-gray-800">Categories</h4>
             <nav className="mt-4 space-y-2">
+              <Link
+                href="/search"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Techinika Search
+              </Link>
               {categories?.slice(0, 5).map((category) => (
                 <Link
                   key={category.id}

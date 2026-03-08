@@ -24,6 +24,7 @@ import { SubscriptionCTA } from "@/components/parts/subscription/SubscriptionCTA
 import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
 import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 interface ArticlePageProps {
   slug: string;
@@ -281,9 +282,10 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <span>
                 By{" "}
                 {article?.author ? (
-                  <Link href={`/author/${article?.author?.username}`}>
-                    {article?.author?.name}
-                  </Link>
+                  <AuthorList
+                    mainAuthor={article?.author ?? undefined}
+                    contributors={article?.contributors ?? []}
+                  />
                 ) : (
                   "Techinika Team"
                 )}

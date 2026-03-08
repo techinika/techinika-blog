@@ -11,6 +11,13 @@ import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSec
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { EventListItem } from "@/components/parts/events/EventsListItem";
 
+const jsonSchema = {
+  "@context": "[https://schema.org](https://schema.org)",
+  "@type": "ItemList",
+  name: "Techinika Events",
+  description: "A list of upcoming technology conferences and events.",
+};
+
 const EventsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState<EventType>("All");
@@ -95,6 +102,10 @@ const EventsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
+      />
       <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">

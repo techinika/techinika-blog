@@ -40,6 +40,7 @@ export interface JoinedArticle extends Omit<
 > {
   author: Author | null;
   category: Category | null;
+  contributors: { author: Author }[] | null;
 }
 
 export interface Category {

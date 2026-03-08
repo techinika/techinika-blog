@@ -13,6 +13,7 @@ import {
   LogIn,
   Coffee,
   Book,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 import { generateSlug } from "@/lib/utils";
@@ -180,31 +181,15 @@ export function TechinikaHeader() {
         </div>
 
         <div className="flex items-center space-x-3">
-          <DropdownMenu
-            trigger={() => (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-gray-600 hover:bg-gray-100"
-              >
-                <Globe className="h-5 w-5" />
-              </Button>
-            )}
-            content={
-              <>
-                <DropdownMenuItem
-                  onClick={() => console.log("Set locale to en")}
-                >
-                  English (en)
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => console.log("Set locale to rw")}
-                >
-                  Kinyarwanda (rw)
-                </DropdownMenuItem>
-              </>
-            }
-          />
+          <Link href="/search">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-600 hover:bg-gray-100"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+          </Link>
 
           <div className="hidden items-center justify-center gap-3 md:flex space-x-2">
             <Link href={"https://auth.techinika.com"} target="_blank">

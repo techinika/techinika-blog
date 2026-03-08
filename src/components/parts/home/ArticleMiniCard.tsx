@@ -1,3 +1,4 @@
+import { AuthorList } from "@/lib/AuthorFormatter";
 import { JoinedArticle } from "@/types/article";
 import clsx from "clsx";
 import { User } from "lucide-react";
@@ -12,7 +13,7 @@ export const ArticleMiniCard = ({
 }) => (
   <div
     className={clsx(
-      "group flex gap-4 items-start p-2 rounded-xl transition-all hover:bg-slate-50",
+      "group flex gap-4 items-center p-2 rounded-xl transition-all hover:bg-slate-50",
       horizontal ? "flex-col" : "flex-row",
     )}
   >
@@ -42,11 +43,12 @@ export const ArticleMiniCard = ({
           {article.title}
         </h4>
       </Link>
-      <Link href={`/author/${article?.author?.username}`}>
-        <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">
-          {article.author?.name || "By Techinika Staff"}
-        </p>
-      </Link>
+      <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">
+        <AuthorList
+          mainAuthor={article?.author ?? undefined}
+          contributors={article?.contributors ?? []}
+        />
+      </p>
     </div>
   </div>
 );

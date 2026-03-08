@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
+import { AuthorList } from "@/lib/AuthorFormatter";
 
 export function NextArticleLink({ article }: { article: JoinedArticle }) {
   if (!article) return null;
@@ -20,9 +21,10 @@ export function NextArticleLink({ article }: { article: JoinedArticle }) {
         <p className="text-sm text-gray-600 mt-2">
           By{" "}
           {article?.author ? (
-            <Link href={`/author/${article?.author?.username}`}>
-              {article?.author?.name}
-            </Link>
+            <AuthorList
+              mainAuthor={article?.author ?? undefined}
+              contributors={article?.contributors ?? []}
+            />
           ) : (
             "Techinika Team"
           )}{" "}
