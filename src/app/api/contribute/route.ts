@@ -1,9 +1,18 @@
 import { supabaseAdmin } from "@/supabase/supabase";
 import { NextResponse } from "next/server";
+import { contributeSchema } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+
+    const parsed = contributeSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: "Validation failed", errors: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
 
     const {
       title,
@@ -14,7 +23,7 @@ export async function POST(req: Request) {
       featured_images,
       sources,
       slug,
-    } = body;
+    } = parsed.data;
 
     const { data: article, error: articleError } = await supabaseAdmin
       .from("articles")

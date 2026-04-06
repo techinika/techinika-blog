@@ -13,16 +13,36 @@ import {
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
 import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article";
-import { getCategories } from "@/supabase/crud/GET/category";
+import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
 import { Category, JoinedArticle } from "@/types/article";
 
-export default function CategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface CategoriesPageProps {
+  categories?: Category[];
+  articleCounts?: Record<string, number>;
+  totalCount?: number;
+}
+
+export default function CategoriesPage({ 
+  categories: initialCategories, 
+  articleCounts: initialCounts,
+  totalCount: initialTotalCount 
+}: CategoriesPageProps) {
+  const [categories, setCategories] = useState<Category[]>(initialCategories || []);
+  const [articleCounts, setArticleCounts] = useState<Record<string, number>>(initialCounts || {});
+  const [totalCount, setTotalCount] = useState<number>(initialTotalCount || 0);
+  const [isLoading, setIsLoading] = useState(!initialCategories);
   const [error, setError] = useState("");
   const [latestArticles, setLatestArticles] = useState<JoinedArticle[]>([]);
 
   useEffect(() => {
+    if (initialCategories) {
+      setCategories(initialCategories);
+      setArticleCounts(initialCounts || {});
+      setTotalCount(initialTotalCount || 0);
+      setIsLoading(false);
+      return;
+    }
+
     const script = document.createElement("script");
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
     script.async = true;
@@ -39,15 +59,21 @@ export default function CategoriesPage() {
   }, []);
 
   useEffect(() => {
+    if (initialCategories) return;
+
     const fetchCategories = async () => {
       try {
-        const [cats, latest] = await Promise.all([
+        const [cats, counts, total, latest] = await Promise.all([
           getCategories(),
+          getCategoryArticleCounts(),
+          getTotalArticleCount(),
           getLatestArticlePerCategory(),
         ]);
 
         setLatestArticles(latest ?? []);
         setCategories(cats ?? []);
+        setArticleCounts(counts ?? {});
+        setTotalCount(total ?? 0);
       } catch (err) {
         console.error("Failed to fetch categories:", err);
         setError("Failed to load categories. Please try again later.");
@@ -56,7 +82,7 @@ export default function CategoriesPage() {
       }
     };
     fetchCategories();
-  }, []);
+  }, [initialCategories]);
 
   if (isLoading) return <Loading />;
 
@@ -111,7 +137,7 @@ export default function CategoriesPage() {
                 <div className="w-px h-10 bg-white/20"></div>
                 <div className="text-center">
                   <p className="text-3xl font-black">
-                    {latestArticles.length}+
+                    {totalCount}+
                   </p>
                   <p className="text-xs font-bold text-blue-200 uppercase tracking-tighter">
                     Live Articles
@@ -143,9 +169,16 @@ export default function CategoriesPage() {
                       <BookOpen size={24} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                        {category?.name}
-                      </h2>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-xl font-bold text-gray-900 leading-tight">
+                          {category?.name}
+                        </h2>
+                        {articleCounts[category.id] && (
+                          <span className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                            {articleCounts[category.id]} articles
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest">
                         Browse Collection
                       </p>

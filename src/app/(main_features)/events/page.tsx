@@ -2,6 +2,10 @@ import React from "react";
 import type { Metadata } from "next";
 import { baseUrl } from "@/lib/utils";
 import EventsPage from "@/components/pages/events/EventsPage";
+import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title:
@@ -30,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tech Events in Rwanda | Techinika",
     description:
-      "Find and join Rwanda’s most exciting technology events, hackathons, and conferences — powered by Techinika.",
+      "Find and join Rwanda's most exciting technology events, hackathons, and conferences — powered by Techinika.",
     creator: "@Techinika",
   },
   alternates: {
@@ -38,10 +42,28 @@ export const metadata: Metadata = {
   },
 };
 
-function page() {
+async function getEventsData() {
+  const [events, latestArticles] = await Promise.all([
+    fetchUpcomingEvents(),
+    getLatestArticles(),
+  ]);
+
+  return {
+    events,
+    latestArticles: latestArticles ?? [],
+  };
+}
+
+async function page() {
+  const { events, latestArticles } = await getEventsData();
+
   return (
     <div>
-      <EventsPage />
+      <EventsPage 
+        initialEvents={events} 
+        initialLatestArticles={latestArticles}
+        showPastInitially={false}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   MapPin,
   Search,
@@ -21,7 +21,7 @@ import { SubscriptionCTA } from "../parts/subscription/SubscriptionCTA";
 import Link from "next/link";
 import { CustomPagination } from "../parts/miscelaneous/Pagination";
 import { Author } from "@/types/users";
-import { getAuthorByUsername } from "@/supabase/crud/GET/author";
+import { getAuthorByUsername, getAuthorArticles, searchAuthorArticles } from "@/supabase/crud/GET/author";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <div className="bg-white p-5 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">
@@ -47,36 +47,96 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
 
 interface AuthorPageProps {
   username: string;
+  initialAuthor?: Author | null;
+  initialArticles?: SmallArticle[];
 }
 
-const AuthorPage = ({ username }: AuthorPageProps) => {
-  const [author, setAuthor] = useState<Author | null>(null);
-  const [articles, setArticles] = useState<SmallArticle[]>([]);
+const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPageProps) => {
+  const [author, setAuthor] = useState<Author | null>(initialAuthor || null);
+  const [articles, setArticles] = useState<SmallArticle[]>(initialArticles);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialAuthor);
   const [currentPage, setCurrentPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(initialArticles.length >= 9);
   const itemsPerPage = 9;
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const data = await getAuthorByUsername(username);
-
-        setAuthor(data);
-        if (data) {
-          setArticles(data.articles || []);
-        } else {
-          setArticles([]);
+    if (initialAuthor) {
+      setAuthor(initialAuthor);
+      setArticles(initialArticles);
+      setLoading(false);
+    } else {
+      const fetchData = async () => {
+        setLoading(true);
+        try {
+          const data = await getAuthorByUsername(username);
+          setAuthor(data);
+          if (data) {
+            setArticles(data.articles || []);
+            setHasMore((data.articles?.length || 0) >= 9);
+          } else {
+            setArticles([]);
+          }
+        } catch (error) {
+          console.log(error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
+      };
+      fetchData();
+    }
+  }, [username]);
+
+  const filteredArticles = useMemo(() => {
+    if (!searchTerm.trim()) return articles;
+    const term = searchTerm.toLowerCase();
+    return articles.filter(
+      (a) =>
+        a.title.toLowerCase().includes(term) ||
+        a.summary?.toLowerCase().includes(term)
+    );
+  }, [articles, searchTerm]);
+
+  const loadMoreArticles = useCallback(async () => {
+    if (loadingMore || !hasMore || !author) return;
+    
+    setLoadingMore(true);
+    try {
+      const offset = currentPage * itemsPerPage;
+      const newArticles = searchTerm.trim()
+        ? await searchAuthorArticles(author.id, searchTerm, itemsPerPage, offset)
+        : await getAuthorArticles(author.id, itemsPerPage, offset);
+      
+      if (newArticles.length > 0) {
+        setArticles((prev) => [...prev, ...newArticles]);
+        setHasMore(newArticles.length >= itemsPerPage);
+      } else {
+        setHasMore(false);
       }
-    };
-    fetchData();
-  }, []);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [author, currentPage, loadingMore, hasMore, searchTerm]);
+
+  const handleSearch = useCallback(async (term: string) => {
+    setSearchTerm(term);
+    setCurrentPage(1);
+    
+    if (!author) return;
+    
+    if (!term.trim()) {
+      const initialArts = await getAuthorArticles(author.id, itemsPerPage, 0);
+      setArticles(initialArts);
+      setHasMore(initialArts.length >= itemsPerPage);
+    } else {
+      const searched = await searchAuthorArticles(author.id, term, itemsPerPage, 0);
+      setArticles(searched);
+      setHasMore(searched.length >= itemsPerPage);
+    }
+  }, [author]);
 
   const renderArticles = useCallback((articleList: SmallArticle[]) => {
     if (articleList.length === 0) {
@@ -106,17 +166,21 @@ const AuthorPage = ({ username }: AuthorPageProps) => {
     return <Loading />;
   }
 
-  const totalItems = articles.length;
+  const totalItems = filteredArticles.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
 
-  const currentItems = articles.slice(indexOfFirstItem, indexOfLastItem);
+  const currentItems = filteredArticles.slice(indexOfFirstItem, indexOfLastItem);
 
   const handlePageChange = (pageNumber: number) => {
     if (pageNumber < 1 || pageNumber > totalPages) return;
     setCurrentPage(pageNumber);
+    
+    if (pageNumber > currentPage && hasMore && !searchTerm.trim()) {
+      loadMoreArticles();
+    }
   };
 
   return (
@@ -216,7 +280,7 @@ const AuthorPage = ({ username }: AuthorPageProps) => {
               <Input
                 placeholder={`Search ${author?.name}'s articles by title or excerpt...`}
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleSearch(e.target.value)}
                 className="pl-12"
               />
               <Search className="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -229,17 +293,26 @@ const AuthorPage = ({ username }: AuthorPageProps) => {
             <TrendingUp className="w-6 h-6 mr-2 text-primary" />{" "}
             {`${author?.name}'s articles`}
             <span className="ml-3 text-lg font-extrabold text-primary">
-              ({articles.length})
+              ({filteredArticles.length})
             </span>
           </h2>
           {renderArticles(currentItems)}
-          {articles.length > itemsPerPage && (
+          {filteredArticles.length > itemsPerPage && (
             <CustomPagination
               totalItems={totalItems}
               itemsPerPage={itemsPerPage}
               currentPage={currentPage}
               onPageChange={handlePageChange}
             />
+          )}
+          {hasMore && !searchTerm && (
+            <button
+              onClick={loadMoreArticles}
+              disabled={loadingMore}
+              className="w-full py-3 mt-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50"
+            >
+              {loadingMore ? "Loading..." : "Load More Articles"}
+            </button>
           )}
         </section>
 

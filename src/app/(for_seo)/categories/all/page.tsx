@@ -1,5 +1,8 @@
 import CategoriesPage from "@/components/pages/articles/AllCategories";
 import React from "react";
+import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
+
+export const revalidate = 3600;
 
 export async function generateMetadata() {
   return {
@@ -141,10 +144,30 @@ export async function generateMetadata() {
   };
 }
 
-function page() {
+async function getPageData() {
+  const [categories, articleCounts, totalCount] = await Promise.all([
+    getCategories(),
+    getCategoryArticleCounts(),
+    getTotalArticleCount(),
+  ]);
+
+  return {
+    categories,
+    articleCounts,
+    totalCount,
+  };
+}
+
+async function page() {
+  const { categories, articleCounts, totalCount } = await getPageData();
+
   return (
     <div>
-      <CategoriesPage />
+      <CategoriesPage 
+        categories={categories}
+        articleCounts={articleCounts}
+        totalCount={totalCount}
+      />
     </div>
   );
 }

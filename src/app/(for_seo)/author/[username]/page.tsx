@@ -1,6 +1,9 @@
 import AuthorPage from "@/components/pages/AuthorPage";
-import { getAuthor } from "@/supabase/crud/GET/author";
+import { getAuthor, getAuthorArticles } from "@/supabase/crud/GET/author";
 import React from "react";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 export async function generateMetadata({
   params,
@@ -20,6 +23,9 @@ export async function generateMetadata({
     description:
       authorData?.bio ||
       `Read articles and insights from ${fullName} on technology, startups, and innovation in Rwanda.`,
+    alternates: {
+      canonical: `https://techinika.com/author/${authorData?.username}`,
+    },
     openGraph: {
       title: `${title} | Techinika`,
       description:
@@ -42,9 +48,19 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
+  const authorData = await getAuthor(username);
+  
+  const initialArticles = authorData 
+    ? await getAuthorArticles(authorData.id, 9, 0)
+    : [];
+
   return (
     <div>
-      <AuthorPage username={username} />
+      <AuthorPage 
+        username={username} 
+        initialAuthor={authorData}
+        initialArticles={initialArticles}
+      />
     </div>
   );
 }

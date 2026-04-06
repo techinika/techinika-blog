@@ -19,7 +19,9 @@ import {
   RelatedDidYouKnow,
 } from "@/supabase/crud/GET/did-you-know";
 import { DidYouKnow } from "@/types/article";
+import { BannerAd } from "@/types/banner_ad";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
+import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 
 export default function SingleFactPage({ slugString }: { slugString: string }) {
@@ -30,16 +32,22 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
   const [subscribing, setSubscribing] = useState(false);
   const [currentFact, setCurrentFact] = useState<DidYouKnow | null>(null);
   const [relatedFacts, setRelatedFacts] = useState<RelatedDidYouKnow[]>([]);
+  const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
 
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
-      const latest = await getLatestArticles();
-      const currentFact = await getDidYouKnowBySlug(slugString);
-      const related = await getRelatedDidYouKnows(slugString);
+      const [latest, currentFact, related, { getSidebarAds }] = await Promise.all([
+        getLatestArticles(),
+        getDidYouKnowBySlug(slugString),
+        getRelatedDidYouKnows(slugString),
+        import("@/supabase/crud/GET/banner_ad"),
+      ]);
+      const ads = await getSidebarAds(slugString);
       setLatestArticles(latest ?? []);
       setCurrentFact(currentFact ?? null);
       setRelatedFacts(related);
+      setSidebarAds(ads);
       setLoading(false);
     };
     getData();
@@ -182,6 +190,7 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
               />
             </div>
             <WhatsAppChannel />
+            <SidebarAds ads={sidebarAds} />
           </aside>
         </div>
 

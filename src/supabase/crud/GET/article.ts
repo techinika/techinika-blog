@@ -1,36 +1,36 @@
 import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 
+export const articleRelations = `
+*,
+  author:authors!author_id (
+    id,
+    name,
+    image_url,
+    username
+  ),
+  category:categories (
+    id,
+    name
+  ),
+  contributors:article_contributors (
+    author:authors (
+      id,
+      name,
+      title,
+      image_url,
+      username
+    )
+  )
+`;
+
 export const getArticleBySlug = async (
   slug: string,
 ): Promise<JoinedArticle | null> => {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          image_url,
-          username
-        ),
-        category:categories (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("slug", slug)
       .eq("status", "published")
       .single();
@@ -53,16 +53,7 @@ export const getSmallArticleBySlug = async (
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        id,
-        slug,
-        title,
-        summary,
-        created_at,
-        tags
-      `,
-      )
+      .select("id, slug, title, summary, created_at, tags")
       .eq("slug", slug)
       .eq("status", "published")
       .single();
@@ -83,34 +74,7 @@ export async function getArticlesByCategory(categoryId: string) {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          created_at, 
-          lang,
-          bio,
-          image_url,
-          external_link,
-          username       
-        ),
-        category:categories (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("category_id", categoryId)
       .eq("status", "published");
 
@@ -132,34 +96,7 @@ export const getArticles = async (): Promise<JoinedArticle[]> => {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors!author_id (
-          id,
-          name,
-          image_url,
-          created_at,
-          lang,
-          bio,
-          external_link,
-          username
-        ),
-        category:categories (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .order("created_at", { ascending: false })
       .eq("status", "published");
 
@@ -268,39 +205,22 @@ export const getLatestArticles = async () => {
 
 export async function getPeopleArticles() {
   try {
+    const { data: categoryData, error: categoryError } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("name", "People")
+      .single();
+
+    if (categoryError || !categoryData) {
+      console.error("Error fetching People category:", categoryError);
+      return { data: null, error: categoryError?.message };
+    }
+
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          created_at, 
-          lang,
-          bio,
-          title,
-          image_url,
-          external_link,
-          username       
-        ),
-        category:categories!inner (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("status", "published")
-      .eq("categories.name", "People")
+      .eq("category_id", categoryData.id)
       .order("created_at", { ascending: false })
       .limit(9);
 
@@ -320,39 +240,22 @@ export async function getPeopleArticles() {
 
 export async function getStartupArticles() {
   try {
+    const { data: categoryData, error: categoryError } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("name", "Startups")
+      .single();
+
+    if (categoryError || !categoryData) {
+      console.error("Error fetching Startups category:", categoryError);
+      return { data: null, error: categoryError?.message };
+    }
+
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          created_at, 
-          lang,
-          bio,
-          title,
-          image_url,
-          external_link,
-          username       
-        ),
-        category:categories!inner (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("status", "published")
-      .eq("categories.name", "Startups")
+      .eq("category_id", categoryData.id)
       .order("created_at", { ascending: false })
       .limit(6);
 
@@ -362,7 +265,7 @@ export async function getStartupArticles() {
 
     return { data, error: null };
   } catch (err) {
-    console.error("Error fetching People articles:", err);
+    console.error("Error fetching Startups articles:", err);
     return {
       data: null,
       error: err instanceof Error ? err.message : String(err),
@@ -374,35 +277,7 @@ export async function getLatestHomeArticles(limit = 5) {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          created_at,
-          lang,
-          bio,
-          title,
-          image_url,
-          external_link,
-          username
-        ),
-        category:categories (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -425,35 +300,7 @@ export async function getTopViewedArticles(limit = 10) {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(
-        `
-        *,
-        author:authors (
-          id,
-          name,
-          created_at,
-          lang,
-          bio,
-          title,
-          image_url,
-          external_link,
-          username
-        ),
-        category:categories (
-          id,
-          name
-        ),
-         contributors:article_contributors (
-          author:authors (
-            id,
-            name,
-            title,
-            image_url,
-            username
-          )
-        )
-      `,
-      )
+      .select(articleRelations)
       .eq("status", "published")
       .order("views", { ascending: false })
       .limit(limit);
@@ -473,20 +320,9 @@ export async function getTopViewedArticles(limit = 10) {
 }
 
 export async function getLatestArticlePerCategory() {
-  const { data, error } = await supabase.rpc("get_latest_article_per_category")
-    .select(`
-      *,
-      author:authors!author_id (
-        id,
-        name,
-        image_url,
-        username
-      ),
-      category:categories (
-        id,
-        name
-      )
-    `);
+  const { data, error } = await supabase
+    .rpc("get_latest_article_per_category")
+    .select(articleRelations);
 
   if (error) {
     console.error(error);

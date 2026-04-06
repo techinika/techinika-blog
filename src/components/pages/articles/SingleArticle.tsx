@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Facebook, Linkedin, Twitter, CalendarDays, User } from "lucide-react";
 
 import { JoinedArticle, TableOfContentsItem } from "@/types/article";
+import { BannerAd } from "@/types/banner_ad";
 import Loading from "@/app/loading";
 import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
@@ -25,6 +26,10 @@ import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
 import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
 import { AuthorList } from "@/lib/AuthorFormatter";
+import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
+import { SidebarAds } from "@/components/parts/ads/SidebarAds";
+import { getSidebarAds } from "@/supabase/crud/GET/banner_ad";
+import HorizontalAd from "@/components/parts/ads/HorizontalAd";
 
 interface ArticlePageProps {
   slug: string;
@@ -35,6 +40,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
   const [relatedArticles, setRelatedArticles] = useState<JoinedArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [readingProgress, setReadingProgress] = useState(0);
+  const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -92,13 +98,32 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     fetchData();
   }, [slug]);
 
+  useEffect(() => {
+    const loadSidebarAds = async () => {
+      const ads = await getSidebarAds(slug);
+      setSidebarAds(ads);
+    };
+    loadSidebarAds();
+  }, [slug]);
+
   const processedContent = useMemo(() => {
     if (!article) return "";
 
     const hasRelated = relatedArticles && relatedArticles.length > 0;
-    const randomArticle = hasRelated
-      ? relatedArticles[Math.floor(Math.random() * relatedArticles.length)]
-      : null;
+    const randomIndex = hasRelated
+      ? Math.abs(
+          Number(
+            BigInt(
+              article?.id
+                .replace(/-/g, "")
+                .split("")
+                .reduce((a, c) => a + c.charCodeAt(0), 0),
+            ),
+          ) % relatedArticles.length,
+        )
+      : -1;
+    const randomArticle =
+      randomIndex >= 0 ? relatedArticles[randomIndex] : null;
 
     if (!randomArticle) return article.content;
 
@@ -270,6 +295,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                 </div>
               </div>
               <WhatsAppChannel />
+              <SidebarAds ads={sidebarAds} />
             </div>
           </aside>
 
@@ -312,6 +338,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               </div>
             )}
             <ArticleSummary article={article} />
+            <ArticleInlineAd articleSlug={slug} />
             <div
               className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
@@ -343,6 +370,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
           </article>
         </div>
         <ArticleSubscriptionSection />
+
+        <HorizontalAd />
 
         {relatedArticles && relatedArticles.length > 0 && (
           <section className="mt-12 py-8 border-t">

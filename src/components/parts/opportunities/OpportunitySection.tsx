@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Loader2, Zap } from "lucide-react";
 import { isExpired } from "@/lib/utils";
