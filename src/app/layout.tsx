@@ -7,6 +7,7 @@ import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBann
 import { Work_Sans } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
+import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -64,6 +65,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased ${workSans.variable}`}>
+        <TopBanner />
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
