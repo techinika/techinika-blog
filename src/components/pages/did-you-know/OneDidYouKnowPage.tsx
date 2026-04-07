@@ -37,12 +37,13 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
-      const [latest, currentFact, related, { getSidebarAds }] = await Promise.all([
-        getLatestArticles(),
-        getDidYouKnowBySlug(slugString),
-        getRelatedDidYouKnows(slugString),
-        import("@/supabase/crud/GET/banner_ad"),
-      ]);
+      const [latest, currentFact, related, { getSidebarAds }] =
+        await Promise.all([
+          getLatestArticles(),
+          getDidYouKnowBySlug(slugString),
+          getRelatedDidYouKnows(slugString),
+          import("@/supabase/crud/GET/banner_ad"),
+        ]);
       const ads = await getSidebarAds(slugString);
       setLatestArticles(latest ?? []);
       setCurrentFact(currentFact ?? null);
@@ -94,7 +95,8 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
                 <Lightbulb size={12} /> DID YOU KNOW?
               </span>
               <span className="text-slate-400 text-sm flex items-center gap-1">
-                <Calendar size={14} /> March 15, 2024
+                <Calendar size={14} />{" "}
+                {new Date(currentFact?.created_at ?? "").toLocaleDateString()}
               </span>
             </div>
 
@@ -158,6 +160,7 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
                 </button>
               </Link>
             </div>
+            <SidebarAds ads={sidebarAds} />
 
             <div className="bg-primary rounded-3xl p-6 text-white overflow-hidden relative">
               <div className="relative z-10">
@@ -190,7 +193,6 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
               />
             </div>
             <WhatsAppChannel />
-            <SidebarAds ads={sidebarAds} />
           </aside>
         </div>
 
