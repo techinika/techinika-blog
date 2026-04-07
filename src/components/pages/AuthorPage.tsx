@@ -207,7 +207,7 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <header className="bg-primary text-white pt-16 pb-32 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p
@@ -226,7 +226,7 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 -mt-20 relative">
+        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 -mt-20 relative mb-5">
           <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div className="flex flex-col items-center">
               {author?.image_url && (
@@ -375,8 +375,6 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
             )}
           </section>
         )}
-
-        <SubscriptionCTA />
       </div>
     </div>
   );
