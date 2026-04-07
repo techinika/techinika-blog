@@ -6,6 +6,8 @@ import { getActiveTopBanners } from "@/supabase/crud/GET/top_banner";
 import type { TopBanner as TopBannerType } from "@/types/top_banner";
 import { X } from "lucide-react";
 
+const DISMISSAL_KEY = "top_banner_dismissed";
+
 export function TopBanner() {
   const [banners, setBanners] = useState<TopBannerType[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -22,6 +24,30 @@ export function TopBanner() {
   }, []);
 
   useEffect(() => {
+    const dismissedBannerId = localStorage.getItem(DISMISSAL_KEY);
+    
+    if (banners.length > 0) {
+      const activeBannerIds = banners.map(b => b.id).join(",");
+      const savedBannerIds = localStorage.getItem("top_banner_active_ids");
+      
+      if (dismissedBannerId) {
+        const savedTime = localStorage.getItem("top_banner_dismissed_at");
+        const savedId = localStorage.getItem("top_banner_dismissed_id");
+        
+        if (savedBannerIds !== activeBannerIds || !savedId || !banners.find(b => b.id === savedId)) {
+          localStorage.removeItem(DISMISSAL_KEY);
+          localStorage.removeItem("top_banner_dismissed_at");
+          localStorage.removeItem("top_banner_dismissed_id");
+          localStorage.setItem("top_banner_active_ids", activeBannerIds);
+          setDismissed(false);
+        } else {
+          setDismissed(true);
+        }
+      }
+    }
+  }, [banners]);
+
+  useEffect(() => {
     if (banners.length <= 1) return;
 
     const interval = setInterval(() => {
@@ -30,6 +56,14 @@ export function TopBanner() {
 
     return () => clearInterval(interval);
   }, [banners.length]);
+
+  const handleDismiss = () => {
+    const currentBanner = banners[currentIndex];
+    localStorage.setItem(DISMISSAL_KEY, "true");
+    localStorage.setItem("top_banner_dismissed_at", new Date().toISOString());
+    localStorage.setItem("top_banner_dismissed_id", currentBanner.id);
+    setDismissed(true);
+  };
 
   if (isLoading || dismissed || banners.length === 0) return null;
 
@@ -73,7 +107,7 @@ export function TopBanner() {
         )}
 
         <button
-          onClick={() => setDismissed(true)}
+          onClick={handleDismiss}
           className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
           aria-label="Dismiss banner"
         >
