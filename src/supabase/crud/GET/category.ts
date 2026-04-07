@@ -21,6 +21,51 @@ export const getCategories = async () => {
   }
 };
 
+export async function getCategoryArticleCounts(): Promise<Record<string, number>> {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("category_id")
+      .eq("status", "published");
+
+    if (error) {
+      console.error("Error fetching article counts:", error);
+      return {};
+    }
+
+    const counts: Record<string, number> = {};
+    (data ?? []).forEach((article) => {
+      if (article.category_id) {
+        counts[article.category_id] = (counts[article.category_id] || 0) + 1;
+      }
+    });
+
+    return counts;
+  } catch (err) {
+    console.error("Unexpected error fetching article counts:", err);
+    return {};
+  }
+}
+
+export async function getTotalArticleCount(): Promise<number> {
+  try {
+    const { count, error } = await supabase
+      .from("articles")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "published");
+
+    if (error) {
+      console.error("Error fetching total article count:", error);
+      return 0;
+    }
+
+    return count ?? 0;
+  } catch (err) {
+    console.error("Unexpected error fetching total article count:", err);
+    return 0;
+  }
+}
+
 export async function getCategoryIdBySlug(
   slug: string,
 ): Promise<string | null> {

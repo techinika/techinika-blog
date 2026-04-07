@@ -5,6 +5,9 @@ import { EventInterface } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
+export const revalidate = 3600;
+export const dynamicParams = true;
+
 export async function generateMetadata({
   params,
 }: {

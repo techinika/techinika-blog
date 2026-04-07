@@ -8,6 +8,7 @@ export const FilterSidebar: React.FC<{
   setSelectedType: (type: EventType) => void;
   showPast: boolean;
   setShowPast: (show: boolean) => void;
+  onShowPastChange?: (show: boolean) => void;
 }> = ({
   searchTerm,
   setSearchTerm,
@@ -15,6 +16,7 @@ export const FilterSidebar: React.FC<{
   setSelectedType,
   showPast,
   setShowPast,
+  onShowPastChange,
 }) => {
   const primaryColor = "bg-primary";
 
@@ -72,7 +74,7 @@ export const FilterSidebar: React.FC<{
               type="checkbox"
               className="hidden"
               checked={showPast}
-              onChange={(e) => setShowPast(e.target.checked)}
+              onChange={(e) => onShowPastChange ? onShowPastChange(e.target.checked) : setShowPast(e.target.checked)}
             />
             <div
               className={`toggle__line w-10 h-6 rounded-full shadow-inner transition duration-200 ease-in-out ${

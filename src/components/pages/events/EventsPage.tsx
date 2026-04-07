@@ -1,15 +1,21 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Calendar, Clock, X } from "lucide-react";
 import { EventInterface, EventType } from "@/types/event";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
-import { fetchAllEvents } from "@/supabase/crud/GET/event";
+import { fetchAllEvents, fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 import { FilterSidebar } from "@/components/parts/events/EventsSidebarFilter";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { EventListItem } from "@/components/parts/events/EventsListItem";
+
+interface EventsPageProps {
+  initialEvents?: EventInterface[];
+  initialLatestArticles?: any[];
+  showPastInitially?: boolean;
+}
 
 const jsonSchema = {
   "@context": "[https://schema.org](https://schema.org)",
@@ -18,21 +24,29 @@ const jsonSchema = {
   description: "A list of upcoming technology conferences and events.",
 };
 
-const EventsPage: React.FC = () => {
+const EventsPage: React.FC<EventsPageProps> = ({
+  initialEvents = [],
+  initialLatestArticles = [],
+  showPastInitially = true,
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState<EventType>("All");
-  const [showPast, setShowPast] = useState(false);
-  const [events, setEvents] = useState<EventInterface[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [latestArticles, setLatestArticles] = useState<any[]>([]);
+  const [showPast, setShowPast] = useState(showPastInitially);
+  const [events, setEvents] = useState<EventInterface[]>(initialEvents);
+  const [loading, setLoading] = useState(!initialEvents.length);
+  const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
+  const [pastEventsLoaded, setPastEventsLoaded] = useState(showPastInitially);
+  const [loadingPast, setLoadingPast] = useState(false);
 
   const primaryColorClass = "text-primary";
 
   useEffect(() => {
+    if (initialEvents.length > 0) return;
+    
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const data = await fetchAllEvents();
+        const data = await fetchUpcomingEvents();
         const latest = await getLatestArticles();
         setLatestArticles(latest ?? []);
         setEvents(data);
@@ -44,6 +58,20 @@ const EventsPage: React.FC = () => {
     };
     fetchEvents();
   }, []);
+
+  const loadPastEvents = useCallback(async () => {
+    if (pastEventsLoaded) return;
+    setLoadingPast(true);
+    try {
+      const allEvents = await fetchAllEvents();
+      setEvents(allEvents);
+      setPastEventsLoaded(true);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoadingPast(false);
+    }
+  }, [pastEventsLoaded]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -60,6 +88,14 @@ const EventsPage: React.FC = () => {
       }
     };
   }, []);
+
+  const handleShowPastChange = (show: boolean) => {
+    if (show && !pastEventsLoaded) {
+      loadPastEvents().then(() => setShowPast(show));
+    } else {
+      setShowPast(show);
+    }
+  };
 
   const filteredEvents = useMemo(() => {
     let list = events;
@@ -127,6 +163,7 @@ const EventsPage: React.FC = () => {
               setSelectedType={setSelectedType}
               showPast={showPast}
               setShowPast={setShowPast}
+              onShowPastChange={handleShowPastChange}
             />
           </div>
 

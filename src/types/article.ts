@@ -16,6 +16,7 @@ export type SmallArticle = {
 };
 
 export type Article = {
+  id: string;
   created_at: string;
   title: string;
   slug: string;

@@ -78,9 +78,9 @@ export const CompanyCard: React.FC<{
       </div>
 
       <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
-        {(company.roles as CompanyRole[]).map((role) => (
+        {(company.roles as CompanyRole[]).map((role, idx) => (
           <span
-            key={role}
+            key={`${role}-${idx}`}
             className={`text-xs font-medium px-3 py-1 rounded-full ${roleColorMap[role]} flex items-center`}
           >
             {roleIconMap[role]} {role}

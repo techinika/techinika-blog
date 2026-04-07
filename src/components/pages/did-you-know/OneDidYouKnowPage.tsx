@@ -19,7 +19,9 @@ import {
   RelatedDidYouKnow,
 } from "@/supabase/crud/GET/did-you-know";
 import { DidYouKnow } from "@/types/article";
+import { BannerAd } from "@/types/banner_ad";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
+import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 
 export default function SingleFactPage({ slugString }: { slugString: string }) {
@@ -30,16 +32,23 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
   const [subscribing, setSubscribing] = useState(false);
   const [currentFact, setCurrentFact] = useState<DidYouKnow | null>(null);
   const [relatedFacts, setRelatedFacts] = useState<RelatedDidYouKnow[]>([]);
+  const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
 
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
-      const latest = await getLatestArticles();
-      const currentFact = await getDidYouKnowBySlug(slugString);
-      const related = await getRelatedDidYouKnows(slugString);
+      const [latest, currentFact, related, { getSidebarAds }] =
+        await Promise.all([
+          getLatestArticles(),
+          getDidYouKnowBySlug(slugString),
+          getRelatedDidYouKnows(slugString),
+          import("@/supabase/crud/GET/banner_ad"),
+        ]);
+      const ads = await getSidebarAds(slugString);
       setLatestArticles(latest ?? []);
       setCurrentFact(currentFact ?? null);
       setRelatedFacts(related);
+      setSidebarAds(ads);
       setLoading(false);
     };
     getData();
@@ -86,7 +95,8 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
                 <Lightbulb size={12} /> DID YOU KNOW?
               </span>
               <span className="text-slate-400 text-sm flex items-center gap-1">
-                <Calendar size={14} /> March 15, 2024
+                <Calendar size={14} />{" "}
+                {new Date(currentFact?.created_at ?? "").toLocaleDateString()}
               </span>
             </div>
 
@@ -150,6 +160,7 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
                 </button>
               </Link>
             </div>
+            <SidebarAds ads={sidebarAds} />
 
             <div className="bg-primary rounded-3xl p-6 text-white overflow-hidden relative">
               <div className="relative z-10">

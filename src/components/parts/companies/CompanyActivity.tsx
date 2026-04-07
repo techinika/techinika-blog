@@ -17,8 +17,6 @@ export const ActivityContent: React.FC<{
 }> = ({ activeTab, events, articles, opportunities }) => {
   let content: React.ReactNode;
 
-  console.log(events);
-
   switch (activeTab) {
     case "events":
       content = (

@@ -13,10 +13,16 @@ import {
 import { googleAdsenseId, isExpired } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { Opportunity, OPPORTUNITY_TYPES } from "@/types/opportunity";
-import { getOpportunities } from "@/supabase/crud/GET/opportunity";
+import { getOpportunities, getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { OpportunityCard } from "@/components/parts/opportunities/OpportunityCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
+
+interface OpportunitiesPageProps {
+  initialOpportunities?: Opportunity[];
+  initialLatestArticles?: any[];
+  showExpiredInitially?: boolean;
+}
 
 const jsonSchema = {
   $schema:
@@ -89,12 +95,19 @@ const jsonSchema = {
   },
 };
 
-const OpportunitiesPage: React.FC = () => {
+const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
+  initialOpportunities = [],
+  initialLatestArticles = [],
+  showExpiredInitially = true,
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [latestArticles, setLatestArticles] = useState<any[]>([]);
+  const [opportunities, setOpportunities] = useState<Opportunity[]>(initialOpportunities);
+  const [loading, setLoading] = useState(!initialOpportunities.length);
+  const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
+  const [showExpired, setShowExpired] = useState(showExpiredInitially);
+  const [expiredLoaded, setExpiredLoaded] = useState(showExpiredInitially);
+  const [loadingExpired, setLoadingExpired] = useState(false);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -113,10 +126,12 @@ const OpportunitiesPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (initialOpportunities.length > 0) return;
+
     const fetchData = async () => {
       setLoading(true);
       try {
-        const opp = await getOpportunities();
+        const opp = await getUpcomingOpportunities();
         const latest = await getLatestArticles();
         setLatestArticles(latest ?? []);
         setOpportunities(opp);
@@ -128,6 +143,28 @@ const OpportunitiesPage: React.FC = () => {
     };
     fetchData();
   }, []);
+
+  const loadExpiredOpportunities = useCallback(async () => {
+    if (expiredLoaded) return;
+    setLoadingExpired(true);
+    try {
+      const allOpp = await getOpportunities();
+      setOpportunities(allOpp);
+      setExpiredLoaded(true);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoadingExpired(false);
+    }
+  }, [expiredLoaded]);
+
+  const handleShowExpiredChange = (show: boolean) => {
+    if (show && !expiredLoaded) {
+      loadExpiredOpportunities().then(() => setShowExpired(show));
+    } else {
+      setShowExpired(show);
+    }
+  };
 
   const { active, expired } = useMemo(() => {
     const filtered = opportunities.filter((opp) => {
@@ -266,16 +303,26 @@ const OpportunitiesPage: React.FC = () => {
           </h2>
           {renderOpportunities(active, true)}
         </section>
-        <section>
-          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-            <Clock className="w-6 h-6 mr-2 text-gray-500" /> Expired
-            Opportunities
-            <span className="ml-3 text-lg font-extrabold text-gray-500">
-              ({expired.length})
-            </span>
-          </h2>
-          {renderOpportunities(expired, false)}
-        </section>
+        {showExpired && (
+          <section>
+            <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+              <Clock className="w-6 h-6 mr-2 text-gray-500" /> Expired
+              Opportunities
+              <span className="ml-3 text-lg font-extrabold text-gray-500">
+                ({expired.length})
+              </span>
+            </h2>
+            {renderOpportunities(expired, false)}
+          </section>
+        )}
+        {!showExpired && (
+          <button 
+            onClick={() => handleShowExpiredChange(true)}
+            className="w-full py-4 text-primary font-semibold hover:underline"
+          >
+            {loadingExpired ? "Loading..." : "Show Expired Opportunities"}
+          </button>
+        )}
         <LatestArticlesSection latestArticles={latestArticles} />
       </div>
     </div>

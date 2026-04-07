@@ -3,6 +3,10 @@ import OpportunitiesPage from "@/components/pages/opportunities/OpportunitiesPag
 import { defaultTags } from "@/lib/utils";
 import { Metadata } from "next";
 import React from "react";
+import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title:
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
     title:
       "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",
     description:
-      "Find jobs, tenders, grants, and internships across Rwanda’s tech ecosystem. Stay updated with new opportunities every week on Techinika.",
+      "Find jobs, tenders, grants, and internships across Rwanda's tech ecosystem. Stay updated with new opportunities every week on Techinika.",
     url: "https://techinika.com/opportunities",
     siteName: "Techinika",
     locale: "en_US",
@@ -36,14 +40,32 @@ export const metadata: Metadata = {
     title:
       "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",
     description:
-      "Explore the latest jobs, tenders, grants, and internships in Rwanda’s tech industry.",
+      "Explore the latest jobs, tenders, grants, and internships in Rwanda's tech industry.",
   },
 };
 
-function page() {
+async function getOpportunitiesData() {
+  const [opportunities, latestArticles] = await Promise.all([
+    getUpcomingOpportunities(),
+    getLatestArticles(),
+  ]);
+
+  return {
+    opportunities,
+    latestArticles: latestArticles ?? [],
+  };
+}
+
+async function page() {
+  const { opportunities, latestArticles } = await getOpportunitiesData();
+
   return (
     <div>
-      <OpportunitiesPage />
+      <OpportunitiesPage 
+        initialOpportunities={opportunities} 
+        initialLatestArticles={latestArticles}
+        showExpiredInitially={false}
+      />
     </div>
   );
 }

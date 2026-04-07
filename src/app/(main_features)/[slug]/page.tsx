@@ -1,19 +1,29 @@
-import ArticlePage from "@/components/pages/articles/SingleArticle";
-import NotFoundPage from "../../not-found";
-import { defaultTags } from "@/lib/utils";
-import { getArticleBySlug } from "@/supabase/crud/GET/article";
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import ArticleClient from "@/components/pages/articles/ArticleClient";
+import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
+import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
-export async function generateMetadata({
-  params,
-}: {
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+interface PageProps {
   params: Promise<{ slug: string }>;
-}) {
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
 
   if (!article) {
-    return <NotFoundPage />;
+    return { title: "Article Not Found" };
   }
+
+  const keywords = article?.tags 
+    ? Array.isArray(article.tags) 
+      ? article.tags 
+      : article.tags.split(",").map((t: string) => t.trim())
+    : [];
 
   return {
     title: `${article.title} | Techinika`,
@@ -22,40 +32,50 @@ export async function generateMetadata({
     alternates: {
       canonical: `https://techinika.com/${slug}`,
     },
-    keywords: [article?.tags, ...defaultTags],
+    keywords: keywords.length > 0 ? keywords : ["Rwanda", "Technology", "Techinika"],
     openGraph: {
       title: `${article.title} | Techinika`,
       description: article?.summary,
       url: `https://techinika.com/${slug}`,
-      images: [
-        {
-          url: article?.image,
-          width: 1200,
-          height: 630,
-          alt: article.title,
-        },
-      ],
+      images: [{ url: article?.image ?? "https://techinika.com/techinika.png", width: 1200, height: 630, alt: article.title }],
       type: "article",
+      publishedTime: article.created_at,
+      authors: [article.author?.name || "Techinika Team"],
     },
     twitter: {
       card: "summary_large_image",
       title: `${article.title} | Techinika`,
       description: article?.summary,
-      images: [article.image],
+      images: [article.image ?? "https://techinika.com/techinika.png"],
     },
   };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function Page({ params }: PageProps) {
   const { slug } = await params;
+  
+  const article = await getArticleBySlug(slug);
+
+  if (!article) {
+    notFound();
+  }
+
+  await updateViewsField(article.slug, article.views).catch(() => {});
+
+  const articleAny = article as any;
+  const categoryId = article.category?.id;
+  const relatedData = categoryId 
+    ? await getArticlesByCategory(categoryId).catch(() => ({ data: null }))
+    : { data: null };
+  const relatedArticles = ((relatedData?.data ?? []) as any[])
+    .filter((a: any) => a.id !== articleAny.id)
+    .slice(0, 6);
 
   return (
-    <div>
-      <ArticlePage slug={slug} />
-    </div>
+    <ArticleClient
+      article={article as any}
+      relatedArticles={relatedArticles as any}
+      slug={slug}
+    />
   );
 }

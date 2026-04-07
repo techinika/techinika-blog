@@ -211,7 +211,6 @@ export async function getEventMetaDetails(eventId: string) {
 
     return data ?? null;
   } catch (error) {
-    console.log(error);
     return null;
   }
 }
@@ -229,7 +228,6 @@ export async function getEventTickets(eventId: string) {
 
     return data ?? [];
   } catch (error) {
-    console.log(error);
     return [];
   }
 }
@@ -247,7 +245,6 @@ export async function getEventFormFields(eventId: string) {
 
     return data ?? [];
   } catch (error) {
-    console.log(error);
     return [];
   }
 }

@@ -4,6 +4,9 @@ import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
 import React from "react";
 
+export const revalidate = 3600;
+export const dynamicParams = true;
+
 export async function generateMetadata({
   params,
 }: {
