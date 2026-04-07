@@ -67,7 +67,7 @@ export const CookieConsentBanner = () => {
           setIsOpen(true);
           setShowSettings(true);
         }}
-        className="fixed bottom-4 right-4 z-50 p-3 bg-gray-900 text-white rounded-full shadow-2xl hover:bg-gray-800 transition-colors"
+        className="fixed bottom-4 right-4 z-50 p-3 bg-gray-900 text-white rounded-full shadow-2xl hover:bg-gray-800 transition-colors md:bottom-4 md:right-4"
         aria-label="Cookie Settings"
       >
         <Cookie className="h-5 w-5" />
@@ -77,7 +77,7 @@ export const CookieConsentBanner = () => {
 
   if (showSettings) {
     return (
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-2xl">
+      <div className="fixed top-[88px] left-0 right-0 z-[60] bg-white border-t border-gray-200 shadow-2xl md:z-50 md:top-auto md:bottom-0">
         <div className="max-w-7xl mx-auto p-6">
           <div className="flex items-start gap-4">
             <Cookie className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
@@ -178,7 +178,7 @@ export const CookieConsentBanner = () => {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gray-900 text-white shadow-2xl">
+    <div className="fixed top-[88px] left-0 right-0 z-[60] bg-gray-900 text-white shadow-2xl md:z-50 md:top-auto md:bottom-0">
       <div className="max-w-7xl mx-auto p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center">
           <Cookie className="h-5 w-5 text-primary mr-3 hidden sm:block flex-shrink-0" />
