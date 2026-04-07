@@ -166,11 +166,43 @@ export default function ArticleClient({
     description: article.summary || article.title,
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://techinika.com/",
+      },
+      ...(article.category?.name
+        ? [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: article.category.name,
+              item: `https://techinika.com/categories/${article.category.name.toLowerCase()}`,
+            },
+          ]
+        : []),
+      {
+        "@type": "ListItem",
+        position: (article.category?.name ? 3 : 2),
+        name: article.title,
+      },
+    ],
+  };
+
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div
