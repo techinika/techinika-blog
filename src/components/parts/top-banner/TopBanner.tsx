@@ -24,6 +24,12 @@ export function TopBanner() {
   }, []);
 
   useEffect(() => {
+    if (!isLoading) {
+      document.body.style.paddingTop = banners.length > 0 && !dismissed ? "44px" : "0";
+    }
+  }, [isLoading, banners.length, dismissed]);
+
+  useEffect(() => {
     const dismissedBannerId = localStorage.getItem(DISMISSAL_KEY);
     
     if (banners.length > 0) {
@@ -71,7 +77,7 @@ export function TopBanner() {
 
   return (
     <div
-      className="relative w-full px-4 py-2.5 text-center transition-all duration-300"
+      className="fixed top-0 left-0 right-0 z-50 w-full px-4 py-2.5 text-center transition-all duration-300 shadow-md"
       style={{ backgroundColor: currentBanner.background_color || "#E11D48" }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-3">

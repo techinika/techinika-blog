@@ -345,7 +345,6 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
 
               <Link
                 href="/opportunities"
-                onClick={() => console.log("Explore More clicked")}
                 className="w-full py-3 rounded-xl text-center font-semibold text-primary bg-blue-50 border border-blue-200 hover:bg-blue-100 transition duration-300"
               >
                 Explore More Opportunities

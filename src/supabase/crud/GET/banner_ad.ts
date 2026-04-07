@@ -23,8 +23,6 @@ export async function getBannerAds(
       return [];
     }
 
-    console.log(data);
-
     if (!data) return [];
 
     const now = new Date();

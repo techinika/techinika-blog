@@ -211,7 +211,6 @@ export async function getEventMetaDetails(eventId: string) {
 
     return data ?? null;
   } catch (error) {
-    console.log(error);
     return null;
   }
 }
