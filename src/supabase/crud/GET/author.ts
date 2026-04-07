@@ -91,6 +91,67 @@ export async function getAuthorArticles(
   }
 }
 
+export async function getAuthorContributedArticles(
+  authorId: string,
+  limit: number = 9,
+  offset: number = 0
+): Promise<SmallArticle[]> {
+  try {
+    const { data: contributorRecords, error: contributorError } = await supabase
+      .from("article_contributors")
+      .select("article_id")
+      .eq("author_id", authorId);
+
+    if (contributorError) {
+      console.error("Error fetching contributor records:", contributorError.message);
+      return [];
+    }
+
+    if (!contributorRecords || contributorRecords.length === 0) {
+      return [];
+    }
+
+    const articleIds = contributorRecords.map((c) => c.article_id);
+
+    const { data: articles, error } = await supabase
+      .from("articles")
+      .select(
+        `
+        id,
+        title,
+        slug,
+        summary,
+        image,
+        category:categories (
+          id,
+          name
+        ),
+        author:authors (
+          id,
+          name,
+          username
+        ),
+        created_at,
+        views
+      `,
+      )
+      .in("id", articleIds)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) {
+      console.error("Error fetching contributed articles:", error.message);
+      return [];
+    }
+
+    return articles as unknown as SmallArticle[];
+  } catch (err) {
+    console.error("Unexpected error fetching contributed articles:", err);
+    return [];
+  }
+}
+
 export async function searchAuthorArticles(
   authorId: string,
   searchTerm: string,

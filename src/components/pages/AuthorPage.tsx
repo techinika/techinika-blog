@@ -21,7 +21,7 @@ import { SubscriptionCTA } from "../parts/subscription/SubscriptionCTA";
 import Link from "next/link";
 import { CustomPagination } from "../parts/miscelaneous/Pagination";
 import { Author } from "@/types/users";
-import { getAuthorByUsername, getAuthorArticles, searchAuthorArticles } from "@/supabase/crud/GET/author";
+import { getAuthorByUsername, getAuthorArticles, searchAuthorArticles, getAuthorContributedArticles } from "@/supabase/crud/GET/author";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <div className="bg-white p-5 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">
@@ -54,11 +54,15 @@ interface AuthorPageProps {
 const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPageProps) => {
   const [author, setAuthor] = useState<Author | null>(initialAuthor || null);
   const [articles, setArticles] = useState<SmallArticle[]>(initialArticles);
+  const [contributedArticles, setContributedArticles] = useState<SmallArticle[]>([]);
+  const [activeTab, setActiveTab] = useState<"written" | "contributed">("written");
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(!initialAuthor);
+  const [loadingContributed, setLoadingContributed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(initialArticles.length >= 9);
+  const [hasMoreContributed, setHasMoreContributed] = useState(true);
   const itemsPerPage = 9;
 
   useEffect(() => {
@@ -87,6 +91,25 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
       fetchData();
     }
   }, [username]);
+
+  useEffect(() => {
+    if (!author) return;
+
+    const fetchContributedArticles = async () => {
+      setLoadingContributed(true);
+      try {
+        const articles = await getAuthorContributedArticles(author.id, itemsPerPage, 0);
+        setContributedArticles(articles);
+        setHasMoreContributed(articles.length >= itemsPerPage);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoadingContributed(false);
+      }
+    };
+
+    fetchContributedArticles();
+  }, [author]);
 
   const filteredArticles = useMemo(() => {
     if (!searchTerm.trim()) return articles;
@@ -271,50 +294,87 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-10">
-          <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-            <Search className="w-6 h-6 mr-2 text-primary" /> Filter Articles
-          </h2>
-          <div>
-            <div className="relative col-span-1 md:col-span-2">
-              <Input
-                placeholder={`Search ${author?.name}'s articles by title or excerpt...`}
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="pl-12"
-              />
-              <Search className="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        {contributedArticles.length > 0 && (
+          <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-10">
+            <div className="flex gap-4 border-b">
+              <button
+                onClick={() => setActiveTab("written")}
+                className={`pb-3 px-2 font-medium transition-colors relative ${
+                  activeTab === "written"
+                    ? "text-primary border-b-2 border-primary"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Written by {author?.name}
+                <span className="ml-2 text-sm text-gray-400">({articles.length})</span>
+              </button>
+              <button
+                onClick={() => setActiveTab("contributed")}
+                className={`pb-3 px-2 font-medium transition-colors relative ${
+                  activeTab === "contributed"
+                    ? "text-primary border-b-2 border-primary"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Contributed to
+                <span className="ml-2 text-sm text-gray-400">({contributedArticles.length})</span>
+              </button>
             </div>
           </div>
-        </div>
+        )}
 
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-            <TrendingUp className="w-6 h-6 mr-2 text-primary" />{" "}
-            {`${author?.name}'s articles`}
-            <span className="ml-3 text-lg font-extrabold text-primary">
-              ({filteredArticles.length})
-            </span>
-          </h2>
-          {renderArticles(currentItems)}
-          {filteredArticles.length > itemsPerPage && (
-            <CustomPagination
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              currentPage={currentPage}
-              onPageChange={handlePageChange}
-            />
-          )}
-          {hasMore && !searchTerm && (
-            <button
-              onClick={loadMoreArticles}
-              disabled={loadingMore}
-              className="w-full py-3 mt-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50"
-            >
-              {loadingMore ? "Loading..." : "Load More Articles"}
-            </button>
-          )}
-        </section>
+        {activeTab === "written" ? (
+          <section className="mb-12">
+            <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+              <TrendingUp className="w-6 h-6 mr-2 text-primary" />{" "}
+              {`${author?.name}'s articles`}
+              <span className="ml-3 text-lg font-extrabold text-primary">
+                ({filteredArticles.length})
+              </span>
+            </h2>
+            {renderArticles(currentItems)}
+            {filteredArticles.length > itemsPerPage && (
+              <CustomPagination
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+              />
+            )}
+            {hasMore && !searchTerm && (
+              <button
+                onClick={loadMoreArticles}
+                disabled={loadingMore}
+                className="w-full py-3 mt-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50"
+              >
+                {loadingMore ? "Loading..." : "Load More Articles"}
+              </button>
+            )}
+          </section>
+        ) : (
+          <section className="mb-12">
+            <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
+              <TrendingUp className="w-6 h-6 mr-2 text-primary" />{" "}
+              Articles {author?.name} contributed to
+              <span className="ml-3 text-lg font-extrabold text-primary">
+                ({contributedArticles.length})
+              </span>
+            </h2>
+            {loadingContributed ? (
+              <div className="text-center py-8 text-gray-500">Loading contributed articles...</div>
+            ) : contributedArticles.length === 0 ? (
+              <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                <p className="text-lg font-medium">No contributed articles found.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-5">
+                {contributedArticles.map((article: SmallArticle) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <SubscriptionCTA />
       </div>
