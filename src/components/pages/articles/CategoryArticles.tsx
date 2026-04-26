@@ -24,8 +24,8 @@ export default function OneCategory({
   const [isLoading, setIsLoading] = useState(false);
   const [categoryName, setCategoryName] = useState("");
   const [categoryDescription, setCategoryDescription] = useState("");
-  const [topArticles, setTopArticles] = useState([]);
-  const [latestArticles, setLatestArticles] = useState([]);
+  const [topArticles, setTopArticles] = useState<any[]>([]);
+  const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
   useEffect(() => {
     if (!category_slug) return;
@@ -34,9 +34,14 @@ export default function OneCategory({
       setIsLoading(true);
 
       try {
+        console.log("Fetching category:", category_slug);
         const result = await getCategoryPage(category_slug);
+        console.log("Category result:", result);
 
-        if (!result) return;
+        if (!result) {
+          console.log("No result returned");
+          return;
+        }
 
         setCategoryName(result.category?.name || "");
         setCategoryDescription(result.category?.description || "");

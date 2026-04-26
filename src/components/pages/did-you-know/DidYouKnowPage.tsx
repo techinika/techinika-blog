@@ -104,7 +104,7 @@ export default function DidYouKnowPage() {
           </div>
         )}
       </main>
-      <LatestArticlesSection latestArticles={latestArticles} />
+      <LatestArticlesSection latestArticles={latestArticles} limit={3} />
     </div>
   );
 }

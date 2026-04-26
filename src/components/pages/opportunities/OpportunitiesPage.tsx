@@ -323,7 +323,7 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
             {loadingExpired ? "Loading..." : "Show Expired Opportunities"}
           </button>
         )}
-        <LatestArticlesSection latestArticles={latestArticles} />
+        <LatestArticlesSection latestArticles={latestArticles} limit={3} />
       </div>
     </div>
   );
