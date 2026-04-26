@@ -86,20 +86,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "date-fns", "@radix-ui/react-tabs"],
   },
-  async redirects() {
-    return [
-      {
-        source: "/events",
-        destination: "/events?showPast=true",
-        permanent: false,
-      },
-      {
-        source: "/opportunities",
-        destination: "/opportunities?showExpired=true",
-        permanent: false,
-      },
-    ];
-  },
 };
 
 export default withBundleAnalyzer(withPWA(nextConfig));

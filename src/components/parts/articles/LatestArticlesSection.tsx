@@ -3,7 +3,9 @@
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
 
-function LatestArticlesSection({ latestArticles }: { latestArticles: any[] }) {
+function LatestArticlesSection({ latestArticles, limit }: { latestArticles: any[]; limit?: number }) {
+  const displayArticles = limit ? latestArticles.slice(0, limit) : latestArticles;
+  
   return (
     <section className="max-w-7xl p-6 mx-auto mt-24 border-t border-slate-200 pt-16">
       <div className="flex items-center justify-between mb-10">
@@ -27,7 +29,7 @@ function LatestArticlesSection({ latestArticles }: { latestArticles: any[] }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {latestArticles.map((article) => (
+        {displayArticles.map((article) => (
           <div
             key={article.slug}
             className="group bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-shadow"

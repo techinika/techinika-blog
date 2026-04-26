@@ -402,7 +402,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
           </div>
         </div>
       </div>
-      <LatestArticlesSection latestArticles={latestArticles} />
+      <LatestArticlesSection latestArticles={latestArticles} limit={3} />
     </div>
   );
 };

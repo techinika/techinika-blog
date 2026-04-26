@@ -122,17 +122,88 @@ export async function getCategoryIdBySlug(
 }
 
 export async function getCategoryPage(slug: string) {
-  const categoryId = await getCategoryIdBySlug(slug);
+  const searchName = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const searchPattern = `%${searchName}%`;
 
-  if (!categoryId) return null;
-  const { data, error } = await supabase.rpc("get_category_page", {
-    category_slug: categoryId,
-  });
+  const { data: category, error: catError } = await supabase
+    .from("categories")
+    .select("id, name, description")
+    .ilike("name", `%${searchName}%`)
+    .maybeSingle();
+
+  if (catError) {
+    console.error("Error fetching category:", catError);
+  }
+
+  const categoryId = category?.id;
+
+  if (!categoryId) {
+    const { data: allCategories } = await supabase
+      .from("categories")
+      .select("id, name, description");
+
+    const matchedCategory = allCategories?.find(cat => 
+      cat.name.toLowerCase().includes(searchName.toLowerCase()) ||
+      searchName.toLowerCase().includes(cat.name.toLowerCase())
+    );
+
+    if (!matchedCategory) {
+      return {
+        category: {
+          name: searchName,
+          description: "",
+        },
+        top_articles: [],
+        latest_articles: [],
+      };
+    }
+
+    return getCategoryPageById(matchedCategory.id, matchedCategory.name, matchedCategory.description);
+  }
+
+  return getCategoryPageById(categoryId, category.name, category.description);
+}
+
+async function getCategoryPageById(categoryId: string, categoryName: string, categoryDescription: string) {
+  const { data: articles, error } = await supabase
+    .from("articles")
+    .select(`
+      *,
+      author:authors!author_id (
+        id,
+        name,
+        image_url,
+        username
+      ),
+      category:categories (
+        id,
+        name
+      ),
+      contributors:article_contributors (
+        author:authors (
+          id,
+          name,
+          title,
+          image_url,
+          username
+        )
+      )
+    `)
+    .eq("category_id", categoryId)
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
 
   if (error) {
-    console.error(error);
+    console.error("Error fetching category articles:", error);
     return null;
   }
 
-  return data;
+  return {
+    category: {
+      name: categoryName,
+      description: categoryDescription || "",
+    },
+    top_articles: articles?.slice(0, 3) || [],
+    latest_articles: articles?.slice(3) || [],
+  };
 }

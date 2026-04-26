@@ -137,7 +137,7 @@ function SearchPage({ keyword }: KeyPageProps) {
             </div>
           )}
         </div>
-        <LatestArticlesSection latestArticles={latestArticles} />
+        <LatestArticlesSection latestArticles={latestArticles} limit={3} />
       </div>
     </div>
   );

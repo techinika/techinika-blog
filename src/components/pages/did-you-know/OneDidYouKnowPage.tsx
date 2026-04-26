@@ -196,7 +196,7 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
           </aside>
         </div>
 
-        <LatestArticlesSection latestArticles={latestArticles} />
+        <LatestArticlesSection latestArticles={latestArticles} limit={3} />
       </main>
     </div>
   );
