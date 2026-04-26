@@ -11,7 +11,6 @@ import { SectionHeader } from "../../parts/opportunities/SectionHeader";
 import Loading from "@/app/loading";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Opportunity } from "@/types/opportunity";
-import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 
 interface ApplyPageProps {
   opportunitySlug: string;
@@ -104,31 +103,42 @@ export default function OpportunityApplicationPage({
     setFormStatus("idle");
 
     try {
-      await sendApplication({
-        opportunity_id: opportunity!.id,
+      const companyName = opportunity?.company?.name || opportunity?.organization || "";
+      
+      const formDataToSend = new FormData();
+      formDataToSend.append("opportunity_id", opportunity!.id);
+      formDataToSend.append("opportunity_title", opportunity!.title);
+      formDataToSend.append("company_name", companyName);
+      formDataToSend.append("name", (document.getElementById("name") as HTMLInputElement)?.value || "");
+      formDataToSend.append("email", (document.getElementById("email") as HTMLInputElement)?.value || "");
+      formDataToSend.append("phone", (document.getElementById("phone") as HTMLInputElement)?.value || "");
+      formDataToSend.append("location", (document.getElementById("location") as HTMLInputElement)?.value || "");
+      formDataToSend.append("cover_letter", (document.getElementById("cover-letter") as HTMLTextAreaElement)?.value || "");
+      formDataToSend.append("company_name", (document.getElementById("company-name") as HTMLInputElement)?.value || "");
+      formDataToSend.append("tender_email", (document.getElementById("tender-email") as HTMLInputElement)?.value || "");
+      formDataToSend.append("portfolios", JSON.stringify(formData.portfolios));
 
-        name: (document.getElementById("name") as HTMLInputElement)?.value,
-        email: (document.getElementById("email") as HTMLInputElement)?.value,
-        phone: (document.getElementById("phone") as HTMLInputElement)?.value,
-        location: (document.getElementById("location") as HTMLInputElement)
-          ?.value,
+      if (formData.resume) {
+        formDataToSend.append("resume", formData.resume);
+      }
+      if (formData.supportingDocs[0]) {
+        formDataToSend.append("supportingDocs", formData.supportingDocs[0]);
+      }
+      if (formData.supportingDocs[1]) {
+        formDataToSend.append("supportingDocs", formData.supportingDocs[1]);
+      }
+      if (formData.supportingDocs[2]) {
+        formDataToSend.append("supportingDocs", formData.supportingDocs[2]);
+      }
 
-        resume: formData.resume,
-        supportingDocs: formData.supportingDocs,
-        portfolios: formData.portfolios,
-        cover_letter: (
-          document.getElementById("cover-letter") as HTMLTextAreaElement
-        )?.value,
-
-        company_name: (
-          document.getElementById("company-name") as HTMLInputElement
-        )?.value,
-        tender_email: (
-          document.getElementById("tender-email") as HTMLInputElement
-        )?.value,
-
-        proposal: null,
+      const response = await fetch("/api/opportunities/apply", {
+        method: "POST",
+        body: formDataToSend,
       });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit");
+      }
 
       setFormStatus("success");
 

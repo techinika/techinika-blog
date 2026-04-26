@@ -35,7 +35,7 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
       <div className="flex items-center">
         <Clock className="w-3.5 h-3.5 mr-1" />
         <span>
-          {formatDistanceToNow(article?.created_at, { addSuffix: true })}
+          {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), { addSuffix: true })}
         </span>
       </div>
       <Link href={`/${article?.slug}`} className="text-primary font-medium">

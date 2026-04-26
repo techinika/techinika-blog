@@ -22,6 +22,12 @@ import { AuthorList } from "@/lib/AuthorFormatter";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 
+function getReadTimeNumber(readTime: string | null | undefined): string {
+  if (!readTime) return "";
+  const match = readTime.match(/\d+/);
+  return match ? match[0] : readTime;
+}
+
 interface ArticleClientProps {
   article: JoinedArticle;
   relatedArticles: JoinedArticle[];
@@ -158,7 +164,7 @@ export default function ArticleClient({
         url: "https://techinika.com/techinika.png",
       },
     },
-    datePublished: article.created_at,
+    datePublished: article.published_at ?? article.created_at,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `https://techinika.com/${article.slug}`,
@@ -271,7 +277,12 @@ export default function ArticleClient({
           </aside>
 
           <article className="md:col-span-3 lg:col-span-9">
-            <h1 className="md:text-5xl font-bold mb-4 prose">
+            {article.sponsored && (
+              <span className="inline-block bg-yellow-100 text-yellow-800 text-sm font-semibold px-3 py-1 rounded mb-4">
+                Sponsored
+              </span>
+            )}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 prose">
               {article.title}
             </h1>
             <div className="text-sm text-gray-500 mb-6 flex items-center flex-wrap">
@@ -290,12 +301,12 @@ export default function ArticleClient({
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>
-                {formatDistanceToNow(new Date(article?.created_at), {
+                {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
                   addSuffix: true,
                 })}
               </span>
               <span className="mx-2">•</span>
-              <span>{article.read_time} minutes read</span>
+              <span>{getReadTimeNumber(article.read_time)} min read</span>
             </div>
 
             {article.image && (
@@ -311,7 +322,7 @@ export default function ArticleClient({
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+              className="prose prose-base sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />

@@ -6,6 +6,12 @@ import { formatDistanceToNow } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
 
+function getReadTimeNumber(readTime: string | null | undefined): string {
+  if (!readTime) return "";
+  const match = readTime.match(/\d+/);
+  return match ? match[0] : readTime;
+}
+
 export function ArticleCard({ article }: { article: JoinedArticle }) {
   return (
     <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
@@ -20,6 +26,11 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
         </Link>
       </div>
       <div className="p-4">
+        {article?.sponsored && (
+          <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded mb-2">
+            Sponsored
+          </span>
+        )}
         <h3 className="text-lg font-semibold mb-2">
           <Link href={`/${article.slug}`} className="hover:text-primary transition-colors">
             {article.title}
@@ -41,10 +52,10 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
             •{" "}
           </span>
           <span>
-            {formatDistanceToNow(new Date(article?.created_at), {
+            {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
               addSuffix: true,
             })}{" "}
-            • {article?.read_time} minutes read
+            • {getReadTimeNumber(article?.read_time)} min read
           </span>
         </div>
       </div>

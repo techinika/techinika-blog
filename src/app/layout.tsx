@@ -8,6 +8,8 @@ import { Work_Sans } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 import { TopBanner } from "@/components/parts/top-banner/TopBanner";
+import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
+import { PushNotificationProvider } from "@/components/ui/PushNotificationProvider";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -62,14 +64,39 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Techinika",
+    url: "https://techinika.com",
+    logo: "https://techinika.com/techinika.png",
+    description: "Rwanda's #1 Tech News & Insights Platform. A Rwandan voice for technology, startups, and innovation.",
+    sameAs: [
+      "https://twitter.com/techinika",
+      "https://www.linkedin.com/company/techinika",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: "editorial@techinika.com",
+      contactType: "Editorial",
+    },
+  };
+
   return (
     <html lang="en">
       <body className={`antialiased ${workSans.variable}`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
         <TopBanner />
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
-        {children}
+        <PushNotificationProvider>
+          {children}
+        </PushNotificationProvider>
+        <PWAInstallPrompt />
         <Footer />
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />

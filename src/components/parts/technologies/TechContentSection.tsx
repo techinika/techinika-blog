@@ -30,7 +30,7 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
         </h4>
         <p className="text-sm text-gray-500 mt-1">
           <span className="mx-1">Published: </span>{" "}
-          {formatDistanceToNow(article.created_at, { addSuffix: true })}
+          {formatDistanceToNow(new Date(article.published_at ?? article.created_at), { addSuffix: true })}
         </p>
       </div>
       <ChevronRight className="w-5 h-5 text-gray-400 ml-auto flex-shrink-0" />

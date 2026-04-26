@@ -1,8 +1,7 @@
 import CategoriesPage from "@/components/pages/articles/AllCategories";
 import React from "react";
 import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
-
-export const revalidate = 3600;
+import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article";
 
 export async function generateMetadata() {
   return {
@@ -145,21 +144,23 @@ export async function generateMetadata() {
 }
 
 async function getPageData() {
-  const [categories, articleCounts, totalCount] = await Promise.all([
+  const [categories, articleCounts, totalCount, latestArticles] = await Promise.all([
     getCategories(),
     getCategoryArticleCounts(),
     getTotalArticleCount(),
+    getLatestArticlePerCategory(),
   ]);
 
   return {
     categories,
     articleCounts,
     totalCount,
+    latestArticles,
   };
 }
 
 async function page() {
-  const { categories, articleCounts, totalCount } = await getPageData();
+  const { categories, articleCounts, totalCount, latestArticles } = await getPageData();
 
   return (
     <div>
@@ -167,6 +168,7 @@ async function page() {
         categories={categories}
         articleCounts={articleCounts}
         totalCount={totalCount}
+        latestArticles={latestArticles}
       />
     </div>
   );

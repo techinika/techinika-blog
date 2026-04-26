@@ -6,8 +6,6 @@ import React from "react";
 import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = {
   title:
     "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",

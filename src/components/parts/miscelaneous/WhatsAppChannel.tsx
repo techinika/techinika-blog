@@ -5,7 +5,8 @@ function WhatsAppChannel() {
   return (
     <div className="bg-green-50 p-6 rounded-xl border border-green-200 shadow-md">
       <h4 className="font-bold text-green-800 flex items-center space-x-2 mb-2">
-        <MessageCircle className="w-5 h-5" /> Stay Updated!
+        <MessageCircle className="w-5 h-5" />
+        &nbsp;&nbsp;Stay Updated!
       </h4>
       <p className="text-sm text-green-700 mb-4">
         Follow our official WhatsApp Channel for instant alerts on new grants,

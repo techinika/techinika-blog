@@ -20,6 +20,7 @@ import { generateSlug } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/ui/NotificationBell";
 
 export const mainNavItems = [
   { name: "Home", href: "/", icon: BookOpen },
@@ -190,6 +191,8 @@ export function TechinikaHeader() {
               <Search className="h-5 w-5" />
             </Button>
           </Link>
+
+          <NotificationBell />
 
           <div className="hidden items-center justify-center gap-3 md:flex space-x-2">
             <Link href={"https://auth.techinika.com"} target="_blank">

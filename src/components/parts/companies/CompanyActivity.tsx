@@ -99,7 +99,7 @@ export const ActivityContent: React.FC<{
                 <p className="text-sm text-gray-600 flex items-center mt-1">
                   <Globe className="w-4 h-4 mr-1.5 text-yellow-400" />
                   Published:{" "}
-                  {formatDistanceToNow(article?.created_at, {
+                  {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
                     addSuffix: true,
                   })}
                 </p>

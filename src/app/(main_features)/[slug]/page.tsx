@@ -4,8 +4,10 @@ import ArticleClient from "@/components/pages/articles/ArticleClient";
 import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
 import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
-export const revalidate = 3600;
 export const dynamicParams = true;
+
+export const revalidate = 600;
+export const fetchCache = "force-cache";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `https://techinika.com/${slug}`,
       images: [{ url: article?.image ?? "https://techinika.com/techinika.png", width: 1200, height: 630, alt: article.title }],
       type: "article",
-      publishedTime: article.created_at,
+      publishedTime: article.published_at ?? article.created_at,
       authors: [article.author?.name || "Techinika Team"],
     },
     twitter: {
