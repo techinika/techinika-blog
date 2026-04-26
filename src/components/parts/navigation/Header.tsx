@@ -20,6 +20,8 @@ import { generateSlug } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/ui/NotificationBell";
+import { GoogleTranslate } from "@/components/ui/GoogleTranslate";
 
 export const mainNavItems = [
   { name: "Home", href: "/", icon: BookOpen },
@@ -191,6 +193,10 @@ export function TechinikaHeader() {
             </Button>
           </Link>
 
+          <NotificationBell />
+
+          <GoogleTranslate />
+
           <div className="hidden items-center justify-center gap-3 md:flex space-x-2">
             <Link href={"https://auth.techinika.com"} target="_blank">
               <Button
@@ -263,6 +269,9 @@ export function TechinikaHeader() {
             </div>
 
             <div className="pt-4 mt-2 border-t border-gray-100 flex flex-col space-y-2">
+              <div className="px-3">
+                <GoogleTranslate />
+              </div>
               <Link
                 href={"https://auth.techinika.com"}
                 target="_blank"

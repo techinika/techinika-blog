@@ -1,8 +1,6 @@
 import OneCategory from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
-
-export const revalidate = 3600;
 export const dynamicParams = true;
 
 export async function generateMetadata({

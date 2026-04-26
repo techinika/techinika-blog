@@ -1,9 +1,20 @@
 import AuthorPage from "@/components/pages/AuthorPage";
 import { getAuthor, getAuthorArticles } from "@/supabase/crud/GET/author";
+import { getAuthors } from "@/supabase/crud/GET/author";
 import React from "react";
 
-export const revalidate = 3600;
 export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const authors = await getAuthors();
+    return (authors ?? []).map((author) => ({
+      username: author.username,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

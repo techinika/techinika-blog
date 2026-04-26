@@ -5,8 +5,6 @@ import EventsPage from "@/components/pages/events/EventsPage";
 import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = {
   title:
     "Discover Tech Events, Webinars and Conferences in Rwanda | Discover, Attend & Connect",

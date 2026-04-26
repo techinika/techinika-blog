@@ -3,7 +3,7 @@
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
-import { updateOpportunityViewsField } from "@/supabase/crud/UPDATE/opportunity";
+import { updateOpportunityViewsField, updateExternalLinksClicks } from "@/supabase/crud/UPDATE/opportunity";
 import { FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import {
@@ -283,6 +283,13 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  const handleExternalLinkClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const link = opportunity?.application_link;
+    if (!link || link === "apply" || isExpired) return;
+    
+    await updateExternalLinksClicks(oppo);
+  };
+
   if (loading) return <Loading />;
 
   const menuClasses =
@@ -333,6 +340,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
                     ? ""
                     : "_blank"
                 }
+                onClick={handleExternalLinkClick}
                 className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 
                   ${
                     isExpired || !linkToApply

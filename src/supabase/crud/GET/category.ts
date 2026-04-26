@@ -2,7 +2,21 @@ import { slugToName } from "@/lib/utils";
 import supabase from "@/supabase/supabase";
 import { Category } from "@/types/article";
 
-export const getCategories = async () => {
+const categoryCache = {
+  data: null as Category[] | null,
+  counts: null as Record<string, number> | null,
+  totalCount: null as number | null,
+  timestamp: 0,
+};
+
+const CACHE_TTL = 5 * 60 * 1000;
+
+export const getCategories = async (): Promise<Category[]> => {
+  const now = Date.now();
+  if (categoryCache.data && now - categoryCache.timestamp < CACHE_TTL) {
+    return categoryCache.data;
+  }
+
   try {
     const { data, error } = await supabase
       .from("categories")
@@ -11,17 +25,24 @@ export const getCategories = async () => {
 
     if (error) {
       console.error("Error fetching categories:", error);
-      return [];
+      return categoryCache.data || [];
     }
 
-    return data as Category[];
+    categoryCache.data = data as Category[];
+    categoryCache.timestamp = now;
+    return categoryCache.data;
   } catch (err) {
     console.error("An unexpected error occurred:", err);
-    return [] as Category[];
+    return categoryCache.data || [];
   }
 };
 
 export async function getCategoryArticleCounts(): Promise<Record<string, number>> {
+  const now = Date.now();
+  if (categoryCache.counts && now - categoryCache.timestamp < CACHE_TTL) {
+    return categoryCache.counts;
+  }
+
   try {
     const { data, error } = await supabase
       .from("articles")
@@ -30,7 +51,7 @@ export async function getCategoryArticleCounts(): Promise<Record<string, number>
 
     if (error) {
       console.error("Error fetching article counts:", error);
-      return {};
+      return categoryCache.counts || {};
     }
 
     const counts: Record<string, number> = {};
@@ -40,14 +61,21 @@ export async function getCategoryArticleCounts(): Promise<Record<string, number>
       }
     });
 
+    categoryCache.counts = counts;
+    categoryCache.timestamp = now;
     return counts;
   } catch (err) {
     console.error("Unexpected error fetching article counts:", err);
-    return {};
+    return categoryCache.counts || {};
   }
 }
 
 export async function getTotalArticleCount(): Promise<number> {
+  const now = Date.now();
+  if (categoryCache.totalCount !== null && now - categoryCache.timestamp < CACHE_TTL) {
+    return categoryCache.totalCount;
+  }
+
   try {
     const { count, error } = await supabase
       .from("articles")
@@ -56,14 +84,23 @@ export async function getTotalArticleCount(): Promise<number> {
 
     if (error) {
       console.error("Error fetching total article count:", error);
-      return 0;
+      return categoryCache.totalCount || 0;
     }
 
-    return count ?? 0;
+    categoryCache.totalCount = count ?? 0;
+    categoryCache.timestamp = now;
+    return categoryCache.totalCount;
   } catch (err) {
     console.error("Unexpected error fetching total article count:", err);
-    return 0;
+    return categoryCache.totalCount || 0;
   }
+}
+
+export async function invalidateCategoryCache() {
+  categoryCache.data = null;
+  categoryCache.counts = null;
+  categoryCache.totalCount = null;
+  categoryCache.timestamp = 0;
 }
 
 export async function getCategoryIdBySlug(

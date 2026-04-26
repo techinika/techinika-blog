@@ -42,7 +42,7 @@ function SearchPage({ keyword }: KeyPageProps) {
     setIsLoading(true);
     const fetchData = async () => {
       try {
-        const fetchedArticles = await getArticles();
+        const fetchedArticles = await getArticles(50);
         const latest = await getLatestArticles();
         setArticles(fetchedArticles);
         setLatestArticles(latest ?? []);

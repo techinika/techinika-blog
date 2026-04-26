@@ -36,13 +36,24 @@ export async function POST(req: Request) {
         sources,
         slug,
         author_name,
-        status: "draft",
-        drafted_at: new Date(),
+        status: "published",
+        published_at: new Date(),
       })
       .select()
       .single();
 
     if (articleError) throw articleError;
+
+    fetch(`${process.env.NEXT_PUBLIC_SITE_URL || 'https://techinika.com'}/api/push/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'New Article Published!',
+        message: title,
+        url: `/${slug}`,
+        articleId: article.id,
+      }),
+    }).catch(console.error);
 
     return NextResponse.json({
       success: true,

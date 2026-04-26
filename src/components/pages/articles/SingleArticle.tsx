@@ -31,6 +31,12 @@ import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 import { getSidebarAds } from "@/supabase/crud/GET/banner_ad";
 import HorizontalAd from "@/components/parts/ads/HorizontalAd";
 
+function getReadTimeNumber(readTime: string | null | undefined): string {
+  if (!readTime) return "";
+  const match = readTime.match(/\d+/);
+  return match ? match[0] : readTime;
+}
+
 interface ArticlePageProps {
   slug: string;
 }
@@ -332,6 +338,11 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
           </aside>
 
           <article className="md:col-span-3 lg:col-span-9">
+            {article.sponsored && (
+              <span className="inline-block bg-yellow-100 text-yellow-800 text-sm font-semibold px-3 py-1 rounded mb-4">
+                Sponsored
+              </span>
+            )}
             <h1 className="md:text-5xl font-bold mb-4 prose">
               {article.title}
             </h1>
@@ -351,12 +362,12 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>
-                {formatDistanceToNow(new Date(article?.created_at), {
+                {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
                   addSuffix: true,
                 })}
               </span>
               <span className="mx-2">•</span>
-              <span>{article.read_time} minutes read</span>
+              <span>{getReadTimeNumber(article.read_time)} min read</span>
             </div>
 
             {article.image && (

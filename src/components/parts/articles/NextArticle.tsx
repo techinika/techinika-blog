@@ -5,6 +5,12 @@ import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
 import { AuthorList } from "@/lib/AuthorFormatter";
 
+function getReadTimeNumber(readTime: string | null | undefined): string {
+  if (!readTime) return "";
+  const match = readTime.match(/\d+/);
+  return match ? match[0] : readTime;
+}
+
 export function NextArticleLink({ article }: { article: JoinedArticle }) {
   if (!article) return null;
 
@@ -28,7 +34,7 @@ export function NextArticleLink({ article }: { article: JoinedArticle }) {
           ) : (
             "Techinika Team"
           )}{" "}
-          • {article.read_time} minutes read
+          • {getReadTimeNumber(article.read_time)} min read
         </p>
       </div>
       <Link href={`/${article.slug}`}>

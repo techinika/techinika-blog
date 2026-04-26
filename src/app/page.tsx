@@ -7,8 +7,6 @@ import {
 } from "@/supabase/crud/GET/article";
 import { JoinedArticle } from "@/types/article";
 
-export const revalidate = 3600;
-
 async function getHomePageData() {
   const [peopleArticles, latest, startup, top] = await Promise.all([
     getPeopleArticles(),

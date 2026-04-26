@@ -12,12 +12,15 @@ export type SmallArticle = {
   slug: string;
   image: string;
   created_at: string;
+  published_at: string | null;
   summary: string;
+  sponsored: boolean | null;
 };
 
 export type Article = {
   id: string;
   created_at: string;
+  published_at: string | null;
   title: string;
   slug: string;
   author_id: string | null;
@@ -33,6 +36,7 @@ export type Article = {
   content: string;
   table_of_contents?: TableOfContentsItem[];
   read_time: string;
+  sponsored: boolean | null;
 };
 
 export interface JoinedArticle extends Omit<

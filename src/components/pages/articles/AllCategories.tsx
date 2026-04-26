@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ChevronRight,
   Clock,
@@ -20,25 +21,28 @@ interface CategoriesPageProps {
   categories?: Category[];
   articleCounts?: Record<string, number>;
   totalCount?: number;
+  latestArticles?: JoinedArticle[];
 }
 
 export default function CategoriesPage({ 
   categories: initialCategories, 
   articleCounts: initialCounts,
-  totalCount: initialTotalCount 
+  totalCount: initialTotalCount,
+  latestArticles: initialLatestArticles,
 }: CategoriesPageProps) {
   const [categories, setCategories] = useState<Category[]>(initialCategories || []);
   const [articleCounts, setArticleCounts] = useState<Record<string, number>>(initialCounts || {});
   const [totalCount, setTotalCount] = useState<number>(initialTotalCount || 0);
   const [isLoading, setIsLoading] = useState(!initialCategories);
   const [error, setError] = useState("");
-  const [latestArticles, setLatestArticles] = useState<JoinedArticle[]>([]);
+  const [latestArticles, setLatestArticles] = useState<JoinedArticle[]>(initialLatestArticles || []);
 
   useEffect(() => {
     if (initialCategories) {
       setCategories(initialCategories);
       setArticleCounts(initialCounts || {});
       setTotalCount(initialTotalCount || 0);
+      setLatestArticles(initialLatestArticles || []);
       setIsLoading(false);
       return;
     }
@@ -82,7 +86,7 @@ export default function CategoriesPage({
       }
     };
     fetchCategories();
-  }, [initialCategories]);
+  }, [initialCategories, initialLatestArticles]);
 
   if (isLoading) return <Loading />;
 
@@ -201,10 +205,13 @@ export default function CategoriesPage({
                     >
                       <div className="flex flex-col gap-4">
                         <div className="aspect-video w-full rounded-2xl overflow-hidden relative shadow-inner">
-                          <img
-                            src={categoryLatest.image}
+                          <Image
+                            src={categoryLatest.image ?? "/image.png"}
                             alt={categoryLatest.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
+                            loading="lazy"
                           />
                           <div className="absolute top-3 left-3 px-2 py-1 bg-black/50 backdrop-blur-md rounded text-[9px] font-bold text-white uppercase tracking-tighter">
                             Latest Post
@@ -218,7 +225,7 @@ export default function CategoriesPage({
                             <span className="flex items-center gap-1">
                               <Clock size={12} />{" "}
                               {new Date(
-                                categoryLatest.created_at,
+                                categoryLatest.published_at ?? categoryLatest.created_at,
                               ).toLocaleDateString()}
                             </span>
                           </div>

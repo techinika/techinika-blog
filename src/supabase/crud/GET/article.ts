@@ -53,7 +53,7 @@ export const getSmallArticleBySlug = async (
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select("id, slug, title, summary, created_at, tags")
+      .select("id, slug, title, summary, created_at, published_at, tags")
       .eq("slug", slug)
       .eq("status", "published")
       .single();
@@ -70,19 +70,28 @@ export const getSmallArticleBySlug = async (
   }
 };
 
-export async function getArticlesByCategory(categoryId: string) {
+export async function getArticlesByCategory(categoryId: string, limit: number = 50) {
   try {
     const { data, error } = await supabase
       .from("articles")
       .select(articleRelations)
       .eq("category_id", categoryId)
-      .eq("status", "published");
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return { data, error: null };
+    return {
+      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      }),
+      error: null
+    };
   } catch (err) {
     console.error("Error fetching articles by category:", err);
     return {
@@ -92,20 +101,26 @@ export async function getArticlesByCategory(categoryId: string) {
   }
 }
 
-export const getArticles = async (): Promise<JoinedArticle[]> => {
+export const getArticles = async (limit: number = 20): Promise<JoinedArticle[]> => {
   try {
     const { data, error } = await supabase
       .from("articles")
       .select(articleRelations)
-      .order("created_at", { ascending: false })
-      .eq("status", "published");
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       console.error("Error fetching articles:", error);
       return [];
     }
 
-    return data as unknown as JoinedArticle[];
+    return (data as unknown as JoinedArticle[])
+      .sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      });
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
@@ -125,7 +140,8 @@ export async function getArticlesByTechnology(
         summary,
         slug,
         image,
-        created_at
+        created_at,
+        published_at
       )
     `,
     )
@@ -133,7 +149,13 @@ export async function getArticlesByTechnology(
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((item) => item.article) as unknown as SmallArticle[];
+  return ((data ?? []) as unknown as { article: SmallArticle }[])
+    .map((item) => item.article)
+    .sort((a, b) => {
+      const dateA = new Date(a.published_at ?? a.created_at).getTime();
+      const dateB = new Date(b.published_at ?? b.created_at).getTime();
+      return dateB - dateA;
+    });
 }
 
 export const getArticlesByCompany = async (
@@ -150,7 +172,8 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
-        created_at
+        created_at,
+        published_at
       )
       `,
       )
@@ -160,9 +183,13 @@ export const getArticlesByCompany = async (
       return [];
     }
 
-    return (data ?? []).map(
-      (item) => item.article,
-    ) as unknown as SmallArticle[];
+    return ((data ?? []) as unknown as { article: SmallArticle }[])
+      .map((item) => item.article)
+      .sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      });
   } catch (err) {
     console.error("Unexpected error fetching company articles:", err);
     return [];
@@ -174,7 +201,7 @@ export const getLatestArticles = async () => {
     const { data, error } = await supabase
       .from("articles")
       .select(
-        `slug, title, image, read_time, category:categories (
+        `slug, title, image, read_time, created_at, published_at, category:categories (
           id,
           name
         ), contributors:article_contributors (
@@ -187,16 +214,18 @@ export const getLatestArticles = async () => {
           )
         )`,
       )
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .limit(3);
+      .eq("status", "published");
 
     if (error) {
       console.error("Error fetching latest articles:", error);
       return [];
     }
 
-    return data ?? [];
+    return (data ?? []).sort((a, b) => {
+      const dateA = new Date(a.published_at ?? a.created_at).getTime();
+      const dateB = new Date(b.published_at ?? b.created_at).getTime();
+      return dateB - dateA;
+    });
   } catch (err) {
     console.error("Unexpected error fetching articles:", err);
     return [];
@@ -220,15 +249,20 @@ export async function getPeopleArticles() {
       .from("articles")
       .select(articleRelations)
       .eq("status", "published")
-      .eq("category_id", categoryData.id)
-      .order("created_at", { ascending: false })
-      .limit(9);
+      .eq("category_id", categoryData.id);
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return { data, error: null };
+    return {
+      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      }),
+      error: null
+    };
   } catch (err) {
     console.error("Error fetching People articles:", err);
     return {
@@ -255,15 +289,20 @@ export async function getStartupArticles() {
       .from("articles")
       .select(articleRelations)
       .eq("status", "published")
-      .eq("category_id", categoryData.id)
-      .order("created_at", { ascending: false })
-      .limit(6);
+      .eq("category_id", categoryData.id);
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return { data, error: null };
+    return {
+      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      }),
+      error: null
+    };
   } catch (err) {
     console.error("Error fetching Startups articles:", err);
     return {
@@ -278,15 +317,22 @@ export async function getLatestHomeArticles(limit = 5) {
     const { data, error } = await supabase
       .from("articles")
       .select(articleRelations)
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .limit(limit);
+      .eq("status", "published");
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return { data, error: null };
+    return {
+      data: (data as unknown as JoinedArticle[])
+        .sort((a, b) => {
+          const dateA = new Date(a.published_at ?? a.created_at).getTime();
+          const dateB = new Date(b.published_at ?? b.created_at).getTime();
+          return dateB - dateA;
+        })
+        .slice(0, limit),
+      error: null
+    };
   } catch (err) {
     console.error("Error fetching latest articles:", err);
     return {
@@ -329,5 +375,9 @@ export async function getLatestArticlePerCategory() {
     return [];
   }
 
-  return data as JoinedArticle[];
+  return (data as unknown as JoinedArticle[]).sort((a, b) => {
+    const dateA = new Date(a.published_at ?? a.created_at).getTime();
+    const dateB = new Date(b.published_at ?? b.created_at).getTime();
+    return dateB - dateA;
+  });
 }

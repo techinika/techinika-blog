@@ -20,6 +20,7 @@ export interface Opportunity {
   status: string;
   featured: boolean;
   views: number;
+  external_link_clicks: number;
   created_at: string;
   updated_at: string;
   expires_at?: string;
