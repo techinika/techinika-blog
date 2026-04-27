@@ -29,7 +29,7 @@ export async function generateMetadata({
       url: `https://techinika.com/${slug}/discussion`,
       images: [
         {
-          url: article?.image,
+          url: article?.thumbnail?.url ?? article?.image,
           width: 1200,
           height: 630,
           alt: article?.title,
@@ -41,7 +41,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `${article.title} | Techinika`,
       description: article?.summary,
-      images: [article.image],
+      images: [article?.thumbnail?.url ?? article?.image],
     },
   };
 }

@@ -6,15 +6,15 @@ export type TableOfContentsItem = {
   slug: string;
 };
 
-export type SmallArticle = {
+export type Asset = {
   id: string;
-  title: string;
-  slug: string;
-  image: string;
+  name: string;
+  url: string;
+  type: "image" | "video" | "doc";
+  views: number;
   created_at: string;
-  published_at: string | null;
-  summary: string;
-  sponsored: boolean | null;
+  updated_at: string;
+  author_id: string | null;
 };
 
 export type Article = {
@@ -28,6 +28,8 @@ export type Article = {
   category: Category | null;
   date: string;
   image: string;
+  thumbnail_id: string | null;
+  thumbnail: Asset | null;
   category_id: string;
   views: string;
   summary: string;
@@ -46,7 +48,21 @@ export interface JoinedArticle extends Omit<
   author: Author | null;
   category: Category | null;
   contributors: { author: Author }[] | null;
+  thumbnail: Asset | null;
 }
+
+export type SmallArticle = {
+  id: string;
+  title: string;
+  slug: string;
+  image: string;
+  thumbnail_id: string | null;
+  thumbnail: Asset | null;
+  created_at: string;
+  published_at: string | null;
+  summary: string;
+  sponsored: boolean | null;
+};
 
 export interface Category {
   id: string;

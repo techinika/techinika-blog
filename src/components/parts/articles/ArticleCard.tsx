@@ -13,12 +13,14 @@ function getReadTimeNumber(readTime: string | null | undefined): string {
 }
 
 export function ArticleCard({ article }: { article: JoinedArticle }) {
+  const imageUrl = article.thumbnail?.url ?? article.image;
+
   return (
     <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
       <div className="relative aspect-video">
         <Link href={`/${article.slug}`} className="block absolute inset-0">
           <Image
-            src={article.image ?? "/image.png"}
+            src={imageUrl ?? "/image.png"}
             alt={article.title}
             fill
             className="object-cover"
