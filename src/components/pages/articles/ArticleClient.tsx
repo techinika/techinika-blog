@@ -309,10 +309,10 @@ export default function ArticleClient({
               <span>{getReadTimeNumber(article.read_time)} min read</span>
             </div>
 
-            {article.image && (
+            {(article.thumbnail?.url || article.image) && (
               <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
                 <Image
-                  src={article.image ?? "/image.png"}
+                  src={article.thumbnail?.url || article.image}
                   alt={article.title}
                   fill
                   className="object-cover"

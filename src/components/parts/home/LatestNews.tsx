@@ -40,7 +40,7 @@ export const LatestNewsSection = ({
             <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-2xl bg-gray-100">
               <Link href={`/${featured?.slug}`}>
                 <img
-                  src={featured.image}
+                  src={featured?.thumbnail?.url ?? featured.image}
                   alt={featured.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -83,7 +83,7 @@ export const LatestNewsSection = ({
                 <Link href={`/${article?.slug}`}>
                   <div className="relative w-20 h-20 sm:w-32 sm:h-20 flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
                     <img
-                      src={article.image}
+                      src={article?.thumbnail?.url ?? article.image}
                       alt={article.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />

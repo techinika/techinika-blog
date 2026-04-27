@@ -40,9 +40,9 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 flex flex-col gap-8">
             <div className="relative group cursor-pointer overflow-hidden rounded-3xl bg-gray-900 aspect-[16/9] lg:aspect-auto lg:h-[450px]">
-              {featured.image && (
+              {(featured?.thumbnail?.url || featured.image) && (
                 <img
-                  src={featured.image}
+                  src={featured?.thumbnail?.url || featured.image}
                   alt={featured.title}
                   className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
                 />

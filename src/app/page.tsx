@@ -23,6 +23,8 @@ async function getHomePageData() {
   };
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function Page() {
   const { articles, latestArticles, startupArticles, topArticles } =
     await getHomePageData();

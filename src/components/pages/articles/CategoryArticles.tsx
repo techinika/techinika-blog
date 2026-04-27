@@ -181,7 +181,7 @@ function ArticleCard({
       <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 h-full flex flex-col">
         <div className="aspect-[16/10] overflow-hidden relative">
           <img
-            src={article?.image}
+            src={article?.thumbnail?.url ?? article?.image}
             alt={article?.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           />

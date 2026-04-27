@@ -21,7 +21,6 @@ import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
-import { SubscriptionCTA } from "@/components/parts/subscription/SubscriptionCTA";
 import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
 import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
@@ -370,10 +369,10 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               <span>{getReadTimeNumber(article.read_time)} min read</span>
             </div>
 
-            {article.image && (
+            {(article.thumbnail?.url || article.image) && (
               <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
                 <Image
-                  src={article.image ?? "/image.png"}
+                  src={article.thumbnail?.url || article.image}
                   alt={article.title}
                   fill
                   className="object-cover"

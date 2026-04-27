@@ -117,6 +117,7 @@ Key tables in Supabase:
 - `articles` - Article content and metadata
 - `authors` - Author profiles
 - `categories` - Article categories
+- `assets` - Media assets (images, videos, documents) with views tracking
 - `events` - Tech events
 - `opportunities` - Jobs, scholarships, grants
 - `companies` - Company profiles
@@ -129,7 +130,8 @@ Key tables in Supabase:
 - **PWA Support**: Works offline with service worker
 - **i18n Ready**: Supports English and Kinyarwanda
 - **SEO Optimized**: Sitemaps, structured data, meta tags
-- **Real-time Updates**: View counting and live content
+- **Real-time Updates**: Dynamic data fetching (no cache) for views and latest articles
+- **Asset Management**: Centralized media storage with views tracking
 - **Banner Ads**: Sidebar and inline advertisements
 
 ## SEO Best Practices
@@ -146,10 +148,8 @@ The site implements:
 ## Performance Optimizations
 
 Implemented optimizations:
-- **Image Optimization**: Next.js Image component with Cloudinary
-- **Caching**: ISR (Incremental Static Regeneration) with revalidate
-- **Bundle Optimization**: Code splitting via dynamic imports
-- **Font Optimization**: googleFonts variable mode
+- **Dynamic Rendering**: Homepage and article pages use `force-dynamic` for real-time data
+- **Image Optimization**: Next.js Image component with Cloudinary + centralized asset management
 - **Lazy Loading**: Dynamic imports for client components
 - **Database Indexing**: Indexed columns for faster queries
 

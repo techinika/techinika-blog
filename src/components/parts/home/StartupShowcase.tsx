@@ -65,7 +65,7 @@ export const StartupSection = ({
           <div className="grid lg:grid-cols-2">
             <div className="relative h-64 lg:h-[480px] overflow-hidden">
               <img
-                src={hero.image}
+                src={hero?.thumbnail?.url ?? hero.image}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
                 alt={hero.title}
               />
@@ -119,7 +119,7 @@ export const StartupSection = ({
                 <div className="aspect-square rounded-xl overflow-hidden mb-4">
                   <img
                     src={
-                      article.image ||
+                      (article?.thumbnail?.url ?? article.image) ||
                       "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=400"
                     }
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"

@@ -4,10 +4,7 @@ import ArticleClient from "@/components/pages/articles/ArticleClient";
 import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
 import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
-export const dynamicParams = true;
-
-export const revalidate = 600;
-export const fetchCache = "force-cache";
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -39,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${article.title} | Techinika`,
       description: article?.summary,
       url: `https://techinika.com/${slug}`,
-      images: [{ url: article?.image ?? "https://techinika.com/techinika.png", width: 1200, height: 630, alt: article.title }],
+      images: [{ url: article?.thumbnail?.url ?? article?.image ?? "https://techinika.com/techinika.png", width: 1200, height: 630, alt: article.title }],
       type: "article",
       publishedTime: article.published_at ?? article.created_at,
       authors: [article.author?.name || "Techinika Team"],
@@ -48,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title: `${article.title} | Techinika`,
       description: article?.summary,
-      images: [article.image ?? "https://techinika.com/techinika.png"],
+      images: [article?.thumbnail?.url ?? article?.image ?? "https://techinika.com/techinika.png"],
     },
   };
 }
