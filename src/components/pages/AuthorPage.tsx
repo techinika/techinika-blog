@@ -229,9 +229,9 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
         <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 -mt-20 relative mb-5">
           <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div className="flex flex-col items-center">
-              {author?.image_url && (
+              {(author?.image?.url || author?.image_url) && (
                 <img
-                  src={author?.image_url}
+                  src={(author?.image?.url || author?.image_url) ?? ''}
                   alt={author.name}
                   className="w-24 h-24 rounded-full object-cover border-4 border-blue-200 shadow-md"
                 />

@@ -62,6 +62,12 @@ export type SmallArticle = {
   published_at: string | null;
   summary: string;
   sponsored: boolean | null;
+  author?: {
+    id: string;
+    name: string;
+    username: string;
+    active: boolean;
+  } | null;
 };
 
 export interface Category {

@@ -260,9 +260,9 @@ export default function AboutPage() {
                   className="text-center group"
                 >
                   <div className="w-full aspect-square bg-gray-200 rounded-[2rem] mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
-                    {member?.image_url ? (
+                    {(member?.image?.url || member?.image_url) ? (
                       <img
-                        src={member?.image_url}
+                        src={(member?.image?.url || member?.image_url) ?? ''}
                         alt={member?.name}
                         className="w-full h-full object-cover"
                       />

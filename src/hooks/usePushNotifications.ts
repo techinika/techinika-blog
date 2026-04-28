@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 
 export function usePushNotifications() {
-  const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  const [subscription, setSubscription] = useState<PushSubscription | null>(
+    null,
+  );
   const [isSupported, setIsSupported] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window) {
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window
+    ) {
       setIsSupported(true);
       registerServiceWorker();
     }
@@ -15,12 +21,14 @@ export function usePushNotifications() {
 
   const registerServiceWorker = async () => {
     try {
-      const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
-        scope: "/",
-      });
-      console.log("Service Worker registered:", registration);
-
-      const existingSubscription = await registration.pushManager.getSubscription();
+      const registration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js",
+        {
+          scope: "/",
+        },
+      );
+      const existingSubscription =
+        await registration.pushManager.getSubscription();
       if (existingSubscription) {
         setSubscription(existingSubscription);
       }
@@ -32,8 +40,9 @@ export function usePushNotifications() {
   const subscribe = async () => {
     try {
       const registration = await navigator.serviceWorker.ready;
-      
-      const existingSubscription = await registration.pushManager.getSubscription();
+
+      const existingSubscription =
+        await registration.pushManager.getSubscription();
       if (existingSubscription) {
         setSubscription(existingSubscription);
         return existingSubscription;
@@ -51,7 +60,7 @@ export function usePushNotifications() {
       });
 
       setSubscription(newSubscription);
-      
+
       await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -70,7 +79,7 @@ export function usePushNotifications() {
       if (subscription) {
         await subscription.unsubscribe();
         setSubscription(null);
-        
+
         await fetch("/api/push/unsubscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "ik.imagekit.io",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "**.supabase.co",
         port: "",
         pathname: "/**",
@@ -84,7 +90,11 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    optimizePackageImports: ["lucide-react", "date-fns", "@radix-ui/react-tabs"],
+    optimizePackageImports: [
+      "lucide-react",
+      "date-fns",
+      "@radix-ui/react-tabs",
+    ],
   },
 };
 

@@ -24,9 +24,9 @@ export const ArticleMiniCard = ({
           horizontal ? "w-full aspect-video" : "w-24 h-24",
         )}
       >
-        {article?.thumbnail?.url ?? article.image ? (
+        {article?.thumbnail?.url ?? article?.image ? (
           <img
-            src={article?.thumbnail?.url ?? article.image}
+            src={article?.thumbnail?.url ?? article?.image}
             alt={article.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
