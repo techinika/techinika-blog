@@ -1,6 +1,7 @@
 import supabase from "@/supabase/supabase";
 import { Author, AuthorCard } from "@/types/users";
 import { SmallArticle } from "@/types/article";
+import { assetSelectStr } from "@/lib/supabase-constants";
 
 export async function getAuthorByUsername(
   username: string,
@@ -8,13 +9,25 @@ export async function getAuthorByUsername(
   try {
     const { data: author, error: authorError } = await supabase
       .from("authors")
-      .select("*")
+      .select("*, image:assets(*)")
       .eq("username", username)
+      .eq("active", true)
       .single();
 
     if (authorError || !author) {
       console.error("Error fetching author:", authorError?.message);
       return null;
+    }
+
+    // Fetch image from assets table if image_ref is set
+    let image = null;
+    if (author.image_ref) {
+      const { data: imageData } = await supabase
+        .from("assets")
+        .select(assetSelectStr)
+        .eq("id", author.image_ref)
+        .single();
+      image = imageData;
     }
 
     const { data: articles, error: articlesError } = await supabase
@@ -41,10 +54,10 @@ export async function getAuthorByUsername(
 
     if (articlesError) {
       console.error("Error fetching articles:", articlesError.message);
-      return { ...author, articles: [] };
+      return { ...author, image, articles: [] };
     }
 
-    return { ...author, articles: articles ?? [] };
+    return { ...author, image, articles: articles ?? [] };
   } catch (err) {
     console.error("Unexpected error in getAuthorByUsername:", err);
     return null;
@@ -52,9 +65,9 @@ export async function getAuthorByUsername(
 }
 
 export async function getAuthorArticles(
-  authorId: string, 
-  limit: number = 9, 
-  offset: number = 0
+  authorId: string,
+  limit: number = 9,
+  offset: number = 0,
 ): Promise<SmallArticle[]> {
   try {
     const { data: articles, error } = await supabase
@@ -66,6 +79,7 @@ export async function getAuthorArticles(
         slug,
         summary,
         image,
+        thumbnail:assets (id, url),
         category:categories (
           id,
           name
@@ -94,7 +108,7 @@ export async function getAuthorArticles(
 export async function getAuthorContributedArticles(
   authorId: string,
   limit: number = 9,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<SmallArticle[]> {
   try {
     const { data: contributorRecords, error: contributorError } = await supabase
@@ -103,7 +117,10 @@ export async function getAuthorContributedArticles(
       .eq("author_id", authorId);
 
     if (contributorError) {
-      console.error("Error fetching contributor records:", contributorError.message);
+      console.error(
+        "Error fetching contributor records:",
+        contributorError.message,
+      );
       return [];
     }
 
@@ -129,7 +146,8 @@ export async function getAuthorContributedArticles(
         author:authors (
           id,
           name,
-          username
+          username,
+          active
         ),
         created_at,
         views
@@ -156,7 +174,7 @@ export async function searchAuthorArticles(
   authorId: string,
   searchTerm: string,
   limit: number = 9,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<SmallArticle[]> {
   try {
     const { data: articles, error } = await supabase
@@ -171,6 +189,12 @@ export async function searchAuthorArticles(
         category:categories (
           id,
           name
+        ),
+        author:authors (
+          id,
+          name,
+          username,
+          active
         ),
         created_at,
         views
@@ -200,6 +224,7 @@ export async function getAuthor(username: string) {
       .from("authors")
       .select("*")
       .eq("username", username)
+      .eq("active", true)
       .single();
 
     if (authorError || !author) {
@@ -207,9 +232,20 @@ export async function getAuthor(username: string) {
       return null;
     }
 
-    return author;
+    // Fetch image from assets table if image_ref is set
+    let image = null;
+    if (author.image_ref) {
+      const { data: imageData } = await supabase
+        .from("assets")
+        .select(assetSelectStr)
+        .eq("id", author.image_ref)
+        .single();
+      image = imageData;
+    }
+
+    return { ...author, image };
   } catch (error) {
-    console.error("Unexpected error in getAuthorByUsername:", error);
+    console.error("Unexpected error in getAuthor:", error);
   }
 }
 
@@ -218,6 +254,7 @@ export const getAuthors = async () => {
     const { data, error } = await supabase
       .from("authors")
       .select("username")
+      .eq("active", true)
       .order("name", { ascending: true });
 
     if (error) {
@@ -236,8 +273,11 @@ export const fetchAuthors = async (): Promise<AuthorCard[]> => {
   try {
     const { data, error } = await supabase
       .from("authors")
-      .select("name, title, image_url, username")
+      .select(
+        `name, title, image_url, image_ref, username, active, image:assets!image_ref(${assetSelectStr})`,
+      )
       .eq("role", "author")
+      .eq("active", true)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -245,7 +285,13 @@ export const fetchAuthors = async (): Promise<AuthorCard[]> => {
       return [];
     }
 
-    return data as AuthorCard[];
+    return (data as any[]).map((author) => ({
+      ...author,
+      image:
+        author.image && Array.isArray(author.image)
+          ? author.image[0] || null
+          : author.image,
+    })) as unknown as AuthorCard[];
   } catch (err) {
     console.error("Unexpected error fetching authors:", err);
     return [];

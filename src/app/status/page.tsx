@@ -4,13 +4,15 @@ import { RefreshButton } from "@/components/parts/status/RefreshButton";
 
 export const metadata: Metadata = {
   title: "Platform Status | Techinika",
-  description: "Check the current health and status of Techinika platform services",
+  description:
+    "Check the current health and status of Techinika platform services",
   alternates: {
     canonical: "https://techinika.com/status",
   },
   openGraph: {
     title: "Platform Status | Techinika",
-    description: "Check the current health and status of Techinika platform services",
+    description:
+      "Check the current health and status of Techinika platform services",
     url: "https://techinika.com/status",
     type: "website",
   },
@@ -30,7 +32,8 @@ interface HealthCheck {
 
 async function getHealthData(): Promise<HealthCheck | null> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const baseUrl =
+      process.env.NEXT_PUBLIC_MAIN_APP_URL || "http://localhost:3000";
     const res = await fetch(`${baseUrl}/api/health`, {
       cache: "no-store",
       next: { revalidate: 0 },
@@ -71,18 +74,13 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function ServiceCard({
-  name,
-  data,
-}: {
-  name: string;
-  data: ServiceStatus;
-}) {
-  const displayName = {
-    database: "Database",
-    storage: "Storage",
-    ai: "AI Services",
-  }[name] || name;
+function ServiceCard({ name, data }: { name: string; data: ServiceStatus }) {
+  const displayName =
+    {
+      database: "Database",
+      storage: "Storage",
+      ai: "AI Services",
+    }[name] || name;
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
@@ -117,7 +115,7 @@ export default async function StatusPage() {
   const allOperational =
     health &&
     Object.values(health.services).every(
-      (s) => s.status === "healthy" || s.status === "configured"
+      (s) => s.status === "healthy" || s.status === "configured",
     );
 
   return (
