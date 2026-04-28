@@ -119,7 +119,7 @@ export const StartupSection = ({
                 <div className="aspect-square rounded-xl overflow-hidden mb-4">
                   <img
                     src={
-                      (article?.thumbnail?.url ?? article.image) ||
+                      (article?.thumbnail?.url ?? article?.image) ||
                       "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=400"
                     }
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"

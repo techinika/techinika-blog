@@ -13,6 +13,10 @@ export const articleRelations = `
     id,
     name
   ),
+  thumbnail:assets (
+    id,
+    url
+  ),
   contributors:article_contributors (
     author:authors (
       id,
@@ -70,7 +74,10 @@ export const getSmallArticleBySlug = async (
   }
 };
 
-export async function getArticlesByCategory(categoryId: string, limit: number = 50) {
+export async function getArticlesByCategory(
+  categoryId: string,
+  limit: number = 50,
+) {
   try {
     const { data, error } = await supabase
       .from("articles")
@@ -90,7 +97,7 @@ export async function getArticlesByCategory(categoryId: string, limit: number = 
         const dateB = new Date(b.published_at ?? b.created_at).getTime();
         return dateB - dateA;
       }),
-      error: null
+      error: null,
     };
   } catch (err) {
     console.error("Error fetching articles by category:", err);
@@ -101,7 +108,9 @@ export async function getArticlesByCategory(categoryId: string, limit: number = 
   }
 }
 
-export const getArticles = async (limit: number = 20): Promise<JoinedArticle[]> => {
+export const getArticles = async (
+  limit: number = 20,
+): Promise<JoinedArticle[]> => {
   try {
     const { data, error } = await supabase
       .from("articles")
@@ -115,12 +124,11 @@ export const getArticles = async (limit: number = 20): Promise<JoinedArticle[]> 
       return [];
     }
 
-    return (data as unknown as JoinedArticle[])
-      .sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      });
+    return (data as unknown as JoinedArticle[]).sort((a, b) => {
+      const dateA = new Date(a.published_at ?? a.created_at).getTime();
+      const dateB = new Date(b.published_at ?? b.created_at).getTime();
+      return dateB - dateA;
+    });
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
@@ -261,7 +269,7 @@ export async function getPeopleArticles() {
         const dateB = new Date(b.published_at ?? b.created_at).getTime();
         return dateB - dateA;
       }),
-      error: null
+      error: null,
     };
   } catch (err) {
     console.error("Error fetching People articles:", err);
@@ -301,7 +309,7 @@ export async function getStartupArticles() {
         const dateB = new Date(b.published_at ?? b.created_at).getTime();
         return dateB - dateA;
       }),
-      error: null
+      error: null,
     };
   } catch (err) {
     console.error("Error fetching Startups articles:", err);
@@ -331,7 +339,7 @@ export async function getLatestHomeArticles(limit = 5) {
           return dateB - dateA;
         })
         .slice(0, limit),
-      error: null
+      error: null,
     };
   } catch (err) {
     console.error("Error fetching latest articles:", err);

@@ -83,7 +83,7 @@ export const LatestNewsSection = ({
                 <Link href={`/${article?.slug}`}>
                   <div className="relative w-20 h-20 sm:w-32 sm:h-20 flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
                     <img
-                      src={article?.thumbnail?.url ?? article.image}
+                      src={article?.thumbnail?.url ?? article?.image}
                       alt={article.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />

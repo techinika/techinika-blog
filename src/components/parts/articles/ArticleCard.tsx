@@ -13,7 +13,7 @@ function getReadTimeNumber(readTime: string | null | undefined): string {
 }
 
 export function ArticleCard({ article }: { article: JoinedArticle }) {
-  const imageUrl = article.thumbnail?.url ?? article.image;
+  const imageUrl = article?.thumbnail?.url ?? article?.image;
 
   return (
     <article className="border rounded-lg overflow-hidden shadow-md transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">

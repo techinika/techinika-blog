@@ -77,12 +77,13 @@ export default function ArticleClient({
               article.id
                 .replace(/-/g, "")
                 .split("")
-                .reduce((a, c) => a + c.charCodeAt(0), 0)
-            )
-          ) % relatedArticles.length
+                .reduce((a, c) => a + c.charCodeAt(0), 0),
+            ),
+          ) % relatedArticles.length,
         )
       : -1;
-    const randomArticle = randomIndex >= 0 ? relatedArticles[randomIndex] : null;
+    const randomArticle =
+      randomIndex >= 0 ? relatedArticles[randomIndex] : null;
 
     if (!randomArticle) return article.content || "";
 
@@ -143,14 +144,16 @@ export default function ArticleClient({
     }
   };
 
-  const currentIndex = relatedArticles.findIndex((a) => a.title === article.title);
+  const currentIndex = relatedArticles.findIndex(
+    (a) => a.title === article.title,
+  );
   const nextArticle = relatedArticles[currentIndex + 1] || null;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     headline: article.title,
-    image: article.image,
+    image: article?.thumbnail?.url ?? article?.image,
     author: {
       "@type": "Person",
       name: article.author?.name || "Techinika Team",
@@ -194,7 +197,7 @@ export default function ArticleClient({
         : []),
       {
         "@type": "ListItem",
-        position: (article.category?.name ? 3 : 2),
+        position: article.category?.name ? 3 : 2,
         name: article.title,
       },
     ],
@@ -301,18 +304,21 @@ export default function ArticleClient({
               <span className="mx-2">•</span>
               <CalendarDays className="h-4 w-4 mr-2" />
               <span>
-                {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
-                  addSuffix: true,
-                })}
+                {formatDistanceToNow(
+                  new Date(article?.published_at ?? article?.created_at),
+                  {
+                    addSuffix: true,
+                  },
+                )}
               </span>
               <span className="mx-2">•</span>
               <span>{getReadTimeNumber(article.read_time)} min read</span>
             </div>
 
-            {(article.thumbnail?.url || article.image) && (
+            {article?.thumbnail?.url && (
               <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
                 <Image
-                  src={article.thumbnail?.url || article.image}
+                  src={article?.thumbnail?.url || article?.image}
                   alt={article.title}
                   fill
                   className="object-cover"
