@@ -1,5 +1,6 @@
 import supabase from "@/supabase/supabase";
 import { BannerAd } from "@/types/banner_ad";
+import { assetSelectStr } from "@/lib/supabase-constants";
 
 export async function getBannerAds(
   location: "sidebar" | "article_inline",
@@ -10,7 +11,7 @@ export async function getBannerAds(
   try {
     let query = supabase
       .from("banner_ads")
-      .select("*")
+      .select(`*, image:assets!image_ref(${assetSelectStr})`)
       .eq("is_active", true)
       .eq("location", location)
       .order("display_order", { ascending: true })
@@ -45,7 +46,10 @@ export async function getBannerAds(
       // )
       //   return false;
       return true;
-    });
+    }).map((ad: any) => ({
+      ...ad,
+      image: ad.image && Array.isArray(ad.image) ? ad.image[0] || null : ad.image
+    }));
 
     return filtered as BannerAd[];
   } catch (err) {

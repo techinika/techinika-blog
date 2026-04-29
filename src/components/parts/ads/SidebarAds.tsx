@@ -40,7 +40,7 @@ export function SidebarAds({ ads }: SidebarAdsProps) {
               onClick={() => trackAdClick(ad.id)}
             >
               <img
-                src={ad.image_url}
+                src={(ad.image?.url || ad.image_url) ?? ''}
                 alt={ad.title}
                 className="w-full object-cover hover:opacity-90 transition-opacity"
               />
@@ -60,7 +60,7 @@ export function SidebarAds({ ads }: SidebarAdsProps) {
               onClick={() => trackAdClick(ad.id)}
             >
               <img
-                src={ad.image_url}
+                src={(ad.image?.url || ad.image_url) ?? ''}
                 alt={ad.title}
                 className="h-auto object-cover hover:opacity-90 transition-opacity"
               />

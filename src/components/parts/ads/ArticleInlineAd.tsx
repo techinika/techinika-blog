@@ -53,7 +53,7 @@ export function ArticleInlineAd({ articleSlug, category }: ArticleInlineAdProps)
         onClick={() => trackAdClick(ad.id)}
       >
         <img
-          src={ad.image_url}
+          src={(ad.image?.url || ad.image_url) ?? ''}
           alt={ad.title}
           className="w-full mx-auto h-auto hover:opacity-90 transition-opacity"
         />
