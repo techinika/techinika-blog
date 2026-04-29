@@ -5,10 +5,8 @@ import { MessageCircle, ArrowRight, MessageCircleCode } from "lucide-react";
 import Link from "next/link";
 
 export default function JoinConversation({
-  commentCount = 12,
   onJoin,
 }: {
-  commentCount: number;
   onJoin: string;
 }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -45,8 +43,7 @@ export default function JoinConversation({
           </h3>
 
           <p className="text-gray-600 max-w-md">
-            Join {commentCount}+ others discussing this topic. Share your
-            thoughts, ask questions, and connect with the community.
+            Share your thoughts, ask questions, and connect with the community.
           </p>
 
           {/* Social Proof Avatars */}
@@ -60,9 +57,6 @@ export default function JoinConversation({
                   className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
                 />
               ))}
-              <div className="w-10 h-10 rounded-full border-2 border-white bg-primary flex items-center justify-center text-[10px] text-white font-bold shadow-sm">
-                +{commentCount}
-              </div>
             </div>
             <span className="text-sm font-medium text-gray-500 flex items-center gap-1">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />

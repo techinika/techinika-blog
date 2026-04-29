@@ -23,7 +23,8 @@ import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
 import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
-import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
+import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
+import AuthorSection from "@/components/parts/articles/AuthorSection";
 import { AuthorList } from "@/lib/AuthorFormatter";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
@@ -406,15 +407,19 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-            <JoinConversation
-              commentCount={12}
-              onJoin={`/${slug}/discussion`}
+             <JoinConversation
+               onJoin={`/${slug}/discussion`}
+             />
+
+            <AuthorSection 
+              author={article.author} 
+              isActive={article.author?.active !== false}
             />
 
             <NextArticleLink article={nextArticle} />
           </article>
         </div>
-        <ArticleSubscriptionSection />
+        <SimpleSubscription />
 
         <HorizontalAd />
 
