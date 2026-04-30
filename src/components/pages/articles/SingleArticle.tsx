@@ -387,7 +387,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-lg sm:prose-md lg:prose-lg xl:prose-lg max-w-none! p-4 text-gray-700"
+              className="prose prose-lg sm:prose-md lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />
