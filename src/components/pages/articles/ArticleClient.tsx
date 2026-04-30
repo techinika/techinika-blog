@@ -70,13 +70,14 @@ export default function ArticleClient({
   const processedContent = useMemo(() => {
     if (!article) return "";
 
-    // Use blocks if available, otherwise fallback to content
+    // Keep blocks processing code (for future use)
     const blocksHtml =
       article.blocks && article.blocks.length > 0
         ? blocksToHtml(article.blocks)
         : null;
 
-    const baseContent = blocksHtml || article.content || "";
+    // Prioritize article.content, fallback to blocks if content is not available
+    const baseContent = article.content || blocksHtml || "";
 
     const hasRelated = relatedArticles && relatedArticles.length > 0;
     const randomIndex = hasRelated
