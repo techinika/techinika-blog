@@ -9,6 +9,7 @@ import { JoinedArticle, TableOfContentsItem } from "@/types/article";
 import { BannerAd } from "@/types/banner_ad";
 import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
+import { blocksToHtml } from "@/lib/blocksParser";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
@@ -69,6 +70,13 @@ export default function ArticleClient({
   const processedContent = useMemo(() => {
     if (!article) return "";
 
+    // Use blocks if available, otherwise fallback to content
+    const blocksHtml = article.blocks && article.blocks.length > 0 
+      ? blocksToHtml(article.blocks) 
+      : null;
+
+    const baseContent = blocksHtml || article.content || "";
+
     const hasRelated = relatedArticles && relatedArticles.length > 0;
     const randomIndex = hasRelated
       ? Math.abs(
@@ -85,7 +93,7 @@ export default function ArticleClient({
     const randomArticle =
       randomIndex >= 0 ? relatedArticles[randomIndex] : null;
 
-    if (!randomArticle) return article.content || "";
+    if (!randomArticle) return baseContent;
 
     const readAlsoHtml = `
       <div class="my-10 py-6 border-y-2 border-gray-100 flex items-center group cursor-pointer not-prose">
@@ -102,7 +110,13 @@ export default function ArticleClient({
       </div>
     `;
 
-    const content = article.content || "";
+    // For blocks content, append Read Also at the end
+    if (blocksHtml) {
+      return baseContent + readAlsoHtml;
+    }
+
+    // For legacy HTML content, insert Read Also in the middle
+    const content = baseContent;
     const paragraphs = content.split("</p>");
     const totalParagraphs = paragraphs.length - 1;
 
@@ -119,7 +133,7 @@ export default function ArticleClient({
         .join("");
     }
 
-    return content + readAlsoHtml;
+    return baseContent + readAlsoHtml;
   }, [article, relatedArticles]);
 
   const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
