@@ -36,6 +36,7 @@ export type Article = {
   ai_summary: string | null;
   tags: string;
   content: string;
+  blocks: any[] | null;
   table_of_contents?: TableOfContentsItem[];
   read_time: string;
   sponsored: boolean | null;

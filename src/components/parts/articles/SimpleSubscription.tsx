@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import Link from "next/link";
 
 export default function SimpleSubscription() {
   const [email, setEmail] = useState("");
@@ -46,22 +47,23 @@ export default function SimpleSubscription() {
     <section className="my-12 bg-gray-50 border border-gray-200 rounded-2xl p-8 md:p-10">
       <div className="max-w-2xl mx-auto text-center">
         <Mail className="w-8 h-8 text-gray-600 mx-auto mb-4" />
-        
+
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
           Stay Updated
         </h2>
-        
+
         <p className="text-gray-600 mb-6">
-          Get the latest tech insights delivered to your inbox. No spam, just quality content.
+          Get the latest tech insights delivered to your inbox. No spam, just
+          quality content.
         </p>
 
         {status === "success" ? (
           <div className="py-4 animate-in fade-in duration-500">
             <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Thank you!</h3>
-            <p className="text-gray-600 text-sm">
-              {message}
-            </p>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Thank you!
+            </h3>
+            <p className="text-gray-600 text-sm">{message}</p>
           </div>
         ) : (
           <form onSubmit={handleSubscribe} className="space-y-3">
@@ -95,7 +97,7 @@ export default function SimpleSubscription() {
             )}
 
             <p className="text-xs text-gray-500">
-              We respect your privacy. Unsubscribe at any time.
+              We respect your privacy. You can unsubscribe at any time.
             </p>
           </form>
         )}

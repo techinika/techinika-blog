@@ -327,10 +327,10 @@ export default function ArticleClient({
             )}
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
-            <div
-              className="prose prose-base sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
-              dangerouslySetInnerHTML={{ __html: processedContent }}
-            />
+             <div
+               className="prose prose-base sm:prose-lg lg:prose-xl xl:prose-2xl !max-w-none p-4 text-gray-700"
+               dangerouslySetInnerHTML={{ __html: processedContent }}
+             />
             <Separator className="mx-4" />
 
             <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">

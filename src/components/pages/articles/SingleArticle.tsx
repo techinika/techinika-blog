@@ -120,7 +120,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
       ? Math.abs(
           Number(
             BigInt(
-              article?.id
+              article.id
                 .replace(/-/g, "")
                 .split("")
                 .reduce((a, c) => a + c.charCodeAt(0), 0),
@@ -131,7 +131,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     const randomArticle =
       randomIndex >= 0 ? relatedArticles[randomIndex] : null;
 
-    if (!randomArticle) return article.content;
+    if (!randomArticle) return article.content || "";
 
     const readAlsoHtml = `
       <div class="my-10 py-6 border-y-2 border-gray-100 flex items-center group cursor-pointer not-prose">
@@ -148,7 +148,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
       </div>
     `;
 
-    const paragraphs = article?.content.split("</p>");
+    const content = article.content || "";
+    const paragraphs = content.split("</p>");
     const totalParagraphs = paragraphs.length - 1;
 
     if (totalParagraphs > 2) {
@@ -164,7 +165,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         .join("");
     }
 
-    return randomArticle?.content + readAlsoHtml;
+    return content + readAlsoHtml;
   }, [article, relatedArticles]);
 
   if (loading) {
@@ -386,7 +387,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+              className="prose prose-md sm:prose-md lg:prose-lg xl:prose-lg !max-w-none p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />
@@ -407,12 +408,10 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-             <JoinConversation
-               onJoin={`/${slug}/discussion`}
-             />
+            <JoinConversation onJoin={`/${slug}/discussion`} />
 
-            <AuthorSection 
-              author={article.author} 
+            <AuthorSection
+              author={article.author}
               isActive={article.author?.active !== false}
             />
 
