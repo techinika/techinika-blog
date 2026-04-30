@@ -23,7 +23,7 @@ export default function AuthorSection({
           </span>
         </div>
         <div className="flex flex-col md:flex-row items-center gap-6">
-          <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+          <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
             <span className="text-2xl font-bold text-gray-400">T</span>
           </div>
           <div className="text-center md:text-left">
@@ -53,7 +53,7 @@ export default function AuthorSection({
       </div>
       <div className="flex flex-col md:flex-row items-start gap-6">
         {/* Author Image */}
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           {imageUrl ? (
             <Image
               src={imageUrl}

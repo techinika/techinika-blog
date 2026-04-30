@@ -288,7 +288,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                     <h4 className="font-bold text-gray-800 mb-2 prose">
                       On this page
                     </h4>
-                    <ul className="space-y-1 prose !max-w-none">
+                    <ul className="space-y-1 prose max-w-none!">
                       {article.table_of_contents.map(
                         (item: TableOfContentsItem) => (
                           <li key={item.slug}>
@@ -387,12 +387,12 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-md sm:prose-md lg:prose-lg xl:prose-lg !max-w-none p-4 text-gray-700"
+              className="prose prose-md sm:prose-md lg:prose-lg xl:prose-lg max-w-none! p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />
 
-            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
+            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
                 href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"

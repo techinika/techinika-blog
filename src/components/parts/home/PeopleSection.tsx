@@ -39,7 +39,7 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 flex flex-col gap-8">
-            <div className="relative group cursor-pointer overflow-hidden rounded-3xl bg-gray-900 aspect-[16/9] lg:aspect-auto lg:h-[450px]">
+            <div className="relative group cursor-pointer overflow-hidden rounded-3xl bg-gray-900 aspect-video lg:aspect-auto lg:h-[450px]">
               {(featured?.thumbnail?.url || featured.image) && (
                 <img
                   src={featured?.thumbnail?.url || featured.image}
@@ -47,7 +47,7 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
                   className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
               <div className="absolute bottom-0 left-0 p-6 lg:p-10 text-white">
                 <span className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
                   Featured Builder

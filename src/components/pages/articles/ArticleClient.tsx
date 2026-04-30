@@ -243,7 +243,7 @@ export default function ArticleClient({
                     <h4 className="font-bold text-gray-800 mb-2 prose">
                       On this page
                     </h4>
-                    <ul className="space-y-1 prose !max-w-none">
+                    <ul className="space-y-1 prose max-w-none!">
                       {article.table_of_contents.map(
                         (item: TableOfContentsItem) => (
                           <li key={item.slug}>
@@ -342,12 +342,12 @@ export default function ArticleClient({
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
              <div
-               className="prose prose-base sm:prose-lg lg:prose-xl xl:prose-2xl !max-w-none p-4 text-gray-700"
+               className="prose prose-base sm:prose-lg lg:prose-xl xl:prose-2xl max-w-none! p-4 text-gray-700"
                dangerouslySetInnerHTML={{ __html: processedContent }}
              />
             <Separator className="mx-4" />
 
-            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
+            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
                 href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"

@@ -61,7 +61,7 @@ export const StartupSection = ({
           </Link>
         </div>
 
-        <div className="relative group rounded-[2rem] overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
+        <div className="relative group rounded-4xl overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
           <div className="grid lg:grid-cols-2">
             <div className="relative h-64 lg:h-[480px] overflow-hidden">
               <img
@@ -69,7 +69,7 @@ export const StartupSection = ({
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
                 alt={hero.title}
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 to-transparent hidden lg:block" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#0f172a]/80 to-transparent hidden lg:block" />
             </div>
             <div className="p-8 lg:p-12 flex flex-col justify-center">
               <div className="flex items-center gap-3 text-primary mb-6">

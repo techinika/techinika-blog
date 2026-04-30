@@ -27,7 +27,7 @@ export default function JoinConversation({
   ];
 
   return (
-    <div className="my-12 p-8 rounded-3xl bg-gradient-to-br from-blue-50 via-white to-blue-50 border border-blue-100 shadow-sm overflow-hidden relative group">
+    <div className="my-12 p-8 rounded-3xl bg-linear-to-br from-blue-50 via-white to-blue-50 border border-blue-100 shadow-sm overflow-hidden relative group">
       {/* Decorative Background Element */}
       <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary rounded-full blur-3xl group-hover:bg-primary transition-colors duration-500" />
 

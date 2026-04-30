@@ -238,7 +238,7 @@ export default function OpportunityApplicationPage({
                   }))
                 }
                 onKeyDown={(e) => e.key === "Enter" && handleAddPortfolio()}
-                className="flex-grow p-3 border border-gray-300 rounded-l-lg focus:ring-primary focus:border-primary"
+                className="grow p-3 border border-gray-300 rounded-l-lg focus:ring-primary focus:border-primary"
               />
               <button
                 type="button"

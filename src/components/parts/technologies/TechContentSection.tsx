@@ -23,7 +23,7 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
     className="block p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200 hover:border-blue-300"
   >
     <div className="flex items-start">
-      <BookOpen className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+      <BookOpen className="w-5 h-5 text-primary mt-1 shrink-0" />
       <div className="ml-3">
         <h4 className="font-semibold text-gray-900 leading-snug hover:text-primary">
           {article.title}
@@ -33,7 +33,7 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
           {formatDistanceToNow(new Date(article.published_at ?? article.created_at), { addSuffix: true })}
         </p>
       </div>
-      <ChevronRight className="w-5 h-5 text-gray-400 ml-auto flex-shrink-0" />
+      <ChevronRight className="w-5 h-5 text-gray-400 ml-auto shrink-0" />
     </div>
   </Link>
 );

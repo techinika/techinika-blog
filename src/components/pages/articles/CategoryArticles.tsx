@@ -102,7 +102,7 @@ export default function OneCategory({
                     Most Popular Now
                   </h2>
                 </div>
-                <div className="h-px flex-grow mx-6 bg-gray-200 hidden md:block"></div>
+                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -128,7 +128,7 @@ export default function OneCategory({
                     Latest Updates
                   </h2>
                 </div>
-                <div className="h-px flex-grow mx-6 bg-gray-200 hidden md:block"></div>
+                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -179,7 +179,7 @@ function ArticleCard({
   return (
     <Link href={`/${article?.slug}`} className="group cursor-pointer">
       <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 h-full flex flex-col">
-        <div className="aspect-[16/10] overflow-hidden relative">
+        <div className="aspect-16/10 overflow-hidden relative">
           <img
             src={article?.thumbnail?.url ?? article?.image}
             alt={article?.title}
@@ -192,7 +192,7 @@ function ArticleCard({
           )}
         </div>
 
-        <div className="p-6 flex-grow flex flex-col">
+        <div className="p-6 grow flex flex-col">
           <div className="flex items-center gap-2 mb-3">
             <span className="px-2 py-0.5 bg-blue-50 text-primary text-[10px] font-bold uppercase tracking-wider rounded">
               {article?.category?.name || "Topic"}

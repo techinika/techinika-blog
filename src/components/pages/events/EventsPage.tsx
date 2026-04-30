@@ -170,7 +170,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
           <div className="lg:col-span-9 space-y-10">
             {(searchTerm || selectedType !== "All" || !showPast) && (
               <div className="bg-blue-50 p-4 rounded-xl text-sm text-primary font-medium flex flex-wrap items-center space-x-3 space-y-2">
-                <span className="flex-shrink-0">Active Filters:</span>
+                <span className="shrink-0">Active Filters:</span>
                 {searchTerm && (
                   <span className="bg-blue-200 px-3 py-1 rounded-full flex items-center shadow-sm">
                     Search: {`"${searchTerm}"`}{" "}

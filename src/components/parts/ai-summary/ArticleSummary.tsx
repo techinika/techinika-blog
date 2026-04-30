@@ -85,7 +85,7 @@ export default function ArticleSummary({
             summary && (
               <div
                 dangerouslySetInnerHTML={{ __html: summary }}
-                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
+                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
               ></div>
             )
           )}

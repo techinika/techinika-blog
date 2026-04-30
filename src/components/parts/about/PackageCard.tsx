@@ -21,12 +21,12 @@ export const PackageCard: React.FC<{
 
     <p className={`text-3xl font-extrabold mb-4 ${groupColor}`}>{pkg.price}</p>
 
-    <p className="text-gray-600 text-sm mb-4 flex-grow">{pkg.description}</p>
+    <p className="text-gray-600 text-sm mb-4 grow">{pkg.description}</p>
 
-    <ul className="space-y-2 text-sm mb-6 flex-grow">
+    <ul className="space-y-2 text-sm mb-6 grow">
       {pkg.features.slice(0, 4).map((feature, index) => (
         <li key={index} className="flex items-start text-gray-700">
-          <Check className="w-4 h-4 mr-2 flex-shrink-0 text-primary mt-0.5" />
+          <Check className="w-4 h-4 mr-2 shrink-0 text-primary mt-0.5" />
           <span>{feature}</span>
         </li>
       ))}

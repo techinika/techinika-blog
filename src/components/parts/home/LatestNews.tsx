@@ -37,7 +37,7 @@ export const LatestNewsSection = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 group cursor-pointer">
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-2xl bg-gray-100">
+            <div className="relative aspect-16/10 sm:aspect-video overflow-hidden rounded-2xl bg-gray-100">
               <Link href={`/${featured?.slug}`}>
                 <img
                   src={featured?.thumbnail?.url ?? featured.image}
@@ -45,7 +45,7 @@ export const LatestNewsSection = ({
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </Link>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6 sm:p-10">
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6 sm:p-10">
                 <span className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full w-fit mb-4">
                   {featured.category?.name || "Featured"}
                 </span>
@@ -81,7 +81,7 @@ export const LatestNewsSection = ({
                 className="flex gap-2 group cursor-pointer items-start"
               >
                 <Link href={`/${article?.slug}`}>
-                  <div className="relative w-20 h-20 sm:w-32 sm:h-20 flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
+                  <div className="relative w-20 h-20 sm:w-32 sm:h-20 shrink-0 overflow-hidden rounded-xl bg-gray-100">
                     <img
                       src={article?.thumbnail?.url ?? article?.image}
                       alt={article.title}
