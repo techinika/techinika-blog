@@ -37,7 +37,7 @@ export default function ContactPage() {
     description: string;
   }) => (
     <div className="flex p-4 rounded-xl transition-colors duration-300 border-l-4 border-blue-100 hover:bg-blue-50">
-      <div className="flex-shrink-0 mr-4 mt-1">
+      <div className="shrink-0 mr-4 mt-1">
         <Icon className="w-6 h-6 text-primary" />
       </div>
       <div>

@@ -107,7 +107,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
           <img
             src={company?.logo_url ?? "/placeholder.jpg"}
             alt={`${company?.name} Logo`}
-            className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 flex-shrink-0 border-2 border-yellow-400"
+            className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 shrink-0 border-2 border-yellow-400"
           />
           <div>
             <h1 className="text-4xl font-extrabold flex items-center mb-1">

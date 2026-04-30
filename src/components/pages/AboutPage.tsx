@@ -77,7 +77,7 @@ export default function AboutPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16">
         <section className="mb-12 relative z-20">
-          <div className="bg-gradient-to-r from-primary/80 to-primary rounded-3xl p-1 shadow-xl">
+          <div className="bg-linear-to-r from-primary/80 to-primary rounded-3xl p-1 shadow-xl">
             <div className="bg-white rounded-[1.4rem] p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-start gap-5">
                 <div className="p-4 bg-indigo-50 text-primary rounded-2xl hidden sm:block">
@@ -259,7 +259,7 @@ export default function AboutPage() {
                   key={member?.name}
                   className="text-center group"
                 >
-                  <div className="w-full aspect-square bg-gray-200 rounded-[2rem] mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
+                  <div className="w-full aspect-square bg-gray-200 rounded-4xl mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
                     {(member?.image?.url || member?.image_url) ? (
                       <img
                         src={(member?.image?.url || member?.image_url) ?? ''}
@@ -267,7 +267,7 @@ export default function AboutPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200 text-gray-400">
+                      <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-200 text-gray-400">
                         <Users size={48} strokeWidth={1.5} />
                       </div>
                     )}
@@ -279,7 +279,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-gradient-to-br from-blue-900 to-primary text-white p-10 md:p-16 rounded-[3rem] shadow-2xl relative overflow-hidden">
+        <section className="bg-linear-to-br from-blue-900 to-primary text-white p-10 md:p-16 rounded-[3rem] shadow-2xl relative overflow-hidden">
           <div className="absolute bottom-0 right-0 opacity-10 -rotate-12 translate-y-1/4 translate-x-1/4">
             <Heart size={300} />
           </div>

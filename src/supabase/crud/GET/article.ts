@@ -1,5 +1,6 @@
 import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
+import { assetSelectStr } from "@/lib/supabase-constants";
 
 export const articleRelations = `
 *,
@@ -7,7 +8,16 @@ export const articleRelations = `
     id,
     name,
     image_url,
-    username
+    image_ref,
+    username,
+    title,
+    bio,
+    x_handle,
+    github_handle,
+    linkedin_handle,
+    external_link,
+    active,
+    image:assets!image_ref(${assetSelectStr})
   ),
   category:categories (
     id,
@@ -23,7 +33,10 @@ export const articleRelations = `
       name,
       title,
       image_url,
-      username
+      image_ref,
+      username,
+      active,
+      image:assets!image_ref(${assetSelectStr})
     )
   )
 `;

@@ -81,7 +81,7 @@ export default function GeminiTechAssistant({
 
       {!loading && response && (
         <div
-          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700"
           dangerouslySetInnerHTML={{ __html: response }}
         />
       )}

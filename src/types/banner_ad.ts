@@ -1,3 +1,5 @@
+import { Asset } from "./article";
+
 export interface BannerAd {
   id: string;
   title: string;
@@ -16,4 +18,6 @@ export interface BannerAd {
   current_views: number;
   created_at: string;
   updated_at: string;
+  image_ref: string | null;
+  image: Asset | null;
 }

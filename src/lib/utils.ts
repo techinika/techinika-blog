@@ -167,4 +167,5 @@ export const googleAdsenseId = "ca-pub-1268572467254702";
 export const isExpired = (expiryDate: Date): boolean =>
   expiryDate.getTime() < Date.now();
 
-export const baseUrl = "https://techinika.com";
+export const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";

@@ -83,7 +83,7 @@ export function TrendingTech() {
             className="border rounded-lg p-6 shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col"
           >
             <h3 className="text-lg font-semibold mb-2">{tech.name}</h3>
-            <p className="text-sm text-gray-600 mb-4 flex-grow">
+            <p className="text-sm text-gray-600 mb-4 grow">
               {tech.description}
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium mt-auto pt-4 border-t">

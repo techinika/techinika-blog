@@ -19,7 +19,7 @@ export const TechCard = ({ tech }: { tech: TrendingTechnology }) => {
         className="w-16 h-16 object-contain mb-4 rounded-lg bg-gray-50 border p-1"
       />
       <h3 className="text-xl font-bold text-gray-900 mb-2">{tech.name}</h3>
-      <p className="text-sm text-gray-600 flex-grow mb-4 line-clamp-2">
+      <p className="text-sm text-gray-600 grow mb-4 line-clamp-2">
         {tech.description}
       </p>
       <div className="flex items-center pt-3 border-t border-gray-100">

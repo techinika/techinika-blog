@@ -69,7 +69,7 @@ export const RatingDrawer = ({
             </button>
           </div>
 
-          <div className="flex-grow py-6 overflow-y-auto">
+          <div className="grow py-6 overflow-y-auto">
             {/* Overall Score */}
             <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 mb-6 flex justify-between items-center">
               <span className="text-lg font-semibold text-primary">

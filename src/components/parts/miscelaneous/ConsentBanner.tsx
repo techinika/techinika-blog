@@ -81,10 +81,10 @@ export const CookieConsentBanner = () => {
 
   if (showSettings) {
     return (
-      <div className="fixed bottom-0 left-0 right-0 z-[100] bg-white border-b border-gray-200 shadow-2xl md:z-50 md:top-auto md:bottom-0">
+      <div className="fixed bottom-0 left-0 right-0 z-100 bg-white border-b border-gray-200 shadow-2xl md:z-50 md:top-auto md:bottom-0">
         <div className="max-w-7xl mx-auto p-6">
           <div className="flex items-start gap-4">
-            <Cookie className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
+            <Cookie className="h-6 w-6 text-primary mt-1 shrink-0" />
             <div className="flex-1">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">Cookie Preferences</h3>
@@ -131,7 +131,7 @@ export const CookieConsentBanner = () => {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
@@ -154,7 +154,7 @@ export const CookieConsentBanner = () => {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
               </div>
@@ -186,10 +186,10 @@ export const CookieConsentBanner = () => {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] bg-gray-900 text-white shadow-2xl md:z-50 md:top-auto md:bottom-0">
+    <div className="fixed bottom-0 left-0 right-0 z-100 bg-gray-900 text-white shadow-2xl md:z-50 md:top-auto md:bottom-0">
       <div className="max-w-7xl mx-auto p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center">
-          <Cookie className="h-5 w-5 text-primary mr-3 hidden sm:block flex-shrink-0" />
+          <Cookie className="h-5 w-5 text-primary mr-3 hidden sm:block shrink-0" />
           <p className="text-sm md:text-base leading-relaxed text-center sm:text-left">
             We use cookies to improve your experience and analyze site traffic.
             <Link
@@ -201,7 +201,7 @@ export const CookieConsentBanner = () => {
           </p>
         </div>
 
-        <div className="flex space-x-3 flex-shrink-0">
+        <div className="flex space-x-3 shrink-0">
           <Button
             onClick={() => setShowSettings(true)}
             variant="ghost"

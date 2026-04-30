@@ -156,7 +156,7 @@ function RateTechnologyPage() {
           <p className="text-lg font-semibold text-gray-700 hidden sm:block">
             {totalItems} Technologies found.
           </p>
-          <div className="w-full sm:w-auto flex-grow sm:flex-grow-0">
+          <div className="w-full sm:w-auto grow sm:grow-0">
             <Input
               type="text"
               placeholder="Search technology..."

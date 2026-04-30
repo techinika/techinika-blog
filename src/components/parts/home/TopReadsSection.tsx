@@ -35,7 +35,7 @@ export const TopReadSection = ({
           {topArticles.map((article, index) => (
             <Link key={article?.slug} href={`/${article?.slug}`}>
               <div className="group cursor-pointer flex flex-col">
-                <div className="relative aspect-[16/10] mb-3 rounded-xl overflow-hidden bg-gray-100">
+                <div className="relative aspect-16/10 mb-3 rounded-xl overflow-hidden bg-gray-100">
                   <img
                     src={article?.thumbnail?.url ?? article?.image}
                     alt={article.title}
@@ -46,7 +46,7 @@ export const TopReadSection = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col flex-grow">
+                <div className="flex flex-col grow">
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
                       {article.category?.name || "Article"}

@@ -84,7 +84,7 @@ export default function SubscriptionSection() {
 
           <h2 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
             The insights you need, <br />
-            <span className="bg-clip-text bg-gradient-to-r text-primary">
+            <span className="bg-clip-text bg-linear-to-r text-primary">
               delivered weekly.
             </span>
           </h2>
@@ -92,7 +92,7 @@ export default function SubscriptionSection() {
           <ul className="space-y-4 pt-2">
             {benefits.map((benefit, i) => (
               <li key={i} className="flex items-start gap-3 group">
-                <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-primary/80 flex items-center justify-center transition-colors">
+                <div className="mt-1 shrink-0 w-5 h-5 rounded-full bg-primary/80 flex items-center justify-center transition-colors">
                   <Check size={12} className="text-blue-400" />
                 </div>
                 <span className="text-gray-400 group-hover:text-gray-200 transition-colors font-medium">

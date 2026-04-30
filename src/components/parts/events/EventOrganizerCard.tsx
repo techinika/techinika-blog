@@ -13,12 +13,12 @@ export const OrganizerContact = ({
     </h3>
     <div className="space-y-3">
       <div className="flex items-center text-gray-700">
-        <Mail className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
+        <Mail className="w-5 h-5 mr-3 text-primary shrink-0" />
         <div>
           <div className="font-semibold">Email</div>
           <Link
             href={`mailto:${organizer?.email}`}
-            className="text-sm text-primary hover:text-primary break-words"
+            className="text-sm text-primary hover:text-primary wrap-break-word"
           >
             {organizer.email}
           </Link>
@@ -26,14 +26,14 @@ export const OrganizerContact = ({
       </div>
 
       <div className="flex items-center text-gray-700">
-        <Globe className="w-5 h-5 mr-3 text-primary flex-shrink-0" />
+        <Globe className="w-5 h-5 mr-3 text-primary shrink-0" />
         <div>
           <div className="font-semibold">Website</div>
           <Link
             href={organizer?.website}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-primary hover:text-primary break-words"
+            className="text-sm text-primary hover:text-primary wrap-break-word"
           >
             {organizer.website.replace(/https?:\/\//, "")}
           </Link>

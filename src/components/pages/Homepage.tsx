@@ -111,7 +111,7 @@ export default function HomePage({
         crossOrigin="anonymous"
       />
 
-      <main className="flex-grow">
+      <main className="grow">
         <LatestNewsSection articles={latestArticles} />
 
         <HorizontalAd />

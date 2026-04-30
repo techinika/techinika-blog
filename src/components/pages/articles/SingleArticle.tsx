@@ -23,7 +23,8 @@ import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
 import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
-import ArticleSubscriptionSection from "@/components/parts/articles/SubscriptionSection";
+import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
+import AuthorSection from "@/components/parts/articles/AuthorSection";
 import { AuthorList } from "@/lib/AuthorFormatter";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
@@ -119,7 +120,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
       ? Math.abs(
           Number(
             BigInt(
-              article?.id
+              article.id
                 .replace(/-/g, "")
                 .split("")
                 .reduce((a, c) => a + c.charCodeAt(0), 0),
@@ -130,7 +131,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
     const randomArticle =
       randomIndex >= 0 ? relatedArticles[randomIndex] : null;
 
-    if (!randomArticle) return article.content;
+    if (!randomArticle) return article.content || "";
 
     const readAlsoHtml = `
       <div class="my-10 py-6 border-y-2 border-gray-100 flex items-center group cursor-pointer not-prose">
@@ -147,7 +148,8 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
       </div>
     `;
 
-    const paragraphs = article?.content.split("</p>");
+    const content = article.content || "";
+    const paragraphs = content.split("</p>");
     const totalParagraphs = paragraphs.length - 1;
 
     if (totalParagraphs > 2) {
@@ -163,7 +165,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
         .join("");
     }
 
-    return randomArticle?.content + readAlsoHtml;
+    return content + readAlsoHtml;
   }, [article, relatedArticles]);
 
   if (loading) {
@@ -286,7 +288,7 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
                     <h4 className="font-bold text-gray-800 mb-2 prose">
                       On this page
                     </h4>
-                    <ul className="space-y-1 prose !max-w-none">
+                    <ul className="space-y-1 prose max-w-none!">
                       {article.table_of_contents.map(
                         (item: TableOfContentsItem) => (
                           <li key={item.slug}>
@@ -385,12 +387,12 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 text-gray-700"
+              className="prose prose-lg sm:prose-md lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />
             <Separator className="mx-4" />
 
-            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none p-4 italic text-sm text-gray-600">
+            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
                 href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
@@ -406,15 +408,17 @@ export default function ArticlePage({ slug }: ArticlePageProps) {
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-            <JoinConversation
-              commentCount={12}
-              onJoin={`/${slug}/discussion`}
+            <JoinConversation onJoin={`/${slug}/discussion`} />
+
+            <AuthorSection
+              author={article.author}
+              isActive={article.author?.active !== false}
             />
 
             <NextArticleLink article={nextArticle} />
           </article>
         </div>
-        <ArticleSubscriptionSection />
+        <SimpleSubscription />
 
         <HorizontalAd />
 

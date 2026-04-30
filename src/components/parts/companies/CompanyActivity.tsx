@@ -26,7 +26,7 @@ export const ActivityContent: React.FC<{
               key={event.id}
               className="p-4 border border-blue-100 rounded-lg bg-blue-50 flex items-start"
             >
-              <Calendar className="w-5 h-5 text-primary mt-1 mr-4 flex-shrink-0" />
+              <Calendar className="w-5 h-5 text-primary mt-1 mr-4 shrink-0" />
               <div>
                 <Link href={`/events/${event?.event?.slug}`}>
                   <h4 className="font-semibold text-lg text-gray-900">
@@ -55,7 +55,7 @@ export const ActivityContent: React.FC<{
               key={opp.id}
               className="p-4 border border-green-100 rounded-lg bg-green-50 flex items-start"
             >
-              <Briefcase className="w-5 h-5 text-green-600 mt-1 mr-4 flex-shrink-0" />
+              <Briefcase className="w-5 h-5 text-green-600 mt-1 mr-4 shrink-0" />
               <div>
                 <Link href={`/opportunities/${opp?.slug}`}>
                   <h4 className="font-semibold text-lg text-gray-900">
@@ -86,7 +86,7 @@ export const ActivityContent: React.FC<{
               key={article.id}
               className="p-4 border border-yellow-100 rounded-lg bg-yellow-50 flex items-start"
             >
-              <BookOpen className="w-5 h-5 text-yellow-600 mt-1 mr-4 flex-shrink-0" />
+              <BookOpen className="w-5 h-5 text-yellow-600 mt-1 mr-4 shrink-0" />
               <div>
                 <Link
                   href={`/${article?.slug}`}

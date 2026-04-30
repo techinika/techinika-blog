@@ -98,7 +98,7 @@ export default function TermsOfUsePage() {
       <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
-            <BookOpen className="w-12 h-12 mr-5 text-blue-200 flex-shrink-0" />
+            <BookOpen className="w-12 h-12 mr-5 text-blue-200 shrink-0" />
             <div>
               <h1 className="text-4xl font-extrabold mt-1 leading-tight">
                 Terms of Use

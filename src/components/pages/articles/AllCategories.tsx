@@ -197,11 +197,11 @@ export default function CategoriesPage({
                 </div>
 
                 {/* Latest Article in Category Preview */}
-                <div className="flex-grow flex flex-col">
+                <div className="grow flex flex-col">
                   {categoryLatest ? (
                     <Link
                       href={`/${categoryLatest.slug || generateSlug(categoryLatest.title)}`}
-                      className="p-6 block hover:bg-gray-50 transition-colors flex-grow"
+                      className="p-6 block hover:bg-gray-50 transition-colors grow"
                     >
                       <div className="flex flex-col gap-4">
                         <div className="aspect-video w-full rounded-2xl overflow-hidden relative shadow-inner">
@@ -233,7 +233,7 @@ export default function CategoriesPage({
                       </div>
                     </Link>
                   ) : (
-                    <div className="p-10 flex flex-col items-center justify-center text-center flex-grow">
+                    <div className="p-10 flex flex-col items-center justify-center text-center grow">
                       <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center text-gray-300 mb-3 border border-dashed border-gray-200">
                         <Search size={24} />
                       </div>

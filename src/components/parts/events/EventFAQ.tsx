@@ -26,7 +26,7 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
         }`}
       >
         <div
-          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl !max-w-none text-gray-700"
+          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
           dangerouslySetInnerHTML={{ __html: answer ?? "" }}
         ></div>
       </div>

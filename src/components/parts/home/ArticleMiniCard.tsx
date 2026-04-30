@@ -20,7 +20,7 @@ export const ArticleMiniCard = ({
     <Link href={`/${article?.slug}`}>
       <div
         className={clsx(
-          "relative overflow-hidden rounded-lg bg-gray-100 flex-shrink-0",
+          "relative overflow-hidden rounded-lg bg-gray-100 shrink-0",
           horizontal ? "w-full aspect-video" : "w-24 h-24",
         )}
       >
@@ -37,7 +37,7 @@ export const ArticleMiniCard = ({
         )}
       </div>
     </Link>
-    <div className="flex-grow">
+    <div className="grow">
       <Link href={`/${article?.slug}`}>
         <h4 className="font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
           {article.title}

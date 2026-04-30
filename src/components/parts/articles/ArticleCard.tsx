@@ -34,13 +34,16 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
           </span>
         )}
         <h3 className="text-lg font-semibold mb-2">
-          <Link href={`/${article.slug}`} className="hover:text-primary transition-colors">
+          <Link
+            href={`/${article.slug}`}
+            className="hover:text-primary transition-colors"
+          >
             {article.title}
           </Link>
         </h3>
-        <p className="text-sm text-gray-600 line-clamp-3 mb-2">
+        {/* <p className="text-sm text-gray-600 line-clamp-3 mb-2">
           {article?.summary}
-        </p>
+        </p> */}
         <div className="text-xs text-gray-500">
           <span>
             {article?.author ? (
@@ -54,9 +57,12 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
             •{" "}
           </span>
           <span>
-            {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
-              addSuffix: true,
-            })}{" "}
+            {formatDistanceToNow(
+              new Date(article?.published_at ?? article?.created_at),
+              {
+                addSuffix: true,
+              },
+            )}{" "}
             • {getReadTimeNumber(article?.read_time)} min read
           </span>
         </div>

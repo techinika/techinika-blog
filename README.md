@@ -115,14 +115,14 @@ src/
 
 Key tables in Supabase:
 - `articles` - Article content and metadata
-- `authors` - Author profiles
+- `authors` - Author profiles (with `image_ref` referencing `assets`, `active` field to control visibility)
 - `categories` - Article categories
 - `assets` - Media assets (images, videos, documents) with views tracking
 - `events` - Tech events
 - `opportunities` - Jobs, scholarships, grants
 - `companies` - Company profiles
 - `subscribers` - Newsletter subscribers
-- `banner_ads` - Advertisement banners
+- `banner_ads` - Advertisement banners (with `image_ref` referencing `assets`)
 
 ## Features
 
@@ -132,7 +132,9 @@ Key tables in Supabase:
 - **SEO Optimized**: Sitemaps, structured data, meta tags
 - **Real-time Updates**: Dynamic data fetching (no cache) for views and latest articles
 - **Asset Management**: Centralized media storage with views tracking
-- **Banner Ads**: Sidebar and inline advertisements
+- **Banner Ads**: Sidebar and inline advertisements with asset references
+- **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table via `image_ref`
+- **Simplified Subscriptions**: Clean, non-flashy email subscription component
 
 ## SEO Best Practices
 
