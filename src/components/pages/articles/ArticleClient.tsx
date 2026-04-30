@@ -71,9 +71,10 @@ export default function ArticleClient({
     if (!article) return "";
 
     // Use blocks if available, otherwise fallback to content
-    const blocksHtml = article.blocks && article.blocks.length > 0 
-      ? blocksToHtml(article.blocks) 
-      : null;
+    const blocksHtml =
+      article.blocks && article.blocks.length > 0
+        ? blocksToHtml(article.blocks)
+        : null;
 
     const baseContent = blocksHtml || article.content || "";
 
@@ -341,10 +342,10 @@ export default function ArticleClient({
             )}
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
-             <div
-               className="prose prose-base sm:prose-lg lg:prose-xl xl:prose-2xl max-w-none! p-4 text-gray-700"
-               dangerouslySetInnerHTML={{ __html: processedContent }}
-             />
+            <div
+              className="prose prose-lg lg:prose-lg max-w-none! p-4 text-gray-700"
+              dangerouslySetInnerHTML={{ __html: processedContent }}
+            />
             <Separator className="mx-4" />
 
             <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
@@ -363,12 +364,10 @@ export default function ArticleClient({
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-            <JoinConversation
-              onJoin={`/${slug}/discussion`}
-            />
+            <JoinConversation onJoin={`/${slug}/discussion`} />
 
-            <AuthorSection 
-              author={article.author} 
+            <AuthorSection
+              author={article.author}
               isActive={article.author?.active !== false}
             />
 
