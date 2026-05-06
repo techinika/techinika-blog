@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
           <p>Your registration for <strong>${eventTitle}</strong> is saved.</p>
           <p>Please complete your payment using the link below:</p>
           <p style="margin: 20px 0;">
-            <a href="${payUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Pay Now</a>
+            <a href="${payUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Complete Payment</a>
           </p>
           <p><strong>Registration ID:</strong> ${registrationId}</p>
           <hr style="margin: 20px 0;" />

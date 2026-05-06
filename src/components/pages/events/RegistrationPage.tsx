@@ -207,6 +207,14 @@ export default function EventRegistration({
 
       if (existingRegs && existingRegs.length > 0) {
         const existingReg = existingRegs[0];
+
+        // Fetch existing invoice for this registration
+        const { data: existingInvoice } = await supabase
+          .from("event_invoices")
+          .select("id")
+          .eq("registration_id", existingReg.id)
+          .limit(1);
+
         // Resend email
         try {
           await fetch("/api/send-registration-email", {
@@ -219,6 +227,7 @@ export default function EventRegistration({
               registrationId: existingReg.id,
               status: existingReg.status,
               isFree: isFree,
+              invoiceId: existingInvoice?.[0]?.id,
             }),
           });
         } catch (emailError) {
@@ -233,13 +242,25 @@ export default function EventRegistration({
       // Check for existing user_event
       const { data: existingUserEvents } = await supabase
         .from("user_events")
-        .select("id, status")
+        .select("id, status, registration_id")
         .eq("event_id", event.id)
         .eq("user_id", userId)
         .limit(1);
 
       if (existingUserEvents && existingUserEvents.length > 0) {
         const existingUserEvent = existingUserEvents[0];
+
+        // Fetch existing invoice for this registration
+        let existingInvoiceId: string | undefined = undefined;
+        if (existingUserEvent.registration_id) {
+          const { data: existingInvoice } = await supabase
+            .from("event_invoices")
+            .select("id")
+            .eq("registration_id", existingUserEvent.registration_id)
+            .limit(1);
+          existingInvoiceId = existingInvoice?.[0]?.id;
+        }
+
         // Resend email
         try {
           await fetch("/api/send-registration-email", {
@@ -252,6 +273,7 @@ export default function EventRegistration({
               registrationId: existingUserEvent.id,
               status: existingUserEvent.status,
               isFree: isFree,
+              invoiceId: existingInvoiceId,
             }),
           });
         } catch (emailError) {
