@@ -48,8 +48,6 @@ export async function createEventInvoice({
   amount,
   currency,
 }: CreateInvoiceParams) {
-  const paymentLink = `${process.env.NEXT_PUBLIC_PAYMENT_URL}/${userId}`;
-
   const { data, error } = await supabase
     .from("event_invoices")
     .insert({
@@ -57,7 +55,6 @@ export async function createEventInvoice({
       amount,
       currency,
       status: "pending",
-      payment_link: paymentLink,
     })
     .select()
     .single();

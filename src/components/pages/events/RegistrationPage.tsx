@@ -26,10 +26,11 @@ import { EventInterface } from "@/types/event";
 import NotFoundPage from "@/app/not-found";
 import { formatTime } from "@/lib/utils";
 import {
-  createEventInvoice,
   createEventRegistration,
+  createEventInvoice,
 } from "@/supabase/crud/INSERT/event";
 import { getCurrentUserId } from "@/supabase/crud/GET/user";
+import supabase from "@/supabase/supabase";
 import Link from "next/link";
 
 const DEFAULT_FORM_FIELDS = [
@@ -59,7 +60,7 @@ export default function EventRegistration({
   const [formAnswers, setFormAnswers] = useState<Record<string, any>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registrationResult, setRegistrationResult] = useState<any | null>(
-    null
+    null,
   );
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState<EventInterface | null>(null);
@@ -67,6 +68,7 @@ export default function EventRegistration({
   const [eventTickets, setEventTickets] = useState<any[]>([]);
   const [formFields, setFormFields] = useState<any[]>([]);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,6 +84,23 @@ export default function EventRegistration({
         setEventDetails(details ?? null);
         setEventTickets(tickets);
         setFormFields(fields);
+
+        // Check if user is already logged in and registered
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user && data?.id) {
+          const { data: existingRegs } = await supabase
+            .from("event_registrations")
+            .select("id, status")
+            .eq("event_id", data.id)
+            .eq("user_id", user.id)
+            .limit(1);
+
+          if (existingRegs && existingRegs.length > 0) {
+            setSubmitError(`You are already registered for this event. Please check your email for details.`);
+            setRegistrationResult(existingRegs[0]);
+            setStep(4);
+          }
+        }
       } catch (error) {
         console.log(error);
       } finally {
@@ -94,6 +113,19 @@ export default function EventRegistration({
   const mergedFormFields = React.useMemo(() => {
     return [...DEFAULT_FORM_FIELDS, ...(formFields ?? [])];
   }, [formFields]);
+
+  const hasPaidTickets = React.useMemo(() => {
+    return eventTickets.some((t) => t.price > 0);
+  }, [eventTickets]);
+
+  const isFree = React.useMemo(() => {
+    if (eventTickets.length > 0) {
+      return !hasPaidTickets;
+    }
+    return eventDetails?.is_free ?? true;
+  }, [eventTickets, eventDetails, hasPaidTickets]);
+
+  const requiresApproval = eventDetails?.requires_approval ?? false;
 
   useEffect(() => {
     const initialValues: Record<string, any> = {};
@@ -122,7 +154,6 @@ export default function EventRegistration({
       }
 
       setFormErrors({});
-      return;
     }
     setStep((s) => s + 1);
   };
@@ -131,16 +162,130 @@ export default function EventRegistration({
   async function handleSubmit() {
     try {
       setIsSubmitting(true);
+      setSubmitError(null);
 
       if (!event?.id) {
         throw new Error("Event ID is required");
       }
 
-      const userId = await getCurrentUserId();
+      // Get email and full name from form
+      const email = formAnswers["email"];
+      const fullName = formAnswers["full_name"];
 
-      const isFree = eventDetails.is_free;
-      const requiresApproval = eventDetails.requires_approval;
+      if (!email || !fullName) {
+        throw new Error("Email and full name are required");
+      }
+
+      // Create or get user via API
+      const userResponse = await fetch("/api/auth/create-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, fullName }),
+      });
+
+      if (!userResponse.ok) {
+        const errorData = await userResponse.json();
+        throw new Error(errorData.error || "Failed to create user account");
+      }
+
+      const { userId } = await userResponse.json();
+
+      // Calculate isFree early for email resends
       const hasTicket = !!selectedTicket;
+      const hasPaidTickets = eventTickets.some((t) => t.price > 0);
+      const isFree = hasTicket
+        ? selectedTicket.price === 0
+        : !hasPaidTickets && (eventDetails?.is_free ?? true);
+
+      // Check for existing registration in event_registrations
+      const { data: existingRegs } = await supabase
+        .from("event_registrations")
+        .select("id, status")
+        .eq("event_id", event.id)
+        .eq("user_id", userId)
+        .limit(1);
+
+      if (existingRegs && existingRegs.length > 0) {
+        const existingReg = existingRegs[0];
+
+        // Fetch existing invoice for this registration
+        const { data: existingInvoice } = await supabase
+          .from("event_invoices")
+          .select("id")
+          .eq("registration_id", existingReg.id)
+          .limit(1);
+
+        // Resend email
+        try {
+          await fetch("/api/send-registration-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              to: email,
+              fullName: fullName,
+              eventTitle: event?.title || "Event",
+              registrationId: existingReg.id,
+              status: existingReg.status,
+              isFree: isFree,
+              invoiceId: existingInvoice?.[0]?.id,
+            }),
+          });
+        } catch (emailError) {
+          console.error("Failed to resend email:", emailError);
+        }
+        setSubmitError(`You are already registered for this event. Your registration status is: ${existingReg.status}. We've resent the email to ${email}. Please check your inbox/spam.`);
+        setRegistrationResult(existingReg);
+        setStep(4);
+        return;
+      }
+
+      // Check for existing user_event
+      const { data: existingUserEvents } = await supabase
+        .from("user_events")
+        .select("id, status, registration_id")
+        .eq("event_id", event.id)
+        .eq("user_id", userId)
+        .limit(1);
+
+      if (existingUserEvents && existingUserEvents.length > 0) {
+        const existingUserEvent = existingUserEvents[0];
+
+        // Fetch existing invoice for this registration
+        let existingInvoiceId: string | undefined = undefined;
+        if (existingUserEvent.registration_id) {
+          const { data: existingInvoice } = await supabase
+            .from("event_invoices")
+            .select("id")
+            .eq("registration_id", existingUserEvent.registration_id)
+            .limit(1);
+          existingInvoiceId = existingInvoice?.[0]?.id;
+        }
+
+        // Resend email
+        try {
+          await fetch("/api/send-registration-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              to: email,
+              fullName: fullName,
+              eventTitle: event?.title || "Event",
+              registrationId: existingUserEvent.id,
+              status: existingUserEvent.status,
+              isFree: isFree,
+              invoiceId: existingInvoiceId,
+            }),
+          });
+        } catch (emailError) {
+          console.error("Failed to resend email:", emailError);
+        }
+        setSubmitError(`You are already registered for this event. Your status is: ${existingUserEvent.status}. We've resent the email to ${email}. Please check your inbox/spam.`);
+        setRegistrationResult({ id: existingUserEvent.id, status: existingUserEvent.status });
+        setStep(4);
+        return;
+      }
+
+      const requiresApproval = eventDetails?.requires_approval ?? false;
 
       let registrationStatus:
         | "confirmed"
@@ -165,18 +310,54 @@ export default function EventRegistration({
         answers: JSON.stringify(formAnswers),
       });
 
-      // ---- CREATE INVOICE ONLY IF NEEDED ----
-      if (
-        registrationStatus === "pending_payment" &&
-        hasTicket &&
-        selectedTicket
-      ) {
-        await createEventInvoice({
+      // ---- CREATE INVOICE AND SEND EMAIL ----
+      let invoiceId: string | undefined = undefined;
+
+      if (registrationStatus === "pending_payment" && hasTicket && selectedTicket) {
+        const invoice = await createEventInvoice({
           registrationId: registration.id,
           userId,
           amount: selectedTicket.price,
           currency: selectedTicket.currency,
         });
+        invoiceId = invoice?.id;
+      }
+
+      // ---- CREATE USER_EVENTS RECORD ----
+      const { error: userEventError } = await supabase.from("user_events").upsert(
+        {
+          user_id: userId,
+          event_id: event.id,
+          registration_id: registration.id,
+          invoice_id: invoiceId || null,
+          status: registrationStatus === "confirmed" ? "attending" : "registered",
+        },
+        {
+          onConflict: "user_id,event_id",
+        }
+      );
+
+      if (userEventError) {
+        console.error("Failed to create user_events record:", userEventError);
+      }
+
+      // ---- SEND EMAIL ----
+      try {
+        await fetch("/api/send-registration-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: email,
+            fullName: fullName,
+            eventTitle: event?.title || "Event",
+            registrationId: registration.id,
+            status: registrationStatus,
+            isFree: isFree,
+            invoiceId: invoiceId,
+          }),
+        });
+      } catch (emailError) {
+        console.error("Failed to send email:", emailError);
       }
 
       // ---- FRONTEND RESULT ----
@@ -184,17 +365,18 @@ export default function EventRegistration({
         ...registration,
         status: registrationStatus,
       });
-    } catch (error) {
+      setStep(4);
+    } catch (error: any) {
       console.error("Registration failed:", error);
+      setSubmitError(error.message || "Registration failed. Please try again.");
     } finally {
       setIsSubmitting(false);
-      handleNext();
     }
   }
 
   function validateRequiredFields(
     fields: any[],
-    formAnswers: Record<string, any>
+    formAnswers: Record<string, any>,
   ): { valid: boolean; errors: Record<string, string> } {
     const errors: Record<string, string> = {};
 
@@ -220,7 +402,7 @@ export default function EventRegistration({
 
   const hasMissingRequiredFields = formFields.some(
     (f) =>
-      f.is_required && (!formAnswers[f.id] || formAnswers[f.id].trim() === "")
+      f.is_required && (!formAnswers[f.id] || formAnswers[f.id].trim() === ""),
   );
 
   const ProgressHeader = () => (
@@ -234,7 +416,7 @@ export default function EventRegistration({
           >
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
-                step >= i ? "border-primary bg-indigo-50" : "border-slate-200"
+                step >= i ? "border-primary bg-blue-50" : "border-slate-200"
               }`}
             >
               {step > i ? <CheckCircle2 size={16} /> : i}
@@ -366,18 +548,18 @@ export default function EventRegistration({
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
                 <div className="text-center mb-8">
                   <h2 className="text-xl font-bold">
-                    {eventDetails.is_free && eventTickets.length === 0
+                    {isFree && eventTickets.length === 0
                       ? "Free Event"
                       : "Select your ticket"}
                   </h2>
                   <p className="text-slate-500">
-                    {eventDetails.is_free && eventTickets.length === 0
+                    {isFree && eventTickets.length === 0
                       ? "No ticket selection is required for this event."
                       : "Choose the experience that fits you best."}
                   </p>
                 </div>
 
-                {eventDetails.is_free || eventTickets.length === 0 ? (
+                {isFree || eventTickets.length === 0 ? (
                   <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center">
                     <div className="flex justify-center mb-4">
                       <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
@@ -426,9 +608,7 @@ export default function EventRegistration({
                 <div className="flex justify-end mt-8">
                   <button
                     disabled={
-                      !eventDetails.is_free &&
-                      eventTickets.length > 0 &&
-                      !selectedTicket
+                      !isFree && eventTickets.length > 0 && !selectedTicket
                     }
                     onClick={handleNext}
                     className="bg-primary text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/80 disabled:opacity-50 transition-all shadow-lg shadow-blue-200"
@@ -463,7 +643,7 @@ export default function EventRegistration({
 
                       {field.field_type === "select" && (
                         <select
-                          className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                          className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 outline-none"
                           value={formAnswers[field.id] ?? ""}
                           onChange={(e) => {
                             handleFieldChange(field.id, e.target.value);
@@ -489,7 +669,7 @@ export default function EventRegistration({
                         <textarea
                           rows={4}
                           placeholder={field.placeholder ?? ""}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                          className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 outline-none"
                           value={formAnswers[field.id] ?? ""}
                           onChange={(e) => {
                             handleFieldChange(field.id, e.target.value);
@@ -505,14 +685,14 @@ export default function EventRegistration({
                       )}
 
                       {["text", "email", "number", "phone"].includes(
-                        field.field_type
+                        field.field_type,
                       ) && (
                         <input
                           type={field.field_type}
                           placeholder={
                             field.placeholder ?? `Enter ${field.label}`
                           }
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                          className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 outline-none"
                           value={formAnswers[field.id] ?? ""}
                           onChange={(e) => {
                             handleFieldChange(field.id, e.target.value);
@@ -576,7 +756,7 @@ export default function EventRegistration({
                       </div>
                       <div>
                         <div className="font-bold">
-                          {eventDetails.is_free && !selectedTicket
+                          {isFree && !selectedTicket
                             ? "Free Entry"
                             : `${selectedTicket?.name} Ticket`}
                         </div>
@@ -587,7 +767,7 @@ export default function EventRegistration({
                     </div>
 
                     <div className="text-lg font-black">
-                      {eventDetails.is_free
+                      {isFree
                         ? "FREE"
                         : `${selectedTicket?.price.toLocaleString()} ${
                             selectedTicket?.currency
@@ -595,7 +775,7 @@ export default function EventRegistration({
                     </div>
                   </div>
 
-                  {!eventDetails.is_free && selectedTicket && (
+                  {!isFree && selectedTicket && (
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-slate-500">Subtotal</span>
@@ -653,7 +833,7 @@ export default function EventRegistration({
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting}
-                    className="bg-primary text-white px-10 py-4 rounded-xl font-bold flex items-center gap-2 hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-xl shadow-indigo-200"
+                    className="bg-primary text-white px-10 py-4 rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 disabled:opacity-50 transition-all shadow-xl shadow-blue-200"
                   >
                     {isSubmitting ? (
                       <>Processing...</>
@@ -661,9 +841,9 @@ export default function EventRegistration({
                       <>
                         {eventDetails.requires_approval
                           ? "Submit Application"
-                          : eventDetails.is_free
-                          ? "Complete Registration"
-                          : "Complete Order"}
+                          : isFree
+                            ? "Complete Registration"
+                            : "Complete Order"}
                         <ChevronRight size={18} />
                       </>
                     )}
@@ -682,19 +862,23 @@ export default function EventRegistration({
                   {registrationResult.status === "pending_approval"
                     ? "Application Submitted!"
                     : registrationResult.status === "pending_payment"
-                    ? "Order Created!"
-                    : "Registration Confirmed!"}
+                      ? "Order Created!"
+                      : "Registration Confirmed!"}
                 </h2>
 
                 <p className="text-slate-500 mb-8 max-w-sm mx-auto">
                   {registrationResult.status === "pending_approval" &&
-                    "Your registration is under review. You’ll receive an email once a decision is made."}
+                    "Your registration is under review. You'll receive an email once a decision is made. Please check your email (and spam folder) for updates."}
 
                   {registrationResult.status === "pending_payment" &&
-                    "Your registration is saved. Please complete payment using the link sent to your email."}
+                    "Your registration is saved. Payment information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
 
                   {registrationResult.status === "confirmed" &&
-                    "Your spot is confirmed! A ticket and confirmation email have been sent."}
+                    "Your registration is confirmed! Check-in information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
+
+                  {submitError && (
+                    <span className="text-red-500 block mt-2 font-medium">{submitError}</span>
+                  )}
                 </p>
 
                 <div className="bg-white border-2 border-slate-100 rounded-3xl p-8 max-w-sm mx-auto shadow-xl relative overflow-hidden">
@@ -751,7 +935,7 @@ export default function EventRegistration({
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-400">Ticket</span>
                       <span className="font-bold">
-                        {eventDetails.is_free
+                        {isFree
                           ? "Free Entry"
                           : registrationResult.ticket?.name}
                       </span>
