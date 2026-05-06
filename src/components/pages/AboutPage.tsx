@@ -80,7 +80,7 @@ export default function AboutPage() {
           <div className="bg-linear-to-r from-primary/80 to-primary rounded-3xl p-1 shadow-xl">
             <div className="bg-white rounded-[1.4rem] p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-start gap-5">
-                <div className="p-4 bg-indigo-50 text-primary rounded-2xl hidden sm:block">
+                <div className="p-4 bg-blue-50 text-primary rounded-2xl hidden sm:block">
                   <Search size={28} />
                 </div>
                 <div>
@@ -104,7 +104,7 @@ export default function AboutPage() {
                 href="https://www.google.com/preferences/source?q=techinika.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full md:w-auto flex items-center justify-center gap-3 bg-primary text-white px-8 py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-200 active:scale-95 group"
+                className="w-full md:w-auto flex items-center justify-center gap-3 bg-primary text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg hover:shadow-blue-200 active:scale-95 group"
               >
                 Set Preference
                 <ExternalLink
@@ -260,9 +260,9 @@ export default function AboutPage() {
                   className="text-center group"
                 >
                   <div className="w-full aspect-square bg-gray-200 rounded-4xl mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
-                    {(member?.image?.url || member?.image_url) ? (
+                    {member?.image?.url || member?.image_url ? (
                       <img
-                        src={(member?.image?.url || member?.image_url) ?? ''}
+                        src={(member?.image?.url || member?.image_url) ?? ""}
                         alt={member?.name}
                         className="w-full h-full object-cover"
                       />

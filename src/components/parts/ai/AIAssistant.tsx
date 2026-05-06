@@ -64,7 +64,7 @@ export default function GeminiTechAssistant({
         <Button
           onClick={() => handleAction("real-world")}
           disabled={loading}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg disabled:opacity-60"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-60"
         >
           See What People Are Doing with {technology?.name}
         </Button>

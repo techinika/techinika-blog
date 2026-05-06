@@ -145,8 +145,14 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                 }}
               ></div>
               <Link
-                href={event?.external_link ?? "#"}
-                target="_blank"
+                href={
+                  event?.external_link === "register"
+                    ? `/events/${event.slug}/register`
+                    : (event?.external_link ?? "#")
+                }
+                target={
+                  event?.external_link === "register" ? "_self" : "_blank"
+                }
                 onClick={handleExternalLinkClick}
                 className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md"
               >
@@ -195,8 +201,14 @@ const SingleEventPage = ({ eventSlug }: EventPageProps) => {
                   </div>
 
                   <Link
-                    href={event?.external_link ?? "#"}
-                    target="_blank"
+                    href={
+                      event?.external_link === "register"
+                        ? `/events/${event.slug}/register`
+                        : (event?.external_link ?? "#")
+                    }
+                    target={
+                      event?.external_link === "register" ? "_self" : "_blank"
+                    }
                     onClick={handleExternalLinkClick}
                     className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-xl"
                   >
