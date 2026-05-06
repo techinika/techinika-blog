@@ -190,6 +190,13 @@ export default function EventRegistration({
 
       const { userId } = await userResponse.json();
 
+      // Calculate isFree early for email resends
+      const hasTicket = !!selectedTicket;
+      const hasPaidTickets = eventTickets.some((t) => t.price > 0);
+      const isFree = hasTicket
+        ? selectedTicket.price === 0
+        : !hasPaidTickets && (eventDetails?.is_free ?? true);
+
       // Check for existing registration in event_registrations
       const { data: existingRegs } = await supabase
         .from("event_registrations")
@@ -256,11 +263,6 @@ export default function EventRegistration({
         return;
       }
 
-      const hasTicket = !!selectedTicket;
-      const hasPaidTickets = eventTickets.some((t) => t.price > 0);
-      const isFree = hasTicket
-        ? selectedTicket.price === 0
-        : !hasPaidTickets && (eventDetails?.is_free ?? true);
       const requiresApproval = eventDetails?.requires_approval ?? false;
 
       let registrationStatus:
