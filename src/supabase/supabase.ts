@@ -11,7 +11,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "");
 
 export const supabaseAdmin = createClient(
-  supabaseUrl!,
+  supabaseUrl,
   supabaseServiceRoleKey!
 );
 
