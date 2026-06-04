@@ -29,7 +29,7 @@ export async function countExternalLinkClicks(
   eventId: string,
   currentValue: string
 ) {
-  const newValue = String(currentValue + 1);
+  const newValue = String((Number(currentValue) || 0) + 1);
   try {
     const { data, error } = await supabase
       .from("events")

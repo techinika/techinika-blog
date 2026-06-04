@@ -173,11 +173,17 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
         id,
         name,
         image_url,
-        username
+        image_ref,
+        username,
+        image:assets!image_ref(id, url)
       ),
       category:categories (
         id,
         name
+      ),
+      thumbnail:assets (
+        id,
+        url
       ),
       contributors:article_contributors (
         author:authors (
@@ -185,7 +191,9 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
           name,
           title,
           image_url,
-          username
+          image_ref,
+          username,
+          image:assets!image_ref(id, url)
         )
       )
     `)

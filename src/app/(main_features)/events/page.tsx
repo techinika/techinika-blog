@@ -6,8 +6,7 @@ import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 export const metadata: Metadata = {
-  title:
-    "Discover Tech Events, Webinars and Conferences in Rwanda | Discover, Attend & Connect",
+  title: "Tech Events in Rwanda | Techinika",
   description:
     "Stay updated with all upcoming technology events, conferences, and meetups in Rwanda. Discover opportunities to learn, network, and showcase innovations.",
   keywords: [
@@ -19,6 +18,10 @@ export const metadata: Metadata = {
     "hackathons Rwanda",
     "global tech events",
   ],
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "Tech Events in Rwanda | Techinika",
     description:
@@ -27,12 +30,14 @@ export const metadata: Metadata = {
     siteName: "Techinika",
     locale: "en_RW",
     type: "website",
+    images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Tech Events in Rwanda | Techinika",
     description:
       "Find and join Rwanda's most exciting technology events, hackathons, and conferences — powered by Techinika.",
+    images: [`${baseUrl}/techinika.png`],
     creator: "@Techinika",
   },
   alternates: {
