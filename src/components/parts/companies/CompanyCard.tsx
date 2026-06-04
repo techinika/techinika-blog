@@ -1,4 +1,3 @@
-
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import {
   Briefcase,
@@ -45,7 +44,7 @@ export const CompanyCard: React.FC<{
     >
       <div className="flex justify-between items-start mb-4">
         <img
-          src={company.image?.url ?? company.logo_url ?? "/techinika.png"}
+          src={company.image?.url ?? "/techinika.png"}
           alt={`${company.name} Logo`}
           className="h-10 w-20 object-cover rounded"
         />

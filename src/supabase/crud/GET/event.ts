@@ -63,7 +63,8 @@ export async function getEventBySlug(eventId: string) {
       id,
       name,
       website,
-      email
+      email,
+      slug
       )
     `,
     )

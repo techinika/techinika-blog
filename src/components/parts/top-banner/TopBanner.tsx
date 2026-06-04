@@ -23,7 +23,11 @@ export function TopBanner() {
     const dismissedId = localStorage.getItem("top_banner_dismissed_id");
     const dismissedTime = localStorage.getItem("top_banner_dismissed_at");
     const oneDay = 24 * 60 * 60 * 1000;
-    if (dismissedId && dismissedTime && Date.now() - Number(dismissedTime) < oneDay) {
+    if (
+      dismissedId &&
+      dismissedTime &&
+      Date.now() - Number(dismissedTime) < oneDay
+    ) {
       setDismissed(true);
       setBannerHeight(0);
     }
@@ -68,7 +72,7 @@ export function TopBanner() {
   return (
     <div
       ref={bannerRef}
-      className="fixed top-0 left-0 right-0 z-50 w-full px-4 py-2 text-center shadow-md"
+      className="fixed top-0 left-0 right-0 z-100 w-full px-4 py-2 text-center shadow-md"
       style={{ backgroundColor: currentBanner.background_color || "#E11D48" }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-3 pr-8">
@@ -90,7 +94,7 @@ export function TopBanner() {
           <div className="hidden md:flex items-center gap-1.5">
             {banners.map((_, idx) => (
               <button
-                key={idx}
+                key={idx++}
                 onClick={() => setCurrentIndex(idx)}
                 className={`w-2 h-2 rounded-full transition-all ${
                   idx === currentIndex

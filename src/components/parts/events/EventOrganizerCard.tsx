@@ -1,5 +1,5 @@
 import { FeaturedStartup } from "@/types/company";
-import { Globe, Mail, User } from "lucide-react";
+import { Building, Globe, Mail } from "lucide-react";
 import Link from "next/link";
 
 export const OrganizerContact = ({
@@ -8,10 +8,21 @@ export const OrganizerContact = ({
   organizer: FeaturedStartup;
 }) => (
   <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
-    <h3 className="text-xl font-bold text-gray-900 mb-4 border-b pb-2 flex items-center">
-      <User className="w-5 h-5 mr-2 text-primary" /> Organizer: {organizer.name}
-    </h3>
     <div className="space-y-3">
+      <div className="flex items-center text-gray-700">
+        <Building className="w-5 h-5 mr-3 text-primary shrink-0" />
+        <div>
+          <div className="font-semibold">Organizer</div>
+          <Link
+            href={`/companies/${organizer.slug}`}
+            className="text-sm text-primary hover:text-primary wrap-break-word"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {organizer.name}
+          </Link>
+        </div>
+      </div>
       <div className="flex items-center text-gray-700">
         <Mail className="w-5 h-5 mr-3 text-primary shrink-0" />
         <div>
