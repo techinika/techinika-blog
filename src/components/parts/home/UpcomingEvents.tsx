@@ -1,10 +1,6 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
-import { ArrowRight, MapPin, Calendar, Clock, Loader2 } from "lucide-react";
+import { ArrowRight, MapPin, Calendar, Clock } from "lucide-react";
 import { EventInterface } from "@/types/event";
 import Link from "next/link";
-import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 
 const formatDateForCard = (date: Date) => ({
   day: date.getDate(),
@@ -38,33 +34,11 @@ const EventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
   );
 };
 
-export default function HomepageEvents() {
-  const [events, setEvents] = useState<EventInterface[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchUpcomingEvents();
-        setEvents(data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
-  if (loading)
-    return (
-      <div className="flex items-center justify-center mt-8 text-primary">
-        <Loader2 className="animate-spin w-5 h-5 mr-2" />
-        <p className="text-sm text-gray-500">Loading events...</p>
-      </div>
-    );
-
+export default function HomepageEvents({
+  events,
+}: {
+  events: EventInterface[];
+}) {
   return (
     <div className="bg-gray-50 py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto p-4">

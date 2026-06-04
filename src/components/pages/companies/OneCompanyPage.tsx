@@ -14,15 +14,10 @@ import {
 } from "lucide-react";
 import { SmallArticle } from "@/types/article";
 import { ActivityContent } from "../../parts/companies/CompanyActivity";
-import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { CompanyEvent } from "@/types/event";
-import { getCompanyEvents } from "@/supabase/crud/GET/event";
 import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
-import { getArticlesByCompany } from "@/supabase/crud/GET/article";
-import { getOpportunitiesByCompany } from "@/supabase/crud/GET/opportunity";
-import { getOneCompany } from "@/supabase/crud/GET/company";
 import { RatingSection } from "../../parts/companies/CompanyRatingSection";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
@@ -41,13 +36,18 @@ const roleColorMap: Record<CompanyRole, string> = {
   Other: "bg-gray-100 text-gray-700 border-gray-300",
 };
 
-const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
+const CompanyProfilePage = ({
+  company,
+  events,
+  articles,
+  opportunities,
+}: {
+  company: FeaturedStartup;
+  events: CompanyEvent[];
+  articles: SmallArticle[];
+  opportunities: Opportunity[];
+}) => {
   const [activeTab, setActiveTab] = useState<CompanyTab>("events");
-  const [events, setEvents] = useState<CompanyEvent[]>([]);
-  const [articles, setArticles] = useState<SmallArticle[]>([]);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [company, setCompany] = useState<FeaturedStartup | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -65,29 +65,6 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
     };
   }, []);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const data = await getOneCompany(companySlug);
-        setCompany(data);
-        if (data) {
-          const opp = await getOpportunitiesByCompany(data?.id);
-          setOpportunities(opp);
-          const arts = await getArticlesByCompany(data?.id);
-          setArticles(arts);
-          const ev = await getCompanyEvents(data?.id);
-          setEvents(ev);
-        }
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, [companySlug]);
-
   const tabs: { id: CompanyTab; label: string; count: number }[] = [
     { id: "events", label: "Events Participated", count: events.length },
     {
@@ -98,26 +75,24 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
     { id: "articles", label: "News & Articles", count: articles.length },
   ];
 
-  if (loading) return <Loading />;
-
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
       <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <img
-            src={company?.logo_url ?? "/placeholder.jpg"}
-            alt={`${company?.name} Logo`}
+            src={company.logo_url ?? "/placeholder.jpg"}
+            alt={`${company.name} Logo`}
             className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 shrink-0 border-2 border-yellow-400"
           />
           <div>
             <h1 className="text-4xl font-extrabold flex items-center mb-1">
-              {company?.name}
-              {company?.is_featured && (
+              {company.name}
+              {company.is_featured && (
                 <Zap className="w-6 h-6 ml-3 fill-yellow-400 text-yellow-400" />
               )}
             </h1>
             <p className="text-blue-200 text-lg flex items-center">
-              <Cpu className="w-5 h-5 mr-2" /> {company?.industry}
+              <Cpu className="w-5 h-5 mr-2" /> {company.industry}
             </p>
           </div>
         </div>
@@ -131,24 +106,24 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
                 Company Overview
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
-                {company?.description}
+                {company.description}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <p className="text-gray-700 flex items-center">
                   <MapPin className="w-5 h-5 text-primary mr-2" />
                   <span className="font-semibold mr-1">Location:</span>{" "}
-                  {company?.country}
+                  {company.country}
                 </p>
                 <a
-                  href={company?.website ?? "#"}
+                  href={company.website ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:text-primary flex items-center transition duration-150 cursor-pointer"
                 >
                   <Link className="w-5 h-5 mr-2" />
                   <span className="font-semibold mr-1">Website:</span>{" "}
-                  {company?.website}
+                  {company.website}
                 </a>
               </div>
 
@@ -157,7 +132,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
                   Ecosystem Roles:
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {((company?.roles as CompanyRole[]) || []).map(
+                  {((company.roles as CompanyRole[]) || []).map(
                     (role: CompanyRole) => (
                       <span
                         key={role}
@@ -202,7 +177,7 @@ const CompanyProfilePage = ({ companySlug }: { companySlug: string }) => {
           </div>
 
           <div className="lg:col-span-1">
-            <RatingSection companyId={company?.id ?? ""} />
+            <RatingSection companyId={company.id} />
           </div>
         </div>
       </div>

@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   ArrowLeft,
   TrendingUp,
@@ -12,56 +10,19 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
-import { getCategoryPage } from "@/supabase/crud/GET/category";
-import Loading from "@/app/loading";
 import { AuthorList } from "@/lib/AuthorFormatter";
 
 export default function OneCategory({
-  category_slug,
+  categoryName,
+  categoryDescription,
+  topArticles,
+  latestArticles,
 }: {
-  category_slug: string;
+  categoryName: string;
+  categoryDescription: string;
+  topArticles: JoinedArticle[];
+  latestArticles: JoinedArticle[];
 }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [categoryName, setCategoryName] = useState("");
-  const [categoryDescription, setCategoryDescription] = useState("");
-  const [topArticles, setTopArticles] = useState<any[]>([]);
-  const [latestArticles, setLatestArticles] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (!category_slug) return;
-
-    const fetchData = async () => {
-      setIsLoading(true);
-
-      try {
-        console.log("Fetching category:", category_slug);
-        const result = await getCategoryPage(category_slug);
-        console.log("Category result:", result);
-
-        if (!result) {
-          console.log("No result returned");
-          return;
-        }
-
-        setCategoryName(result.category?.name || "");
-        setCategoryDescription(result.category?.description || "");
-
-        setTopArticles(result.top_articles || []);
-        setLatestArticles(result.latest_articles || []);
-      } catch (error) {
-        console.error("Failed to fetch category page:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [category_slug]);
-
-  if (isLoading) {
-    return <Loading />;
-  }
-
   return (
     <div className="min-h-screen bg-gray-50/50 pb-20 font-sans">
       <header className="bg-primary/90 text-white pt-20 pb-16 shadow-2xl rounded-b-[3rem] relative overflow-hidden">

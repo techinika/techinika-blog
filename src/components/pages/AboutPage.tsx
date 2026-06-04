@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import {
   Goal,
   Eye,
@@ -22,33 +19,8 @@ import {
 import { InfoCard } from "../parts/about/AboutInfoCard";
 import Link from "next/link";
 import { AuthorCard } from "@/types/users";
-import Loading from "@/app/loading";
-import { fetchAuthors } from "@/supabase/crud/GET/author";
 
-export default function AboutPage() {
-  const [authors, setAuthors] = useState<AuthorCard[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    const fetchData = async () => {
-      try {
-        const results = await fetchAuthors();
-
-        setAuthors(results ?? []);
-      } catch (err) {
-        console.error("Failed to fetch data:", err);
-        setAuthors([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  if (loading) return <Loading />;
-
+export default function AboutPage({ authors }: { authors: AuthorCard[] }) {
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       <header className="bg-primary pt-16 pb-24 text-white rounded-b-[3rem] shadow-lg relative overflow-hidden">

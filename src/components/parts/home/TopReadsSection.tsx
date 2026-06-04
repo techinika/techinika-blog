@@ -1,4 +1,3 @@
-"use client";
 
 import { TrendingUp, Eye, ChevronRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";

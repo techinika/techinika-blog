@@ -1,16 +1,13 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect } from "react";
-import { Briefcase, Lightbulb, Plus, ArrowRight, Loader2 } from "lucide-react";
+import React, { useState, useCallback, useEffect } from "react";
+import { Briefcase, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { PortfolioChip } from "../../ui/chip";
-import { FileUploadInput } from "../../ui/upload-input";
-import { TextAreaGroup } from "../../ui/textarea-group";
-import { InputGroup } from "../../ui/input-group";
-import { SectionHeader } from "../../parts/opportunities/SectionHeader";
 import Loading from "@/app/loading";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Opportunity } from "@/types/opportunity";
+import { ApplicationForm } from "../../parts/opportunities/ApplicationForm";
+import { ApplicationTips } from "../../parts/opportunities/ApplicationTips";
 
 interface ApplyPageProps {
   opportunitySlug: string;
@@ -174,153 +171,6 @@ export default function OpportunityApplicationPage({
     setIsSubmitting(false);
   };
 
-  const renderFormContent = useMemo(() => {
-    if (isJobType) {
-      return (
-        <div className="space-y-8">
-          <SectionHeader title="Personal Information" />
-          <div className="grid sm:grid-cols-2 gap-6">
-            <InputGroup label="Full Name" type="text" id="name" required />
-            <InputGroup
-              label="Email Address"
-              type="email"
-              id="email"
-              required
-            />
-            <InputGroup label="Phone Number" type="tel" id="phone" />
-            <InputGroup
-              label="Current Location (City, Country)"
-              type="text"
-              id="location"
-            />
-          </div>
-
-          <SectionHeader title="Resume / CV" />
-          <div className="bg-white p-6 rounded-xl border border-dashed border-gray-300">
-            <FileUploadInput
-              label="Click to upload your Resume (.pdf, .docx)"
-              id="resume-upload"
-              fileName={formData.resume?.name}
-              onChange={(file) =>
-                setFormData((prev) => ({ ...prev, resume: file }))
-              }
-              onRemove={() =>
-                setFormData((prev) => ({ ...prev, resume: null }))
-              }
-            />
-            {!formData.resume && (
-              <p className="text-sm text-gray-500 mt-2">
-                Required: PDF or DOCX format, max 5MB.
-              </p>
-            )}
-          </div>
-
-          <SectionHeader title="Portfolio Links (Optional)" />
-          <div className="p-6 bg-white rounded-xl border border-gray-200">
-            <div className="flex flex-wrap items-center">
-              {formData.portfolios.map((link) => (
-                <PortfolioChip
-                  key={link}
-                  link={link}
-                  onRemove={handleRemovePortfolio}
-                />
-              ))}
-            </div>
-            <div className="flex mt-4">
-              <input
-                type="url"
-                placeholder="Add Link (e.g., github.com/user)"
-                value={formData.newPortfolioLink}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    newPortfolioLink: e.target.value,
-                  }))
-                }
-                onKeyDown={(e) => e.key === "Enter" && handleAddPortfolio()}
-                className="grow p-3 border border-gray-300 rounded-l-lg focus:ring-primary focus:border-primary"
-              />
-              <button
-                type="button"
-                onClick={handleAddPortfolio}
-                className="bg-primary text-white p-3 rounded-r-lg hover:bg-primary transition"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
-            </div>
-            <p className="text-sm text-gray-500 mt-2">Max 5 links allowed.</p>
-          </div>
-
-          <SectionHeader title="Cover Letter" />
-          <TextAreaGroup
-            label="Your Cover Letter (max 500 words)"
-            id="cover-letter"
-            required
-          />
-
-          <SectionHeader title="Optional Supporting Documents" />
-          <div className="grid sm:grid-cols-1 gap-4 p-6 bg-white rounded-xl border border-gray-200">
-            {formData.supportingDocs.map((file, index) => (
-              <FileUploadInput
-                key={index}
-                label={`Upload Document ${
-                  index + 1
-                } (Certificates, Recommendations, etc.)`}
-                id={`doc-upload-${index}`}
-                fileName={file?.name}
-                onChange={(f) => handleSupportingDocChange(f, index)}
-                onRemove={() => handleRemoveSupportingDoc(index)}
-              />
-            ))}
-            <p className="text-sm text-gray-500 mt-2">
-              Max 3 optional files. PDF preferred.
-            </p>
-          </div>
-        </div>
-      );
-    } else if (!isJobType) {
-      return (
-        <div className="space-y-8">
-          <SectionHeader title="Firm & Contact Details" />
-          <div className="grid sm:grid-cols-2 gap-6">
-            <InputGroup
-              label="Company Name"
-              type="text"
-              id="company-name"
-              required
-            />
-            <InputGroup
-              label="Primary Contact Email"
-              type="email"
-              id="tender-email"
-              required
-            />
-          </div>
-
-          <SectionHeader title="Technical Proposal (Document Upload)" />
-          <p className="text-gray-600 bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-            *Note: For tenders, the form usually requires structured responses,
-            complex file uploads, and specific budget breakdowns not included
-            here. This is a simplified placeholder.*
-          </p>
-          <FileUploadInput
-            label="Upload Technical Proposal Document"
-            id="tender-proposal"
-            fileName={undefined}
-            onChange={() => {}}
-          />
-        </div>
-      );
-    }
-  }, [
-    formData,
-    handleAddPortfolio,
-    handleRemovePortfolio,
-    handleSupportingDocChange,
-    handleRemoveSupportingDoc,
-    isJobType,
-  ]);
-
   if (loading) return <Loading />;
 
   return (
@@ -379,7 +229,20 @@ export default function OpportunityApplicationPage({
             )}
 
             <form onSubmit={handleSubmit} className="space-y-8">
-              {renderFormContent}
+              <ApplicationForm
+                formData={formData}
+                isJobType={isJobType}
+                onResumeChange={(file) =>
+                  setFormData((prev) => ({ ...prev, resume: file }))
+                }
+                onAddPortfolio={handleAddPortfolio}
+                onRemovePortfolio={handleRemovePortfolio}
+                onNewPortfolioLinkChange={(value) =>
+                  setFormData((prev) => ({ ...prev, newPortfolioLink: value }))
+                }
+                onSupportingDocChange={handleSupportingDocChange}
+                onRemoveSupportingDoc={handleRemoveSupportingDoc}
+              />
 
               <div className="pt-6 border-t border-gray-100">
                 <button
@@ -416,45 +279,7 @@ export default function OpportunityApplicationPage({
           </div>
 
           <aside className="lg:col-span-1">
-            <div className="sticky top-10 bg-white p-6 rounded-xl shadow-lg border border-yellow-100 space-y-6">
-              <div className="flex items-center text-xl font-bold border-b pb-3 text-yellow-600">
-                <Lightbulb className="w-6 h-6 mr-3" />
-                Insider Tips & Hints
-              </div>
-
-              {opportunity?.hints?.bestCandidate ? (
-                <div className="space-y-3">
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    Ideal {opportunity?.type} Profile:
-                  </h3>
-                  <p className="text-gray-600 bg-yellow-50 p-3 rounded-lg border-l-4 border-yellow-400 text-sm italic">
-                    {opportunity?.hints.bestCandidate}
-                  </p>
-                </div>
-              ) : (
-                <p>No hints shared!</p>
-              )}
-
-              <div className="space-y-3 pt-4 border-t border-yellow-100">
-                <h3 className="text-lg font-semibold text-gray-800">
-                  Winning Tips:
-                </h3>
-                {opportunity?.hints?.winningTips ? (
-                  <ul className="space-y-2 text-gray-600">
-                    {opportunity?.hints.winningTips.map((tip, index) => (
-                      <li key={index} className="flex items-start text-sm">
-                        <span className="text-yellow-500 font-bold text-lg mr-2">
-                          •
-                        </span>
-                        {tip}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No tips shared!</p>
-                )}
-              </div>
-            </div>
+            <ApplicationTips opportunity={opportunity} />
           </aside>
         </div>
       </main>

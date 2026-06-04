@@ -1,7 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getEventBySlug } from "@/supabase/crud/GET/event";
-import { EventInterface } from "@/types/event";
+import { notFound } from "next/navigation";
+import {
+  getEventBySlug,
+  getEventCompanies,
+  getEventSchedule,
+  getEventSpeakers,
+} from "@/supabase/crud/GET/event";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
+import { AgendaItem, EventInterface } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
@@ -54,7 +61,7 @@ export async function generateMetadata({
       title: `${event.title} | Techinika`,
       description:
         event?.seo_description ||
-        `Learn more about ${event?.title}, one of Rwanda’s most exciting tech events.`,
+        `Learn more about ${event?.title}, one of Rwanda's most exciting tech events.`,
       creator: "@Techinika",
     },
     alternates: {
@@ -64,10 +71,38 @@ export async function generateMetadata({
 }
 
 async function page({ params }: { params: Promise<{ event: string }> }) {
-  const { event } = await params;
+  const { event: slug } = await params;
+
+  const event = await getEventBySlug(slug);
+
+  if (!event) {
+    notFound();
+  }
+
+  const [speakerData, partners, latestArticles] = await Promise.all([
+    getEventSpeakers(event.id),
+    getEventCompanies(event.id),
+    getLatestArticles(),
+  ]);
+
+  let agenda: AgendaItem[] = [];
+  try {
+    agenda = (await getEventSchedule(event.id)) ?? [];
+  } catch {
+    console.error("Failed to fetch event schedule");
+  }
+
+  const speakers = speakerData?.map((s) => s.speaker) ?? [];
+
   return (
     <div>
-      <SingleEventPage eventSlug={event} />
+      <SingleEventPage
+        event={event}
+        speakers={speakers}
+        partners={partners}
+        agenda={agenda}
+        latestArticles={latestArticles}
+      />
     </div>
   );
 }

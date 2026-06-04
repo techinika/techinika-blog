@@ -1,4 +1,3 @@
-"use client";
 
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";

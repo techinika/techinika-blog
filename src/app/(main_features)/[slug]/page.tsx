@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [{ url: article?.thumbnail?.url ?? article?.image ?? "https://techinika.com/techinika.png", width: 1200, height: 630, alt: article.title }],
       type: "article",
       publishedTime: article.published_at ?? article.created_at,
+      modifiedTime: article.updated_at ?? article.published_at ?? article.created_at,
       authors: [article.author?.name || "Techinika Team"],
     },
     twitter: {

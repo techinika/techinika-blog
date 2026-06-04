@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
-import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article";
+import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article-extra";
 import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
 import { Category, JoinedArticle } from "@/types/article";
 

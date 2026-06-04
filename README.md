@@ -11,7 +11,6 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Database**: Supabase (PostgreSQL)
 - **AI Integration**: Google Gemini
 - **Email**: Nodemailer
-- **i18n**: next-intl
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Cloudinary
 
@@ -128,7 +127,6 @@ Key tables in Supabase:
 
 - **AI-Powered**: Gemini integration for article summarization
 - **PWA Support**: Works offline with service worker
-- **i18n Ready**: Supports English and Kinyarwanda
 - **SEO Optimized**: Sitemaps, structured data, meta tags
 - **Real-time Updates**: Dynamic data fetching (no cache) for views and latest articles
 - **Asset Management**: Centralized media storage with views tracking
@@ -150,10 +148,10 @@ The site implements:
 ## Performance Optimizations
 
 Implemented optimizations:
-- **Dynamic Rendering**: Homepage and article pages use `force-dynamic` for real-time data
+- **Server Components**: Data fetching in server components where possible, client components only when interactivity required
 - **Image Optimization**: Next.js Image component with Cloudinary + centralized asset management
-- **Lazy Loading**: Dynamic imports for client components
-- **Database Indexing**: Indexed columns for faster queries
+- **Consolidated Sitemap**: Single sitemap with all dynamic entries including lastmod timestamps
+- **Structured Data**: JSON-LD schemas for Organization, WebSite, Article, BreadcrumbList
 
 ## Scripts
 

@@ -1,33 +1,22 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { Facebook, Linkedin, Twitter, CalendarDays, User } from "lucide-react";
-
-import { JoinedArticle, TableOfContentsItem } from "@/types/article";
+import { JoinedArticle } from "@/types/article";
 import { BannerAd } from "@/types/banner_ad";
-import { formatDistanceToNow } from "date-fns";
 import { googleAdsenseId } from "@/lib/utils";
 import { blocksToHtml } from "@/lib/blocksParser";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
-import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
-import { ArticleCard } from "@/components/parts/articles/ArticleCard";
 import JoinConversation from "@/components/parts/articles/JoinConvo";
 import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
 import AuthorSection from "@/components/parts/articles/AuthorSection";
-import { AuthorList } from "@/lib/AuthorFormatter";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
-import { SidebarAds } from "@/components/parts/ads/SidebarAds";
-
-function getReadTimeNumber(readTime: string | null | undefined): string {
-  if (!readTime) return "";
-  const match = readTime.match(/\d+/);
-  return match ? match[0] : readTime;
-}
+import ReadingProgress from "@/components/parts/articles/ReadingProgress";
+import ArticleHeader from "@/components/parts/articles/ArticleHeader";
+import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
+import RelatedArticles from "@/components/parts/articles/RelatedArticles";
 
 interface ArticleClientProps {
   article: JoinedArticle;
@@ -40,23 +29,7 @@ export default function ArticleClient({
   relatedArticles,
   slug,
 }: ArticleClientProps) {
-  const [readingProgress, setReadingProgress] = useState(0);
   const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
-
-  React.useEffect(() => {
-    const updateScrollProgress = () => {
-      const currentProgress = window.scrollY;
-      const scrollHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollHeight > 0) {
-        setReadingProgress(
-          Number((currentProgress / scrollHeight).toFixed(2)) * 100,
-        );
-      }
-    };
-    window.addEventListener("scroll", updateScrollProgress);
-    return () => window.removeEventListener("scroll", updateScrollProgress);
-  }, []);
 
   React.useEffect(() => {
     const loadSidebarAds = async () => {
@@ -70,13 +43,11 @@ export default function ArticleClient({
   const processedContent = useMemo(() => {
     if (!article) return "";
 
-    // Keep blocks processing code (for future use)
     const blocksHtml =
       article.blocks && article.blocks.length > 0
         ? blocksToHtml(article.blocks)
         : null;
 
-    // Prioritize article.content, fallback to blocks if content is not available
     const baseContent = article.content || blocksHtml || "";
 
     const hasRelated = relatedArticles && relatedArticles.length > 0;
@@ -112,12 +83,10 @@ export default function ArticleClient({
       </div>
     `;
 
-    // For blocks content, append Read Also at the end
     if (blocksHtml) {
       return baseContent + readAlsoHtml;
     }
 
-    // For legacy HTML content, insert Read Also in the middle
     const content = baseContent;
     const paragraphs = content.split("</p>");
     const totalParagraphs = paragraphs.length - 1;
@@ -137,28 +106,6 @@ export default function ArticleClient({
 
     return baseContent + readAlsoHtml;
   }, [article, relatedArticles]);
-
-  const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
-    const shareUrl = window.location.href;
-    const shareTitle = article.title;
-
-    let url = "";
-    switch (platform) {
-      case "twitter":
-        url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
-        break;
-      case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-        break;
-      case "linkedin":
-        url = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`;
-        break;
-    }
-
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  };
 
   const currentIndex = relatedArticles.findIndex(
     (a) => a.title === article.title,
@@ -230,117 +177,14 @@ export default function ArticleClient({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <div
-        className="fixed top-0 left-0 h-1.5 bg-primary z-50 transition-all duration-75 rounded-r-full"
-        style={{ width: `${readingProgress}%` }}
-      />
+      <ReadingProgress />
 
       <main className="grow max-w-7xl mx-auto py-8 px-4">
         <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
-          <aside className="md:col-span-1 lg:col-span-3 hidden md:block">
-            <div className="sticky top-20 space-y-8">
-              {article.table_of_contents &&
-                article.table_of_contents.length > 0 && (
-                  <nav className="space-y-2 text-sm">
-                    <h4 className="font-bold text-gray-800 mb-2 prose">
-                      On this page
-                    </h4>
-                    <ul className="space-y-1 prose max-w-none!">
-                      {article.table_of_contents.map(
-                        (item: TableOfContentsItem) => (
-                          <li key={item.slug}>
-                            <Link
-                              href={`#${item.slug}`}
-                              className={`block hover:text-primary transition-colors ${
-                                item.level === 3
-                                  ? "ml-4 text-gray-600"
-                                  : "font-semibold text-gray-800"
-                              }`}
-                            >
-                              {item.title}
-                            </Link>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </nav>
-                )}
-              <div className="pt-4 border-t">
-                <span className="text-sm text-gray-500 block mb-2">
-                  Share this article
-                </span>
-                <div className="flex space-x-2">
-                  <Button
-                    className="p-2 border rounded"
-                    onClick={() => handleShare("twitter")}
-                  >
-                    <Twitter className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    className="p-2 border rounded"
-                    onClick={() => handleShare("facebook")}
-                  >
-                    <Facebook className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    className="p-2 border rounded hover:text-gray-900"
-                    onClick={() => handleShare("linkedin")}
-                  >
-                    <Linkedin className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-              <WhatsAppChannel />
-              <SidebarAds ads={sidebarAds} />
-            </div>
-          </aside>
+          <ArticleSidebar article={article} sidebarAds={sidebarAds} />
 
           <article className="md:col-span-3 lg:col-span-9">
-            {article.sponsored && (
-              <span className="inline-block bg-yellow-100 text-yellow-800 text-sm font-semibold px-3 py-1 rounded mb-4">
-                Sponsored
-              </span>
-            )}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 prose">
-              {article.title}
-            </h1>
-            <div className="text-sm text-gray-500 mb-6 flex items-center flex-wrap">
-              <User className="h-4 w-4 mr-2" />
-              <span>
-                By{" "}
-                {article?.author ? (
-                  <AuthorList
-                    mainAuthor={article?.author ?? undefined}
-                    contributors={article?.contributors ?? []}
-                  />
-                ) : (
-                  "Techinika Team"
-                )}
-              </span>
-              <span className="mx-2">•</span>
-              <CalendarDays className="h-4 w-4 mr-2" />
-              <span>
-                {formatDistanceToNow(
-                  new Date(article?.published_at ?? article?.created_at),
-                  {
-                    addSuffix: true,
-                  },
-                )}
-              </span>
-              <span className="mx-2">•</span>
-              <span>{getReadTimeNumber(article.read_time)} min read</span>
-            </div>
-
-            {article?.thumbnail?.url && (
-              <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
-                <Image
-                  src={article?.thumbnail?.url || article?.image}
-                  alt={article.title}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            )}
+            <ArticleHeader article={article} />
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
@@ -377,19 +221,7 @@ export default function ArticleClient({
         </div>
         <SimpleSubscription />
 
-        {relatedArticles && relatedArticles.length > 0 && (
-          <section className="mt-12 py-8 border-t">
-            <h2 className="text-2xl font-bold mb-6">Similar Articles</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedArticles.slice(0, 3).map((relatedArticle) => (
-                <ArticleCard
-                  key={relatedArticle.slug}
-                  article={relatedArticle}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        <RelatedArticles relatedArticles={relatedArticles} />
       </main>
     </div>
   );

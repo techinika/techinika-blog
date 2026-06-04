@@ -1,4 +1,3 @@
-"use client";
 
 import { AuthorList } from "@/lib/AuthorFormatter";
 import { JoinedArticle } from "@/types/article";

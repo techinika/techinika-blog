@@ -1,57 +1,13 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, TrendingUp } from "lucide-react";
-
 import { TrendingTechnology } from "@/types/technology";
-import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { Button } from "@/components/ui/button";
 
-export function TrendingTech() {
-  const [trendingTechnologies, setTrendingTechnologies] = useState<
-    TrendingTechnology[]
-  >([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchTrendingTech = async () => {
-      try {
-        const data = await getTrendingTechnologies();
-        setTrendingTechnologies(data);
-      } catch (err) {
-        console.error("Failed to fetch trending technologies:", err);
-        setError("Failed to load trending technologies.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTrendingTech();
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="my-12">
-        <h2 className="text-2xl font-bold mb-6">Top Rated Technology</h2>
-        <div className="grid md:grid-cols-3 gap-6 animate-pulse">
-          <div className="border rounded-lg p-6 shadow-md h-40 bg-gray-100"></div>
-          <div className="border rounded-lg p-6 shadow-md h-40 bg-gray-100"></div>
-          <div className="border rounded-lg p-6 shadow-md h-40 bg-gray-100"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="my-12 p-6 text-red-500 text-center">
-        <h2 className="text-2xl font-bold mb-2">Top Rated Technology</h2>
-        <p>{error}</p>
-      </div>
-    );
-  }
-
+export function TrendingTech({
+  trendingTechnologies,
+}: {
+  trendingTechnologies: TrendingTechnology[];
+}) {
   if (trendingTechnologies.length === 0) {
     return (
       <div className="my-12 text-center bg-gray-50 rounded-xl p-8 shadow-inner">
@@ -62,7 +18,7 @@ export function TrendingTech() {
         </div>
         <h2 className="text-2xl font-bold mb-2">No Top Rated Tech Today</h2>
         <p className="text-gray-600">
-          {`Check back later to see what's new in the tech world.`}
+          Check back later to see what's new in the tech world.
         </p>
       </div>
     );

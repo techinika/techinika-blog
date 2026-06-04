@@ -1,4 +1,3 @@
-"use client";
 
 import { generateSlug, isExpired } from "@/lib/utils";
 import { Opportunity } from "@/types/opportunity";

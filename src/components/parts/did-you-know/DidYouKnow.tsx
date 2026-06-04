@@ -1,47 +1,13 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Lightbulb, CalendarDays } from "lucide-react";
-import { getDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { DidYouKnow } from "@/types/article";
 import { Badge } from "@/components/ui/badge";
 
-export function DidYouKnowCard() {
-  const [didYouKnow, setDidYouKnow] = useState<DidYouKnow | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchDidYouKnow = async () => {
-      try {
-        const data = await getDidYouKnow();
-        setDidYouKnow(data && data.length > 0 ? data[0] : null);
-      } catch (err) {
-        console.error("Failed to fetch a did you know:", err);
-        setError("Failed to load a did you know data.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDidYouKnow();
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="bg-gray-100 p-6 rounded-lg shadow-inner animate-pulse">
-        <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-        <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-5/6"></div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return <div className="p-6 text-red-500">{error}</div>;
-  }
-
+export function DidYouKnowCard({
+  didYouKnow,
+}: {
+  didYouKnow: DidYouKnow | null;
+}) {
   if (!didYouKnow) {
     return (
       <div className="bg-gray-100 p-6 rounded-lg shadow-inner flex flex-col items-center text-center">

@@ -1,4 +1,9 @@
 import { JoinedArticle } from "@/types/article";
+import { TrendingTechnology } from "@/types/technology";
+import { EventInterface } from "@/types/event";
+import { FeaturedStartup } from "@/types/company";
+import { DidYouKnow } from "@/types/article";
+import { Opportunity } from "@/types/opportunity";
 import { TrendingTech } from "../parts/home/TrendingTech";
 import HomepageEvents from "../parts/home/UpcomingEvents";
 import { PeopleSection } from "../parts/home/PeopleSection";
@@ -17,6 +22,11 @@ interface HomePageProps {
   latestArticles: JoinedArticle[];
   startupArticles: JoinedArticle[];
   topArticles: JoinedArticle[];
+  trendingTechnologies: TrendingTechnology[];
+  events: EventInterface[];
+  featuredStartup: FeaturedStartup | null;
+  didYouKnow: DidYouKnow | null;
+  opportunities: Opportunity[];
 }
 
 const jsonSchema = {
@@ -97,6 +107,11 @@ export default function HomePage({
   latestArticles,
   startupArticles,
   topArticles,
+  trendingTechnologies,
+  events,
+  featuredStartup,
+  didYouKnow,
+  opportunities,
 }: HomePageProps) {
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
@@ -118,13 +133,13 @@ export default function HomePage({
 
         <section className="bg-gray-100 py-12">
           <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8">
-            <FeaturedStartupBlock />
-            <DidYouKnowCard />
+            <FeaturedStartupBlock startup={featuredStartup} />
+            <DidYouKnowCard didYouKnow={didYouKnow} />
           </div>
         </section>
 
         <section>
-          <OpportunitySection />
+          <OpportunitySection opportunities={opportunities} />
         </section>
 
         <PeopleSection articles={articles} />
@@ -134,11 +149,11 @@ export default function HomePage({
 
         <TopReadSection articles={topArticles} />
 
-        <HomepageEvents />
+        <HomepageEvents events={events} />
 
         <section className="bg-gray-100 py-12">
           <div className="max-w-7xl mx-auto px-4">
-            <TrendingTech />
+            <TrendingTech trendingTechnologies={trendingTechnologies} />
           </div>
         </section>
       </main>
