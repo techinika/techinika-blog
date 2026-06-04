@@ -132,6 +132,8 @@ export const getEventCompanies = async (
             id,
             name,
             logo_url,
+            image_ref,
+            image:assets!image_ref(id, url),
             created_at,
             website
         )

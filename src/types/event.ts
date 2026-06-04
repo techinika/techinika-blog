@@ -82,6 +82,8 @@ export interface PartnerType {
     id: string;
     name: string;
     logo_url: string;
+    image_ref: string | null;
+    image: { id: string; url: string } | null;
     created_at: string;
     website: string;
   };

@@ -58,7 +58,7 @@ export default function ArticleHeader({ article }: ArticleHeaderProps) {
       {article?.thumbnail?.url && (
         <div className="relative aspect-video mb-8 rounded-lg overflow-hidden">
           <Image
-            src={article?.thumbnail?.url || article?.image}
+            src={article?.thumbnail?.url || article?.image || "/techinika.png"}
             alt={article.title}
             fill
             className="object-cover"

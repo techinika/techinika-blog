@@ -206,7 +206,7 @@ export default function CategoriesPage({
                       <div className="flex flex-col gap-4">
                         <div className="aspect-video w-full rounded-2xl overflow-hidden relative shadow-inner">
                           <Image
-                            src={categoryLatest?.thumbnail?.url ?? categoryLatest.image ?? "/image.png"}
+                            src={categoryLatest?.thumbnail?.url ?? categoryLatest.image ?? "/techinika.png"}
                             alt={categoryLatest.title}
                             fill
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

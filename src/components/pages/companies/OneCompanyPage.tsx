@@ -80,7 +80,7 @@ const CompanyProfilePage = ({
       <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <img
-            src={company.logo_url ?? "/placeholder.jpg"}
+            src={company.image?.url ?? company.logo_url ?? "/techinika.png"}
             alt={`${company.name} Logo`}
             className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 shrink-0 border-2 border-yellow-400"
           />

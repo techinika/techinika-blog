@@ -1,11 +1,16 @@
 import supabase from "@/supabase/supabase";
 import { CompanyReview, FeaturedStartup } from "@/types/company";
 
+const companyRelations = `
+  *,
+  image:assets!image_ref(id, name, url)
+`;
+
 export const getFeaturedStartups = async (): Promise<FeaturedStartup[]> => {
   try {
     const { data, error } = await supabase
       .from("featured_startups")
-      .select("*")
+      .select(companyRelations)
       .eq("status", "published");
     if (error) {
       console.error("Error fetching featured companies:", error);
@@ -25,7 +30,7 @@ export const getOneCompany = async (
   try {
     const { data, error } = await supabase
       .from("featured_startups")
-      .select(`*`)
+      .select(companyRelations)
       .eq("slug", slug)
       .eq("status", "published")
       .single();

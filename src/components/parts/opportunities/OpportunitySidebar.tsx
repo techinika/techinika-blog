@@ -100,9 +100,9 @@ const CompanyInfoCard: React.FC<{ company: FeaturedStartup | null }> = ({
       href={`/companies/${company?.slug}`}
       className="flex items-center space-x-4 mb-4"
     >
-      {company?.logo_url && (
+      {(company?.image?.url ?? company?.logo_url) && (
         <img
-          src={company?.logo_url}
+          src={company?.image?.url ?? company?.logo_url ?? "/techinika.png"}
           alt={`${company?.name} logo`}
           className="w-12 h-12 rounded-lg object-cover bg-primary"
         />

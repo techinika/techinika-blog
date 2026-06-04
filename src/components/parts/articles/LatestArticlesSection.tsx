@@ -35,7 +35,7 @@ function LatestArticlesSection({ latestArticles, limit }: { latestArticles: any[
           >
             <div className="relative h-48 overflow-hidden">
               <img
-                src={article?.thumbnail?.url ?? article?.image}
+                src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
                 alt={article.title}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />

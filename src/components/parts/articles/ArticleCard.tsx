@@ -19,7 +19,7 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
       <div className="relative aspect-video">
         <Link href={`/${article.slug}`} className="block absolute inset-0">
           <Image
-            src={imageUrl ?? "/image.png"}
+            src={imageUrl ?? "/techinika.png"}
             alt={article.title}
             fill
             className="object-cover"
