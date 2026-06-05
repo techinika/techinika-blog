@@ -8,9 +8,11 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   try {
     const authors = await getAuthors();
-    return (authors ?? []).map((author) => ({
-      username: author.username,
-    }));
+    return (authors ?? []).flatMap((author) =>
+      typeof author.username === "string" && author.username.length > 0
+        ? [{ username: author.username }]
+        : [],
+    );
   } catch {
     return [];
   }
