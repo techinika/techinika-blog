@@ -103,7 +103,7 @@ const SingleEventPage = ({
           <div className="lg:col-span-2 space-y-12">
             <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
               <h2 className="text-3xl font-bold text-gray-900 flex items-center mb-6 border-b pb-2">
-                <Zap className="w-6 h-6 mr-3 text-primary" /> About This Event
+                About This Event
               </h2>
               <div
                 className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
