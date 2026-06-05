@@ -50,7 +50,7 @@ async function page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   return (
     <div>
-      <ArticleCommentsPage slug={slug} />s
+      <ArticleCommentsPage slug={slug} />
     </div>
   );
 }
