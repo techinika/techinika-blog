@@ -1,6 +1,6 @@
 import OneCategory from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
-import { getCategories } from "@/supabase/crud/GET/category";
+import { getCategories, getCategoryPage } from "@/supabase/crud/GET/category";
 export const dynamicParams = true;
 
 export async function generateMetadata({
@@ -46,9 +46,16 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
+  const result = await getCategoryPage(category);
+
   return (
     <div>
-      <OneCategory category_slug={category} />
+      <OneCategory
+        categoryName={result?.category?.name || category.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+        categoryDescription={result?.category?.description || ""}
+        topArticles={result?.top_articles || []}
+        latestArticles={result?.latest_articles || []}
+      />
     </div>
   );
 }

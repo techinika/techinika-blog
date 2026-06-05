@@ -1,4 +1,5 @@
 import { User } from "./users";
+import { Asset } from "./article";
 
 export interface FeaturedStartup {
   id: string;
@@ -7,6 +8,8 @@ export interface FeaturedStartup {
   name: string;
   country: string;
   logo_url: string | null;
+  image_ref: string | null;
+  image: Asset | null;
   description: string;
   learn_more_links: string[] | null;
   industry: string;

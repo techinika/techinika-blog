@@ -1,7 +1,15 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getEventBySlug } from "@/supabase/crud/GET/event";
-import { EventInterface } from "@/types/event";
+import { notFound } from "next/navigation";
+import Script from "next/script";
+import {
+  getEventBySlug,
+  getEventCompanies,
+  getEventSchedule,
+  getEventSpeakers,
+} from "@/supabase/crud/GET/event";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
+import { AgendaItem, EventInterface } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
@@ -24,12 +32,15 @@ export async function generateMetadata({
     };
   }
 
+  const title = `${event.title} | Techinika`;
+  const description =
+    event?.seo_description ||
+    event?.full_description?.slice(0, 160) ||
+    "Discover more about this event hosted by Techinika.";
+
   return {
-    title: `${event.title} | Techinika`,
-    description:
-      event?.seo_description ||
-      event?.full_description ||
-      "Discover more about this event hosted by Techinika.",
+    title,
+    description,
     keywords: [
       event?.title,
       event?.location,
@@ -40,34 +51,105 @@ export async function generateMetadata({
       "developer meetups",
       ...defaultTags,
     ],
+    robots: {
+      index: true,
+      follow: true,
+    },
     openGraph: {
-      title: `${event.title} | Techinika`,
-      description:
-        event?.seo_description ||
-        `Join ${event?.title} and connect with innovators, entrepreneurs, and developers.`,
+      title,
+      description,
       url: `${baseUrl}/events/${slug}`,
       siteName: "Techinika",
+      locale: "en_RW",
       type: "article",
+      publishedTime: event.created_at,
+      modifiedTime: event.updated_at,
+      images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${event.title} | Techinika`,
-      description:
-        event?.seo_description ||
-        `Learn more about ${event?.title}, one of Rwanda’s most exciting tech events.`,
+      title,
+      description,
+      images: [`${baseUrl}/techinika.png`],
       creator: "@Techinika",
     },
     alternates: {
-      canonical: `https://techinika.com/events/${slug}`,
+      canonical: `${baseUrl}/events/${slug}`,
     },
   };
 }
 
 async function page({ params }: { params: Promise<{ event: string }> }) {
-  const { event } = await params;
+  const { event: slug } = await params;
+
+  const event = await getEventBySlug(slug);
+
+  if (!event) {
+    notFound();
+  }
+
+  const [speakerData, partners, latestArticles] = await Promise.all([
+    getEventSpeakers(event.id),
+    getEventCompanies(event.id),
+    getLatestArticles(),
+  ]);
+
+  let agenda: AgendaItem[] = [];
+  try {
+    agenda = (await getEventSchedule(event.id)) ?? [];
+  } catch {
+    console.error("Failed to fetch event schedule");
+  }
+
+  const speakers = speakerData?.map((s) => s.speaker) ?? [];
+
+  const eventSchema = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: event.title,
+    description:
+      event.seo_description || event.full_description?.slice(0, 200),
+    startDate: event.start_date,
+    endDate: event.end_date || undefined,
+    location: {
+      "@type": "Place",
+      name: event.location,
+    },
+    organizer: event.organizer
+      ? {
+          "@type": "Organization",
+          name: event.organizer.name,
+          url: event.organizer.website || undefined,
+        }
+      : undefined,
+    performer: speakers.length > 0
+      ? speakers.map((s) => ({
+          "@type": "Person",
+          name: s.name,
+        }))
+      : undefined,
+    eventAttendanceMode:
+      event.format === "Webinar"
+        ? "https://schema.org/OnlineEventAttendanceMode"
+        : "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    url: `${baseUrl}/events/${slug}`,
+  };
+
   return (
     <div>
-      <SingleEventPage eventSlug={event} />
+      <Script
+        id="event-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }}
+      />
+      <SingleEventPage
+        event={event}
+        speakers={speakers}
+        partners={partners}
+        agenda={agenda}
+        latestArticles={latestArticles}
+      />
     </div>
   );
 }

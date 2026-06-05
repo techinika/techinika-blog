@@ -47,7 +47,7 @@ export async function updateExternalLinksClicks(opportunityId: string) {
 
     if (error) {
       console.error(
-        `Supabase Error: Failed to update external_lins_clicks for ${opportunityId}.`,
+        `Supabase Error: Failed to update external_link_clicks for ${opportunityId}.`,
         error.message
       );
       return null;

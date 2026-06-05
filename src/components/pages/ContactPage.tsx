@@ -1,4 +1,3 @@
-"use client";
 
 import React from "react";
 import { Clipboard, Users, Zap, Mail, MessageCircle, Info } from "lucide-react";

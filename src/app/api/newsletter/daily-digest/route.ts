@@ -1,6 +1,6 @@
 // app/api/digest/daily/route.ts
 import { NextResponse } from "next/server";
-import { transporter } from "@/lib/mailer";
+import { transporter } from "@/lib/email";
 import { supabaseAdmin } from "@/supabase/supabase";
 import { buildDailyDigestTemplate } from "@/lib/template/dailyDigestTemplate";
 

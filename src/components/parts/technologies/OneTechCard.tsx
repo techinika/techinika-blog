@@ -1,4 +1,3 @@
-"use client";
 
 import { TrendingTechnology } from "@/types/technology";
 import { Star } from "lucide-react";

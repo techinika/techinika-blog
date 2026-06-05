@@ -2,6 +2,7 @@ import AboutPage from "@/components/pages/AboutPage";
 import React from "react";
 import type { Metadata } from "next";
 import { baseUrl } from "@/lib/utils";
+import { fetchAuthors } from "@/supabase/crud/GET/author";
 
 export const metadata: Metadata = {
   title:
@@ -39,10 +40,12 @@ export const metadata: Metadata = {
   },
 };
 
-function page() {
+async function page() {
+  const authors = await fetchAuthors();
+
   return (
     <div>
-      <AboutPage />
+      <AboutPage authors={authors ?? []} />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import {
   Briefcase,
@@ -45,16 +44,9 @@ export const CompanyCard: React.FC<{
     >
       <div className="flex justify-between items-start mb-4">
         <img
-          src={company.logo_url ?? ""}
+          src={company.image?.url ?? "/techinika.png"}
           alt={`${company.name} Logo`}
           className="h-10 w-20 object-cover rounded"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.onerror = null;
-            target.src = `https://placehold.co/100x40/D1D5DB/1F2937?text=${
-              company.name.split(" ")[0]
-            }`;
-          }}
         />
         {isFeatured && (
           <div className="flex items-center text-sm font-bold text-yellow-700 bg-yellow-100 rounded-full px-3 py-1">

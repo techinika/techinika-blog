@@ -1,5 +1,10 @@
-import { getDidYouKnowBySlug } from "@/supabase/crud/GET/did-you-know";
+import { getDidYouKnowBySlug, getRelatedDidYouKnows } from "@/supabase/crud/GET/did-you-know";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
+import { getSidebarAds } from "@/supabase/crud/GET/banner_ad";
 import { baseUrl } from "@/lib/utils";
+import { DidYouKnow } from "@/types/article";
+import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
+import { BannerAd } from "@/types/banner_ad";
 import SingleFactPage from "@/components/pages/did-you-know/OneDidYouKnowPage";
 
 export async function generateMetadata({
@@ -42,9 +47,23 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+
+  const [currentFact, relatedFacts, latestArticles, sidebarAds] =
+    await Promise.all([
+      getDidYouKnowBySlug(slug) as Promise<DidYouKnow | null>,
+      getRelatedDidYouKnows(slug) as Promise<RelatedDidYouKnow[]>,
+      getLatestArticles() as Promise<any[]>,
+      getSidebarAds(slug) as Promise<BannerAd[]>,
+    ]);
+
   return (
     <div>
-      <SingleFactPage slugString={slug} />
+      <SingleFactPage
+        currentFact={currentFact}
+        relatedFacts={relatedFacts}
+        latestArticles={latestArticles}
+        sidebarAds={sidebarAds}
+      />
     </div>
   );
 }

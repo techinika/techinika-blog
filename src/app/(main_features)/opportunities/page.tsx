@@ -1,14 +1,13 @@
 
 import OpportunitiesPage from "@/components/pages/opportunities/OpportunitiesPage";
-import { defaultTags } from "@/lib/utils";
+import { baseUrl, defaultTags } from "@/lib/utils";
 import { Metadata } from "next";
 import React from "react";
 import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 
 export const metadata: Metadata = {
-  title:
-    "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",
+  title: "Tech Jobs, Tenders, Grants & Internships in Rwanda | Techinika",
   description:
     "Discover the latest technology jobs, tenders, grants, and internships in Rwanda and beyond. Explore career and business opportunities in the tech ecosystem through Techinika.",
   keywords: [
@@ -20,25 +19,29 @@ export const metadata: Metadata = {
     "Techinika opportunities",
     ...defaultTags,
   ],
+  robots: {
+    index: true,
+    follow: true,
+  },
   alternates: {
-    canonical: "https://techinika.com/opportunities",
+    canonical: `${baseUrl}/opportunities`,
   },
   openGraph: {
-    title:
-      "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",
+    title: "Tech Jobs, Tenders, Grants & Internships in Rwanda | Techinika",
     description:
       "Find jobs, tenders, grants, and internships across Rwanda's tech ecosystem. Stay updated with new opportunities every week on Techinika.",
-    url: "https://techinika.com/opportunities",
+    url: `${baseUrl}/opportunities`,
     siteName: "Techinika",
-    locale: "en_US",
+    locale: "en_RW",
     type: "website",
+    images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Discover Job, Tenders, Grants, and Other Opportunities in Rwanda and Abroad | Techinika",
+    title: "Tech Jobs, Tenders, Grants & Internships in Rwanda | Techinika",
     description:
       "Explore the latest jobs, tenders, grants, and internships in Rwanda's tech industry.",
+    images: [`${baseUrl}/techinika.png`],
   },
 };
 

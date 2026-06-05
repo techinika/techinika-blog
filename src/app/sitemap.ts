@@ -1,21 +1,16 @@
-import { baseUrl } from "@/lib/utils";
+import { baseUrl, generateSlug } from "@/lib/utils";
+import { getArticles } from "@/supabase/crud/GET/article";
+import { fetchAllEvents } from "@/supabase/crud/GET/event";
+import { getOpportunities } from "@/supabase/crud/GET/opportunity";
+import { getFeaturedStartups } from "@/supabase/crud/GET/company";
+import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
+import { getAuthors } from "@/supabase/crud/GET/author";
+import { getCategories } from "@/supabase/crud/GET/category";
+import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
+import { MetadataRoute } from "next";
 
-type SitemapIndexFile = {
-  url: string;
-  lastModified?: string | Date;
-  changeFrequency?:
-    | "daily"
-    | "monthly"
-    | "always"
-    | "hourly"
-    | "weekly"
-    | "yearly"
-    | "never";
-  priority?: number;
-};
-
-export default async function sitemap(): Promise<SitemapIndexFile[]> {
-  const staticEntries: SitemapIndexFile[] = [
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticEntries: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
       lastModified: new Date(),
@@ -82,7 +77,118 @@ export default async function sitemap(): Promise<SitemapIndexFile[]> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/technology`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/categories/all`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
 
-  return staticEntries;
+  const [articles, events, opportunities, companies, technologies, authors, categories, facts] =
+    await Promise.all([
+      getArticles(10000).catch(() => [] as any[]),
+      fetchAllEvents().catch(() => [] as any[]),
+      getOpportunities().catch(() => [] as any[]),
+      getFeaturedStartups().catch(() => [] as any[]),
+      getTrendingTechnologies().catch(() => [] as any[]),
+      getAuthors().catch(() => [] as any[]),
+      getCategories().catch(() => [] as any[]),
+      getAllDidYouKnows().catch(() => [] as any[]),
+    ]);
+
+  const articleEntries: MetadataRoute.Sitemap = articles.map((article: any) => ({
+    url: `${baseUrl}/${article?.slug}`,
+    lastModified: new Date(article.updated_at ?? article.published_at ?? article.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const eventEntries: MetadataRoute.Sitemap = events.map((e: any) => ({
+    url: `${baseUrl}/events/${e?.slug}`,
+    lastModified: new Date(e.updated_at ?? e.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const opportunityEntries: MetadataRoute.Sitemap = opportunities.map((opp: any) => ({
+    url: `${baseUrl}/opportunities/${opp?.slug}`,
+    lastModified: new Date(opp.updated_at ?? opp.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const companyEntries: MetadataRoute.Sitemap = companies.map((company: any) => ({
+    url: `${baseUrl}/companies/${company?.slug}`,
+    lastModified: new Date(company.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const technologyEntries: MetadataRoute.Sitemap = technologies.map((tech: any) => ({
+    url: `${baseUrl}/technology/${generateSlug(tech?.name) ?? tech?.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const authorEntries: MetadataRoute.Sitemap = authors.map((author: any) => ({
+    url: `${baseUrl}/author/${author?.username}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const categoryEntries: MetadataRoute.Sitemap = categories.map((cat: any) => ({
+    url: `${baseUrl}/categories/${generateSlug(cat?.name)}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const factsEntries: MetadataRoute.Sitemap = (facts ?? []).map((item: any) => ({
+    url: `${baseUrl}/did-you-know/${item?.slug}`,
+    lastModified: new Date(item.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  const keywordEntries = new Map<string, MetadataRoute.Sitemap[number]>();
+  articles.forEach((article: any) => {
+    if (!article?.tags) return;
+    const keywords = article.tags
+      .split(",")
+      .map((tag: string) => tag.trim().toLowerCase())
+      .filter(Boolean);
+    keywords.forEach((keyword: string) => {
+      const url = `${baseUrl}/keyword/${generateSlug(keyword)}`;
+      if (!keywordEntries.has(url)) {
+        keywordEntries.set(url, {
+          url,
+          lastModified: new Date(article.updated_at ?? article.created_at),
+          changeFrequency: "daily",
+          priority: 0.5,
+        });
+      }
+    });
+  });
+
+  return [
+    ...staticEntries,
+    ...articleEntries,
+    ...eventEntries,
+    ...opportunityEntries,
+    ...companyEntries,
+    ...technologyEntries,
+    ...authorEntries,
+    ...categoryEntries,
+    ...factsEntries,
+    ...Array.from(keywordEntries.values()),
+  ];
 }

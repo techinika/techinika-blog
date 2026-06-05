@@ -1,90 +1,30 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   Lightbulb,
   Calendar,
   ExternalLink,
-  Clock,
-  ArrowRight,
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
-import { getLatestArticles } from "@/supabase/crud/GET/article";
-import Loading from "@/app/loading";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
-import {
-  getDidYouKnowBySlug,
-  getRelatedDidYouKnows,
-  RelatedDidYouKnow,
-} from "@/supabase/crud/GET/did-you-know";
 import { DidYouKnow } from "@/types/article";
+import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { BannerAd } from "@/types/banner_ad";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
+import DidYouKnowSubscribe from "@/components/parts/subscription/DidYouKnowSubscribe";
 
-export default function SingleFactPage({ slugString }: { slugString: string }) {
-  const [latestArticles, setLatestArticles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [subscribing, setSubscribing] = useState(false);
-  const [currentFact, setCurrentFact] = useState<DidYouKnow | null>(null);
-  const [relatedFacts, setRelatedFacts] = useState<RelatedDidYouKnow[]>([]);
-  const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
-
-  useEffect(() => {
-    const getData = async () => {
-      setLoading(true);
-      const [latest, currentFact, related, { getSidebarAds }] =
-        await Promise.all([
-          getLatestArticles(),
-          getDidYouKnowBySlug(slugString),
-          getRelatedDidYouKnows(slugString),
-          import("@/supabase/crud/GET/banner_ad"),
-        ]);
-      const ads = await getSidebarAds(slugString);
-      setLatestArticles(latest ?? []);
-      setCurrentFact(currentFact ?? null);
-      setRelatedFacts(related);
-      setSidebarAds(ads);
-      setLoading(false);
-    };
-    getData();
-  }, [slugString]);
-
-  const handleSubscribe = async (e: any) => {
-    e.preventDefault();
-    if (!email) {
-      setMessage("Please enter a valid email address.");
-      return;
-    }
-
-    try {
-      setSubscribing(true);
-
-      const result: any = await addSubscriber(email.trim().toLowerCase());
-
-      if (result.error) {
-        setMessage("Something went wrong. Please try again.");
-      } else if (result.message) {
-        setMessage(result.message);
-        setEmail("");
-      } else {
-        setMessage("Subscribed successfully!");
-        setEmail("");
-      }
-    } catch (err) {
-      console.error(err);
-      setMessage("Unexpected error. Please try again.");
-    } finally {
-      setSubscribing(false);
-    }
-  };
-
-  if (loading) return <Loading />;
-
+export default function SingleFactPage({
+  currentFact,
+  relatedFacts,
+  latestArticles,
+  sidebarAds,
+}: {
+  currentFact: DidYouKnow | null;
+  relatedFacts: RelatedDidYouKnow[];
+  latestArticles: any[];
+  sidebarAds: BannerAd[];
+}) {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-100">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -162,36 +102,8 @@ export default function SingleFactPage({ slugString }: { slugString: string }) {
             </div>
             <SidebarAds ads={sidebarAds} />
 
-            <div className="bg-primary rounded-3xl p-6 text-white overflow-hidden relative">
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold mb-2">
-                  Knowledge in your inbox
-                </h3>
-                <p className="text-blue-100 text-sm mb-4">
-                  Get weekly doses of tech history and future trends.
-                </p>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 placeholder:text-blue-200 text-white outline-none focus:bg-white/20"
-                />
-                {message && (
-                  <p className="text-white text-center p-2">{message}</p>
-                )}
-                <button
-                  onClick={handleSubscribe}
-                  className="w-full py-2 mt-1 bg-white text-primary rounded-lg font-bold text-sm"
-                >
-                  {subscribing ? "Subscribing..." : "Subscribe"}
-                </button>
-              </div>
-              <Lightbulb
-                size={120}
-                className="absolute -bottom-10 -right-10 text-white/10 rotate-12"
-              />
-            </div>
+            <DidYouKnowSubscribe />
+
             <WhatsAppChannel />
           </aside>
         </div>

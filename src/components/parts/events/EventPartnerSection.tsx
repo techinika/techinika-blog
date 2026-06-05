@@ -1,4 +1,3 @@
-"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -37,7 +36,7 @@ export const PartnersSection: React.FC<{ partners: PartnerType[] }> = ({
               title={`Visit ${partner.company.name}`}
             >
               <img
-                src={partner.company.logo_url ?? ""}
+                src={partner.company.image?.url ?? partner.company.logo_url ?? "/techinika.png"}
                 alt={`${partner.company.name} Logo`}
                 className="max-h-16 max-w-full object-contain filter grayscale hover:grayscale-0 transition duration-300"
               />

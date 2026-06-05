@@ -11,9 +11,9 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Database**: Supabase (PostgreSQL)
 - **AI Integration**: Google Gemini
 - **Email**: Nodemailer
-- **i18n**: next-intl
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Cloudinary
+- **Push Notifications**: Firebase Cloud Messaging
 
 ## Prerequisites
 
@@ -22,6 +22,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - Supabase account
 - Cloudinary account
 - Gemini API key
+- Firebase project (for push notifications)
 
 ## Environment Setup
 
@@ -79,6 +80,7 @@ src/
 │   ├── pages/            # Page-level components
 │   ├── parts/            # Reusable feature components
 │   └── ui/               # Base UI components (shadcn/ui)
+├── hooks/                # Custom React hooks
 ├── lib/                  # Utilities, AI, email
 ├── supabase/             # Supabase client & CRUD operations
 │   └── crud/            # Database operations
@@ -95,9 +97,12 @@ src/
 | `/` | Homepage |
 | `/articles/[slug]` | Article detail page |
 | `/events` | Tech events listing |
+| `/events/[slug]` | Event detail page |
 | `/opportunities` | Jobs, internships, scholarships |
+| `/opportunities/[slug]` | Opportunity detail page |
 | `/companies` | Company directory |
 | `/categories/[category]` | Articles by category |
+| `/categories/all` | All categories |
 | `/author/[username]` | Author profiles |
 | `/search` | Site search |
 | `/status` | Platform health status |
@@ -110,50 +115,56 @@ src/
 | `/api/contribute` | POST | Submit article for review |
 | `/api/upload/article-image` | POST | Upload article images to Cloudinary |
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
+| `/api/push/subscribe` | POST | Subscribe to push notifications |
+| `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
 
 ## Database Schema
 
 Key tables in Supabase:
-- `articles` - Article content and metadata
-- `authors` - Author profiles (with `image_ref` referencing `assets`, `active` field to control visibility)
+- `articles` - Article content and metadata (with `thumbnail_id` FK to `assets`)
+- `authors` - Author profiles (with `image_ref` referencing `assets`, `active` field for visibility)
 - `categories` - Article categories
 - `assets` - Media assets (images, videos, documents) with views tracking
-- `events` - Tech events
-- `opportunities` - Jobs, scholarships, grants
-- `companies` - Company profiles
+- `events` - Tech events (with `external_link_clicks` tracking, organizer relation to `featured_startups`)
+- `opportunities` - Jobs, scholarships, grants (with `external_link_clicks` tracking)
+- `featured_startups` - Company/startup profiles
 - `subscribers` - Newsletter subscribers
-- `banner_ads` - Advertisement banners (with `image_ref` referencing `assets`)
+- `top_banners` - Top announcement banners with scheduling
 
 ## Features
 
 - **AI-Powered**: Gemini integration for article summarization
 - **PWA Support**: Works offline with service worker
-- **i18n Ready**: Supports English and Kinyarwanda
-- **SEO Optimized**: Sitemaps, structured data, meta tags
-- **Real-time Updates**: Dynamic data fetching (no cache) for views and latest articles
+- **SEO Optimized**: Sitemaps, structured data (JSON-LD), meta tags per page
+- **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
+- **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
+- **Push Notifications**: Firebase Cloud Messaging for browser notifications
+- **Link Tracking**: View counts and external link click tracking for events and opportunities
+- **Dismissable Top Banner**: Fixed announcement banner scheduling with slide rotation and one-day dismissal
 - **Asset Management**: Centralized media storage with views tracking
-- **Banner Ads**: Sidebar and inline advertisements with asset references
-- **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table via `image_ref`
-- **Simplified Subscriptions**: Clean, non-flashy email subscription component
+- **Cookie Consent**: Customizable cookie preferences banner
+- **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
+- **Subscription**: Email subscription modal with first-scroll trigger
 
 ## SEO Best Practices
 
 The site implements:
 - Dynamic metadata generation for all pages
-- OpenGraph and Twitter Card tags
-- JSON-LD structured data (Organization, WebSite, WebPage, Article)
+- OpenGraph and Twitter Card tags with images
+- JSON-LD structured data (Organization, WebSite, Article, Event, JobPosting)
 - Canonical URLs
 - Semantic HTML with proper heading hierarchy
 - Image alt tags
 - Sitemap.xml and robots.txt
+- `force-dynamic` for real-time content (no stale cache)
 
 ## Performance Optimizations
 
 Implemented optimizations:
-- **Dynamic Rendering**: Homepage and article pages use `force-dynamic` for real-time data
+- **Server Components**: Data fetching in server components where possible, client components only when interactivity required
 - **Image Optimization**: Next.js Image component with Cloudinary + centralized asset management
-- **Lazy Loading**: Dynamic imports for client components
-- **Database Indexing**: Indexed columns for faster queries
+- **Consolidated Sitemap**: Single sitemap with all dynamic entries including lastmod timestamps
+- **Structured Data**: JSON-LD schemas for rich search results
 
 ## Scripts
 

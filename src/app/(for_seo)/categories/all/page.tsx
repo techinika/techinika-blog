@@ -1,7 +1,7 @@
 import CategoriesPage from "@/components/pages/articles/AllCategories";
 import React from "react";
 import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
-import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article";
+import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article-extra";
 
 export async function generateMetadata() {
   return {

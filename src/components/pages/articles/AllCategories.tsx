@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Loading from "@/app/loading";
 import { generateSlug, googleAdsenseId } from "@/lib/utils";
-import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article";
+import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article-extra";
 import { getCategories, getCategoryArticleCounts, getTotalArticleCount } from "@/supabase/crud/GET/category";
 import { Category, JoinedArticle } from "@/types/article";
 
@@ -206,7 +206,7 @@ export default function CategoriesPage({
                       <div className="flex flex-col gap-4">
                         <div className="aspect-video w-full rounded-2xl overflow-hidden relative shadow-inner">
                           <Image
-                            src={categoryLatest?.thumbnail?.url ?? categoryLatest.image ?? "/image.png"}
+                            src={categoryLatest?.thumbnail?.url ?? categoryLatest.image ?? "/techinika.png"}
                             alt={categoryLatest.title}
                             fill
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

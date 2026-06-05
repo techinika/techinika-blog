@@ -1,8 +1,9 @@
 import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportunityPage";
-import { defaultTags } from "@/lib/utils";
+import { baseUrl, defaultTags } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
 import React from "react";
+import Script from "next/script";
 
 export const dynamicParams = true;
 
@@ -21,27 +22,92 @@ export async function generateMetadata({
     };
   }
 
+  const title = `${opportunity.title} - ${opportunity.type} at ${opportunity?.company?.name} | Techinika`;
+  const description =
+    opportunity?.seo_description ||
+    `${opportunity.title} - ${opportunity.type} opportunity at ${opportunity?.company?.name}.`;
+
   return {
-    title: `${opportunity?.type} opportunity at ${opportunity?.company?.name} | ${opportunity?.title}`,
-    description:
-      opportunity?.seo_description ||
-      `${opportunity?.title} opportunity at ${opportunity?.company?.name}.`,
+    title,
+    description,
     keywords: [...(opportunity?.tags ?? []), ...defaultTags],
+    robots: {
+      index: true,
+      follow: true,
+    },
+    alternates: {
+      canonical: `${baseUrl}/opportunities/${opportunity?.slug}`,
+    },
     openGraph: {
-      title: `${opportunity?.type} opportunity at ${opportunity?.company?.name} | Techinika`,
-      description:
-        opportunity?.seo_description ??
-        `${opportunity?.type} opportunity at ${opportunity?.company?.name} | Techinika`,
-      url: `https://techinika.com/opportunities/${opportunity?.slug}`,
+      title,
+      description,
+      url: `${baseUrl}/opportunities/${opportunity?.slug}`,
+      siteName: "Techinika",
+      locale: "en_RW",
+      type: "article",
+      publishedTime: opportunity.created_at,
+      modifiedTime: opportunity.updated_at,
+      images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`${baseUrl}/techinika.png`],
     },
   };
 }
 
 async function page({ params }: { params: Promise<{ opportunity: string }> }) {
-  const { opportunity } = await params;
+  const { opportunity: oppSlug } = await params;
+  const opportunity = await getOneOpportunity(oppSlug);
+
+  const opportunitySchema = {
+    "@context": "https://schema.org",
+    "@type": opportunity?.type === "Job" ? "JobPosting" : "CreativeWork",
+    ...(opportunity?.type === "Job"
+      ? {
+          title: opportunity?.title,
+          description: opportunity?.seo_description || opportunity?.full_description?.slice(0, 200),
+          datePosted: opportunity?.created_at,
+          validThrough: opportunity?.expires_at || undefined,
+          hiringOrganization: opportunity?.company
+            ? {
+                "@type": "Organization",
+                name: opportunity?.company?.name,
+                url: opportunity?.company?.website || undefined,
+              }
+            : undefined,
+          jobLocation: opportunity?.location
+            ? {
+                "@type": "Place",
+                address: { "@type": "PostalAddress", addressLocality: opportunity?.location },
+              }
+            : undefined,
+          employmentType: opportunity?.type,
+          ...(opportunity?.benefits ? { benefits: opportunity?.benefits } : {}),
+          ...(opportunity?.salary ? { estimatedSalary: opportunity?.salary } : {}),
+        }
+      : {
+          name: opportunity?.title,
+          description: opportunity?.seo_description || opportunity?.full_description?.slice(0, 200),
+          dateCreated: opportunity?.created_at,
+          dateModified: opportunity?.updated_at,
+          author: opportunity?.company
+            ? { "@type": "Organization", name: opportunity?.company?.name }
+            : undefined,
+        }),
+    url: `${baseUrl}/opportunities/${oppSlug}`,
+  };
+
   return (
     <div>
-      <OpportunityDetailPage oppo={opportunity} />
+      <Script
+        id="opportunity-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(opportunitySchema) }}
+      />
+      <OpportunityDetailPage oppo={oppSlug} />
     </div>
   );
 }

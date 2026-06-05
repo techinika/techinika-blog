@@ -63,7 +63,8 @@ export async function getEventBySlug(eventId: string) {
       id,
       name,
       website,
-      email
+      email,
+      slug
       )
     `,
     )
@@ -132,6 +133,8 @@ export const getEventCompanies = async (
             id,
             name,
             logo_url,
+            image_ref,
+            image:assets!image_ref(id, url),
             created_at,
             website
         )

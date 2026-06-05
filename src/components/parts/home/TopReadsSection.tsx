@@ -1,4 +1,3 @@
-"use client";
 
 import { TrendingUp, Eye, ChevronRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
@@ -37,7 +36,7 @@ export const TopReadSection = ({
               <div className="group cursor-pointer flex flex-col">
                 <div className="relative aspect-16/10 mb-3 rounded-xl overflow-hidden bg-gray-100">
                   <img
-                    src={article?.thumbnail?.url ?? article?.image}
+                    src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
                     alt={article.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />

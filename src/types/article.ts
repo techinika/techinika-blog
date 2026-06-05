@@ -20,6 +20,7 @@ export type Asset = {
 export type Article = {
   id: string;
   created_at: string;
+  updated_at: string | null;
   published_at: string | null;
   title: string;
   slug: string;
@@ -60,6 +61,7 @@ export type SmallArticle = {
   thumbnail_id: string | null;
   thumbnail: Asset | null;
   created_at: string;
+  updated_at: string | null;
   published_at: string | null;
   summary: string;
   sponsored: boolean | null;

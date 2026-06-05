@@ -1,16 +1,16 @@
 import type { NextConfig } from "next";
 import createBundleAnalyzer from "@next/bundle-analyzer";
+import withPWA from "@ducanh2912/next-pwa";
 
 const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
-const withPWA = require("@ducanh2912/next-pwa").default({
+const pwaConfig = withPWA({
   dest: "public",
   cacheOnFrontEndNav: true,
-  aggressiveFrontendNavCaching: true,
+  aggressiveFrontEndNavCaching: true,
   reloadOnOnline: true,
-  swMinify: true,
   workboxOptions: {
     disableDevLogs: true,
   },
@@ -98,4 +98,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(withPWA(nextConfig));
+export default withBundleAnalyzer(pwaConfig(nextConfig));

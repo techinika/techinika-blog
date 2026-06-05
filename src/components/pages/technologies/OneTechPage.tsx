@@ -8,7 +8,7 @@ import Loading from "@/app/loading";
 import { TechDetails } from "../../parts/technologies/TechDetails";
 import { ContentSection } from "../../parts/technologies/TechContentSection";
 import { Review, TrendingTechnology } from "@/types/technology";
-import { getArticlesByTechnology } from "@/supabase/crud/GET/article";
+import { getArticlesByTechnology } from "@/supabase/crud/GET/article-extra";
 import { getTechBySlug, getTechReviews } from "@/supabase/crud/GET/technology";
 import { addNewRating } from "@/supabase/crud/INSERT/tech-rating";
 import { RatingDrawer } from "@/components/parts/technologies/RatingDrawer";
