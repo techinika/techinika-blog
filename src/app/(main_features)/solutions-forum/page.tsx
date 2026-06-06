@@ -3,6 +3,8 @@ import { SolutionsForumPage } from "@/components/pages/forum/SolutionsForumPage"
 import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { baseUrl } from "@/lib/supabase-constants";
 
+export const revalidate = 0;
+
 export const metadata: Metadata = {
   title: "Solutions Forum – Share Problems & Discover Ideas | Techinika",
   description:

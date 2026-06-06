@@ -34,6 +34,8 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
   const [loading, setLoading] = useState(!initialTopic);
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const fetchTopic = useCallback(async () => {
     if (initialTopic) return;
@@ -186,9 +188,11 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
             </span>
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
-              {formatDistanceToNow(new Date(topic.created_at), {
-                addSuffix: true,
-              })}
+              {mounted
+                ? formatDistanceToNow(new Date(topic.created_at), {
+                    addSuffix: true,
+                  })
+                : ""}
             </span>
             <span className="flex items-center gap-1.5">
               <MessageCircle className="w-4 h-4" />

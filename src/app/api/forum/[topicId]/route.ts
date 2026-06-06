@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOneForumTopic, getForumTopicBySlug } from "@/supabase/crud/GET/forum";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ topicId: string }> },
