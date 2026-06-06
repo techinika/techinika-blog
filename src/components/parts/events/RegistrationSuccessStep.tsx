@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   CheckCircle2,
   QrCode,
@@ -6,14 +6,17 @@ import {
   ShieldCheck,
   Zap,
   User,
+  RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
+import supabase from "@/supabase/supabase";
 
 interface Props {
   registrationResult: any;
   submitError: string | null;
   formAnswers: Record<string, any>;
   isFree: boolean;
+  selectedTicket: any;
 }
 
 export default function RegistrationSuccessStep({
@@ -21,7 +24,40 @@ export default function RegistrationSuccessStep({
   submitError,
   formAnswers,
   isFree,
+  selectedTicket,
 }: Props) {
+  const [checkingPayment, setCheckingPayment] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+
+  const checkPaymentStatus = async () => {
+    if (!registrationResult?.id) return;
+    setCheckingPayment(true);
+    setPaymentStatus(null);
+
+    try {
+      const { data } = await supabase
+        .from("event_invoices")
+        .select("status")
+        .eq("registration_id", registrationResult.id)
+        .single();
+
+      if (data?.status === "paid") {
+        await supabase
+          .from("event_registrations")
+          .update({ status: "confirmed" })
+          .eq("id", registrationResult.id);
+
+        setPaymentStatus("paid");
+        registrationResult.status = "confirmed";
+      } else {
+        setPaymentStatus(data?.status || "pending");
+      }
+    } catch {
+      setPaymentStatus("error");
+    } finally {
+      setCheckingPayment(false);
+    }
+  };
   return (
     <>
       <div className="text-center py-12 animate-in zoom-in-95 duration-500">
@@ -108,24 +144,53 @@ export default function RegistrationSuccessStep({
             <div className="flex justify-between text-sm">
               <span className="text-slate-400">Ticket</span>
               <span className="font-bold">
-                {isFree ? "Free Entry" : registrationResult.ticket?.name}
+                {isFree ? "Free Entry" : selectedTicket?.name || "Standard"}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex gap-4 justify-center">
+        <div className="mt-10 flex gap-4 justify-center flex-wrap">
           {registrationResult.status === "confirmed" && (
             <button className="px-8 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">
               Download Ticket
             </button>
           )}
 
-          <Link href="/events">
+          {registrationResult.status === "pending_payment" && (
             <button
-              onClick={() => window.location.reload()}
-              className="px-8 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/80 transition-all"
+              onClick={checkPaymentStatus}
+              disabled={checkingPayment}
+              className="px-8 py-3 bg-amber-500 text-white rounded-xl font-bold hover:bg-amber-600 transition-all flex items-center gap-2 disabled:opacity-50"
             >
+              <RefreshCw
+                size={18}
+                className={checkingPayment ? "animate-spin" : ""}
+              />
+              {checkingPayment ? "Checking..." : "Check Payment Status"}
+            </button>
+          )}
+
+          {paymentStatus === "paid" && (
+            <p className="w-full text-green-600 font-bold text-center">
+              Payment confirmed! Your registration is now confirmed.
+            </p>
+          )}
+
+          {paymentStatus && paymentStatus !== "paid" && paymentStatus !== "error" && (
+            <p className="w-full text-amber-600 font-medium text-center text-sm">
+              Payment is still {paymentStatus}. If you've already paid, it may take a few minutes to process.
+            </p>
+          )}
+
+          {paymentStatus === "error" && (
+            <p className="w-full text-red-500 font-medium text-center text-sm">
+              Could not check payment status. Please try again or contact support@techinika.com.
+            </p>
+          )}
+
+          <Link href="/events">
+            <button className="px-8 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/80 transition-all">
               Back to Events
             </button>
           </Link>

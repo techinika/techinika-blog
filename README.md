@@ -98,6 +98,7 @@ src/
 | `/articles/[slug]` | Article detail page |
 | `/events` | Tech events listing |
 | `/events/[slug]` | Event detail page |
+| `/events/[slug]/register` | Event registration with tickets & form fields |
 | `/opportunities` | Jobs, internships, scholarships |
 | `/opportunities/[slug]` | Opportunity detail page |
 | `/companies` | Company directory |
@@ -117,6 +118,8 @@ src/
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
 | `/api/push/subscribe` | POST | Subscribe to push notifications |
 | `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
+| `/api/auth/create-user` | POST | Create user account for event registration |
+| `/api/send-registration-email` | POST | Send registration confirmation email |
 
 ## Database Schema
 
@@ -125,7 +128,15 @@ Key tables in Supabase:
 - `authors` - Author profiles (with `image_ref` referencing `assets`, `active` field for visibility)
 - `categories` - Article categories
 - `assets` - Media assets (images, videos, documents) with views tracking
-- `events` - Tech events (with `external_link_clicks` tracking, organizer relation to `featured_startups`)
+- `events` - Tech events (with `external_link_clicks`, `views` tracking, organizer relation to `featured_startups`)
+- `event_tickets` - Ticket tiers for events (with pricing and availability)
+- `event_form_fields` - Custom registration form fields per event
+- `event_schedule` - Session agenda with timings per event
+- `event_speakers` - Speaker-to-event mapping (with organization links)
+- `event_companies` - Partner/company-to-event mapping (with relationship type)
+- `event_meta_details` - Additional metadata (location details, requirements)
+- `user_events` - User registration records with status tracking
+- `event_invoices` - Payment invoices for paid event registrations
 - `opportunities` - Jobs, scholarships, grants (with `external_link_clicks` tracking)
 - `featured_startups` - Company/startup profiles
 - `subscribers` - Newsletter subscribers
@@ -136,6 +147,7 @@ Key tables in Supabase:
 - **AI-Powered**: Gemini integration for article summarization
 - **PWA Support**: Works offline with service worker
 - **SEO Optimized**: Sitemaps, structured data (JSON-LD), meta tags per page
+- **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and email notifications (with duplicate detection and auto-resend)
 - **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
 - **Push Notifications**: Firebase Cloud Messaging for browser notifications
@@ -145,6 +157,7 @@ Key tables in Supabase:
 - **Cookie Consent**: Customizable cookie preferences banner
 - **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
 - **Subscription**: Email subscription modal with first-scroll trigger
+- **Event Relationship Data**: Speakers with org links, partner companies with relationship types, event schedules, and custom registration forms stored in dedicated tables
 
 ## SEO Best Practices
 

@@ -62,6 +62,36 @@ interface SubmitCallbacks {
   setIsSubmitting: (value: boolean) => void;
 }
 
+async function getOrCreateUser(
+  email: string,
+  fullName: string,
+): Promise<string> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user?.id) return user.id;
+
+  const { data: existingUser } = await supabase
+    .from("authors")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (existingUser?.id) return existingUser.id;
+
+  const userResponse = await fetch("/api/auth/create-user", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, fullName }),
+  });
+
+  if (!userResponse.ok) {
+    const errorData = await userResponse.json();
+    throw new Error(errorData.error || "Failed to create user account");
+  }
+
+  const { userId } = await userResponse.json();
+  return userId;
+}
+
 export async function handleEventRegistration(
   params: SubmitParams,
   callbacks: SubmitCallbacks,
@@ -86,18 +116,7 @@ export async function handleEventRegistration(
       throw new Error("Email and full name are required");
     }
 
-    const userResponse = await fetch("/api/auth/create-user", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, fullName }),
-    });
-
-    if (!userResponse.ok) {
-      const errorData = await userResponse.json();
-      throw new Error(errorData.error || "Failed to create user account");
-    }
-
-    const { userId } = await userResponse.json();
+    const userId = await getOrCreateUser(email, fullName);
 
     const hasTicket = !!selectedTicket;
     const hasPaidTickets = eventTickets.some((t: any) => t.price > 0);
@@ -146,54 +165,6 @@ export async function handleEventRegistration(
       return;
     }
 
-    const { data: existingUserEvents } = await supabase
-      .from("user_events")
-      .select("id, status, registration_id")
-      .eq("event_id", event.id)
-      .eq("user_id", userId)
-      .limit(1);
-
-    if (existingUserEvents && existingUserEvents.length > 0) {
-      const existingUserEvent = existingUserEvents[0];
-
-      let existingInvoiceId: string | undefined = undefined;
-      if (existingUserEvent.registration_id) {
-        const { data: existingInvoice } = await supabase
-          .from("event_invoices")
-          .select("id")
-          .eq("registration_id", existingUserEvent.registration_id)
-          .limit(1);
-        existingInvoiceId = existingInvoice?.[0]?.id;
-      }
-
-      try {
-        await fetch("/api/send-registration-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            to: email,
-            fullName: fullName,
-            eventTitle: event?.title || "Event",
-            registrationId: existingUserEvent.id,
-            status: existingUserEvent.status,
-            isFree: isFree,
-            invoiceId: existingInvoiceId,
-          }),
-        });
-      } catch (emailError) {
-        console.error("Failed to resend email:", emailError);
-      }
-      setSubmitError(
-        `You are already registered for this event. Your status is: ${existingUserEvent.status}. We've resent the email to ${email}. Please check your inbox/spam.`,
-      );
-      setRegistrationResult({
-        id: existingUserEvent.id,
-        status: existingUserEvent.status,
-      });
-      setStep(4);
-      return;
-    }
-
     const requiresApproval = eventDetails?.requires_approval ?? false;
 
     let registrationStatus:
@@ -212,21 +183,20 @@ export async function handleEventRegistration(
     const registration = await createEventRegistration({
       eventId: event.id,
       userId,
-      ticketId: hasTicket ? selectedTicket!.id : null,
+      ticketId: hasTicket ? selectedTicket?.id ?? null : null,
       status: registrationStatus,
       answers: JSON.stringify(formAnswers),
     });
 
+    if (!registration) {
+      throw new Error("Failed to create registration record");
+    }
+
     let invoiceId: string | undefined = undefined;
 
-    if (
-      registrationStatus === "pending_payment" &&
-      hasTicket &&
-      selectedTicket
-    ) {
+    if (registrationStatus === "pending_payment" && selectedTicket?.price) {
       const invoice = await createEventInvoice({
         registrationId: registration.id,
-        userId,
         amount: selectedTicket.price,
         currency: selectedTicket.currency,
       });

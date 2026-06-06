@@ -1,6 +1,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Handshake } from "lucide-react";
 import { PartnerType } from "@/types/event";
 
@@ -35,9 +36,11 @@ export const PartnersSection: React.FC<{ partners: PartnerType[] }> = ({
               className="p-3 flex justify-center items-center flex-col gap-1 text-center h-24 transition duration-300 transform hover:scale-105"
               title={`Visit ${partner.company.name}`}
             >
-              <img
+              <Image
                 src={partner.company.image?.url ?? partner.company.logo_url ?? "/techinika.png"}
-                alt={`${partner.company.name} Logo`}
+                alt={`${partner.company.name || "Partner"} Logo`}
+                width={120}
+                height={64}
                 className="max-h-16 max-w-full object-contain filter grayscale hover:grayscale-0 transition duration-300"
               />
               <p className="font-medium text-gray-700 mt-1">

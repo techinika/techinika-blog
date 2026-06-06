@@ -41,9 +41,9 @@ export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => (
     </h2>
     <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
       <div className="divide-y divide-gray-100">
-        {faqs.map((faq, index) => (
+        {faqs.map((faq) => (
           <FAQItem
-            key={index + 1}
+            key={faq.question}
             question={faq.question}
             answer={faq.answer}
           />

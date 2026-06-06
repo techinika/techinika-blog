@@ -16,7 +16,7 @@ export async function createEventRegistration({
   answers,
 }: CreateRegistrationParams) {
   try {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("event_registrations")
       .insert({
         event_id: eventId,
@@ -28,9 +28,14 @@ export async function createEventRegistration({
       .select()
       .single();
 
+    if (error) {
+      console.error("Error creating registration:", error);
+      return null;
+    }
+
     return data;
   } catch (error) {
-    console.error(error);
+    console.error("Unexpected error creating registration:", error);
     return null;
   }
 }
@@ -44,24 +49,29 @@ type CreateInvoiceParams = {
 
 export async function createEventInvoice({
   registrationId,
-  userId,
   amount,
   currency,
-}: CreateInvoiceParams) {
-  const { data, error } = await supabase
-    .from("event_invoices")
-    .insert({
-      registration_id: registrationId,
-      amount,
-      currency,
-      status: "pending",
-    })
-    .select()
-    .single();
+}: Omit<CreateInvoiceParams, "userId">) {
+  try {
+    const { data, error } = await supabase
+      .from("event_invoices")
+      .insert({
+        registration_id: registrationId,
+        amount,
+        currency,
+        status: "pending",
+      })
+      .select()
+      .single();
 
-  if (error) {
-    throw new Error(error.message);
+    if (error) {
+      console.error("Error creating invoice:", error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error("Unexpected error creating invoice:", error);
+    return null;
   }
-
-  return data;
 }

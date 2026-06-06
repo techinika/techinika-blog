@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Calendar, Clock, X } from "lucide-react";
-import { EventInterface, EventType } from "@/types/event";
+import Script from "next/script";
+import { EventInterface, EventTypeFilter } from "@/types/event";
 import Loading from "@/app/loading";
 import { googleAdsenseId } from "@/lib/utils";
 import { fetchAllEvents, fetchUpcomingEvents } from "@/supabase/crud/GET/event";
@@ -30,7 +31,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
   showPastInitially = true,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState<EventType>("All");
+  const [selectedType, setSelectedType] = useState<EventTypeFilter>("All");
   const [showPast, setShowPast] = useState(showPastInitially);
   const [events, setEvents] = useState<EventInterface[]>(initialEvents);
   const [loading, setLoading] = useState(!initialEvents.length);
@@ -50,8 +51,8 @@ const EventsPage: React.FC<EventsPageProps> = ({
         const latest = await getLatestArticles();
         setLatestArticles(latest ?? []);
         setEvents(data);
-      } catch (error) {
-        console.log(error);
+      } catch {
+        setEvents([]);
       } finally {
         setLoading(false);
       }
@@ -66,27 +67,19 @@ const EventsPage: React.FC<EventsPageProps> = ({
       const allEvents = await fetchAllEvents();
       setEvents(allEvents);
       setPastEventsLoaded(true);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      setPastEventsLoaded(true);
     } finally {
       setLoadingPast(false);
     }
   }, [pastEventsLoaded]);
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) {
+      console.error("Adsense push failed:", e);
+    }
   }, []);
 
   const handleShowPastChange = (show: boolean) => {
@@ -138,6 +131,11 @@ const EventsPage: React.FC<EventsPageProps> = ({
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Script
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
+        strategy="afterInteractive"
+        crossOrigin="anonymous"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
