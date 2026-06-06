@@ -88,7 +88,7 @@ export default function RegistrationReviewStep({
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          {formFields.slice(0, 4).map((f: any) => (
+          {formFields.map((f: any) => (
             <div key={f.id}>
               <p className="text-[10px] uppercase font-bold text-slate-400">
                 {f.label}

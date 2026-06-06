@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useCallback } from "react";
 import { MapPin, Calendar, Users, Zap, Link2 } from "lucide-react";
 import {
   AgendaItem,
@@ -15,21 +15,55 @@ import {
 } from "@/supabase/crud/UPDATE/event";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
+import Script from "next/script";
 import { OrganizerContact } from "@/components/parts/events/EventOrganizerCard";
 import { PartnersSection } from "@/components/parts/events/EventPartnerSection";
 import { FAQSection } from "@/components/parts/events/EventFAQ";
 import { SpeakerCard } from "@/components/parts/events/EventSpeakerCard";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { sanitizeHtml } from "@/lib/sanitize";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { AgendaSection } from "@/components/parts/events/EventAgendaSection";
 
 interface EventPageProps {
-  event: EventInterface & { views: number };
+  event: EventInterface;
   speakers: Speaker[];
   partners: PartnerType[];
   agenda: AgendaItem[];
   latestArticles: any[];
 }
+
+const registerLink = (event: EventInterface) =>
+  event.external_link === "register"
+    ? `/events/${event.slug}/register`
+    : (event.external_link ?? "#");
+
+const registerTarget = (event: EventInterface) =>
+  event.external_link === "register" ? "_self" : "_blank";
+
+const RegisterButton = ({
+  event,
+  onClick,
+  fullWidth = false,
+  icon = true,
+}: {
+  event: EventInterface;
+  onClick?: () => void;
+  fullWidth?: boolean;
+  icon?: boolean;
+}) => (
+  <Link
+    href={registerLink(event)}
+    target={registerTarget(event)}
+    onClick={onClick}
+    className={`${
+      fullWidth ? "w-full" : "inline-flex"
+    } mt-6 flex items-center justify-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md`}
+  >
+    {icon && <Link2 className="w-5 h-5 mr-2" />}
+    Register Now
+  </Link>
+);
 
 const SingleEventPage = ({
   event,
@@ -39,33 +73,33 @@ const SingleEventPage = ({
   latestArticles,
 }: EventPageProps) => {
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    updateEventViewsField(event.slug, event.views);
-  }, [event.slug, event.views]);
-
-  const handleExternalLinkClick = async () => {
-    if (event?.external_link) {
-      await countExternalLinkClicks(event.slug, event.external_link_clicks);
+    const viewed = sessionStorage.getItem(`event_viewed_${event.id}`);
+    if (!viewed) {
+      updateEventViewsField(event.id);
+      sessionStorage.setItem(`event_viewed_${event.id}`, "1");
     }
-  };
+  }, [event.id]);
+
+  const handleExternalLinkClick = useCallback(async () => {
+    if (event?.external_link) {
+      await countExternalLinkClicks(event.id);
+    }
+  }, [event.id, event.external_link]);
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
+      <Script
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
+        strategy="afterInteractive"
+        onLoad={() => {
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch (e) {
+            console.error("Adsense push failed:", e);
+          }
+        }}
+      />
+
       <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-start">
@@ -108,23 +142,10 @@ const SingleEventPage = ({
               <div
                 className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
                 dangerouslySetInnerHTML={{
-                  __html: event?.full_description ?? "",
+                  __html: sanitizeHtml(event?.full_description ?? ""),
                 }}
               ></div>
-              <Link
-                href={
-                  event?.external_link === "register"
-                    ? `/events/${event.slug}/register`
-                    : (event?.external_link ?? "#")
-                }
-                target={
-                  event?.external_link === "register" ? "_self" : "_blank"
-                }
-                onClick={handleExternalLinkClick}
-                className="mt-6 inline-flex items-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md"
-              >
-                Register Now
-              </Link>
+              <RegisterButton event={event} onClick={handleExternalLinkClick} />
             </div>
 
             <AgendaSection agenda={agenda} speakers={speakers} />
@@ -166,20 +187,11 @@ const SingleEventPage = ({
                   </div>
                 </div>
 
-                <Link
-                  href={
-                    event?.external_link === "register"
-                      ? `/events/${event.slug}/register`
-                      : (event?.external_link ?? "#")
-                  }
-                  target={
-                    event?.external_link === "register" ? "_self" : "_blank"
-                  }
+                <RegisterButton
+                  event={event}
                   onClick={handleExternalLinkClick}
-                  className="w-full mt-6 flex items-center justify-center px-4 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-xl"
-                >
-                  <Link2 className="w-5 h-5 mr-2" /> Registration
-                </Link>
+                  fullWidth
+                />
               </div>
             </div>
           </div>

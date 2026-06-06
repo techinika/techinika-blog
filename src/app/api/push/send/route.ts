@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
+import { authenticateRequest } from "@/lib/supabase-server";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -18,6 +19,11 @@ if (supabase && vapidPublicKey && vapidPrivateKey) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await authenticateRequest();
+  if ("error" in auth) {
+    return auth.error;
+  }
+
   if (!supabase) {
     return NextResponse.json({ error: "Server not configured" }, { status: 500 });
   }

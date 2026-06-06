@@ -1,11 +1,11 @@
-import { EVENT_TYPES, EventType } from "@/types/event";
+import { EVENT_TYPES, EventTypeFilter } from "@/types/event";
 import { Search, X } from "lucide-react";
 
 export const FilterSidebar: React.FC<{
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedType: EventType;
-  setSelectedType: (type: EventType) => void;
+  selectedType: EventTypeFilter;
+  setSelectedType: (type: EventTypeFilter) => void;
   showPast: boolean;
   setShowPast: (show: boolean) => void;
   onShowPastChange?: (show: boolean) => void;
@@ -20,7 +20,7 @@ export const FilterSidebar: React.FC<{
 }) => {
   const primaryColor = "bg-primary";
 
-  const typeButtonClass = (type: EventType) =>
+  const typeButtonClass = (type: EventTypeFilter) =>
     `px-4 py-2 rounded-lg text-sm font-medium transition duration-200 w-full text-left 
         ${
           selectedType === type
@@ -72,9 +72,10 @@ export const FilterSidebar: React.FC<{
           <div className="relative">
             <input
               type="checkbox"
-              className="hidden"
+              className="sr-only"
               checked={showPast}
               onChange={(e) => onShowPastChange ? onShowPastChange(e.target.checked) : setShowPast(e.target.checked)}
+              aria-label="Toggle past events"
             />
             <div
               className={`toggle__line w-10 h-6 rounded-full shadow-inner transition duration-200 ease-in-out ${

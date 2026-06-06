@@ -2,7 +2,7 @@
 import { generateSlug, isExpired } from "@/lib/utils";
 import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
-import { Calendar } from "lucide-react";
+import { Calendar, Star } from "lucide-react";
 import Link from "next/link";
 
 export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
@@ -26,7 +26,7 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
       flex flex-col space-y-3
     `}
     >
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start gap-2">
         <h3
           className={`text-xl font-semibold ${
             expired ? "text-gray-500" : "text-gray-800"
@@ -35,14 +35,28 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
           {opportunity.title}
         </h3>
 
-        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-primary">
-          {opportunity.type}
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {opportunity.featured && (
+            <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+          )}
+          <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-primary">
+            {opportunity.type}
+          </span>
+        </div>
       </div>
 
-      <p className={`text-sm ${expired ? "text-gray-400" : "text-gray-600"}`}>
-        {opportunity.organization}
-      </p>
+      <div className="flex items-center gap-2">
+        {(opportunity.company?.image?.url || opportunity.company?.logo_url) && (
+          <img
+            src={opportunity.company?.image?.url ?? opportunity.company?.logo_url ?? ""}
+            alt={opportunity.company?.name ?? ""}
+            className="w-5 h-5 rounded object-cover"
+          />
+        )}
+        <p className={`text-sm ${expired ? "text-gray-400" : "text-gray-600"}`}>
+          {opportunity.organization ?? opportunity.company?.name}
+        </p>
+      </div>
 
       <p className="text-sm text-gray-500 line-clamp-2">
         {opportunity.description}

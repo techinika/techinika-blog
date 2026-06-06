@@ -19,18 +19,20 @@ export async function generateMetadata({
     };
   }
 
+  const companyName = opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+
   return {
-    title: `Apply for ${opportunity?.type} opportunity at ${opportunity?.company?.name} | ${opportunity?.title}`,
+    title: `Apply for ${opportunity.type} opportunity at ${companyName} | ${opportunity.title}`,
     description:
       opportunity?.seo_description ||
-      `Apply for ${opportunity?.title} opportunity at ${opportunity?.company?.name}.`,
+      `Apply for ${opportunity.title} opportunity at ${companyName}.`,
     keywords: [...(opportunity?.tags ?? []), ...defaultTags],
     openGraph: {
-      title: `Apply for ${opportunity?.type} opportunity at ${opportunity?.company?.name} | Techinika`,
+      title: `Apply for ${opportunity.type} opportunity at ${companyName} | Techinika`,
       description:
         opportunity?.seo_description ??
-        `${opportunity?.type} opportunity at ${opportunity?.company?.name} | Techinika`,
-      url: `${baseUrl}/opportunities/${opportunity?.slug}/apply`,
+        `${opportunity.type} opportunity at ${companyName} | Techinika`,
+      url: `${baseUrl}/opportunities/${opportunity.slug}/apply`,
     },
   };
 }

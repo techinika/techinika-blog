@@ -1,7 +1,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AgendaItem, Speaker } from "@/types/event";
-import { Clock, Mic, Calendar } from "lucide-react";
+import { Clock, Mic, Calendar, MapPin } from "lucide-react";
 
 export const AgendaSection: React.FC<{
   agenda: AgendaItem[];
@@ -114,8 +114,8 @@ export const AgendaSection: React.FC<{
                         )}
 
                         {item.location && (
-                          <p className="text-sm text-gray-500 mt-2">
-                            📍 {item.location}
+                          <p className="text-sm text-gray-500 mt-2 flex items-center gap-1">
+                            <MapPin className="w-4 h-4 inline" /> {item.location}
                           </p>
                         )}
                       </div>

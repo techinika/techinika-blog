@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Briefcase, Clock, MapPin, Zap } from "lucide-react";
+import { Briefcase, Clock, MapPin, Star, Zap } from "lucide-react";
 import { Opportunity } from "@/types/opportunity";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 interface OpportunityDetailsProps {
   opportunity: Opportunity | null;
@@ -17,9 +18,16 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
 }) => (
   <>
     <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">
-        {opportunity?.title ?? ""}
-      </h1>
+      <div className="flex items-start justify-between mb-4">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
+          {opportunity?.title ?? ""}
+        </h1>
+        {opportunity?.featured && (
+          <span className="flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 shrink-0">
+            <Star className="w-3 h-3 fill-yellow-500" /> Featured
+          </span>
+        )}
+      </div>
       <p className="text-lg text-gray-600 mb-6">
         {opportunity?.description ?? ""}
       </p>
@@ -60,9 +68,33 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
       <div
         className="prose max-w-none text-gray-700 leading-relaxed"
         dangerouslySetInnerHTML={{
-          __html: opportunity?.full_description ?? "",
+          __html: sanitizeHtml(opportunity?.full_description ?? ""),
         }}
       />
     </div>
+
+    {opportunity?.requirements && (
+      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">
+          Requirements
+        </h2>
+        <div
+          className="prose max-w-none text-gray-700 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.requirements) }}
+        />
+      </div>
+    )}
+
+    {opportunity?.benefits && (
+      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">
+          Benefits
+        </h2>
+        <div
+          className="prose max-w-none text-gray-700 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.benefits) }}
+        />
+      </div>
+    )}
   </>
 );

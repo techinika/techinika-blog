@@ -12,8 +12,9 @@ export type EventType =
   | "Conference"
   | "Workshop"
   | "Networking"
-  | "Launch"
-  | "All";
+  | "Launch";
+
+export type EventTypeFilter = EventType | "All";
 
 export interface Speaker {
   id: string;
@@ -43,6 +44,7 @@ export interface EventInterface {
   status: EventStatus;
   publish_status: string;
   external_link_clicks: string;
+  views?: number;
   created_at: string;
   updated_at: string;
   start_date: string;
@@ -55,7 +57,7 @@ export interface EventInterface {
   external_link: string;
 }
 
-export const EVENT_TYPES: EventType[] = [
+export const EVENT_TYPES: EventTypeFilter[] = [
   "All",
   "Webinar",
   "Conference",
@@ -69,7 +71,6 @@ export interface AgendaItem {
   event_id: string;
   session_title: string;
   session_description: string;
-  description?: string;
   session_start: string;
   session_end: string;
   location?: string;

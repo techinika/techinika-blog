@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { TrendingTechnology } from "@/types/technology";
 import { Button } from "@/components/ui/button";
 import AIGenerate from "@/lib/AIGenerate";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 interface GeminiTechAssistantProps {
   technology: TrendingTechnology | null;
@@ -82,7 +83,7 @@ export default function GeminiTechAssistant({
       {!loading && response && (
         <div
           className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700"
-          dangerouslySetInnerHTML={{ __html: response }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(response) }}
         />
       )}
     </div>

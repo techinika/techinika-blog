@@ -3,6 +3,7 @@
 import { FAQ } from "@/types/event";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +28,7 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
       >
         <div
           className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
-          dangerouslySetInnerHTML={{ __html: answer ?? "" }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(answer ?? "") }}
         ></div>
       </div>
     </div>
@@ -41,9 +42,9 @@ export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => (
     </h2>
     <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
       <div className="divide-y divide-gray-100">
-        {faqs.map((faq, index) => (
+        {faqs.map((faq) => (
           <FAQItem
-            key={index + 1}
+            key={faq.question}
             question={faq.question}
             answer={faq.answer}
           />

@@ -48,6 +48,7 @@ Required environment variables:
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
 | `CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset |
 | `GOOGLE_ANALYTICS_ID` | Google Analytics measurement ID |
+| `EMAIL_TO` | Fallback recipient for opportunity application emails |
 
 ## Getting Started
 
@@ -98,14 +99,18 @@ src/
 | `/articles/[slug]` | Article detail page |
 | `/events` | Tech events listing |
 | `/events/[slug]` | Event detail page |
+| `/events/[slug]/register` | Event registration with tickets & form fields |
 | `/opportunities` | Jobs, internships, scholarships |
 | `/opportunities/[slug]` | Opportunity detail page |
+| `/opportunities/[slug]/apply` | Opportunity application form (jobs, tenders, grants) |
 | `/companies` | Company directory |
 | `/categories/[category]` | Articles by category |
 | `/categories/all` | All categories |
 | `/author/[username]` | Author profiles |
 | `/search` | Site search |
 | `/status` | Platform health status |
+| `/solutions-forum` | Community solutions forum listing |
+| `/solutions-forum/[slug]` | Individual problem/solution detail page |
 
 ## API Endpoints
 
@@ -117,6 +122,14 @@ src/
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
 | `/api/push/subscribe` | POST | Subscribe to push notifications |
 | `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
+| `/api/auth/create-user` | POST | Create user account for event registration |
+| `/api/send-registration-email` | POST | Send registration confirmation email |
+| `/api/opportunities/apply` | POST | Submit opportunity application (with file uploads and email notification) |
+| `/api/forum` | GET | List forum topics (paginated, filterable by type) |
+| `/api/forum` | POST | Create a new forum topic |
+| `/api/forum/[id]` | GET | Get a single topic (by ID or slug) |
+| `/api/forum/[id]/comments` | GET | List comments for a topic (paginated) |
+| `/api/forum/[id]/comments` | POST | Add a comment to a topic |
 
 ## Database Schema
 
@@ -125,26 +138,44 @@ Key tables in Supabase:
 - `authors` - Author profiles (with `image_ref` referencing `assets`, `active` field for visibility)
 - `categories` - Article categories
 - `assets` - Media assets (images, videos, documents) with views tracking
-- `events` - Tech events (with `external_link_clicks` tracking, organizer relation to `featured_startups`)
-- `opportunities` - Jobs, scholarships, grants (with `external_link_clicks` tracking)
+- `events` - Tech events (with `external_link_clicks`, `views` tracking, organizer relation to `featured_startups`)
+- `event_tickets` - Ticket tiers for events (with pricing and availability)
+- `event_form_fields` - Custom registration form fields per event
+- `event_schedule` - Session agenda with timings per event
+- `event_speakers` - Speaker-to-event mapping (with organization links)
+- `event_companies` - Partner/company-to-event mapping (with relationship type)
+- `event_meta_details` - Additional metadata (location details, requirements)
+- `user_events` - User registration records with status tracking
+- `event_invoices` - Payment invoices for paid event registrations
+- `opportunities` - Jobs, scholarships, grants (with `external_link_clicks`, `views` tracking, hints for applicants)
+- `applications` - Submitted opportunity applications (personal info, portfolio links, cover letter)
 - `featured_startups` - Company/startup profiles
 - `subscribers` - Newsletter subscribers
 - `top_banners` - Top announcement banners with scheduling
+- `forum_topics` - Community problems/solutions (with auto-generated slug, type constraint `'problem'` | `'solution'`)
+- `forum_topic_comments` - Comments on forum topics (cascading delete on topic removal)
 
 ## Features
 
 - **AI-Powered**: Gemini integration for article summarization
 - **PWA Support**: Works offline with service worker
 - **SEO Optimized**: Sitemaps, structured data (JSON-LD), meta tags per page
+- **Opportunities Platform**: Job, tender, grant, internship listings with type-based filtering, search, expired/active split, and company logos via assets
+- **Application System**: Multi-type application forms (jobs: resume + cover letter; tenders: proposal upload), portfolio max 5 links, email notifications with file attachments, portfolio links, server-side email format validation
+- **Opportunity Details**: Requirements, benefits sections; featured badge and company logo on cards; duplicate view counting prevention via sessionStorage
+- **Opportunity Hints**: Per-opportunity insider tips (ideal profile description, winning tips list) shown in application sidebar
+- **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and centralized email notifications (shared transporter and HTML templates) with duplicate detection and auto-resend
 - **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
 - **Push Notifications**: Firebase Cloud Messaging for browser notifications
 - **Link Tracking**: View counts and external link click tracking for events and opportunities
+- **Solutions Forum**: Community-driven problem/solution board with slug-based URLs, N+1-optimized comment counts, type filtering (problems vs solutions), pagination, and auto-generated slugs from titles
 - **Dismissable Top Banner**: Fixed announcement banner scheduling with slide rotation and one-day dismissal
 - **Asset Management**: Centralized media storage with views tracking
 - **Cookie Consent**: Customizable cookie preferences banner
 - **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
 - **Subscription**: Email subscription modal with first-scroll trigger
+- **Security**: HTML sanitization via DOMPurify on all `dangerouslySetInnerHTML` renderings (articles, events, opportunities, AI content, FAQs, DidYouKnow); XSS-safe email templates (all user fields escaped); server-side file upload validation (MIME type, size, filename); API route authentication via Supabase session for admin endpoints; server-side event registration flow (no direct client-side DB writes)
 
 ## SEO Best Practices
 
@@ -157,6 +188,22 @@ The site implements:
 - Image alt tags
 - Sitemap.xml and robots.txt
 - `force-dynamic` for real-time content (no stale cache)
+
+## Database Migrations
+
+Migrations are SQL files in `src/supabase/migrations/`:
+
+| File | Description |
+|------|-------------|
+| `db_setup_migration.sql` | Core tables: authors, categories, articles, trending technologies, featured startups, quick bytes, featured videos |
+| `forum_solutions_migration.sql` | Forum topics table with auto-slug trigger, comments table, RLS policies, indexes (idempotent, safe to re-run) |
+| `banner_ads_migration.sql` | Banner ads with scheduling, RLS, helper functions |
+| `top_banner_migration.sql` | Top announcement banners with scheduling |
+| `subscribers_seo_policies_migration.sql` | Newsletter subscribers + SEO policies |
+| `author_active_migration.sql` | Author active status |
+| `author_image_ref_migration.sql` | Author image reference to assets |
+
+Run against your Supabase SQL editor in order.
 
 ## Performance Optimizations
 

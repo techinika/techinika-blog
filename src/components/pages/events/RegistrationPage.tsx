@@ -80,8 +80,8 @@ export default function EventRegistration({
             setStep(4);
           }
         }
-      } catch (error) {
-        console.log(error);
+      } catch {
+        setEvent(null);
       } finally {
         setLoading(false);
       }
@@ -122,7 +122,7 @@ export default function EventRegistration({
   const handleNext = () => {
     if (step === 2) {
       const { valid, errors } = validateRequiredFields(
-        formFields,
+        mergedFormFields,
         formAnswers,
       );
 
@@ -150,8 +150,11 @@ export default function EventRegistration({
       (!formAnswers[f.id] || formAnswers[f.id].trim() === ""),
   );
 
-  const isEventFull =
-    eventDetails?.capacity && eventDetails?.capacity === eventDetails.capacity;
+  const isEventFull = !!(
+    eventDetails?.capacity &&
+    eventDetails?.registrations_count &&
+    eventDetails?.registrations_count >= eventDetails.capacity
+  );
 
   if (loading) return <Loading />;
 
@@ -220,6 +223,7 @@ export default function EventRegistration({
                 submitError={submitError}
                 formAnswers={formAnswers}
                 isFree={isFree}
+                selectedTicket={selectedTicket}
               />
             )}
           </div>

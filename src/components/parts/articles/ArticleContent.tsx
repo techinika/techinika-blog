@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { CalendarDays, User } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
@@ -82,7 +83,7 @@ export default function ArticleContent({
       <ArticleInlineAd articleSlug={slug} />
       <div
         className="prose prose-lg sm:prose-md lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700"
-        dangerouslySetInnerHTML={{ __html: processedContent }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(processedContent) }}
       />
       <Separator className="mx-4" />
 

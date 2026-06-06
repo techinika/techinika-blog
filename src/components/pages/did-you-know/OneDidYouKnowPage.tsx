@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { DidYouKnow } from "@/types/article";
 import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { BannerAd } from "@/types/banner_ad";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
@@ -46,7 +47,7 @@ export default function SingleFactPage({
 
             <div
               className="prose prose-slate prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: currentFact?.content ?? "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentFact?.content ?? "") }}
             ></div>
 
             <div className="mt-12 p-6 bg-blue-50 rounded-2xl border border-blue-100 italic text-primary">

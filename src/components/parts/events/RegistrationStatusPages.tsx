@@ -3,12 +3,6 @@ import { Clock, User } from "lucide-react";
 import { EventInterface } from "@/types/event";
 import Link from "next/link";
 
-interface Props {
-  event: EventInterface | null;
-  eventDetails: any;
-  isEventFull: boolean;
-}
-
 export function RegistrationClosed({ event }: { event: EventInterface | null }) {
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4">
@@ -76,18 +70,21 @@ export function EventFull({ event }: { event: EventInterface }) {
   );
 }
 
-export default function RegistrationStatusPages({
+export function RegistrationStatusPages({
   event,
   eventDetails,
   isEventFull,
-}: Props) {
-  if (!eventDetails?.registration_open === false) {
-    // Not closed — caller should handle this
+}: {
+  event: EventInterface | null;
+  eventDetails: any;
+  isEventFull: boolean;
+}) {
+  if (eventDetails?.registration_open !== false) {
     return null;
   }
 
-  if (isEventFull) {
-    return <EventFull event={event!} />;
+  if (isEventFull && event) {
+    return <EventFull event={event} />;
   }
 
   return <RegistrationClosed event={event} />;

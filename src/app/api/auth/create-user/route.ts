@@ -8,43 +8,65 @@ export async function POST(request: NextRequest) {
     if (!email || !fullName) {
       return NextResponse.json(
         { error: "Email and full name are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Check if user already exists in auth
-    const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = existingUsers?.users?.find((u) => u.email === email);
+    const { data: existingUser } = await supabaseAdmin
+      .from("authors")
+      .select("id, email")
+      .eq("email", email)
+      .maybeSingle();
 
-    if (existingUser) {
+    if (existingUser?.id) {
       return NextResponse.json({ userId: existingUser.id, isNew: false });
     }
 
-    // Create new user with a random password (they can reset it later)
+    const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
+    const existingAuthUser = authUsers?.users?.find(
+      (u) => u.email === email,
+    );
+
+    if (existingAuthUser) {
+      await supabaseAdmin.from("authors").upsert(
+        {
+          id: existingAuthUser.id,
+          name: fullName,
+          email,
+          role: "undecided",
+        },
+        { onConflict: "id" },
+      );
+      return NextResponse.json({
+        userId: existingAuthUser.id,
+        isNew: false,
+      });
+    }
+
     const randomPassword = Math.random().toString(36).slice(-12) + "A1!";
     const { data: newUser, error: createError } =
       await supabaseAdmin.auth.admin.createUser({
         email,
         password: randomPassword,
-        email_confirm: true, // Auto-confirm email
-        user_metadata: {
-          full_name: fullName,
-        },
+        email_confirm: true,
+        user_metadata: { full_name: fullName },
       });
 
     if (createError || !newUser.user) {
       return NextResponse.json(
         { error: createError?.message || "Failed to create user" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
-    // Create author record
-    const { error: authorError } = await supabaseAdmin.from("authors").insert({
-      id: newUser.user.id,
-      name: fullName,
-      role: "undecided",
-    });
+    const { error: authorError } = await supabaseAdmin
+      .from("authors")
+      .insert({
+        id: newUser.user.id,
+        name: fullName,
+        email,
+        role: "undecided",
+      });
 
     if (authorError) {
       console.error("Failed to create author record:", authorError);
@@ -54,7 +76,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

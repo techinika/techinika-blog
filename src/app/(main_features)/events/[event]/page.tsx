@@ -9,7 +9,7 @@ import {
   getEventSpeakers,
 } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
-import { AgendaItem, EventInterface } from "@/types/event";
+import { AgendaItem } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
@@ -22,7 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { event: slug } = await params;
 
-  const event: EventInterface = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
 
   if (!event) {
     return {
@@ -94,40 +94,40 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
     getLatestArticles(),
   ]);
 
-  let agenda: AgendaItem[] = [];
-  try {
-    agenda = (await getEventSchedule(event.id)) ?? [];
-  } catch {
-    console.error("Failed to fetch event schedule");
-  }
+  const agenda: AgendaItem[] = (await getEventSchedule(event.id)) ?? [];
 
   const speakers = speakerData?.map((s) => s.speaker) ?? [];
 
-  const eventSchema = {
+  const schema = {
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
     description:
       event.seo_description || event.full_description?.slice(0, 200),
     startDate: event.start_date,
-    endDate: event.end_date || undefined,
-    location: {
-      "@type": "Place",
-      name: event.location,
-    },
-    organizer: event.organizer
+    ...(event.end_date ? { endDate: event.end_date } : {}),
+    location: event.format === "Webinar"
+      ? { "@type": "VirtualLocation", url: event.external_link }
+      : { "@type": "Place", name: event.location },
+    ...(event.organizer
       ? {
-          "@type": "Organization",
-          name: event.organizer.name,
-          url: event.organizer.website || undefined,
+          organizer: {
+            "@type": "Organization",
+            name: event.organizer.name,
+            ...(event.organizer.website
+              ? { url: event.organizer.website }
+              : {}),
+          },
         }
-      : undefined,
-    performer: speakers.length > 0
-      ? speakers.map((s) => ({
-          "@type": "Person",
-          name: s.name,
-        }))
-      : undefined,
+      : {}),
+    ...(speakers.length > 0
+      ? {
+          performer: speakers.map((s) => ({
+            "@type": "Person",
+            name: s.name,
+          })),
+        }
+      : {}),
     eventAttendanceMode:
       event.format === "Webinar"
         ? "https://schema.org/OnlineEventAttendanceMode"
@@ -141,7 +141,7 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
       <Script
         id="event-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <SingleEventPage
         event={event}

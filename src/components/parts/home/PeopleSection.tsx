@@ -5,6 +5,7 @@ import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 import { ArticleMiniCard } from "./ArticleMiniCard";
 import { AuthorList } from "@/lib/AuthorFormatter";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
   const peopleArticles = articles
@@ -59,8 +60,9 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
                 </Link>
                 <div
                   dangerouslySetInnerHTML={{
-                    __html:
-                      featured.summary || featured.content?.substring(0, 120),
+                    __html: sanitizeHtml(
+                      featured.summary || featured.content?.substring(0, 120) || "",
+                    ),
                   }}
                   className="text-gray-200 line-clamp-2 max-w-2xl text-sm lg:text-base mb-4 opacity-90"
                 ></div>

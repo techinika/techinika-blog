@@ -1,52 +1,41 @@
 import supabase from "@/supabase/supabase";
 
-export async function updateEventViewsField(
-  eventId: string,
-  currentValue: number
-) {
+export async function updateEventViewsField(eventId: string) {
   try {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("events")
-      .update({ views: currentValue + 1 })
-      .eq("slug", eventId);
+      .select("views")
+      .eq("id", eventId)
+      .single();
 
-    if (error) {
-      console.error(
-        `Supabase Error: Failed to update event ${eventId} field views.`,
-        error.message
-      );
-      return null;
-    }
+    await supabase
+      .from("events")
+      .update({ views: (data?.views ?? 0) + 1 })
+      .eq("id", eventId);
   } catch (err) {
-    console.error(
-      "An unexpected error occurred during the update process:",
-      err
-    );
+    console.error("Unexpected error updating event views:", err);
   }
 }
 
-export async function countExternalLinkClicks(
-  eventId: string,
-  currentValue: string
-) {
-  const newValue = String((Number(currentValue) || 0) + 1);
+export async function countExternalLinkClicks(eventId: string) {
   try {
-    const { data, error } = await supabase
+    const { data } = await supabase
+      .from("events")
+      .select("external_link_clicks")
+      .eq("id", eventId)
+      .single();
+
+    const newValue = String((Number(data?.external_link_clicks) || 0) + 1);
+
+    const { error } = await supabase
       .from("events")
       .update({ external_link_clicks: newValue })
-      .eq("slug", eventId);
+      .eq("id", eventId);
 
     if (error) {
-      console.error(
-        `Supabase Error: Failed to update event ${eventId} field external_link_clicks.`,
-        error.message
-      );
-      return null;
+      console.error(`Failed to update event ${eventId} link clicks:`, error.message);
     }
   } catch (err) {
-    console.error(
-      "An unexpected error occurred during the update process:",
-      err
-    );
+    console.error("Unexpected error updating link clicks:", err);
   }
 }

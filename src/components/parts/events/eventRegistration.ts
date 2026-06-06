@@ -1,9 +1,3 @@
-import supabase from "@/supabase/supabase";
-import {
-  createEventRegistration,
-  createEventInvoice,
-} from "@/supabase/crud/INSERT/event";
-
 export const DEFAULT_FORM_FIELDS = [
   {
     id: "full_name",
@@ -86,195 +80,34 @@ export async function handleEventRegistration(
       throw new Error("Email and full name are required");
     }
 
-    const userResponse = await fetch("/api/auth/create-user", {
+    const response = await fetch("/api/events/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, fullName }),
+      body: JSON.stringify({
+        event,
+        eventDetails,
+        eventTickets,
+        selectedTicket,
+        formAnswers,
+      }),
     });
 
-    if (!userResponse.ok) {
-      const errorData = await userResponse.json();
-      throw new Error(errorData.error || "Failed to create user account");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Registration failed");
     }
 
-    const { userId } = await userResponse.json();
-
-    const hasTicket = !!selectedTicket;
-    const hasPaidTickets = eventTickets.some((t: any) => t.price > 0);
-    const isFree = hasTicket
-      ? selectedTicket.price === 0
-      : !hasPaidTickets && (eventDetails?.is_free ?? true);
-
-    const { data: existingRegs } = await supabase
-      .from("event_registrations")
-      .select("id, status")
-      .eq("event_id", event.id)
-      .eq("user_id", userId)
-      .limit(1);
-
-    if (existingRegs && existingRegs.length > 0) {
-      const existingReg = existingRegs[0];
-
-      const { data: existingInvoice } = await supabase
-        .from("event_invoices")
-        .select("id")
-        .eq("registration_id", existingReg.id)
-        .limit(1);
-
-      try {
-        await fetch("/api/send-registration-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            to: email,
-            fullName: fullName,
-            eventTitle: event?.title || "Event",
-            registrationId: existingReg.id,
-            status: existingReg.status,
-            isFree: isFree,
-            invoiceId: existingInvoice?.[0]?.id,
-          }),
-        });
-      } catch (emailError) {
-        console.error("Failed to resend email:", emailError);
-      }
+    if (data.alreadyRegistered) {
       setSubmitError(
-        `You are already registered for this event. Your registration status is: ${existingReg.status}. We've resent the email to ${email}. Please check your inbox/spam.`,
+        `You are already registered for this event. Your registration status is: ${data.registration.status}. We've resent the email to ${email}. Please check your inbox/spam.`,
       );
-      setRegistrationResult(existingReg);
+      setRegistrationResult(data.registration);
       setStep(4);
       return;
     }
 
-    const { data: existingUserEvents } = await supabase
-      .from("user_events")
-      .select("id, status, registration_id")
-      .eq("event_id", event.id)
-      .eq("user_id", userId)
-      .limit(1);
-
-    if (existingUserEvents && existingUserEvents.length > 0) {
-      const existingUserEvent = existingUserEvents[0];
-
-      let existingInvoiceId: string | undefined = undefined;
-      if (existingUserEvent.registration_id) {
-        const { data: existingInvoice } = await supabase
-          .from("event_invoices")
-          .select("id")
-          .eq("registration_id", existingUserEvent.registration_id)
-          .limit(1);
-        existingInvoiceId = existingInvoice?.[0]?.id;
-      }
-
-      try {
-        await fetch("/api/send-registration-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            to: email,
-            fullName: fullName,
-            eventTitle: event?.title || "Event",
-            registrationId: existingUserEvent.id,
-            status: existingUserEvent.status,
-            isFree: isFree,
-            invoiceId: existingInvoiceId,
-          }),
-        });
-      } catch (emailError) {
-        console.error("Failed to resend email:", emailError);
-      }
-      setSubmitError(
-        `You are already registered for this event. Your status is: ${existingUserEvent.status}. We've resent the email to ${email}. Please check your inbox/spam.`,
-      );
-      setRegistrationResult({
-        id: existingUserEvent.id,
-        status: existingUserEvent.status,
-      });
-      setStep(4);
-      return;
-    }
-
-    const requiresApproval = eventDetails?.requires_approval ?? false;
-
-    let registrationStatus:
-      | "confirmed"
-      | "pending_payment"
-      | "pending_approval";
-
-    if (requiresApproval) {
-      registrationStatus = "pending_approval";
-    } else if (isFree) {
-      registrationStatus = "confirmed";
-    } else {
-      registrationStatus = "pending_payment";
-    }
-
-    const registration = await createEventRegistration({
-      eventId: event.id,
-      userId,
-      ticketId: hasTicket ? selectedTicket!.id : null,
-      status: registrationStatus,
-      answers: JSON.stringify(formAnswers),
-    });
-
-    let invoiceId: string | undefined = undefined;
-
-    if (
-      registrationStatus === "pending_payment" &&
-      hasTicket &&
-      selectedTicket
-    ) {
-      const invoice = await createEventInvoice({
-        registrationId: registration.id,
-        userId,
-        amount: selectedTicket.price,
-        currency: selectedTicket.currency,
-      });
-      invoiceId = invoice?.id;
-    }
-
-    const { error: userEventError } = await supabase
-      .from("user_events")
-      .upsert(
-        {
-          user_id: userId,
-          event_id: event.id,
-          registration_id: registration.id,
-          invoice_id: invoiceId || null,
-          status:
-            registrationStatus === "confirmed" ? "attending" : "registered",
-        },
-        {
-          onConflict: "user_id,event_id",
-        },
-      );
-
-    if (userEventError) {
-      console.error("Failed to create user_events record:", userEventError);
-    }
-
-    try {
-      await fetch("/api/send-registration-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: email,
-          fullName: fullName,
-          eventTitle: event?.title || "Event",
-          registrationId: registration.id,
-          status: registrationStatus,
-          isFree: isFree,
-          invoiceId: invoiceId,
-        }),
-      });
-    } catch (emailError) {
-      console.error("Failed to send email:", emailError);
-    }
-
-    setRegistrationResult({
-      ...registration,
-      status: registrationStatus,
-    });
+    setRegistrationResult(data.registration);
     setStep(4);
   } catch (error: any) {
     console.error("Registration failed:", error);

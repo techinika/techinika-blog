@@ -22,7 +22,7 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const [loading, setLoading] = useState(true);
   const [latestArticles, setLatestArticles] = useState<any[]>([]);
 
-  const daysLeft = Math.ceil(
+  const daysLeft = Math.floor(
     (new Date(opportunity?.expires_at ?? new Date()).getTime() - Date.now()) /
       86400000,
   );
@@ -55,7 +55,11 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
         setOpportunity(data);
         setCompany(data?.company ?? null);
         if (data) {
-          await updateOpportunityViewsField(data.slug, data.views);
+          const viewed = sessionStorage.getItem(`opp_viewed_${data.id}`);
+          if (!viewed) {
+            await updateOpportunityViewsField(data.slug, data.views);
+            sessionStorage.setItem(`opp_viewed_${data.id}`, "1");
+          }
         }
       } catch (error) {
         console.log(error);
