@@ -48,6 +48,7 @@ Required environment variables:
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
 | `CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset |
 | `GOOGLE_ANALYTICS_ID` | Google Analytics measurement ID |
+| `EMAIL_TO` | Fallback recipient for opportunity application emails |
 
 ## Getting Started
 
@@ -101,6 +102,7 @@ src/
 | `/events/[slug]/register` | Event registration with tickets & form fields |
 | `/opportunities` | Jobs, internships, scholarships |
 | `/opportunities/[slug]` | Opportunity detail page |
+| `/opportunities/[slug]/apply` | Opportunity application form (jobs, tenders, grants) |
 | `/companies` | Company directory |
 | `/categories/[category]` | Articles by category |
 | `/categories/all` | All categories |
@@ -120,6 +122,7 @@ src/
 | `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
 | `/api/auth/create-user` | POST | Create user account for event registration |
 | `/api/send-registration-email` | POST | Send registration confirmation email |
+| `/api/opportunities/apply` | POST | Submit opportunity application (with file uploads and email notification) |
 
 ## Database Schema
 
@@ -137,7 +140,8 @@ Key tables in Supabase:
 - `event_meta_details` - Additional metadata (location details, requirements)
 - `user_events` - User registration records with status tracking
 - `event_invoices` - Payment invoices for paid event registrations
-- `opportunities` - Jobs, scholarships, grants (with `external_link_clicks` tracking)
+- `opportunities` - Jobs, scholarships, grants (with `external_link_clicks`, `views` tracking, hints for applicants)
+- `applications` - Submitted opportunity applications (personal info, portfolio links, cover letter)
 - `featured_startups` - Company/startup profiles
 - `subscribers` - Newsletter subscribers
 - `top_banners` - Top announcement banners with scheduling
@@ -147,6 +151,9 @@ Key tables in Supabase:
 - **AI-Powered**: Gemini integration for article summarization
 - **PWA Support**: Works offline with service worker
 - **SEO Optimized**: Sitemaps, structured data (JSON-LD), meta tags per page
+- **Opportunities Platform**: Job, tender, grant, internship listings with type-based filtering, search, expired/active split, and company logos via assets
+- **Application System**: Multi-type application forms (jobs: resume + cover letter; tenders: proposal upload), email notifications with file attachments, portfolio links
+- **Opportunity Hints**: Per-opportunity insider tips (ideal profile description, winning tips list) shown in application sidebar
 - **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and email notifications (with duplicate detection and auto-resend)
 - **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration

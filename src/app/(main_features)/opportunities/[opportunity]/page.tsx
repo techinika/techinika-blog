@@ -2,6 +2,7 @@ import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportuni
 import { baseUrl, defaultTags } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import React from "react";
 import Script from "next/script";
 
@@ -22,10 +23,11 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${opportunity.title} - ${opportunity.type} at ${opportunity?.company?.name} | Techinika`;
+  const companyName = opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+  const title = `${opportunity.title} - ${opportunity.type} at ${companyName} | Techinika`;
   const description =
     opportunity?.seo_description ||
-    `${opportunity.title} - ${opportunity.type} opportunity at ${opportunity?.company?.name}.`;
+    `${opportunity.title} - ${opportunity.type} opportunity at ${companyName}.`;
 
   return {
     title,
@@ -61,6 +63,10 @@ export async function generateMetadata({
 async function page({ params }: { params: Promise<{ opportunity: string }> }) {
   const { opportunity: oppSlug } = await params;
   const opportunity = await getOneOpportunity(oppSlug);
+
+  if (!opportunity) {
+    notFound();
+  }
 
   const opportunitySchema = {
     "@context": "https://schema.org",

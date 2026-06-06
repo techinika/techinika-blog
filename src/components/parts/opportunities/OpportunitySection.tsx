@@ -1,58 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
-import { isExpired } from "@/lib/utils";
 import { Opportunity } from "@/types/opportunity";
 import { Button } from "@/components/ui/button";
-
-const OpportunityCard = ({ opportunity }: { opportunity: Opportunity }) => {
-  const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));
-  const timeLeft = Math.ceil(
-    (new Date(opportunity.expires_at ?? new Date()).getTime() - Date.now()) /
-      (1000 * 60 * 60 * 24),
-  );
-
-  const statusClasses = expired
-    ? "bg-red-100 text-red-700"
-    : timeLeft <= 7
-      ? "bg-yellow-100 text-yellow-700"
-      : "bg-green-100 text-green-700";
-
-  const timeLabel = expired
-    ? "Expired"
-    : timeLeft <= 7
-      ? `${timeLeft} days left`
-      : opportunity.type;
-
-  return (
-    <div className="bg-white p-5 rounded-xl shadow-lg flex flex-col justify-between border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">
-      <div className="mb-4">
-        <h4 className="text-lg font-semibold text-gray-900 leading-snug">
-          {opportunity.title}
-        </h4>
-        <p className="text-sm text-gray-600 mt-2 line-clamp-2">
-          {opportunity.description}
-        </p>
-      </div>
-
-      <div className="flex justify-between items-center text-xs mt-auto pt-2 border-t border-gray-50">
-        <span
-          className={`px-2 py-0.5 rounded-full font-medium ${statusClasses}`}
-        >
-          {timeLabel}
-        </span>
-        <Link href={`/opportunities/${opportunity?.slug}`}>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-primary hover:bg-blue-50 p-1.5 h-auto"
-          >
-            Details <ArrowRight className="w-3 h-3 ml-1" />
-          </Button>
-        </Link>
-      </div>
-    </div>
-  );
-};
+import { OpportunityCard } from "@/components/parts/opportunities/OpportunityCard";
 
 export const OpportunitySection = ({
   opportunities,
@@ -81,9 +31,9 @@ export const OpportunitySection = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {opportunities.length > 0 ? (
-            opportunities
-              .slice(0, 6)
-              .map((opp) => <OpportunityCard key={opp.id} opportunity={opp} />)
+            opportunities.slice(0, 6).map((opp) => (
+              <OpportunityCard key={opp.id} opportunity={opp} />
+            ))
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-12 px-4 bg-gray-50 rounded-xl shadow-inner text-gray-500">
               <svg

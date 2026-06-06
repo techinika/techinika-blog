@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { transporter } from "@/lib/email";
 import { createClient } from "@supabase/supabase-js";
+import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
+import { ApplicationPayload } from "@/types/opportunity";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -35,31 +37,20 @@ export async function POST(request: NextRequest) {
     }
 
     let contactEmail: string | null = null;
-    let organizationName = "";
 
     if (supabase) {
-      const { data: oppData, error: oppError } = await supabase
+      const { data: oppData } = await supabase
         .from("opportunities")
-        .select("contact_email, organization")
+        .select("contact_email")
         .eq("id", opportunityId)
         .single();
 
-      if (oppError) {
-        console.error("Error fetching opportunity:", oppError);
-      }
-      
       if (oppData) {
-        const opp = oppData as unknown as {
-          contact_email: string | null;
-          organization: string | null;
-        };
-        contactEmail = opp?.contact_email;
-        organizationName = opp?.organization || "";
+        contactEmail = (oppData as { contact_email: string | null }).contact_email;
       }
     }
 
-    const displayTitle = opportunityTitleFromForm || "Unknown Opportunity";
-    const displayCompany = companyNameFromForm || organizationName || "Techinika";
+    const portfolios = portfoliosJson ? JSON.parse(portfoliosJson) : [];
 
     const attachments: Array<{
       filename: string;
@@ -96,15 +87,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const portfolios = portfoliosJson ? JSON.parse(portfoliosJson) : [];
-
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #3182ce;">New Application Received</h2>
         
         <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin-top: 0;">Opportunity: ${displayTitle}</h3>
-          ${displayCompany ? `<p><strong>Company:</strong> ${displayCompany}</p>` : ""}
+          <h3 style="margin-top: 0;">Opportunity: ${opportunityTitleFromForm || "Unknown"}</h3>
+          ${companyNameFromForm ? `<p><strong>Company:</strong> ${companyNameFromForm}</p>` : ""}
         </div>
 
         <table style="width: 100%; border-collapse: collapse;">
@@ -177,9 +166,17 @@ export async function POST(request: NextRequest) {
     `;
 
     const sendToEmail =
-      contactEmail || process.env.EMAIL_TO || "editorial@techinika.com";
+      contactEmail || process.env.EMAIL_TO;
 
-    const subject = `[New Application] for ${displayTitle} - ${displayCompany}`;
+    if (!sendToEmail) {
+      console.error("No recipient email configured (EMAIL_TO)");
+      return NextResponse.json(
+        { error: "Email delivery not configured" },
+        { status: 500 },
+      );
+    }
+
+    const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
 
     await transporter.sendMail({
       from: `"Techinika Applications" <${process.env.EMAIL_USERNAME}>`,
@@ -189,19 +186,19 @@ export async function POST(request: NextRequest) {
       attachments: attachments.length > 0 ? attachments : undefined,
     });
 
-    if (supabase) {
-      await supabase.from("applications").insert({
-        opportunity_id: opportunityId,
-        name: name || null,
-        email: email,
-        phone: phone || null,
-        location: location || null,
-        cover_letter: coverLetter || null,
-        company_name: companyName || null,
-        tender_email: tenderEmail || null,
-        portfolio_links: portfolios || null,
-      });
-    }
+    const applicationPayload: ApplicationPayload = {
+      opportunity_id: opportunityId,
+      name: name || undefined,
+      email: email,
+      phone: phone || undefined,
+      location: location || undefined,
+      cover_letter: coverLetter || undefined,
+      company_name: companyName || undefined,
+      tender_email: tenderEmail || undefined,
+      portfolios: portfolios,
+    };
+
+    await sendApplication(applicationPayload);
 
     return NextResponse.json({ success: true });
   } catch (error) {

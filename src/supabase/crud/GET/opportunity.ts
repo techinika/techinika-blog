@@ -1,38 +1,40 @@
 import supabase from "@/supabase/supabase";
 import { Opportunity } from "@/types/opportunity";
 
+const COMPANY_JOIN = `
+  id,
+  created_at,
+  lang,
+  name,
+  country,
+  logo_url,
+  image_ref,
+  image:assets!image_ref(id, name, url),
+  description,
+  learn_more_links,
+  industry,
+  location,
+  avg_rating,
+  reviews_count,
+  status,
+  roles,
+  is_featured,
+  website,
+  email,
+  tags,
+  slug
+`;
+
+const OPPORTUNITY_SELECT = `
+  *,
+  company:featured_startups (${COMPANY_JOIN})
+`;
+
 export const getOpportunities = async (): Promise<Opportunity[]> => {
   try {
     const { data, error } = await supabase
       .from("opportunities")
-      .select(
-        `
-        *,
-        company:featured_startups (
-           id,
-            created_at,
-            lang,
-            name,
-            country,
-            logo_url,
-            image_ref,
-            image:assets!image_ref(id, name, url),
-            description,
-            learn_more_links,
-            industry,
-            location,
-            avg_rating,
-            reviews_count,
-            status,
-            roles,
-            is_featured,
-            website,
-            email,
-            tags,
-            slug
-        )
-      `,
-      )
+      .select(OPPORTUNITY_SELECT)
       .order("created_at", { ascending: false })
       .eq("status", "published");
     if (error) {
@@ -40,7 +42,7 @@ export const getOpportunities = async (): Promise<Opportunity[]> => {
       return [];
     }
 
-    return data as unknown as Opportunity[];
+    return (data ?? []) as unknown as Opportunity[];
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
@@ -53,34 +55,7 @@ export const getOneOpportunity = async (
   try {
     const { data, error } = await supabase
       .from("opportunities")
-      .select(
-        `
-        *,
-        company:featured_startups (
-            id,
-            created_at,
-            lang,
-            name,
-            country,
-            logo_url,
-            image_ref,
-            image:assets!image_ref(id, name, url),
-            description,
-            learn_more_links,
-            industry,
-            location,
-            avg_rating,
-            reviews_count,
-            status,
-            roles,
-            is_featured,
-            website,
-            email,
-            tags,
-            slug
-        )
-      `,
-      )
+      .select(OPPORTUNITY_SELECT)
       .eq("slug", slug)
       .eq("status", "published")
       .single();
@@ -121,6 +96,7 @@ export const getOpportunitiesByCompany = async (
       `,
       )
       .eq("company_id", companyId)
+      .eq("status", "published")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -128,7 +104,7 @@ export const getOpportunitiesByCompany = async (
       return [];
     }
 
-    return data as unknown as Opportunity[];
+    return (data ?? []) as unknown as Opportunity[];
   } catch (err) {
     console.error("Unexpected error fetching opportunities:", err);
     return [];
@@ -142,34 +118,7 @@ export const getUpcomingOpportunities = async (): Promise<Opportunity[]> => {
 
     const { data, error } = await supabase
       .from("opportunities")
-      .select(
-        `
-        *,
-        company:featured_startups (
-           id,
-            created_at,
-            lang,
-            name,
-            country,
-            logo_url,
-            image_ref,
-            image:assets!image_ref(id, name, url),
-            description,
-            learn_more_links,
-            industry,
-            location,
-            avg_rating,
-            reviews_count,
-            status,
-            roles,
-            is_featured,
-            website,
-            email,
-            tags,
-            slug
-        )
-      `,
-      )
+      .select(OPPORTUNITY_SELECT)
       .eq("status", "published")
       .gte("expires_at", today.toISOString())
       .order("expires_at", { ascending: true });
@@ -179,7 +128,7 @@ export const getUpcomingOpportunities = async (): Promise<Opportunity[]> => {
       return [];
     }
 
-    return data as unknown as Opportunity[];
+    return (data ?? []) as unknown as Opportunity[];
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];

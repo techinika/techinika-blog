@@ -16,12 +16,14 @@ interface ApplicationFormProps {
     location: string;
     cover_letter: string;
     resume: File | null;
+    proposal: File | null;
     portfolios: string[];
     newPortfolioLink: string;
     supportingDocs: (File | null)[];
   };
   isJobType: boolean;
   onResumeChange: (file: File | null) => void;
+  onProposalChange: (file: File | null) => void;
   onAddPortfolio: () => void;
   onRemovePortfolio: (link: string) => void;
   onNewPortfolioLinkChange: (value: string) => void;
@@ -33,6 +35,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   formData,
   isJobType,
   onResumeChange,
+  onProposalChange,
   onAddPortfolio,
   onRemovePortfolio,
   onNewPortfolioLinkChange,
@@ -154,17 +157,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       </div>
 
       <SectionHeader title="Technical Proposal (Document Upload)" />
-      <p className="text-gray-600 bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-        *Note: For tenders, the form usually requires structured responses,
-        complex file uploads, and specific budget breakdowns not included
-        here. This is a simplified placeholder.*
-      </p>
-      <FileUploadInput
-        label="Upload Technical Proposal Document"
-        id="tender-proposal"
-        fileName={undefined}
-        onChange={() => {}}
-      />
+      <div className="bg-white p-6 rounded-xl border border-dashed border-gray-300">
+        <FileUploadInput
+          label="Click to upload your Technical Proposal (.pdf, .docx)"
+          id="tender-proposal"
+          fileName={formData.proposal?.name}
+          onChange={(file) => onProposalChange(file)}
+          onRemove={() => onProposalChange(null)}
+        />
+      </div>
     </div>
   );
 };

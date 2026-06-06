@@ -1,21 +1,20 @@
 import supabase from "@/supabase/supabase";
 
 export async function updateOpportunityViewsField(
-  opportunityId: string,
+  slug: string,
   currentValue: number
 ) {
   try {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("opportunities")
       .update({ views: currentValue + 1 })
-      .eq("slug", opportunityId);
+      .eq("slug", slug);
 
     if (error) {
       console.error(
-        `Supabase Error: Failed to update opportunity ${opportunityId} field views.`,
+        `Failed to update views for opportunity ${slug}.`,
         error.message
       );
-      return null;
     }
   } catch (err) {
     console.error(
@@ -25,12 +24,12 @@ export async function updateOpportunityViewsField(
   }
 }
 
-export async function updateExternalLinksClicks(opportunityId: string) {
+export async function updateExternalLinksClicks(slug: string) {
   try {
     const { data: opportunity, error: fetchError } = await supabase
       .from("opportunities")
       .select("external_link_clicks")
-      .eq("slug", opportunityId)
+      .eq("slug", slug)
       .single();
 
     if (fetchError) {
@@ -43,11 +42,11 @@ export async function updateExternalLinksClicks(opportunityId: string) {
     const { error } = await supabase
       .from("opportunities")
       .update({ external_link_clicks: newClicks })
-      .eq("slug", opportunityId);
+      .eq("slug", slug);
 
     if (error) {
       console.error(
-        `Supabase Error: Failed to update external_link_clicks for ${opportunityId}.`,
+        `Failed to update external_link_clicks for ${slug}.`,
         error.message
       );
       return null;

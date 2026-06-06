@@ -27,6 +27,7 @@ export default function OpportunityApplicationPage({
     location: "",
     cover_letter: "",
     resume: null as File | null,
+    proposal: null as File | null,
     portfolios: [] as string[],
     newPortfolioLink: "",
     supportingDocs: [null, null, null] as (File | null)[],
@@ -62,7 +63,7 @@ export default function OpportunityApplicationPage({
 
   const handleAddPortfolio = useCallback(() => {
     const link = formData.newPortfolioLink.trim();
-    if (link && !formData.portfolios.includes(link)) {
+    if (link && !formData.portfolios.includes(link) && formData.portfolios.length < 5) {
       setFormData((prev) => ({
         ...prev,
         portfolios: [...prev.portfolios, link],
@@ -94,6 +95,10 @@ export default function OpportunityApplicationPage({
     });
   }, []);
 
+  const handleProposalChange = useCallback((file: File | null) => {
+    setFormData((prev) => ({ ...prev, proposal: file }));
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -117,6 +122,9 @@ export default function OpportunityApplicationPage({
 
       if (formData.resume) {
         formDataToSend.append("resume", formData.resume);
+      }
+      if (formData.proposal) {
+        formDataToSend.append("proposal", formData.proposal);
       }
       if (formData.supportingDocs[0]) {
         formDataToSend.append("supportingDocs", formData.supportingDocs[0]);
@@ -159,6 +167,7 @@ export default function OpportunityApplicationPage({
         location: "",
         cover_letter: "",
         resume: null,
+        proposal: null,
         portfolios: [],
         newPortfolioLink: "",
         supportingDocs: [null, null, null],
@@ -235,6 +244,7 @@ export default function OpportunityApplicationPage({
                 onResumeChange={(file) =>
                   setFormData((prev) => ({ ...prev, resume: file }))
                 }
+                onProposalChange={handleProposalChange}
                 onAddPortfolio={handleAddPortfolio}
                 onRemovePortfolio={handleRemovePortfolio}
                 onNewPortfolioLinkChange={(value) =>
