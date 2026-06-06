@@ -5,17 +5,28 @@ ALTER TABLE forum_topics ADD COLUMN IF NOT EXISTS slug TEXT;
 
 -- Backfill slugs for existing rows
 UPDATE forum_topics
-SET slug = LOWER(REGEXP_REPLACE(
-  COALESCE(
-    NULLIF(title, ''),
-    (SELECT string_agg(word, ' ') FROM (
-      SELECT unnest(string_to_array(description, ' ')) AS word
-      LIMIT 5
-    ) AS words)
-  ),
-  '[^a-z0-9\s-]', '', 'g'
+SET slug = TRIM(BOTH '-' FROM REGEXP_REPLACE(
+  LOWER(REGEXP_REPLACE(
+    COALESCE(
+      NULLIF(title, ''),
+      (SELECT string_agg(word, ' ') FROM (
+        SELECT unnest(string_to_array(description, ' ')) AS word
+        LIMIT 5
+      ) AS words)
+    ),
+    '[^a-z0-9\s-]', '', 'g'
+  )),
+  '\s+', '-', 'g'
 ))
 WHERE slug IS NULL;
+
+-- Fix any existing slugs that have spaces instead of hyphens
+UPDATE forum_topics
+SET slug = TRIM(BOTH '-' FROM REGEXP_REPLACE(
+  LOWER(REGEXP_REPLACE(slug, '[^a-z0-9\s-]', '', 'g')),
+  '\s+', '-', 'g'
+))
+WHERE slug IS NOT NULL AND slug ~ '\s';
 
 -- Ensure slugs are unique by appending a suffix to duplicates
 UPDATE forum_topics
