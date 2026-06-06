@@ -21,11 +21,6 @@ export default function OpportunityApplicationPage({
   const [loading, setLoading] = useState(true);
 
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    location: "",
-    cover_letter: "",
     resume: null as File | null,
     proposal: null as File | null,
     portfolios: [] as string[],
@@ -161,11 +156,6 @@ export default function OpportunityApplicationPage({
       });
 
       setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        location: "",
-        cover_letter: "",
         resume: null,
         proposal: null,
         portfolios: [],
@@ -278,7 +268,7 @@ export default function OpportunityApplicationPage({
                       Submitting...
                     </>
                   ) : (
-                    `Apply for ${opportunity?.title.split(" ")[0]} Opportunity`
+                    `Apply for ${opportunity?.type || "this"} Opportunity`
                   )}
                 </button>
                 <p className="text-xs text-center text-gray-500 mt-2">

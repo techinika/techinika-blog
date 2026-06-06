@@ -152,9 +152,10 @@ Key tables in Supabase:
 - **PWA Support**: Works offline with service worker
 - **SEO Optimized**: Sitemaps, structured data (JSON-LD), meta tags per page
 - **Opportunities Platform**: Job, tender, grant, internship listings with type-based filtering, search, expired/active split, and company logos via assets
-- **Application System**: Multi-type application forms (jobs: resume + cover letter; tenders: proposal upload), email notifications with file attachments, portfolio links
+- **Application System**: Multi-type application forms (jobs: resume + cover letter; tenders: proposal upload), portfolio max 5 links, email notifications with file attachments, portfolio links, server-side email format validation
+- **Opportunity Details**: Requirements, benefits sections; featured badge and company logo on cards; duplicate view counting prevention via sessionStorage
 - **Opportunity Hints**: Per-opportunity insider tips (ideal profile description, winning tips list) shown in application sidebar
-- **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and email notifications (with duplicate detection and auto-resend)
+- **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and centralized email notifications (shared transporter and HTML templates) with duplicate detection and auto-resend
 - **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
 - **Push Notifications**: Firebase Cloud Messaging for browser notifications
@@ -164,7 +165,7 @@ Key tables in Supabase:
 - **Cookie Consent**: Customizable cookie preferences banner
 - **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
 - **Subscription**: Email subscription modal with first-scroll trigger
-- **Event Relationship Data**: Speakers with org links, partner companies with relationship types, event schedules, and custom registration forms stored in dedicated tables
+- **Security**: HTML sanitization via DOMPurify on all `dangerouslySetInnerHTML` renderings (articles, events, opportunities, AI content, FAQs, DidYouKnow); XSS-safe email templates (all user fields escaped); server-side file upload validation (MIME type, size, filename); API route authentication via Supabase session for admin endpoints; server-side event registration flow (no direct client-side DB writes)
 
 ## SEO Best Practices
 

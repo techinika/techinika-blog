@@ -21,6 +21,7 @@ import { PartnersSection } from "@/components/parts/events/EventPartnerSection";
 import { FAQSection } from "@/components/parts/events/EventFAQ";
 import { SpeakerCard } from "@/components/parts/events/EventSpeakerCard";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { sanitizeHtml } from "@/lib/sanitize";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { AgendaSection } from "@/components/parts/events/EventAgendaSection";
 
@@ -141,7 +142,7 @@ const SingleEventPage = ({
               <div
                 className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
                 dangerouslySetInnerHTML={{
-                  __html: event?.full_description ?? "",
+                  __html: sanitizeHtml(event?.full_description ?? ""),
                 }}
               ></div>
               <RegisterButton event={event} onClick={handleExternalLinkClick} />

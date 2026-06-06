@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { transporter } from "@/lib/email";
+import { transporter, escapeHtml } from "@/lib/email";
 import { createClient } from "@supabase/supabase-js";
 import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 import { ApplicationPayload } from "@/types/opportunity";
@@ -15,7 +15,6 @@ export async function POST(request: NextRequest) {
 
     const opportunityId = formData.get("opportunity_id") as string;
     const opportunityTitleFromForm = formData.get("opportunity_title") as string;
-    const companyNameFromForm = formData.get("company_name") as string;
     const name = formData.get("name") as string;
     const email = formData.get("email") as string;
     const phone = formData.get("phone") as string;
@@ -34,6 +33,59 @@ export async function POST(request: NextRequest) {
         { error: "Missing required fields" },
         { status: 400 },
       );
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        { error: "Invalid email format" },
+        { status: 400 },
+      );
+    }
+
+    const ALLOWED_MIME_TYPES = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    function validateFile(file: File, label: string): string | null {
+      if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+        return `${label}: Invalid file type "${file.type}". Only PDF and DOCX are allowed.`;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        return `${label}: File exceeds 5MB limit.`;
+      }
+      return null;
+    }
+
+    function sanitizeFilename(name: string): string {
+      return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    if (resume && resume.size > 0) {
+      const err = validateFile(resume, "Resume");
+      if (err) {
+        return NextResponse.json({ error: err }, { status: 400 });
+      }
+    }
+
+    if (proposal && proposal.size > 0) {
+      const err = validateFile(proposal, "Proposal");
+      if (err) {
+        return NextResponse.json({ error: err }, { status: 400 });
+      }
+    }
+
+    for (let i = 0; i < supportingDocsFiles.length; i++) {
+      const file = supportingDocsFiles[i];
+      if (file && file.size > 0) {
+        const err = validateFile(file, `Supporting document ${i + 1}`);
+        if (err) {
+          return NextResponse.json({ error: err }, { status: 400 });
+        }
+      }
     }
 
     let contactEmail: string | null = null;
@@ -61,7 +113,7 @@ export async function POST(request: NextRequest) {
     if (resume && resume.size > 0) {
       const buffer = Buffer.from(await resume.arrayBuffer());
       attachments.push({
-        filename: resume.name,
+        filename: sanitizeFilename(resume.name),
         content: buffer,
         contentType: resume.type,
       });
@@ -70,7 +122,7 @@ export async function POST(request: NextRequest) {
     if (proposal && proposal.size > 0) {
       const buffer = Buffer.from(await proposal.arrayBuffer());
       attachments.push({
-        filename: proposal.name,
+        filename: sanitizeFilename(proposal.name),
         content: buffer,
         contentType: proposal.type,
       });
@@ -80,45 +132,54 @@ export async function POST(request: NextRequest) {
       if (file && file.size > 0) {
         const buffer = Buffer.from(await file.arrayBuffer());
         attachments.push({
-          filename: file.name,
+          filename: sanitizeFilename(file.name),
           content: buffer,
           contentType: file.type,
         });
       }
     }
 
+    const safeTitle = escapeHtml(opportunityTitleFromForm || "Unknown");
+    const safeCompany = escapeHtml(companyName || "");
+    const safeName = escapeHtml(name || "N/A");
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "N/A");
+    const safeLocation = escapeHtml(location || "N/A");
+    const safeTenderEmail = escapeHtml(tenderEmail || "");
+    const safeCoverLetter = escapeHtml(coverLetter || "");
+
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #3182ce;">New Application Received</h2>
         
         <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin-top: 0;">Opportunity: ${opportunityTitleFromForm || "Unknown"}</h3>
-          ${companyNameFromForm ? `<p><strong>Company:</strong> ${companyNameFromForm}</p>` : ""}
+          <h3 style="margin-top: 0;">Opportunity: ${safeTitle}</h3>
+          ${companyName ? `<p><strong>Company:</strong> ${safeCompany}</p>` : ""}
         </div>
 
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Name:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${name || "N/A"}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safeName}</td>
           </tr>
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Email:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${email}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safeEmail}</td>
           </tr>
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Phone:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${phone || "N/A"}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safePhone}</td>
           </tr>
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Location:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${location || "N/A"}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safeLocation}</td>
           </tr>
           ${
             companyName
               ? `
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Company Name:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${companyName}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safeCompany}</td>
           </tr>
           `
               : ""
@@ -128,7 +189,7 @@ export async function POST(request: NextRequest) {
               ? `
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;"><strong>Tender Email:</strong></td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${tenderEmail}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safeTenderEmail}</td>
           </tr>
           `
               : ""
@@ -140,7 +201,7 @@ export async function POST(request: NextRequest) {
             ? `
         <div style="margin-top: 20px;">
           <h4 style="margin-bottom: 10px;">Cover Letter:</h4>
-          <div style="background: #f7fafc; padding: 15px; border-radius: 8px; white-space: pre-wrap;">${coverLetter}</div>
+          <div style="background: #f7fafc; padding: 15px; border-radius: 8px; white-space: pre-wrap;">${safeCoverLetter}</div>
         </div>
         `
             : ""
@@ -152,7 +213,7 @@ export async function POST(request: NextRequest) {
         <div style="margin-top: 20px;">
           <h4 style="margin-bottom: 10px;">Portfolio Links:</h4>
           <ul>
-            ${portfolios.map((url: string) => `<li><a href="${url}">${url}</a></li>`).join("")}
+            ${portfolios.map((url: string) => `<li><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></li>`).join("")}
           </ul>
         </div>
         `
@@ -176,16 +237,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
-
-    await transporter.sendMail({
-      from: `"Techinika Applications" <${process.env.EMAIL_USERNAME}>`,
-      to: sendToEmail,
-      subject: subject,
-      html: emailHtml,
-      attachments: attachments.length > 0 ? attachments : undefined,
-    });
-
     const applicationPayload: ApplicationPayload = {
       opportunity_id: opportunityId,
       name: name || undefined,
@@ -199,6 +250,16 @@ export async function POST(request: NextRequest) {
     };
 
     await sendApplication(applicationPayload);
+
+    const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
+
+    await transporter.sendMail({
+      from: `"Techinika Applications" <${process.env.EMAIL_USERNAME}>`,
+      to: sendToEmail,
+      subject: subject,
+      html: emailHtml,
+      attachments: attachments.length > 0 ? attachments : undefined,
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -13,6 +13,7 @@ import JoinConversation from "@/components/parts/articles/JoinConvo";
 import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
 import AuthorSection from "@/components/parts/articles/AuthorSection";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
+import { sanitizeHtml } from "@/lib/sanitize";
 import ReadingProgress from "@/components/parts/articles/ReadingProgress";
 import ArticleHeader from "@/components/parts/articles/ArticleHeader";
 import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
@@ -189,7 +190,7 @@ export default function ArticleClient({
             <ArticleInlineAd articleSlug={slug} />
             <div
               className="prose prose-lg lg:prose-xl max-w-none! p-4 text-gray-700"
-              dangerouslySetInnerHTML={{ __html: processedContent }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(processedContent) }}
             />
             <Separator className="mx-4" />
 

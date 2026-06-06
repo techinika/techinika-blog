@@ -1,4 +1,6 @@
 // lib/templates/dailyDigest.ts
+import { escapeHtml } from "@/lib/email";
+
 export function buildDailyDigestTemplate({
   articles,
   opportunities,
@@ -16,9 +18,9 @@ export function buildDailyDigestTemplate({
       <div class="card">
         <img src="${a.image}" class="card-image" />
         <div class="card-body">
-          <h3 class="card-title">${a.title}</h3>
-          <p class="card-summary">${a.summary}</p>
-          <a href="https://techinika.com/${a.slug}" class="btn">
+          <h3 class="card-title">${escapeHtml(a.title)}</h3>
+          <p class="card-summary">${escapeHtml(a.summary)}</p>
+          <a href="https://techinika.com/${escapeHtml(a.slug)}" class="btn">
             Read Article
           </a>
         </div>
@@ -31,9 +33,9 @@ export function buildDailyDigestTemplate({
       (o: any) => `
       <div class="list-item opportunity-item">
         <span class="item-tag tag-opportunity">Opportunity</span>
-        <h4>${o.title}</h4>
-        <p>${o.seo_description}</p>
-        <a href="https://techinika.com/opportunities/${o.slug}">
+        <h4>${escapeHtml(o.title)}</h4>
+        <p>${escapeHtml(o.seo_description)}</p>
+        <a href="https://techinika.com/opportunities/${escapeHtml(o.slug)}">
           View Details →
         </a>
       </div>`
@@ -47,8 +49,8 @@ export function buildDailyDigestTemplate({
         <span class="item-tag tag-event">Event • ${new Date(
           e.start_date
         ).toDateString()}</span>
-        <h4>${e.title}</h4>
-        <a href="https://techinika.com/events/${e.slug}">
+        <h4>${escapeHtml(e.title)}</h4>
+        <a href="https://techinika.com/events/${escapeHtml(e.slug)}">
           Register →
         </a>
       </div>`

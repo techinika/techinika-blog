@@ -10,11 +10,6 @@ import { SectionHeader } from "./SectionHeader";
 
 interface ApplicationFormProps {
   formData: {
-    name: string;
-    email: string;
-    phone: string;
-    location: string;
-    cover_letter: string;
     resume: File | null;
     proposal: File | null;
     portfolios: string[];

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
+import { authenticateRequest } from "@/lib/supabase-server";
 
 export async function POST(req: Request) {
   try {
+    const auth = await authenticateRequest();
+    if ("error" in auth) {
+      return auth.error;
+    }
     const formData = await req.formData();
     const file = formData.get("file") as File;
 

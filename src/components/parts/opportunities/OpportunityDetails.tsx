@@ -3,6 +3,7 @@
 import React from "react";
 import { Briefcase, Clock, MapPin, Star, Zap } from "lucide-react";
 import { Opportunity } from "@/types/opportunity";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 interface OpportunityDetailsProps {
   opportunity: Opportunity | null;
@@ -67,7 +68,7 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
       <div
         className="prose max-w-none text-gray-700 leading-relaxed"
         dangerouslySetInnerHTML={{
-          __html: opportunity?.full_description ?? "",
+          __html: sanitizeHtml(opportunity?.full_description ?? ""),
         }}
       />
     </div>
@@ -79,7 +80,7 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
         </h2>
         <div
           className="prose max-w-none text-gray-700 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: opportunity.requirements }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.requirements) }}
         />
       </div>
     )}
@@ -91,7 +92,7 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
         </h2>
         <div
           className="prose max-w-none text-gray-700 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: opportunity.benefits }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.benefits) }}
         />
       </div>
     )}

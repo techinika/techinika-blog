@@ -42,7 +42,6 @@ export async function createEventRegistration({
 
 type CreateInvoiceParams = {
   registrationId: string;
-  userId: string;
   amount: number;
   currency: string;
 };
@@ -51,7 +50,7 @@ export async function createEventInvoice({
   registrationId,
   amount,
   currency,
-}: Omit<CreateInvoiceParams, "userId">) {
+}: CreateInvoiceParams) {
   try {
     const { data, error } = await supabase
       .from("event_invoices")

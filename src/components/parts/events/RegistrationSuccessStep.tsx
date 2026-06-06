@@ -9,7 +9,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
-import supabase from "@/supabase/supabase";
 
 interface Props {
   registrationResult: any;
@@ -35,22 +34,23 @@ export default function RegistrationSuccessStep({
     setPaymentStatus(null);
 
     try {
-      const { data } = await supabase
-        .from("event_invoices")
-        .select("status")
-        .eq("registration_id", registrationResult.id)
-        .single();
+      const response = await fetch("/api/events/check-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ registrationId: registrationResult.id }),
+      });
 
-      if (data?.status === "paid") {
-        await supabase
-          .from("event_registrations")
-          .update({ status: "confirmed" })
-          .eq("id", registrationResult.id);
+      const data = await response.json();
 
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to check payment");
+      }
+
+      if (data.status === "paid") {
         setPaymentStatus("paid");
         registrationResult.status = "confirmed";
       } else {
-        setPaymentStatus(data?.status || "pending");
+        setPaymentStatus(data.status || "pending");
       }
     } catch {
       setPaymentStatus("error");

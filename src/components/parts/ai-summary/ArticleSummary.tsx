@@ -5,6 +5,7 @@ import { Loader2, Bot } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import { updateAISummaryField } from "@/supabase/crud/UPDATE/article";
 import { AIArticleSummary } from "@/lib/AIGenerate";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 const SummarySkeleton: React.FC = () => (
   <div className="space-y-5 animate-pulse pt-2">
@@ -84,7 +85,7 @@ export default function ArticleSummary({
           ) : (
             summary && (
               <div
-                dangerouslySetInnerHTML={{ __html: summary }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(summary) }}
                 className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
               ></div>
             )
