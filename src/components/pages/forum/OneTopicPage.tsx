@@ -135,7 +135,7 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
       </Link>
 
       <header
-        className={`relative pt-16 pb-6 ${
+        className={`relative pt-16 pb-6 bg-gradient-to-br ${
           isProblem
             ? "from-red-600 via-red-700 to-rose-900"
             : "from-primary/80 via-primary to-primary/70"
