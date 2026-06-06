@@ -165,3 +165,22 @@ export const getTopicComments = async (
     return { comments: [], total: 0 };
   }
 };
+
+export const getAllForumTopics = async (): Promise<Pick<ForumTopic, "id" | "slug" | "title" | "updated_at">[]> => {
+  try {
+    const { data, error } = await supabase
+      .from("forum_topics")
+      .select("id, slug, title, updated_at")
+      .order("updated_at", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching all forum topics:", error);
+      return [];
+    }
+
+    return (data ?? []) as Pick<ForumTopic, "id" | "slug" | "title" | "updated_at">[];
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return [];
+  }
+};

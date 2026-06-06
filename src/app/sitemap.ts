@@ -7,6 +7,7 @@ import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { getAuthors } from "@/supabase/crud/GET/author";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
+import { getAllForumTopics } from "@/supabase/crud/GET/forum";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -89,9 +90,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/solutions-forum`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
   ];
 
-  const [articles, events, opportunities, companies, technologies, authors, categories, facts] =
+  const [articles, events, opportunities, companies, technologies, authors, categories, facts, forumTopics] =
     await Promise.all([
       getArticles(10000).catch(() => [] as any[]),
       fetchAllEvents().catch(() => [] as any[]),
@@ -101,6 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getAuthors().catch(() => [] as any[]),
       getCategories().catch(() => [] as any[]),
       getAllDidYouKnows().catch(() => [] as any[]),
+      getAllForumTopics().catch(() => [] as any[]),
     ]);
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article: any) => ({
@@ -179,6 +187,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
+  const forumEntries: MetadataRoute.Sitemap = (forumTopics ?? []).map((topic: any) => ({
+    url: `${baseUrl}/solutions-forum/${topic?.slug || topic?.id}`,
+    lastModified: new Date(topic.updated_at ?? topic.created_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
   return [
     ...staticEntries,
     ...articleEntries,
@@ -189,6 +204,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...authorEntries,
     ...categoryEntries,
     ...factsEntries,
+    ...forumEntries,
     ...Array.from(keywordEntries.values()),
   ];
 }

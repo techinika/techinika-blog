@@ -109,6 +109,8 @@ src/
 | `/author/[username]` | Author profiles |
 | `/search` | Site search |
 | `/status` | Platform health status |
+| `/solutions-forum` | Community solutions forum listing |
+| `/solutions-forum/[slug]` | Individual problem/solution detail page |
 
 ## API Endpoints
 
@@ -123,6 +125,11 @@ src/
 | `/api/auth/create-user` | POST | Create user account for event registration |
 | `/api/send-registration-email` | POST | Send registration confirmation email |
 | `/api/opportunities/apply` | POST | Submit opportunity application (with file uploads and email notification) |
+| `/api/forum` | GET | List forum topics (paginated, filterable by type) |
+| `/api/forum` | POST | Create a new forum topic |
+| `/api/forum/[id]` | GET | Get a single topic (by ID or slug) |
+| `/api/forum/[id]/comments` | GET | List comments for a topic (paginated) |
+| `/api/forum/[id]/comments` | POST | Add a comment to a topic |
 
 ## Database Schema
 
@@ -145,6 +152,8 @@ Key tables in Supabase:
 - `featured_startups` - Company/startup profiles
 - `subscribers` - Newsletter subscribers
 - `top_banners` - Top announcement banners with scheduling
+- `forum_topics` - Community problems/solutions (with auto-generated slug, type constraint `'problem'` | `'solution'`)
+- `forum_topic_comments` - Comments on forum topics (cascading delete on topic removal)
 
 ## Features
 
@@ -160,6 +169,7 @@ Key tables in Supabase:
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
 - **Push Notifications**: Firebase Cloud Messaging for browser notifications
 - **Link Tracking**: View counts and external link click tracking for events and opportunities
+- **Solutions Forum**: Community-driven problem/solution board with slug-based URLs, N+1-optimized comment counts, type filtering (problems vs solutions), pagination, and auto-generated slugs from titles
 - **Dismissable Top Banner**: Fixed announcement banner scheduling with slide rotation and one-day dismissal
 - **Asset Management**: Centralized media storage with views tracking
 - **Cookie Consent**: Customizable cookie preferences banner
@@ -178,6 +188,22 @@ The site implements:
 - Image alt tags
 - Sitemap.xml and robots.txt
 - `force-dynamic` for real-time content (no stale cache)
+
+## Database Migrations
+
+Migrations are SQL files in `src/supabase/migrations/`:
+
+| File | Description |
+|------|-------------|
+| `db_setup_migration.sql` | Core tables: authors, categories, articles, trending technologies, featured startups, quick bytes, featured videos |
+| `forum_solutions_migration.sql` | Forum topics table with auto-slug trigger, comments table, RLS policies, indexes (idempotent, safe to re-run) |
+| `banner_ads_migration.sql` | Banner ads with scheduling, RLS, helper functions |
+| `top_banner_migration.sql` | Top announcement banners with scheduling |
+| `subscribers_seo_policies_migration.sql` | Newsletter subscribers + SEO policies |
+| `author_active_migration.sql` | Author active status |
+| `author_image_ref_migration.sql` | Author image reference to assets |
+
+Run against your Supabase SQL editor in order.
 
 ## Performance Optimizations
 
