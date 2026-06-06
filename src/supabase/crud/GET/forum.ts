@@ -3,6 +3,7 @@ import { ForumTopic, ForumComment } from "@/types/forum";
 
 const TOPIC_SELECT = `
   id,
+  slug,
   title,
   description,
   type,
@@ -46,20 +47,54 @@ export const getForumTopics = async (
 
     const topics = (data ?? []) as ForumTopic[];
 
-    const topicsWithCount = await Promise.all(
-      topics.map(async (topic) => {
-        const { count: commentCount } = await supabase
-          .from("forum_topic_comments")
-          .select("*", { count: "exact", head: true })
-          .eq("topic_id", topic.id);
-        return { ...topic, comment_count: commentCount ?? 0 };
-      }),
-    );
+    if (topics.length === 0) {
+      return { topics: [], total: count ?? 0 };
+    }
+
+    const topicIds = topics.map((t) => t.id);
+    const { data: commentCounts } = await supabase
+      .from("forum_topic_comments")
+      .select("topic_id")
+      .in("topic_id", topicIds);
+
+    const countMap: Record<string, number> = {};
+    if (commentCounts) {
+      for (const row of commentCounts) {
+        countMap[row.topic_id] = (countMap[row.topic_id] ?? 0) + 1;
+      }
+    }
+
+    const topicsWithCount = topics.map((topic) => ({
+      ...topic,
+      comment_count: countMap[topic.id] ?? 0,
+    }));
 
     return { topics: topicsWithCount, total: count ?? 0 };
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return { topics: [], total: 0 };
+  }
+};
+
+export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | null> => {
+  try {
+    const { data, error } = await supabase
+      .from("forum_topics")
+      .select(TOPIC_SELECT)
+      .eq("slug", slug)
+      .single();
+
+    if (error) return null;
+
+    const { count } = await supabase
+      .from("forum_topic_comments")
+      .select("*", { count: "exact", head: true })
+      .eq("topic_id", data.id);
+
+    return { ...(data as ForumTopic), comment_count: count ?? 0 };
+  } catch (err) {
+    console.error("An unexpected error occurred:", err);
+    return null;
   }
 };
 

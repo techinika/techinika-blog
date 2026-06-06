@@ -1,8 +1,16 @@
 import supabase from "@/supabase/supabase";
 import { CreateTopicPayload, CreateCommentPayload } from "@/types/forum";
+import { generateSlug } from "@/lib/utils";
+
+function generateForumSlug(title: string, description: string): string {
+  const raw = title.trim() || description.trim().split(/\s+/).slice(0, 5).join(" ");
+  const slug = generateSlug(raw);
+  return slug || "idea";
+}
 
 export async function createForumTopic(data: CreateTopicPayload) {
   try {
+    const slug = generateForumSlug(data.title, data.description);
     const { data: result, error } = await supabase
       .from("forum_topics")
       .insert({
@@ -10,6 +18,7 @@ export async function createForumTopic(data: CreateTopicPayload) {
         description: data.description,
         type: data.type,
         author_name: data.author_name,
+        slug,
       })
       .select()
       .single();

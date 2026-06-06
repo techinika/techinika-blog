@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { createForumTopic } from "@/supabase/crud/INSERT/forum";
+import { TOPIC_TYPES } from "@/types/forum";
 
 export async function GET(request: NextRequest) {
   try {
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!["problem", "solution"].includes(type)) {
+    if (!TOPIC_TYPES.includes(type)) {
       return NextResponse.json(
         { error: "Type must be 'problem' or 'solution'" },
         { status: 400 },

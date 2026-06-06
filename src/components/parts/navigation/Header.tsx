@@ -14,6 +14,7 @@ import {
   Book,
   Search,
   LayoutGrid,
+  Lightbulb,
 } from "lucide-react";
 import Link from "next/link";
 import { generateSlug } from "@/lib/utils";
@@ -27,6 +28,7 @@ export const mainNavItems = [
   { name: "Home", href: "/", icon: BookOpen },
   { name: "Events", href: "/events", icon: Compass },
   { name: "Opportunities", href: "/opportunities", icon: Zap },
+  { name: "Solutions Forum", href: "/solutions-forum", icon: Lightbulb },
   { name: "Contact Us", href: "/contact", icon: Send },
 ];
 

@@ -15,7 +15,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
 
   return (
     <Link
-      href={`/solutions-forum/${topic.id}`}
+      href={`/solutions-forum/${topic.slug}`}
       className="block bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-primary/20 overflow-hidden group"
     >
       <div className="p-5">

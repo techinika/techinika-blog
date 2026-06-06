@@ -2,6 +2,7 @@ export type TopicType = "problem" | "solution";
 
 export interface ForumTopic {
   id: string;
+  slug: string;
   title: string;
   description: string;
   type: TopicType;

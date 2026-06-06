@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { AlertCircle, Lightbulb, ArrowLeft, MessageCircle, User } from "lucide-react";
+import {
+  AlertCircle,
+  Lightbulb,
+  ArrowLeft,
+  MessageCircle,
+  User,
+  Clock,
+  Share2,
+  Check,
+} from "lucide-react";
 import Link from "next/link";
 import { ForumTopic, ForumComment } from "@/types/forum";
 import { formatDistanceToNow } from "date-fns";
@@ -24,15 +33,16 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
   const [commentPage, setCommentPage] = useState(1);
   const [loading, setLoading] = useState(!initialTopic);
   const [commentsLoading, setCommentsLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   const fetchTopic = useCallback(async () => {
     if (initialTopic) return;
     setLoading(true);
     try {
-      const response = await fetch(`/api/forum?topicId=${topicId}`);
+      const response = await fetch(`/api/forum/${topicId}`);
       const data = await response.json();
-      if (response.ok && data.topics?.length > 0) {
-        setTopic(data.topics[0]);
+      if (response.ok && data.topic) {
+        setTopic(data.topic);
       }
     } catch (err) {
       console.error("Failed to fetch topic:", err);
@@ -77,19 +87,36 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
     );
   };
 
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
   if (loading) return <Loading />;
 
   if (!topic) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-500 mb-4">
+          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <Lightbulb className="w-8 h-8 text-gray-300" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-500 mb-2">
             Idea not found
           </h2>
+          <p className="text-gray-400 mb-6">
+            This idea might have been removed or the link is invalid.
+          </p>
           <Link
             href="/solutions-forum"
-            className="text-primary hover:underline font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full font-semibold text-sm hover:bg-primary/90 transition-colors"
           >
+            <ArrowLeft className="w-4 h-4" />
             Back to Solutions Forum
           </Link>
         </div>
@@ -101,78 +128,121 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link
-            href="/solutions-forum"
-            className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Solutions Forum
-          </Link>
-        </div>
-      </div>
+      <Link
+        href="/solutions-forum"
+        className="fixed top-4 left-4 z-50 flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md border border-gray-200 text-sm font-medium text-gray-700 hover:text-primary hover:border-primary/30 transition-all duration-200"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back
+      </Link>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 sm:p-8 mb-8">
+      <header
+        className={`relative pt-20 pb-16 sm:pt-24 sm:pb-20 ${
+          isProblem
+            ? "bg-gradient-to-br from-red-600 via-red-700 to-rose-900"
+            : "bg-gradient-to-br from-emerald-600 via-green-600 to-teal-900"
+        }`}
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.1)_0%,_transparent_60%)]" />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-4">
             <div
-              className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                isProblem
-                  ? "bg-red-100 text-red-600"
-                  : "bg-green-100 text-green-600"
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                isProblem ? "bg-red-500/30" : "bg-emerald-500/30"
               }`}
             >
               {isProblem ? (
-                <AlertCircle className="w-6 h-6" />
+                <AlertCircle className="w-6 h-6 text-white" />
               ) : (
-                <Lightbulb className="w-6 h-6" />
+                <Lightbulb className="w-6 h-6 text-white" />
               )}
             </div>
             <div>
-              <span
-                className={`text-xs font-bold uppercase tracking-wider ${
-                  isProblem ? "text-red-500" : "text-green-500"
-                }`}
-              >
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 text-white">
+                {isProblem ? (
+                  <AlertCircle className="w-3 h-3" />
+                ) : (
+                  <Lightbulb className="w-3 h-3" />
+                )}
                 {isProblem ? "Problem" : "Solution"}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mt-3 leading-tight">
                 {topic.title}
               </h1>
             </div>
           </div>
-
-          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap mb-6">
-            {topic.description}
-          </p>
-
-          <div className="flex items-center justify-between pt-4 border-t border-gray-100 text-sm text-gray-400">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80 mt-4">
+            <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" />
-              <span>{topic.author_name}</span>
-              <span className="mx-1">&middot;</span>
-              <span>
-                {formatDistanceToNow(new Date(topic.created_at), {
-                  addSuffix: true,
-                })}
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
+              {topic.author_name}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-4 h-4" />
+              {formatDistanceToNow(new Date(topic.created_at), {
+                addSuffix: true,
+              })}
+            </span>
+            <span className="flex items-center gap-1.5">
               <MessageCircle className="w-4 h-4" />
-              <span>{topic.comment_count ?? 0} comments</span>
-            </div>
+              {topic.comment_count ?? 0} comments
+            </span>
           </div>
         </div>
+      </header>
 
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 sm:p-8">
-          <h2 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <MessageCircle className="w-5 h-5" />
-            Comments ({totalComments})
-          </h2>
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-16">
+        <article className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-10 mb-8">
+          <div className="prose prose-gray max-w-none">
+            <p className="text-lg leading-relaxed text-gray-700 whitespace-pre-wrap">
+              {topic.description}
+            </p>
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
+            <div
+              className={`px-4 py-2 rounded-full text-sm font-semibold ${
+                isProblem
+                  ? "bg-red-50 text-red-600"
+                  : "bg-green-50 text-green-600"
+              }`}
+            >
+              {isProblem ? "Looking for a solution" : "Sharing a discovered solution"}
+            </div>
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-primary bg-gray-50 hover:bg-primary/5 border border-gray-200 hover:border-primary/30 transition-all"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-green-500" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-4 h-4" />
+                  Share
+                </>
+              )}
+            </button>
+          </div>
+        </article>
+
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-10">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-primary" />
+              Discussion
+              <span className="text-sm font-normal text-gray-400 ml-1">
+                ({totalComments})
+              </span>
+            </h2>
+          </div>
 
           {commentsLoading ? (
-            <div className="text-center py-8 text-gray-400">Loading comments...</div>
+            <div className="text-center py-12">
+              <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-sm text-gray-400">Loading comments...</p>
+            </div>
           ) : (
             <CommentList
               comments={comments}
@@ -183,11 +253,13 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
             />
           )}
 
-          <div className="mt-8 pt-6 border-t border-gray-100">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">
-              Add Your Comment
+          <div className="mt-10 pt-8 border-t border-gray-100">
+            <h3 className="text-base font-bold text-gray-900 mb-5">
+              Join the Discussion
             </h3>
-            <CommentForm topicId={topicId} onSuccess={handleCommentSuccess} />
+            <div className="bg-gray-50 rounded-xl p-5 sm:p-6">
+              <CommentForm topicId={topicId} onSuccess={handleCommentSuccess} />
+            </div>
           </div>
         </div>
       </main>

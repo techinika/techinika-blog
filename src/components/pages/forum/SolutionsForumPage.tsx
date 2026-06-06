@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Lightbulb, AlertCircle, Plus, X } from "lucide-react";
-import { ForumTopic, TopicType } from "@/types/forum";
+import { ForumTopic } from "@/types/forum";
 import { TopicCard } from "@/components/parts/forum/TopicCard";
 import { TopicForm } from "@/components/parts/forum/TopicForm";
 import { CustomPagination } from "@/components/parts/miscelaneous/Pagination";
@@ -10,12 +10,20 @@ import Loading from "@/app/loading";
 
 const ITEMS_PER_PAGE = 12;
 
-export const SolutionsForumPage: React.FC = () => {
-  const [topics, setTopics] = useState<ForumTopic[]>([]);
-  const [total, setTotal] = useState(0);
+interface SolutionsForumPageProps {
+  initialTopics?: ForumTopic[];
+  initialTotal?: number;
+}
+
+export const SolutionsForumPage: React.FC<SolutionsForumPageProps> = ({
+  initialTopics = [],
+  initialTotal = 0,
+}) => {
+  const [topics, setTopics] = useState<ForumTopic[]>(initialTopics);
+  const [total, setTotal] = useState(initialTotal);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedType, setSelectedType] = useState<string>("all");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialTopics.length === 0);
   const [showForm, setShowForm] = useState(false);
 
   const fetchTopics = useCallback(async () => {
@@ -43,8 +51,10 @@ export const SolutionsForumPage: React.FC = () => {
   }, [currentPage, selectedType]);
 
   useEffect(() => {
-    fetchTopics();
-  }, [fetchTopics]);
+    if (initialTopics.length === 0 || currentPage !== 1 || selectedType !== "all") {
+      fetchTopics();
+    }
+  }, [fetchTopics, initialTopics.length, currentPage, selectedType]);
 
   const handleTypeChange = (type: string) => {
     setSelectedType(type);
@@ -75,9 +85,9 @@ export const SolutionsForumPage: React.FC = () => {
             </div>
           </div>
           <p className="text-lg opacity-90 max-w-3xl">
-            What problem do you face every day that you wish had a solution?
-            What solution have you recently discovered that you wish更多人 knew
-            about? Share your ideas and help build the next big thing.
+            What problem do you face every day that needs solving? What solution
+            have you recently discovered that others should know about? Share
+            your ideas and help build the next big thing.
           </p>
         </div>
       </header>
@@ -118,17 +128,16 @@ export const SolutionsForumPage: React.FC = () => {
             <div className="bg-blue-50 rounded-xl p-5 border border-blue-100">
               <p className="text-gray-700 text-sm leading-relaxed">
                 <strong className="text-primary">
-                  Which problem do you face everyday that you wish had a
-                  solution?
+                  What everyday problem do you wish had a simpler solution?
                 </strong>
                 <br />
                 <strong className="text-primary">
-                  Which solution have you recently discovered that you wish
-                  solved?
+                  What solution have you found that more people need to know
+                  about?
                 </strong>
                 <br />
-                Share your ideas with the community. Every great company started
-                with someone identifying a problem or a solution worth sharing.
+                Every great company started with someone identifying a problem
+                or a solution worth sharing.
               </p>
             </div>
           )}
