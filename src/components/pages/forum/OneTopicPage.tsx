@@ -81,9 +81,7 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
     setCommentPage(1);
     fetchComments();
     setTopic((prev) =>
-      prev
-        ? { ...prev, comment_count: (prev.comment_count ?? 0) + 1 }
-        : prev,
+      prev ? { ...prev, comment_count: (prev.comment_count ?? 0) + 1 } : prev,
     );
   };
 
@@ -130,35 +128,44 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
     <div className="min-h-screen bg-gray-50">
       <Link
         href="/solutions-forum"
-        className="fixed top-4 left-4 z-50 flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md border border-gray-200 text-sm font-medium text-gray-700 hover:text-primary hover:border-primary/30 transition-all duration-200"
+        className="fixed top-4 left-4 z-50 flex items-center gap-2 px-3 py-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md border border-gray-200 text-xs font-medium text-gray-700 hover:text-primary hover:border-primary/30 transition-all duration-200"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-3.5 h-3.5" />
         Back
       </Link>
 
       <header
-        className={`relative pt-20 pb-16 sm:pt-24 sm:pb-20 ${
+        className={`relative pt-16 pb-6 ${
           isProblem
             ? "bg-gradient-to-br from-red-600 via-red-700 to-rose-900"
-            : "bg-gradient-to-br from-emerald-600 via-green-600 to-teal-900"
+            : "bg-gradient-to-br from-primary/80 via-primary to-primary/70"
         }`}
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.1)_0%,_transparent_60%)]" />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      </header>
+
+      <main className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 pb-16 z-10">
+        <article className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-10 mb-8">
           <div className="flex items-center gap-3 mb-4">
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                isProblem ? "bg-red-500/30" : "bg-emerald-500/30"
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                isProblem ? "bg-red-100 text-red-600" : "bg-primary/10 text-primary"
               }`}
             >
               {isProblem ? (
-                <AlertCircle className="w-6 h-6 text-white" />
+                <AlertCircle className="w-6 h-6" />
               ) : (
-                <Lightbulb className="w-6 h-6 text-white" />
+                <Lightbulb className="w-6 h-6" />
               )}
             </div>
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 text-white">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+                  isProblem
+                    ? "bg-red-50 text-red-600"
+                    : "bg-primary/10 text-primary"
+                }`}
+              >
                 {isProblem ? (
                   <AlertCircle className="w-3 h-3" />
                 ) : (
@@ -166,12 +173,13 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
                 )}
                 {isProblem ? "Problem" : "Solution"}
               </span>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mt-3 leading-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 mt-2 leading-tight">
                 {topic.title}
               </h1>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80 mt-4">
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500 mb-6 pb-5 border-b border-gray-100">
             <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" />
               {topic.author_name}
@@ -187,26 +195,22 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
               {topic.comment_count ?? 0} comments
             </span>
           </div>
-        </div>
-      </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-16">
-        <article className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-10 mb-8">
           <div className="prose prose-gray max-w-none">
             <p className="text-lg leading-relaxed text-gray-700 whitespace-pre-wrap">
               {topic.description}
             </p>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-8 pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
             <div
               className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                isProblem
-                  ? "bg-red-50 text-red-600"
-                  : "bg-green-50 text-green-600"
+                isProblem ? "bg-red-50 text-red-600" : "bg-primary text-white"
               }`}
             >
-              {isProblem ? "Looking for a solution" : "Sharing a discovered solution"}
+              {isProblem
+                ? "Looking for a solution"
+                : "Sharing a discovered solution"}
             </div>
             <button
               onClick={handleShare}
@@ -214,7 +218,7 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-green-500" />
+                  <Check className="w-4 h-4 text-primary" />
                   Copied!
                 </>
               ) : (
