@@ -137,8 +137,8 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
       <header
         className={`relative pt-16 pb-6 ${
           isProblem
-            ? "bg-gradient-to-br from-red-600 via-red-700 to-rose-900"
-            : "bg-gradient-to-br from-primary/80 via-primary to-primary/70"
+            ? "from-red-600 via-red-700 to-rose-900"
+            : "from-primary/80 via-primary to-primary/70"
         }`}
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.1)_0%,_transparent_60%)]" />
