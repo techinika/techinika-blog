@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getTopicComments } from "@/supabase/crud/GET/forum";
 import { createTopicComment } from "@/supabase/crud/INSERT/forum";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ topicId: string }> },

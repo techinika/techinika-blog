@@ -28,7 +28,7 @@ export const mainNavItems = [
   { name: "Home", href: "/", icon: BookOpen },
   { name: "Events", href: "/events", icon: Compass },
   { name: "Opportunities", href: "/opportunities", icon: Zap },
-  { name: "Solutions Forum", href: "/solutions-forum", icon: Lightbulb },
+  { name: "Forum", href: "/solutions-forum", icon: Lightbulb },
   { name: "Contact Us", href: "/contact", icon: Send },
 ];
 
@@ -150,10 +150,13 @@ export function TechinikaHeader() {
     <header
       ref={headerRef}
       className="sticky z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur-sm shadow-sm"
-      style={{ top: "var(--banner-height, 0px)", marginTop: "var(--banner-height, 0px)" }}
+      style={{
+        top: "var(--banner-height, 0px)",
+        marginTop: "var(--banner-height, 0px)",
+      }}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-1 sm:gap-2">
-        <div className="flex items-center gap-3 lg:gap-8 min-w-0 flex-shrink">
+        <div className="flex items-center gap-3 lg:gap-8 min-w-0 shrink">
           <Link
             href={"/"}
             className="text-xl sm:text-2xl font-extrabold text-primary cursor-pointer tracking-tight whitespace-nowrap"
@@ -238,7 +241,10 @@ export function TechinikaHeader() {
 
           <NotificationBell />
 
-          <div className="hidden lg:block">
+          <div
+            className="
+           lg:block"
+          >
             <GoogleTranslate />
           </div>
 
@@ -279,7 +285,7 @@ export function TechinikaHeader() {
       </div>
 
       <div
-        className={`md:hidden absolute top-full left-0 w-full bg-white border-b border-gray-200 shadow-lg overflow-y-auto transition-all duration-300 ease-in-out ${
+        className={`md:hidden pb-20 absolute top-full left-0 w-full bg-white border-b border-gray-200 shadow-lg overflow-y-auto transition-all duration-300 ease-in-out ${
           isMobileMenuOpen
             ? "max-h-[85vh] opacity-100 visible"
             : "max-h-0 opacity-0 invisible"
@@ -335,10 +341,7 @@ export function TechinikaHeader() {
             </div>
           </div>
 
-          <div className="pt-4 mt-2 border-t border-gray-100 space-y-2">
-            <div className="px-3 block sm:hidden">
-              <GoogleTranslate />
-            </div>
+          <div className="pt-4 mt-2 flex flex-col gap-2 border-t border-gray-100 space-y-2">
             <Link
               href={"https://auth.techinika.com"}
               target="_blank"

@@ -12,6 +12,8 @@ interface TopicCardProps {
 
 export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
   const isProblem = topic.type === "problem";
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
 
   return (
     <Link
@@ -43,9 +45,11 @@ export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
                 {isProblem ? "Problem" : "Solution"}
               </span>
               <span className="text-xs text-gray-400">
-                {formatDistanceToNow(new Date(topic.created_at), {
-                  addSuffix: true,
-                })}
+                {mounted
+                  ? formatDistanceToNow(new Date(topic.created_at), {
+                      addSuffix: true,
+                    })
+                  : ""}
               </span>
             </div>
             <h3 className="font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-2">

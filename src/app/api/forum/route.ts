@@ -3,6 +3,8 @@ import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { createForumTopic } from "@/supabase/crud/INSERT/forum";
 import { TOPIC_TYPES } from "@/types/forum";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
