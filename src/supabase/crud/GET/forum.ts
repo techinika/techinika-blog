@@ -3,6 +3,16 @@ import { ForumTopic, ForumComment } from "@/types/forum";
 
 const TOPIC_SELECT = `
   id,
+  title,
+  description,
+  type,
+  author_name,
+  created_at,
+  updated_at
+`;
+
+const TOPIC_SELECT_WITH_SLUG = `
+  id,
   slug,
   title,
   description,
@@ -80,7 +90,7 @@ export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | nu
   try {
     const { data, error } = await supabase
       .from("forum_topics")
-      .select(TOPIC_SELECT)
+      .select(TOPIC_SELECT_WITH_SLUG)
       .eq("slug", slug)
       .single();
 
