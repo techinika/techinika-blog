@@ -10,23 +10,16 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "");
 
-let _supabaseAdmin: ReturnType<typeof createClient> | null = null;
-function getSupabaseAdmin() {
+let _supabaseAdmin: typeof supabase | null = null;
+
+export function getSupabaseAdmin(): typeof supabase {
   if (!_supabaseAdmin) {
     if (!supabaseServiceRoleKey) {
       throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
     }
-    _supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
+    _supabaseAdmin = createClient(supabaseUrl || "", supabaseServiceRoleKey || "");
   }
   return _supabaseAdmin;
 }
-
-export const supabaseAdmin = new Proxy({} as ReturnType<typeof createClient>, {
-  get(_, prop) {
-    const client = getSupabaseAdmin();
-    const value = (client as any)[prop as string];
-    return typeof value === "function" ? value.bind(client) : value;
-  },
-});
 
 export default supabase;

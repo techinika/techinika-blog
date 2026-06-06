@@ -1,7 +1,7 @@
 // app/api/digest/daily/route.ts
 import { NextResponse } from "next/server";
 import { transporter } from "@/lib/email";
-import { supabaseAdmin } from "@/supabase/supabase";
+import { getSupabaseAdmin } from "@/supabase/supabase";
 import { buildDailyDigestTemplate } from "@/lib/template/dailyDigestTemplate";
 
 export async function POST() {
@@ -9,7 +9,7 @@ export async function POST() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const { data: subscribers } = await supabaseAdmin
+    const { data: subscribers } = await getSupabaseAdmin()
       .from("subscribers")
       .select("email")
       .eq("subscribed", true);
@@ -20,7 +20,7 @@ export async function POST() {
 
     const [{ data: articles }, { data: opportunities }, { data: events }] =
       await Promise.all([
-        supabaseAdmin
+        getSupabaseAdmin()
           .from("articles")
           .select("title, summary, slug, image")
           .gte("created_at", today.toISOString())
@@ -28,7 +28,7 @@ export async function POST() {
           .order("created_at", { ascending: false })
           .limit(5),
 
-        supabaseAdmin
+        getSupabaseAdmin()
           .from("opportunities")
           .select("title, seo_description, slug")
           .gte("created_at", today.toISOString())
@@ -36,7 +36,7 @@ export async function POST() {
           .order("created_at", { ascending: false })
           .limit(5),
 
-        supabaseAdmin
+        getSupabaseAdmin()
           .from("events")
           .select("title, slug, created_at, start_date")
           .gte("created_at", today.toISOString())
@@ -64,7 +64,7 @@ export async function POST() {
       } catch (err: any) {
         console.error(`Failed to send to ${sub.email}:`, err);
 
-        await supabaseAdmin
+        await getSupabaseAdmin()
           .from("subscribers")
           .update({ subscribed: false })
           .eq("email", sub.email);

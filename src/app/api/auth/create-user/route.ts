@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/supabase/supabase";
+import supabase, { getSupabaseAdmin } from "@/supabase/supabase";
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { data: existingUser } = await supabaseAdmin
+    const { data: existingUser } = await supabase
       .from("authors")
       .select("id, email")
       .eq("email", email)
@@ -22,13 +22,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ userId: existingUser.id, isNew: false });
     }
 
-    const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
+    const { data: authUsers } = await getSupabaseAdmin().auth.admin.listUsers();
     const existingAuthUser = authUsers?.users?.find(
       (u) => u.email === email,
     );
 
     if (existingAuthUser) {
-      await supabaseAdmin.from("authors").upsert(
+      await getSupabaseAdmin().from("authors").upsert(
         {
           id: existingAuthUser.id,
           name: fullName,
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
     const randomPassword = Math.random().toString(36).slice(-12) + "A1!";
     const { data: newUser, error: createError } =
-      await supabaseAdmin.auth.admin.createUser({
+      await getSupabaseAdmin().auth.admin.createUser({
         email,
         password: randomPassword,
         email_confirm: true,
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { error: authorError } = await supabaseAdmin
+    const { error: authorError } = await getSupabaseAdmin()
       .from("authors")
       .insert({
         id: newUser.user.id,

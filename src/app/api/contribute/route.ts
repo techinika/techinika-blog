@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/supabase/supabase";
+import { getSupabaseAdmin } from "@/supabase/supabase";
 import { NextResponse } from "next/server";
 import { contributeSchema } from "@/lib/schemas";
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       slug,
     } = parsed.data;
 
-    const { data: article, error: articleError } = await supabaseAdmin
+    const { data: article, error: articleError } = await getSupabaseAdmin()
       .from("articles")
       .insert({
         title,

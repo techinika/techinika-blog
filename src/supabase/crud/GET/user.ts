@@ -1,4 +1,4 @@
-import supabase, { supabaseAdmin } from "@/supabase/supabase";
+import supabase, { getSupabaseAdmin } from "@/supabase/supabase";
 
 export async function signUpOrLoginUser(
   email: string,
@@ -80,7 +80,7 @@ export async function getOrCreateProfileUser() {
   const {
     data: { user },
     error,
-  } = await supabaseAdmin.auth.getUser();
+  } = await getSupabaseAdmin().auth.getUser();
 
   if (error || !user) {
     throw new Error("Unable to get auth user");
