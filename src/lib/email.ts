@@ -1,14 +1,6 @@
-import nodemailer from "nodemailer";
-
-export const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: parseInt(process.env.SMTP_PORT || "587"),
-  secure: process.env.SMTP_PORT === "465",
-  auth: {
-    user: process.env.SMTP_USER || process.env.EMAIL_USERNAME,
-    pass: process.env.SMTP_PASS || process.env.EMAIL_PASSWORD,
-  },
-});
+const COMMS_WORKER_URL = (
+  process.env.NEXT_PUBLIC_COMMS_WORKER_URL || "http://localhost:8789"
+).replace(/\/+$/, "");
 
 export function escapeHtml(str: string): string {
   return str
@@ -17,6 +9,83 @@ export function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+export interface EmailAttachment {
+  filename: string;
+  content: string;
+  contentType?: string;
+}
+
+export interface SendEmailOptions {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text?: string;
+  from?: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+}
+
+export async function sendEmail(opts: SendEmailOptions) {
+  const toEmail = Array.isArray(opts.to) ? opts.to[0] : opts.to;
+
+  const res = await fetch(`${COMMS_WORKER_URL}/api/send-email`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": process.env.WORKER_API_KEY || "",
+    },
+    body: JSON.stringify({
+      toEmail,
+      subject: opts.subject,
+      message: opts.html,
+      html: opts.html,
+      text: opts.text,
+      from: opts.from,
+      replyTo: opts.replyTo,
+      attachments: opts.attachments,
+    }),
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Email send failed (${res.status})`);
+  }
+
+  return res.json();
+}
+
+export async function sendBatchEmail(opts: {
+  toList: string[];
+  subject: string;
+  html: string;
+  text?: string;
+  from?: string;
+  replyTo?: string;
+}) {
+  const res = await fetch(`${COMMS_WORKER_URL}/api/send-batch`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": process.env.WORKER_API_KEY || "",
+    },
+    body: JSON.stringify({
+      toList: opts.toList,
+      subject: opts.subject,
+      html: opts.html,
+      text: opts.text,
+      from: opts.from,
+      replyTo: opts.replyTo,
+    }),
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Batch email send failed (${res.status})`);
+  }
+
+  return res.json();
 }
 
 export interface RegistrationEmailParams {
@@ -102,11 +171,11 @@ export async function sendRegistrationEmail({
   }
 
   try {
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || "noreply@techinika.com",
+    await sendEmail({
       to,
       subject,
       html,
+      from: process.env.SMTP_FROM || "no-reply@techinika.com",
     });
   } catch (error) {
     console.error("Failed to send email:", error);

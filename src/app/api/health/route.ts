@@ -25,10 +25,9 @@ export async function GET() {
   const checkStorage = async () => {
     const start = Date.now();
     try {
-      const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-      const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+      const uploadsUrl = process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL;
       
-      if (!cloudName || !uploadPreset) {
+      if (!uploadsUrl || !process.env.WORKER_API_KEY) {
         return { status: "unconfigured", error: "Storage not configured" };
       }
       
@@ -40,7 +39,7 @@ export async function GET() {
 
   const checkAIServices = async () => {
     try {
-      if (!process.env.GEMINI_API_KEY) {
+      if (!process.env.NEXT_PUBLIC_AI_WORKER_URL) {
         return { status: "unconfigured", error: "AI services not configured" };
       }
       return { status: "configured", latency: "N/A" };
