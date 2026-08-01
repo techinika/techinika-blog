@@ -1,6 +1,6 @@
 // app/api/digest/daily/route.ts
 import { NextResponse } from "next/server";
-import { transporter } from "@/lib/email";
+import { sendBatchEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/supabase/supabase";
 import { buildDailyDigestTemplate } from "@/lib/template/dailyDigestTemplate";
 
@@ -45,35 +45,26 @@ export async function POST() {
           .limit(5),
       ]);
 
-    for (const sub of subscribers) {
-      try {
-        const subscriberHtml = buildDailyDigestTemplate({
-          articles: articles || [],
-          opportunities: opportunities || [],
-          events: events || [],
-          subscriberEmail: sub.email,
-        });
+    const emails = subscribers.map((sub) => sub.email);
 
-        await transporter.sendMail({
-          from: `"Techinika" <updates@techinika.com>`,
-          to: sub.email,
-          subject:
-            "Techinika Daily Digest - Latest Tech News, Opportunities & Events",
-          html: subscriberHtml,
-        });
-      } catch (err: any) {
-        console.error(`Failed to send to ${sub.email}:`, err);
+    const subscriberHtml = buildDailyDigestTemplate({
+      articles: articles || [],
+      opportunities: opportunities || [],
+      events: events || [],
+      subscriberEmail: emails[0],
+    });
 
-        await getSupabaseAdmin()
-          .from("subscribers")
-          .update({ subscribed: false })
-          .eq("email", sub.email);
-      }
-    }
+    await sendBatchEmail({
+      toList: emails,
+      from: `"Techinika" <no-reply@techinika.com>`,
+      subject:
+        "Techinika Daily Digest - Latest Tech News, Opportunities & Events",
+      html: subscriberHtml,
+    });
 
     return NextResponse.json({
       success: true,
-      sent: subscribers.length,
+      sent: emails.length,
       subscribers,
     });
   } catch (error) {

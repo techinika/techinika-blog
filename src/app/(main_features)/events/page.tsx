@@ -72,3 +72,5 @@ async function page() {
 }
 
 export default page;
+
+export const revalidate = 3600;

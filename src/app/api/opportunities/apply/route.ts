@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { transporter, escapeHtml } from "@/lib/email";
+import { sendEmail, escapeHtml } from "@/lib/email";
 import { createClient } from "@supabase/supabase-js";
 import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 import { ApplicationPayload } from "@/types/opportunity";
@@ -253,12 +253,16 @@ export async function POST(request: NextRequest) {
 
     const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
 
-    await transporter.sendMail({
-      from: `"Techinika Applications" <${process.env.EMAIL_USERNAME}>`,
+    await sendEmail({
       to: sendToEmail,
+      from: `"Techinika Applications" <no-reply@techinika.com>`,
       subject: subject,
       html: emailHtml,
-      attachments: attachments.length > 0 ? attachments : undefined,
+      attachments: attachments.map((a) => ({
+        filename: a.filename,
+        contentType: a.contentType,
+        content: a.content.toString("base64"),
+      })),
     });
 
     return NextResponse.json({ success: true });

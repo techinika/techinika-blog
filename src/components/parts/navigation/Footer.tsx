@@ -142,6 +142,13 @@ export function Footer() {
                 Company
               </Link>
               <Link
+                href="https://pricing.techinika.com"
+                target="_blank"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Pricing
+              </Link>
+              <Link
                 href="/about"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >

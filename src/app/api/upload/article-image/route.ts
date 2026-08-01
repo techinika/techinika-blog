@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/supabase-server";
 
+const UPLOADS_WORKER_URL = (
+  process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL || "http://localhost:8790"
+).replace(/\/+$/, "");
+
 export async function POST(req: Request) {
   try {
     const auth = await authenticateRequest();
@@ -14,39 +18,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    const cloudinaryForm = new FormData();
-    cloudinaryForm.append("file", file);
-    cloudinaryForm.append(
-      "upload_preset",
-      process.env.CLOUDINARY_UPLOAD_PRESET!
-    );
-    cloudinaryForm.append("folder", "draft-article-images");
+    const uploadForm = new FormData();
+    uploadForm.append("file", file);
+    uploadForm.append("folder", "draft-article-images");
 
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-
-    if (!cloudName) {
-      throw new Error("CLOUDINARY_CLOUD_NAME is missing");
-    }
-
-    const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      {
-        method: "POST",
-        body: cloudinaryForm,
-      }
-    );
+    const response = await fetch(`${UPLOADS_WORKER_URL}/api/upload`, {
+      method: "POST",
+      headers: {
+        "X-API-Key": process.env.WORKER_API_KEY || "",
+      },
+      body: uploadForm,
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Cloudinary error:", data);
-      throw new Error(data.error?.message || "Cloudinary upload failed");
+      console.error("Upload worker error:", data);
+      throw new Error(data.error || "Upload failed");
     }
 
     return NextResponse.json({
-      url: data.secure_url,
+      url: data.url,
     });
-
   } catch (error) {
     console.error("Upload error:", error);
 

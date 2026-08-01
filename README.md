@@ -10,7 +10,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **UI Components**: Radix UI + shadcn/ui
 - **Database**: Supabase (PostgreSQL)
 - **AI Integration**: Google Gemini
-- **Email**: Nodemailer
+- **Email**: Comms worker (Resend) — all transactional email sent from `no-reply@techinika.com`
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Cloudinary
 - **Push Notifications**: Firebase Cloud Messaging
@@ -41,8 +41,10 @@ Required environment variables:
 | `NEXT_PUBLIC_SERVICE_ROLE_KEY` | Supabase service role key |
 | `NEXT_PUBLIC_BASE_URL` | Public URL (e.g., http://localhost:3000) |
 | `GEMINI_API_KEY` | Google Gemini API key |
-| `EMAIL_USERNAME` | Gmail address for sending emails |
-| `EMAIL_PASSWORD` | Gmail app password |
+| `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
+| `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |
+| `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (e.g. http://localhost:8789) |
+| `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to worker endpoints |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
