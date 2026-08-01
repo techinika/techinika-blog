@@ -40,7 +40,7 @@ Required environment variables:
 | `NEXT_PUBLIC_API_KEY` | Supabase anon key |
 | `NEXT_PUBLIC_SERVICE_ROLE_KEY` | Supabase service role key |
 | `NEXT_PUBLIC_BASE_URL` | Public URL (e.g., http://localhost:3000) |
-| `GEMINI_API_KEY` | Google Gemini API key |
+| `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (e.g. http://localhost:8788) |
 | `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
 | `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |
 | `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (e.g. http://localhost:8789) |
