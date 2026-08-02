@@ -38,8 +38,9 @@ Required environment variables:
 |----------|-------------|
 | `NEXT_PUBLIC_PROJECT_URL` | Supabase project URL |
 | `NEXT_PUBLIC_API_KEY` | Supabase anon key |
-| `NEXT_PUBLIC_SERVICE_ROLE_KEY` | Supabase service role key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
 | `NEXT_PUBLIC_BASE_URL` | Public URL (e.g., http://localhost:3000) |
+| `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (e.g., https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |
 | `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (e.g. http://localhost:8788) |
 | `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
 | `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
@@ -28,7 +28,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Failed to check payment" }, { status: 500 });
     }
 
-    if (invoice?.status === "paid") {
+    const isPaid = invoice?.status === "paid" || invoice?.status === "confirmed";
+
+    if (isPaid) {
       const { error: updateError } = await supabase
         .from("event_registrations")
         .update({ status: "confirmed" })
@@ -39,7 +41,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Failed to confirm registration" }, { status: 500 });
       }
 
-      return NextResponse.json({ status: "paid" });
+      return NextResponse.json({ status: "confirmed" });
     }
 
     return NextResponse.json({ status: invoice?.status || "pending" });

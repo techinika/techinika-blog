@@ -46,8 +46,8 @@ export default function RegistrationSuccessStep({
         throw new Error(data.error || "Failed to check payment");
       }
 
-      if (data.status === "paid") {
-        setPaymentStatus("paid");
+      if (data.status === "paid" || data.status === "confirmed") {
+        setPaymentStatus("confirmed");
         registrationResult.status = "confirmed";
       } else {
         setPaymentStatus(data.status || "pending");
@@ -171,13 +171,13 @@ export default function RegistrationSuccessStep({
             </button>
           )}
 
-          {paymentStatus === "paid" && (
+          {paymentStatus === "confirmed" && (
             <p className="w-full text-green-600 font-bold text-center">
               Payment confirmed! Your registration is now confirmed.
             </p>
           )}
 
-          {paymentStatus && paymentStatus !== "paid" && paymentStatus !== "error" && (
+          {paymentStatus && paymentStatus !== "confirmed" && paymentStatus !== "error" && (
             <p className="w-full text-amber-600 font-medium text-center text-sm">
               Payment is still {paymentStatus}. If you've already paid, it may take a few minutes to process.
             </p>
