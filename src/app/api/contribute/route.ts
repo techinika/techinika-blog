@@ -1,9 +1,15 @@
 import { getSupabaseAdmin } from "@/supabase/supabase";
 import { NextResponse } from "next/server";
 import { contributeSchema } from "@/lib/schemas";
+import { authenticateRequest } from "@/lib/supabase-server";
 
 export async function POST(req: Request) {
   try {
+    const auth = await authenticateRequest();
+    if ("error" in auth) {
+      return auth.error;
+    }
+
     const body = await req.json();
 
     const parsed = contributeSchema.safeParse(body);
@@ -36,28 +42,17 @@ export async function POST(req: Request) {
         sources,
         slug,
         author_name,
-        status: "published",
-        published_at: new Date(),
+        status: "draft",
       })
       .select()
       .single();
 
     if (articleError) throw articleError;
 
-    fetch(`${process.env.NEXT_PUBLIC_SITE_URL || 'https://techinika.com'}/api/push/send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: 'New Article Published!',
-        message: title,
-        url: `/${slug}`,
-        articleId: article.id,
-      }),
-    }).catch(console.error);
-
     return NextResponse.json({
       success: true,
       article_id: article.id,
+      status: "draft",
     });
   } catch (error) {
     console.error(error);

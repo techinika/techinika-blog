@@ -44,7 +44,8 @@ export async function POST(request: NextRequest) {
     const { event, eventDetails, eventTickets, selectedTicket, formAnswers } =
       await request.json();
 
-    if (!event?.id) {
+    const eventId = event?.id;
+    if (!eventId || typeof eventId !== "string") {
       return NextResponse.json({ error: "Event ID is required" }, { status: 400 });
     }
 
@@ -55,18 +56,50 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email and full name are required" }, { status: 400 });
     }
 
-    const userId = await getOrCreateUser(email, fullName);
+    const [{ data: eventRow }, { data: meta }] = await Promise.all([
+      supabase.from("events").select("id, title, publish_status").eq("id", eventId).maybeSingle(),
+      supabase.from("event_meta_details").select("*").eq("event_id", eventId).maybeSingle(),
+    ]);
 
-    const hasTicket = !!selectedTicket;
-    const hasPaidTickets = (eventTickets || []).some((t: any) => t.price > 0);
-    const isFree = hasTicket
-      ? selectedTicket.price === 0
-      : !hasPaidTickets && (eventDetails?.is_free ?? true);
+    if (!eventRow || eventRow.publish_status !== "published") {
+      return NextResponse.json({ error: "Event not found or not published" }, { status: 404 });
+    }
+
+    if (meta?.registration_open === false) {
+      return NextResponse.json({ error: "Registration is closed" }, { status: 409 });
+    }
+
+    let serverTicket: { id: string; price: number; currency: string } | null = null;
+
+    if (selectedTicket) {
+      const ticketId = selectedTicket?.id;
+      if (typeof ticketId !== "string") {
+        return NextResponse.json({ error: "Invalid ticket selection" }, { status: 400 });
+      }
+
+      const { data: ticketRow } = await supabase
+        .from("event_tickets")
+        .select("id, price, currency, is_active")
+        .eq("id", ticketId)
+        .eq("event_id", eventId)
+        .maybeSingle();
+
+      if (!ticketRow || !ticketRow.is_active) {
+        return NextResponse.json({ error: "Selected ticket is not available" }, { status: 400 });
+      }
+
+      serverTicket = { id: ticketRow.id, price: ticketRow.price, currency: ticketRow.currency };
+    }
+
+    const isFree = serverTicket ? serverTicket.price === 0 : !!(meta?.is_free ?? true);
+    const requiresApproval = !!(meta?.requires_approval ?? false);
+
+    const userId = await getOrCreateUser(email, fullName);
 
     const { data: existingRegs } = await supabase
       .from("event_registrations")
       .select("id, status")
-      .eq("event_id", event.id)
+      .eq("event_id", eventId)
       .eq("user_id", userId)
       .limit(1);
 
@@ -83,7 +116,7 @@ export async function POST(request: NextRequest) {
         await sendRegistrationEmail({
           to: email,
           fullName,
-          eventTitle: event?.title || "Event",
+          eventTitle: eventRow.title || "Event",
           registrationId: existingReg.id,
           status: existingReg.status,
           invoiceId: existingInvoice?.[0]?.id,
@@ -99,8 +132,6 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const requiresApproval = eventDetails?.requires_approval ?? false;
-
     let registrationStatus: "confirmed" | "pending_payment" | "pending_approval";
 
     if (requiresApproval) {
@@ -114,9 +145,9 @@ export async function POST(request: NextRequest) {
     const { data: registration, error: regError } = await supabase
       .from("event_registrations")
       .insert({
-        event_id: event.id,
+        event_id: eventId,
         user_id: userId,
-        ticket_id: hasTicket ? selectedTicket?.id ?? null : null,
+        ticket_id: serverTicket?.id ?? null,
         status: registrationStatus,
         answers: JSON.stringify(formAnswers),
       })
@@ -130,13 +161,13 @@ export async function POST(request: NextRequest) {
 
     let invoiceId: string | undefined;
 
-    if (registrationStatus === "pending_payment" && selectedTicket?.price) {
+    if (registrationStatus === "pending_payment" && serverTicket && serverTicket.price > 0) {
       const { data: invoice, error: invError } = await supabase
         .from("event_invoices")
         .insert({
           registration_id: registration.id,
-          amount: selectedTicket.price,
-          currency: selectedTicket.currency,
+          amount: serverTicket.price,
+          currency: serverTicket.currency,
           status: "pending",
         })
         .select()
@@ -152,7 +183,7 @@ export async function POST(request: NextRequest) {
     const { error: userEventError } = await supabase.from("user_events").upsert(
       {
         user_id: userId,
-        event_id: event.id,
+        event_id: eventId,
         registration_id: registration.id,
         invoice_id: invoiceId || null,
         status: registrationStatus === "confirmed" ? "attending" : "registered",
@@ -168,7 +199,7 @@ export async function POST(request: NextRequest) {
       await sendRegistrationEmail({
         to: email,
         fullName,
-        eventTitle: event?.title || "Event",
+        eventTitle: eventRow.title || "Event",
         registrationId: registration.id,
         status: registrationStatus,
         invoiceId,

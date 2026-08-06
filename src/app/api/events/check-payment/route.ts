@@ -13,8 +13,12 @@ export async function POST(request: NextRequest) {
 
     const { registrationId } = await request.json();
 
-    if (!registrationId) {
+    if (!registrationId || typeof registrationId !== "string") {
       return NextResponse.json({ error: "Registration ID is required" }, { status: 400 });
+    }
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(registrationId)) {
+      return NextResponse.json({ error: "Invalid registration ID" }, { status: 400 });
     }
 
     const { data: invoice, error: invoiceError } = await supabase
@@ -28,7 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Failed to check payment" }, { status: 500 });
     }
 
-    const isPaid = invoice?.status === "paid" || invoice?.status === "confirmed";
+    const isPaid = invoice?.status === "paid";
 
     if (isPaid) {
       const { error: updateError } = await supabase

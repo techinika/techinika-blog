@@ -12,7 +12,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **AI Integration**: Google Gemini
 - **Email**: Comms worker (Resend) — all transactional email sent from `no-reply@techinika.com`
 - **PWA**: @ducanh2912/next-pwa
-- **Image Storage**: Cloudinary
+- **Image Storage**: Uploads worker (Cloudflare R2)
 - **Push Notifications**: Firebase Cloud Messaging
 
 ## Prerequisites
@@ -20,7 +20,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - Node.js 20+
 - npm or yarn
 - Supabase account
-- Cloudinary account
+- Uploads worker (Cloudflare R2) for image uploads
 - Gemini API key
 - Firebase project (for push notifications)
 
@@ -45,11 +45,10 @@ Required environment variables:
 | `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
 | `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |
 | `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (e.g. http://localhost:8789) |
+| `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for image uploads (e.g. http://localhost:8790) |
 | `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to worker endpoints |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
-| `CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public VAPID key for push notifications |
+| `VAPID_PRIVATE_KEY` | Private VAPID key for push notifications |
 | `GOOGLE_ANALYTICS_ID` | Google Analytics measurement ID |
 | `EMAIL_TO` | Fallback recipient for opportunity application emails |
 
@@ -120,13 +119,15 @@ src/
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/health` | GET | Platform health check |
-| `/api/contribute` | POST | Submit article for review |
-| `/api/upload/article-image` | POST | Upload article images to Cloudinary |
+| `/api/contribute` | POST | Submit article for review (authenticated session required; creates a draft for editorial review) |
+| `/api/upload/article-image` | POST | Upload article images via the uploads worker (authenticated session required) |
+| `/api/events/register` | POST | Server-side event registration: validates event/ticket availability, detects duplicates, creates invoices for paid tickets and sends confirmation email |
+| `/api/events/check-payment` | POST | Check a registration's invoice status and confirm registration when paid |
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
 | `/api/push/subscribe` | POST | Subscribe to push notifications |
 | `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
 | `/api/auth/create-user` | POST | Create user account for event registration |
-| `/api/send-registration-email` | POST | Send registration confirmation email |
+| `/api/ads/track-click` | POST | Track external link clicks on banner ads |
 | `/api/opportunities/apply` | POST | Submit opportunity application (with file uploads and email notification) |
 | `/api/forum` | GET | List forum topics (paginated, filterable by type) |
 | `/api/forum` | POST | Create a new forum topic |
@@ -178,7 +179,7 @@ Key tables in Supabase:
 - **Cookie Consent**: Customizable cookie preferences banner
 - **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
 - **Subscription**: Email subscription modal with first-scroll trigger
-- **Security**: HTML sanitization via DOMPurify on all `dangerouslySetInnerHTML` renderings (articles, events, opportunities, AI content, FAQs, DidYouKnow); XSS-safe email templates (all user fields escaped); server-side file upload validation (MIME type, size, filename); API route authentication via Supabase session for admin endpoints; server-side event registration flow (no direct client-side DB writes)
+- **Security**: HTML sanitization via a whitelist sanitizer in `lib/sanitize.ts` on all `dangerouslySetInnerHTML` renderings (articles, events, opportunities, AI content, FAQs, DidYouKnow); XSS-safe email templates (all user fields escaped); server-side file upload validation (MIME type, size, filename) via the uploads worker; API route authentication via Supabase session for admin endpoints; server-side event registration flow (no direct client-side DB writes)
 
 ## SEO Best Practices
 
