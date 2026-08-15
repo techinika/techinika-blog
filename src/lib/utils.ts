@@ -167,5 +167,14 @@ export const googleAdsenseId = "ca-pub-1268572467254702";
 export const isExpired = (expiryDate: Date): boolean =>
   expiryDate.getTime() < Date.now();
 
-export const baseUrl =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://techinika.com";
+const DEFAULT_BASE_URL = "https://techinika.com";
+
+function normalizeBaseUrl(value: string | undefined): string {
+  const candidate = (value || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  if (/localhost|127\.0\.0\.1|\.local(\b|$)/.test(candidate)) {
+    return DEFAULT_BASE_URL;
+  }
+  return candidate;
+}
+
+export const baseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_BASE_URL);

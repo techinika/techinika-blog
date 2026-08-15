@@ -32,8 +32,10 @@ interface HealthCheck {
 
 async function getHealthData(): Promise<HealthCheck | null> {
   try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_MAIN_APP_URL || "https://techinika.com";
+    const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL || "https://techinika.com";
+    const baseUrl = /localhost|127\.0\.0\.1|\.local(\b|$)/.test(mainAppUrl)
+      ? "https://techinika.com"
+      : mainAppUrl;
     const res = await fetch(`${baseUrl}/api/health`, {
       cache: "no-store",
       next: { revalidate: 0 },
