@@ -6,6 +6,7 @@ import { JoinedArticle } from "@/types/article";
 import { AIArticleSummary } from "@/lib/AIGenerate";
 import { updateAISummaryField } from "@/supabase/crud/UPDATE/article";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { blocksToHtml } from "@/lib/blocksParser";
 
 const SummarySkeleton: React.FC = () => (
   <div className="space-y-5 animate-pulse pt-2">
@@ -28,9 +29,12 @@ export default function ArticleSummary({
   const [summary, setSummary] = useState<string>(article?.ai_summary || "");
   const [summaryLoading, setSummaryLoading] = useState(false);
 
+  const contentSource =
+    article?.content?.trim() || blocksToHtml(article?.blocks) || "";
+
   useEffect(() => {
     const summarizeArticle = async () => {
-      if (!article?.content) return;
+      if (!contentSource) return;
       if (article?.ai_summary) {
         setSummary(article.ai_summary);
         return;
@@ -39,10 +43,18 @@ export default function ArticleSummary({
       setSummary("");
 
       try {
-        const prompt = `Summarize this article for me. Keep it concise, with short lines and clear structure but no heading, I just need the result:\n\n${article?.content}`;
+        const prompt = `Summarize this article for me. Keep it concise, with short lines and clear structure but no heading, I just need the result:\n\n${contentSource}`;
         const res = await AIArticleSummary(prompt, article?.created_at);
-        setSummary(res?.html ?? `<p>No summary available.</p>`);
-        await updateAISummaryField(article.slug, res?.html ?? "");
+        if (res?.error || !res?.html) {
+          setSummary(`<p>No summary available.</p>`);
+        } else {
+          setSummary(res.html);
+          try {
+            await updateAISummaryField(article.slug, res.html);
+          } catch (err) {
+            console.error("Failed to persist AI summary:", err);
+          }
+        }
       } catch (err) {
         setSummary(
           `<p class="text-red-500">Failed to generate summary. Please try again later.</p>`,
@@ -53,7 +65,7 @@ export default function ArticleSummary({
       }
     };
     summarizeArticle();
-  }, [article?.content, article?.created_at]);
+  }, [contentSource, article?.created_at]);
 
   return (
     <div className="text-[9px]">

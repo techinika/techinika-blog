@@ -39,13 +39,13 @@ Required environment variables:
 | `NEXT_PUBLIC_PROJECT_URL` | Supabase project URL |
 | `NEXT_PUBLIC_API_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
-| `NEXT_PUBLIC_BASE_URL` | Public URL (e.g., http://localhost:3000) |
-| `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (e.g., https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |
-| `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (e.g. http://localhost:8788) |
+| `NEXT_PUBLIC_BASE_URL` | Public URL (https://techinika.com) |
+| `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |
+| `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (https://ai.api.techinika.com) |
 | `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
 | `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |
-| `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (e.g. http://localhost:8789) |
-| `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for image uploads (e.g. http://localhost:8790) |
+| `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (https://comms.api.techinika.com) |
+| `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for image uploads (https://uploads.api.techinika.com) |
 | `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to worker endpoints |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public VAPID key for push notifications |
 | `VAPID_PRIVATE_KEY` | Private VAPID key for push notifications |

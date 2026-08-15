@@ -1,24 +1,32 @@
 "use server";
 
 const AI_WORKER_URL = (
-  process.env.NEXT_PUBLIC_AI_WORKER_URL || "http://localhost:8788"
+  process.env.NEXT_PUBLIC_AI_WORKER_URL || "https://ai.api.techinika.com"
 ).replace(/\/+$/, "");
 
 async function callAiWorker(body: Record<string, unknown>) {
-  const res = await fetch(`${AI_WORKER_URL}/api/ai/${body.endpoint || "generate"}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-API-Key": process.env.WORKER_API_KEY || "",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    return { error: "Failed to generate content" };
+  let res: Response;
+  try {
+    res = await fetch(`${AI_WORKER_URL}/api/ai/${body.endpoint || "generate"}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-Key": process.env.WORKER_API_KEY || "",
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    console.error("AI worker network error:", error);
+    return { error: "Failed to reach AI worker" };
   }
 
-  return res.json();
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    return { error: data?.error || `AI worker error: ${res.status}` };
+  }
+
+  return data;
 }
 
 async function AIGenerate(prompt: string, type: string) {

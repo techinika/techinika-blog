@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/supabase-server";
 
 const UPLOADS_WORKER_URL = (
-  process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL || "http://localhost:8790"
+  process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL || "https://uploads.api.techinika.com"
 ).replace(/\/+$/, "");
 
 export async function POST(req: Request) {

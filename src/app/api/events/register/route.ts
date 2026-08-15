@@ -18,7 +18,7 @@ async function getOrCreateUser(email: string, fullName: string): Promise<string>
   if (existingUser?.id) return existingUser.id;
 
   const userResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/auth/create-user`,
+    `${process.env.NEXT_PUBLIC_BASE_URL || "https://techinika.com"}/api/auth/create-user`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -1,5 +1,5 @@
 const COMMS_WORKER_URL = (
-  process.env.NEXT_PUBLIC_COMMS_WORKER_URL || "http://localhost:8789"
+  process.env.NEXT_PUBLIC_COMMS_WORKER_URL || "https://comms.api.techinika.com"
 ).replace(/\/+$/, "");
 
 export function escapeHtml(str: string): string {
