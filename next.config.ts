@@ -52,6 +52,18 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "assets.techinika.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "uploads.api.techinika.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "**.supabase.co",
         port: "",
         pathname: "/**",
