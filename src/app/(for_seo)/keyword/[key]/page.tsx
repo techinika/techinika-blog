@@ -1,4 +1,4 @@
-import NotFoundPage from "@/app/not-found";
+import { notFound } from "next/navigation";
 import SearchPage from "@/components/pages/articles/SearchPage";
 import { decodeSlug, defaultTags } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ export async function generateMetadata({
   const decodedKey = decodeSlug(key);
 
   if (!decodedKey) {
-    return <NotFoundPage />;
+    notFound();
   }
 
   return {
@@ -39,6 +39,9 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
+
+  const decodedKey = decodeSlug(key);
+  if (!decodedKey) notFound();
 
   return (
     <div>

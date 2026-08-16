@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { getBannerAds } from "@/supabase/crud/GET/banner_ad";
 import { BannerAd } from "@/types/banner_ad";
 
@@ -42,9 +43,12 @@ export function HorizontalAd() {
         className="block"
         onClick={() => trackAdClick(ad.id)}
       >
-        <img
+        <Image
           src={(ad.image?.url || ad.image_url) ?? ''}
           alt={ad.title}
+          width={1200}
+          height={300}
+          sizes="(max-width: 1280px) 100vw, 1280px"
           className="w-full max-w-7xl mx-auto h-auto hover:opacity-90 transition-opacity"
         />
       </Link>

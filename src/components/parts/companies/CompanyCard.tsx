@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,
@@ -43,9 +44,11 @@ export const CompanyCard: React.FC<{
                 }`}
     >
       <div className="flex justify-between items-start mb-4">
-        <img
+        <Image
           src={company.image?.url ?? "/techinika.png"}
           alt={`${company.name} Logo`}
+          width={80}
+          height={40}
           className="h-10 w-20 object-cover rounded"
         />
         {isFeatured && (

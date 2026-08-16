@@ -10,6 +10,7 @@ import {
   Globe,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { Author } from "@/types/users";
 
 interface AuthorHeaderProps {
@@ -40,9 +41,11 @@ const AuthorHeader = ({ author }: AuthorHeaderProps) => {
           <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div className="flex flex-col items-center">
               {(author?.image?.url || author?.image_url) && (
-                <img
+                <Image
                   src={(author?.image?.url || author?.image_url) ?? ''}
                   alt={author.name}
+                  width={96}
+                  height={96}
                   className="w-24 h-24 rounded-full object-cover border-4 border-blue-200 shadow-md"
                 />
               )}

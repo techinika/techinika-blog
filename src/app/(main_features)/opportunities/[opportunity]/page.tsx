@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import React from "react";
 import Script from "next/script";
 
+export const revalidate = 60;
+
 export const dynamicParams = true;
 
 export async function generateMetadata({

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import Image from "next/image";
 import { AuthorList } from "@/lib/AuthorFormatter";
 
 export const StartupSection = ({
@@ -63,9 +64,11 @@ export const StartupSection = ({
         <div className="relative group rounded-4xl overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
           <div className="grid lg:grid-cols-2">
             <div className="relative h-64 lg:h-[480px] overflow-hidden">
-              <img
+              <Image
                 src={hero?.thumbnail?.url ?? hero.image ?? "/techinika.png"}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-1000"
                 alt={hero.title}
               />
               <div className="absolute inset-0 bg-linear-to-r from-[#0f172a]/80 to-transparent hidden lg:block" />
@@ -115,14 +118,16 @@ export const StartupSection = ({
           {gridItems.map((article, idx) => (
             <Link href={`/${article?.slug}`} key={article?.slug || idx}>
               <div className="group relative bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 hover:bg-slate-800 hover:border-primary/50 transition-all duration-300">
-                <div className="aspect-square rounded-xl overflow-hidden mb-4">
-                  <img
+                <div className="relative aspect-square rounded-xl overflow-hidden mb-4">
+                  <Image
                     src={
                       (article?.thumbnail?.url ?? article?.image) ||
                       "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=400"
                     }
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                    className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                    alt={article.title}
                   />
                 </div>
                 <h4 className="text-white font-bold text-sm leading-snug line-clamp-2 group-hover:text-blue-300">

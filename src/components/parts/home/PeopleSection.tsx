@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { User, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import Image from "next/image";
 import { ArticleMiniCard } from "./ArticleMiniCard";
 import { AuthorList } from "@/lib/AuthorFormatter";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -42,10 +43,12 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
           <div className="lg:col-span-8 flex flex-col gap-8">
             <div className="relative group cursor-pointer overflow-hidden rounded-3xl bg-gray-900 aspect-video lg:aspect-auto lg:h-[450px]">
               {(featured?.thumbnail?.url || featured.image) && (
-                <img
+                <Image
                   src={featured?.thumbnail?.url || featured.image}
                   alt={featured.title}
-                  className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
                 />
               )}
               <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />

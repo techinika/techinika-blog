@@ -2,6 +2,7 @@ import React from "react";
 import { Clock, ChevronRight, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import Image from "next/image";
 import { AuthorList } from "@/lib/AuthorFormatter";
 
 export const LatestNewsSection = ({
@@ -39,10 +40,13 @@ export const LatestNewsSection = ({
           <div className="lg:col-span-7 group cursor-pointer">
             <div className="relative aspect-16/10 sm:aspect-video overflow-hidden rounded-2xl bg-gray-100">
               <Link href={`/${featured?.slug}`}>
-                <img
+                <Image
                   src={featured?.thumbnail?.url ?? featured.image ?? "/techinika.png"}
                   alt={featured.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </Link>
               <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6 sm:p-10">
@@ -82,10 +86,12 @@ export const LatestNewsSection = ({
               >
                 <Link href={`/${article?.slug}`}>
                   <div className="relative w-20 h-20 sm:w-32 sm:h-20 shrink-0 overflow-hidden rounded-xl bg-gray-100">
-                    <img
+                    <Image
                       src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
                       alt={article.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      fill
+                      sizes="80px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                   </div>
                 </Link>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { MessageCircle, ArrowRight, MessageCircleCode } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function JoinConversation({
   onJoin,
@@ -50,10 +51,12 @@ export default function JoinConversation({
           <div className="flex items-center justify-center md:justify-start gap-3">
             <div className="flex -space-x-3">
               {activeUsers.map((url, i) => (
-                <img
+                <Image
                   key={i}
                   src={url}
                   alt="User"
+                  width={40}
+                  height={40}
                   className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
                 />
               ))}

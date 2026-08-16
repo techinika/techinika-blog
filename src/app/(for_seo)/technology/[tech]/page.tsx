@@ -4,6 +4,8 @@ import { getTechBySlug } from "@/supabase/crud/GET/technology";
 import { Metadata } from "next";
 import React from "react";
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {
@@ -28,11 +30,15 @@ export async function generateMetadata({
     title,
     description,
     keywords: tags,
+    alternates: {
+      canonical: `https://techinika.com/technology/${technology?.slug}`,
+    },
     openGraph: {
       title,
       description,
       url: `https://techinika.com/technology/${technology?.slug}`,
       siteName: "Techinika",
+      locale: "en_RW",
       images: [
         {
           url: image,

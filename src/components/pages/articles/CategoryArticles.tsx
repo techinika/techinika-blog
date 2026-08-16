@@ -9,6 +9,7 @@ import {
   Eye,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { JoinedArticle } from "@/types/article";
 import { AuthorList } from "@/lib/AuthorFormatter";
 
@@ -141,10 +142,12 @@ function ArticleCard({
     <Link href={`/${article?.slug}`} className="group cursor-pointer">
       <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 h-full flex flex-col">
         <div className="aspect-16/10 overflow-hidden relative">
-          <img
+          <Image
             src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
             alt={article?.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-700"
           />
           {variant === "featured" && (
             <div className="absolute top-4 left-4 px-3 py-1 bg-amber-500/90 backdrop-blur-md rounded-full text-[10px] font-black text-white uppercase tracking-widest shadow-lg flex items-center gap-1">

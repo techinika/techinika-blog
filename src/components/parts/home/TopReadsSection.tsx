@@ -2,6 +2,7 @@
 import { TrendingUp, Eye, ChevronRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
+import Image from "next/image";
 
 export const TopReadSection = ({
   articles = [],
@@ -35,10 +36,12 @@ export const TopReadSection = ({
             <Link key={article?.slug} href={`/${article?.slug}`}>
               <div className="group cursor-pointer flex flex-col">
                 <div className="relative aspect-16/10 mb-3 rounded-xl overflow-hidden bg-gray-100">
-                  <img
+                  <Image
                     src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
                     alt={article.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-2 left-2 px-2 py-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-black rounded-md">
                     #{index + 1}

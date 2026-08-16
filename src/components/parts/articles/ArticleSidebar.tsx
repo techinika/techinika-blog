@@ -18,7 +18,7 @@ export default function ArticleSidebar({
   sidebarAds,
 }: ArticleSidebarProps) {
   return (
-    <aside className="md:col-span-1 lg:col-span-3 hidden md:block">
+    <aside className="md:col-span-1 lg:col-span-3">
       <div className="sticky top-20 space-y-8">
         {article.table_of_contents &&
           article.table_of_contents.length > 0 && (

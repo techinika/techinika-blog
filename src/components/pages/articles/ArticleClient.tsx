@@ -41,6 +41,16 @@ export default function ArticleClient({
     loadSidebarAds();
   }, [slug]);
 
+  React.useEffect(() => {
+    if (!slug) return;
+    fetch("/api/articles/views", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [slug]);
+
   const processedContent = useMemo(() => {
     if (!article) return "";
 

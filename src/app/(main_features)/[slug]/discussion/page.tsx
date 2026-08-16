@@ -4,6 +4,8 @@ import { defaultTags } from "@/lib/utils";
 import { getArticleBySlug } from "@/supabase/crud/GET/article";
 import React from "react";
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {

@@ -2,6 +2,7 @@ import OneCategory from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
 import { getCategories, getCategoryPage } from "@/supabase/crud/GET/category";
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -29,12 +30,17 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `https://techinika.com/categories/${category}`,
+    },
     openGraph: {
       title,
       description,
       url: `https://techinika.com/categories/${category}`,
       siteName: "Techinika",
+      locale: "en_RW",
       type: "website",
+      images: [{ url: "https://assets.techinika.com/techinika.png", width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",

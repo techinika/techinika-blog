@@ -13,13 +13,18 @@ export const metadata: Metadata = {
     "Techinika",
     "Interesting facts",
   ],
+  alternates: {
+    canonical: `${baseUrl}/did-you-know`,
+  },
   openGraph: {
     title: "Did You Know? | Techinika",
     description:
       "A curated collection of fascinating tech trivia, historical milestones, and surprising insights.",
     url: `${baseUrl}/did-you-know`,
     siteName: "Techinika",
+    locale: "en_RW",
     type: "website",
+    images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
   },
 };
 

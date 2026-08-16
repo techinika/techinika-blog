@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { Category } from "@/types/article";
 
 interface Props {
@@ -94,10 +95,12 @@ export default function ContributeForm({
                 key={i}
                 className="aspect-square rounded-lg bg-slate-100 overflow-hidden relative group"
               >
-                <img
+                <Image
                   src={url}
-                  alt=""
-                  className="w-full h-full object-cover"
+                  alt="Uploaded preview"
+                  fill
+                  sizes="(max-width: 768px) 50vw, 300px"
+                  className="object-cover"
                 />
                 <button
                   type="button"

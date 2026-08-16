@@ -13,6 +13,8 @@ import { AgendaItem } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
+export const revalidate = 60;
+
 export const dynamicParams = true;
 
 export async function generateMetadata({

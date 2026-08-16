@@ -77,7 +77,6 @@ export const getForumTopics = async (
 };
 
 export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | null> => {
-  console.log(`[getForumTopicBySlug] Attempting to fetch by slug: ${slug}`);
   try {
     const { data, error } = await supabase
       .from("forum_topics")
@@ -89,8 +88,6 @@ export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | nu
       console.error(`[getForumTopicBySlug] Supabase error for slug '${slug}':`, error);
       return null;
     }
-    console.log(`[getForumTopicBySlug] Found topic by slug '${slug}': ${data ? data.title : 'Not Found'}`);
-
 
     if (error) return null;
 
@@ -107,7 +104,6 @@ export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | nu
 };
 
 export const getOneForumTopic = async (id: string): Promise<ForumTopic | null> => {
-  console.log(`[getOneForumTopic] Attempting to fetch by ID: ${id}`);
   try {
     const { data, error } = await supabase
       .from("forum_topics")
@@ -119,8 +115,6 @@ export const getOneForumTopic = async (id: string): Promise<ForumTopic | null> =
       console.error(`[getOneForumTopic] Supabase error for ID '${id}':`, error);
       return null;
     }
-    console.log(`[getOneForumTopic] Found topic by ID '${id}': ${data ? data.title : 'Not Found'}`);
-
 
     if (error) return null;
 

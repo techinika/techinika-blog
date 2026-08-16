@@ -47,7 +47,7 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
             setArticles([]);
           }
         } catch (error) {
-          console.log(error);
+          console.error(error);
         } finally {
           setLoading(false);
         }
@@ -66,7 +66,7 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
         setContributedArticles(articles);
         setHasMoreContributed(articles.length >= itemsPerPage);
       } catch (error) {
-        console.log(error);
+        console.error(error);
       } finally {
         setLoadingContributed(false);
       }
@@ -102,7 +102,7 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
         setHasMore(false);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setLoadingMore(false);
     }

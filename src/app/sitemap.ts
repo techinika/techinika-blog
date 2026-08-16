@@ -10,6 +10,8 @@ import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
 import { getAllForumTopics } from "@/supabase/crud/GET/forum";
 import { MetadataRoute } from "next";
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     {

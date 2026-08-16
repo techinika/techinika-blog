@@ -58,7 +58,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
         setNickname(userId ?? "");
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 

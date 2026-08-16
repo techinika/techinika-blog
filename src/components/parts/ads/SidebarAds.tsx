@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { BannerAd } from "@/types/banner_ad";
 
 interface SidebarAdsProps {
@@ -39,10 +40,13 @@ export function SidebarAds({ ads }: SidebarAdsProps) {
               className="block"
               onClick={() => trackAdClick(ad.id)}
             >
-              <img
+              <Image
                 src={(ad.image?.url || ad.image_url) ?? ''}
                 alt={ad.title}
-                className="w-full object-cover hover:opacity-90 transition-opacity"
+                width={300}
+                height={600}
+                sizes="(max-width: 768px) 100vw, 300px"
+                className="w-full h-auto object-cover hover:opacity-90 transition-opacity"
               />
             </Link>
           ))}
@@ -59,10 +63,13 @@ export function SidebarAds({ ads }: SidebarAdsProps) {
               rel="noopener noreferrer"
               onClick={() => trackAdClick(ad.id)}
             >
-              <img
+              <Image
                 src={(ad.image?.url || ad.image_url) ?? ''}
                 alt={ad.title}
-                className="h-auto object-cover hover:opacity-90 transition-opacity"
+                width={300}
+                height={250}
+                sizes="(max-width: 768px) 100vw, 300px"
+                className="w-full h-auto object-cover hover:opacity-90 transition-opacity"
               />
             </Link>
           ))}

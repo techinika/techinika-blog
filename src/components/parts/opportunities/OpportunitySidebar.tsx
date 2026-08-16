@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   Building,
   Clipboard,
@@ -101,9 +102,11 @@ const CompanyInfoCard: React.FC<{ company: FeaturedStartup | null }> = ({
       className="flex items-center space-x-4 mb-4"
     >
       {(company?.image?.url ?? company?.logo_url) && (
-        <img
+        <Image
           src={company?.image?.url ?? company?.logo_url ?? "/techinika.png"}
           alt={`${company?.name} logo`}
+          width={48}
+          height={48}
           className="w-12 h-12 rounded-lg object-cover bg-primary"
         />
       )}

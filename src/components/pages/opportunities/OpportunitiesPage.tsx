@@ -134,7 +134,7 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
         setLatestArticles(latest ?? []);
         setOpportunities(opp);
       } catch (error) {
-        console.log(error);
+        console.error(error);
       } finally {
         setLoading(false);
       }
@@ -150,7 +150,7 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
       setOpportunities(allOpp);
       setExpiredLoaded(true);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setLoadingExpired(false);
     }

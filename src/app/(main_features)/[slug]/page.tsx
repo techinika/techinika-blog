@@ -2,9 +2,8 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArticleClient from "@/components/pages/articles/ArticleClient";
 import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
-import { updateViewsField } from "@/supabase/crud/UPDATE/article";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -59,8 +58,6 @@ export default async function Page({ params }: PageProps) {
   if (!article) {
     notFound();
   }
-
-  await updateViewsField(article.slug, article.views).catch(() => {});
 
   const articleAny = article as any;
   const categoryId = article.category?.id;

@@ -4,6 +4,7 @@ import { getAuthors } from "@/supabase/crud/GET/author";
 import React from "react";
 
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   try {
@@ -46,8 +47,19 @@ export async function generateMetadata({
         `Explore all articles and insights from ${fullName} on Techinika.`,
       url: `https://techinika.com/author/${authorData?.username}`,
       siteName: "Techinika",
-      locale: "en_US",
+      locale: "en_RW",
       type: "profile",
+      images: [
+        {
+          url:
+            authorData?.image?.url ||
+            authorData?.image_url ||
+            "https://techinika.com/techinika.png",
+          width: 1200,
+          height: 630,
+          alt: fullName,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

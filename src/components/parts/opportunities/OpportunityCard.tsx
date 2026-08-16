@@ -4,6 +4,7 @@ import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
 import { Calendar, Star } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
   opportunity,
@@ -47,9 +48,11 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
 
       <div className="flex items-center gap-2">
         {(opportunity.company?.image?.url || opportunity.company?.logo_url) && (
-          <img
+          <Image
             src={opportunity.company?.image?.url ?? opportunity.company?.logo_url ?? ""}
             alt={opportunity.company?.name ?? ""}
+            width={20}
+            height={20}
             className="w-5 h-5 rounded object-cover"
           />
         )}

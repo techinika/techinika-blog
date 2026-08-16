@@ -1,6 +1,7 @@
 
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 function LatestArticlesSection({ latestArticles, limit }: { latestArticles: any[]; limit?: number }) {
   const displayArticles = limit ? latestArticles.slice(0, limit) : latestArticles;
@@ -34,10 +35,12 @@ function LatestArticlesSection({ latestArticles, limit }: { latestArticles: any[
             className="group bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-shadow"
           >
             <div className="relative h-48 overflow-hidden">
-              <img
+              <Image
                 src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
                 alt={article.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute top-4 left-4">
                 <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-lg text-xs font-bold text-primary uppercase">

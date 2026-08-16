@@ -3,6 +3,7 @@ import { JoinedArticle } from "@/types/article";
 import clsx from "clsx";
 import { User } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export const ArticleMiniCard = ({
   article,
@@ -25,10 +26,12 @@ export const ArticleMiniCard = ({
         )}
       >
         {article?.thumbnail?.url ?? article?.image ? (
-          <img
+          <Image
             src={article?.thumbnail?.url ?? article?.image}
             alt={article.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            sizes="(max-width: 640px) 30vw, 160px"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">

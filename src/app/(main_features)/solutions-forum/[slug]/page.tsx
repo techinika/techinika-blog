@@ -4,14 +4,13 @@ import { OneTopicPage } from "@/components/pages/forum/OneTopicPage";
 import { getForumTopicBySlug, getOneForumTopic } from "@/supabase/crud/GET/forum";
 import { baseUrl } from "@/lib/supabase-constants";
 
+export const revalidate = 60;
+
 async function resolveTopic(slugOrId: string) {
-  console.log(`[resolveTopic] Attempting to resolve: ${slugOrId}`);
   let topic = await getForumTopicBySlug(slugOrId);
   if (!topic) {
-    console.log(`[resolveTopic] Slug lookup failed for: ${slugOrId}. Falling back to ID lookup.`);
     topic = await getOneForumTopic(slugOrId);
   }
-  console.log(`[resolveTopic] Result for ${slugOrId}: ${topic ? topic.title : 'Not Found'}`);
   return topic;
 }
 
@@ -21,7 +20,6 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  console.log(`[generateMetadata] Received slug: ${slug}`);
   const topic = await resolveTopic(slug);
 
   if (!topic) {
@@ -49,14 +47,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  console.log(`[Page Component] Received slug: ${slug}`);
   const topic = await resolveTopic(slug);
 
   if (!topic) {
-    console.log(`[Page Component] Topic not found for slug: ${slug}. Triggering notFound().`);
     notFound();
   }
 
-  console.log(`[Page Component] Topic found: ${topic.title} (ID: ${topic.id}, Slug: ${topic.slug})`);
   return <OneTopicPage topicId={topic.id} initialTopic={topic} />;
 }

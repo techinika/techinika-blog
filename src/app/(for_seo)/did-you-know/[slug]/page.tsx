@@ -7,6 +7,8 @@ import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { BannerAd } from "@/types/banner_ad";
 import SingleFactPage from "@/components/pages/did-you-know/OneDidYouKnowPage";
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,12 +32,17 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `${baseUrl}/did-you-know/${fact.slug}`,
+    },
     openGraph: {
       title,
       description,
       url: `${baseUrl}/did-you-know/${fact.slug}`,
       siteName: "Techinika",
+      locale: "en_RW",
       type: "article",
+      images: [{ url: `${baseUrl}/techinika.png`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",

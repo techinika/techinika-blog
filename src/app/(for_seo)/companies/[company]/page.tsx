@@ -7,6 +7,8 @@ import { getCompanyEvents } from "@/supabase/crud/GET/event";
 import { Metadata } from "next";
 import React from "react";
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {

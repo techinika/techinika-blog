@@ -13,6 +13,7 @@ import {
   Link,
 } from "lucide-react";
 import { SmallArticle } from "@/types/article";
+import Image from "next/image";
 import { ActivityContent } from "../../parts/companies/CompanyActivity";
 import { googleAdsenseId } from "@/lib/utils";
 import { CompanyEvent } from "@/types/event";
@@ -79,9 +80,11 @@ const CompanyProfilePage = ({
     <div className="min-h-screen bg-gray-50 pb-16">
       <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
-          <img
+          <Image
             src={company.image?.url ?? company.logo_url ?? "/techinika.png"}
             alt={`${company.name} Logo`}
+            width={64}
+            height={64}
             className="h-16 w-16 object-contain bg-white p-2 rounded-lg mr-6 shrink-0 border-2 border-yellow-400"
           />
           <div>

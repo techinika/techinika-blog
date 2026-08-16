@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { InfoCard } from "../parts/about/AboutInfoCard";
 import Link from "next/link";
+import Image from "next/image";
 import { AuthorCard } from "@/types/users";
 
 export default function AboutPage({ authors }: { authors: AuthorCard[] }) {
@@ -231,12 +232,14 @@ export default function AboutPage({ authors }: { authors: AuthorCard[] }) {
                   key={member?.name}
                   className="text-center group"
                 >
-                  <div className="w-full aspect-square bg-gray-200 rounded-4xl mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
+                  <div className="relative w-full aspect-square bg-gray-200 rounded-4xl mb-4 overflow-hidden border-4 border-white shadow-sm group-hover:border-primary transition-all">
                     {member?.image?.url || member?.image_url ? (
-                      <img
+                      <Image
                         src={(member?.image?.url || member?.image_url) ?? ""}
                         alt={member?.name}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-200 text-gray-400">

@@ -14,7 +14,7 @@ import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 import { JoinedArticle } from "@/types/article";
 import { baseUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title:

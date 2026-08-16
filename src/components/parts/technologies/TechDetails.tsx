@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Cpu, Star } from "lucide-react";
+import Image from "next/image";
 import { TrendingTechnology } from "@/types/technology";
 import { StarRating } from "@/components/ui/star-rating";
 import { Button } from "@/components/ui/button";
@@ -28,9 +29,11 @@ export const TechDetails = ({
   return (
     <div className="bg-white p-6 rounded-xl shadow-2xl border-t-4 border-primary">
       <div className="flex items-center mb-4 border-b pb-4">
-        <img
+        <Image
           src={tech.icon ?? ""}
           alt={`${tech.name} Logo`}
+          width={64}
+          height={64}
           className="w-16 h-16 object-contain rounded-lg mr-4 bg-gray-100 p-2 border"
         />
         <div>
