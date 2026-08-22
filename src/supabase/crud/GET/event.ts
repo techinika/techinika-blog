@@ -39,6 +39,16 @@ function formatEvent(event: any): EventInterface {
 
 const EVENT_SELECT = `
   *,
+  organizer:featured_startups!organizer_id (
+    id,
+    name,
+    slug,
+    email,
+    website,
+    image_ref,
+    image:assets!image_ref(id, url)
+  ),
+  contact_person:authors!contact_person_id (id, name, email),
   event_speakers (
     note,
     speaker:speakers (
@@ -195,7 +205,8 @@ export const getCompanyEvents = async (
             id,
             title,
             slug,
-            start_date
+            start_date,
+            publish_status
         )
       )
       `,
@@ -203,16 +214,18 @@ export const getCompanyEvents = async (
       .eq("company_id", companyId);
 
     if (error) {
-      console.error("Error fetching company events:", error);
+      console.error("Error fetching events by company:", error);
       return [];
     }
 
-    return (data ?? []).map((item: any) => ({
-      id: item.id,
-      event: item.event,
-      relationship: item.relationship,
-      note: item.note,
-    })) as CompanyEvent[];
+    return (data ?? [])
+      .filter((item: any) => item.event?.publish_status === "published")
+      .map((item: any) => ({
+        id: item.id,
+        event: item.event,
+        relationship: item.relationship,
+        note: item.note,
+      })) as CompanyEvent[];
   } catch (err) {
     console.error("Unexpected error fetching company events:", err);
     return [];

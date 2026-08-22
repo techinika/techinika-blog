@@ -47,6 +47,7 @@ export const getArticlesByCompany = async (
         summary,
         slug,
         image,
+        status,
         created_at,
         published_at
       )
@@ -58,8 +59,9 @@ export const getArticlesByCompany = async (
       return [];
     }
 
-    return ((data ?? []) as unknown as { article: SmallArticle }[])
+    return ((data ?? []) as unknown as { article: SmallArticle & { status: string } }[])
       .map((item) => item.article)
+      .filter((article) => article?.status === "published")
       .sort((a, b) => {
         const dateA = new Date(a.published_at ?? a.created_at).getTime();
         const dateB = new Date(b.published_at ?? b.created_at).getTime();

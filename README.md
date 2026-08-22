@@ -153,7 +153,8 @@ Key tables in Supabase:
 - `event_invoices` - Payment invoices for paid event registrations
 - `opportunities` - Jobs, scholarships, grants (with `external_link_clicks`, `views` tracking, hints for applicants)
 - `applications` - Submitted opportunity applications (personal info, portfolio links, cover letter)
-- `featured_startups` - Company/startup profiles
+- `featured_startups` - Company/startup profiles (images via `image_ref` referencing `assets`)
+- `article_companies` - Article-to-company mapping (powers "related articles" on company pages; only published articles are shown)
 - `subscribers` - Newsletter subscribers
 - `top_banners` - Top announcement banners with scheduling
 - `forum_topics` - Community problems/solutions (with auto-generated slug, type constraint `'problem'` | `'solution'`)
