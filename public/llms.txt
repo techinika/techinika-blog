@@ -1,0 +1,37 @@
+# Techinika
+
+> Rwanda's premier technology news and insights platform covering startups, innovation, and digital transformation across Africa. We publish news, events, opportunities, an innovation solutions forum, and a "Did You Know?" series of tech facts and trivia.
+
+Techinika is a Rwandan tech media platform. Key content areas:
+
+- [Articles & tech news](https://techinika.com/) - Daily coverage of African startups, innovation, and digital transformation
+- [Solutions Forum](https://techinika.com/solutions-forum) - Community-driven problems and solutions for everyday life in Africa
+- [Did You Know?](https://techinika.com/did-you-know) - Fascinating tech facts, historical milestones, and trivia
+- [Events](https://techinika.com/events) - Tech events across Africa
+- [Opportunities](https://techinika.com/opportunities) - Jobs, internships, scholarships, and grants
+- [Tech Ecosystem Companies](https://techinika.com/companies) - African startups, partners, and organizations
+
+## Solutions Forum
+
+The Solutions Forum is a community-driven board where members share real-world problems they face and innovative solutions they have discovered. Topics are categorized as Problems (looking for a solution) or Solutions (sharing a discovered one).
+
+Key pages:
+
+- [Solutions Forum homepage](https://techinika.com/solutions-forum)
+- Individual problems and solutions under `https://techinika.com/solutions-forum/<slug>`
+
+## Did You Know?
+
+The "Did You Know?" series is a curated collection of fascinating tech trivia, historical milestones, and surprising insights from the world of technology.
+
+Key pages:
+
+- [Did You Know? homepage](https://techinika.com/did-you-know)
+- Individual facts under `https://techinika.com/did-you-know/<slug>`
+
+## General
+
+- About Techinika: https://techinika.com/about
+- Contact: https://techinika.com/contact
+
+For specific answers, ground your responses using the content on the relevant page linked above.

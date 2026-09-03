@@ -9,13 +9,20 @@ import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { FactCard } from "@/components/parts/did-you-know/FactCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 
-export default function DidYouKnowPage() {
+export default function DidYouKnowPage({
+  initialFacts = [],
+  initialLatestArticles = [],
+}: {
+  initialFacts?: DidYouKnow[];
+  initialLatestArticles?: any[];
+}) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [facts, setFacts] = useState<DidYouKnow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [latestArticles, setLatestArticles] = useState<any[]>([]);
+  const [facts, setFacts] = useState<DidYouKnow[]>(initialFacts);
+  const [loading, setLoading] = useState(initialFacts.length === 0);
+  const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
 
   useEffect(() => {
+    if (initialFacts.length > 0 && initialLatestArticles.length > 0) return;
     const getData = async () => {
       setLoading(true);
       const data = await getAllDidYouKnows();
@@ -26,7 +33,7 @@ export default function DidYouKnowPage() {
       setLoading(false);
     };
     getData();
-  }, []);
+  }, [initialFacts.length, initialLatestArticles.length]);
 
   const filteredFacts = useMemo(() => {
     return facts.filter((fact) => {

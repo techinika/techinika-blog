@@ -3,7 +3,7 @@ import { SolutionsForumPage } from "@/components/pages/forum/SolutionsForumPage"
 import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { baseUrl } from "@/lib/supabase-constants";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Solutions Forum – Share Problems & Discover Ideas | Techinika",
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    "max-snippet": 160,
+    "max-image-preview": "large",
   },
   alternates: {
     canonical: `${baseUrl}/solutions-forum`,
@@ -61,25 +63,35 @@ async function getInitialData() {
 export default async function Page() {
   const { topics, total } = await getInitialData();
 
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Solutions Forum",
+    description:
+      "Community-driven forum for sharing real-world problems and innovative solutions.",
+    url: `${baseUrl}/solutions-forum`,
+    inLanguage: "en",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Techinika",
+      url: baseUrl,
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: topics.map((topic, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${baseUrl}/solutions-forum/${topic.slug || topic.id}`,
+        name: topic.title,
+      })),
+    },
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: "Solutions Forum",
-            description:
-              "Community-driven forum for sharing real-world problems and innovative solutions.",
-            url: `${baseUrl}/solutions-forum`,
-            isPartOf: {
-              "@type": "WebSite",
-              name: "Techinika",
-              url: baseUrl,
-            },
-          }),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <SolutionsForumPage initialTopics={topics} initialTotal={total} />
     </>
