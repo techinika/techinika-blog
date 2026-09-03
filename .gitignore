@@ -20,6 +20,7 @@
 # opennext / cloudflare
 /.open-next/
 .cloudflare/
+.wrangler/
 
 # production
 /build
