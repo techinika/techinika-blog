@@ -8,7 +8,7 @@ import { Mail, Twitter, Linkedin, Facebook, Youtube } from "lucide-react";
 import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 import { mainNavItems } from "./Header";
 
 export function Footer() {
@@ -57,19 +57,15 @@ export function Footer() {
     }
 
     try {
-      const result: any = await addSubscriber(email.trim().toLowerCase());
+      const result = await subscribeToNewsletter(email.trim());
 
-      if (result.error) {
-        setStatus("error");
-        setMessage("Something went wrong. Please try again.");
-      } else if (result.message) {
+      if (result.success) {
         setStatus("success");
         setMessage(result.message);
         setEmail("");
       } else {
-        setStatus("success");
-        setMessage("Subscribed successfully!");
-        setEmail("");
+        setStatus("error");
+        setMessage(result.message);
       }
     } catch (err) {
       console.error(err);

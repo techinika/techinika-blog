@@ -7,11 +7,8 @@ export function buildDailyDigestTemplate({
   events,
   subscriberEmail,
 }: any) {
-  const unsubscribeUrl = subscriberEmail
-    ? `https://techinika.com/unsubscribe?email=${encodeURIComponent(
-        subscriberEmail
-      )}`
-    : "https://techinika.com/unsubscribe";
+  const listmonkBase = process.env.LISTMONK_BASE_URL || "https://newsletter.techinika.com";
+  const unsubscribeUrl = `${listmonkBase}/subscription/management`;
   const articleHtml = articles
     .map(
       (a: any) => `

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Mail, CheckCircle2, AlertCircle } from "lucide-react";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 import Link from "next/link";
 
 export default function SimpleSubscription() {
@@ -21,25 +21,15 @@ export default function SimpleSubscription() {
     setStatus("loading");
     setMessage("");
 
-    try {
-      const result: any = await addSubscriber(email.trim().toLowerCase());
+    const result = await subscribeToNewsletter(email.trim());
 
-      if (result?.error) {
-        setStatus("error");
-        setMessage("Something went wrong. Please try again.");
-      } else if (result.message) {
-        setStatus("success");
-        setMessage(result.message);
-        setEmail("");
-      } else {
-        setStatus("success");
-        setMessage("Subscribed successfully!");
-        setEmail("");
-      }
-    } catch (err) {
-      console.error(err);
+    if (result.success) {
+      setStatus("success");
+      setMessage(result.message);
+      setEmail("");
+    } else {
       setStatus("error");
-      setMessage("Unexpected error. Please try again.");
+      setMessage(result.message);
     }
   };
 

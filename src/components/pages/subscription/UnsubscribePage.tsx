@@ -3,16 +3,13 @@
 import React, { useState, useEffect } from "react";
 import {
   Mail,
-  CheckCircle,
   AlertTriangle,
   ArrowLeft,
-  Loader2,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { unsubscribeUser } from "@/supabase/crud/INSERT/subscribe";
 
 export default function UnsubscribePage() {
-  type Status = "confirm" | "loading" | "success" | "error";
+  type Status = "confirm" | "error";
 
   const [status, setStatus] = useState<Status>("confirm");
   const [email, setEmail] = useState("");
@@ -27,26 +24,10 @@ export default function UnsubscribePage() {
     }
   }, [emailAddress]);
 
-  const handleUnsubscribe = async () => {
-    if (!email) {
-      setStatus("error");
-      return;
-    }
+  const listmonkUrl = process.env.NEXT_PUBLIC_LISTMONK_URL || "https://newsletter.techinika.com";
 
-    try {
-      setStatus("loading");
-
-      const result = await unsubscribeUser(email);
-
-      if (result.success) {
-        setStatus("success");
-      } else {
-        setStatus("error");
-      }
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
-    }
+  const handleUnsubscribe = () => {
+    window.location.href = `${listmonkUrl}/subscription/management`;
   };
 
   return (
@@ -55,18 +36,6 @@ export default function UnsubscribePage() {
         <div className="h-2 bg-primary w-full" />
 
         <div className="p-8 text-center">
-          {status === "loading" && (
-            <div className="py-10 flex flex-col items-center">
-              <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
-              <h1 className="text-xl font-bold text-slate-800">
-                Processing request...
-              </h1>
-              <p className="text-slate-500 mt-2">
-                Updating your email preferences
-              </p>
-            </div>
-          )}
-
           {status === "confirm" && (
             <div className="py-6">
               <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -74,12 +43,12 @@ export default function UnsubscribePage() {
               </div>
 
               <h1 className="text-2xl font-bold text-slate-900 mb-3">
-                Confirm Unsubscribe
+                Unsubscribe
               </h1>
 
               <p className="text-slate-600 mb-6 leading-relaxed">
-                Are you sure you want to unsubscribe from the{" "}
-                <strong>Techinika Daily Digest</strong>?
+                You will be taken to our mailing list management page where you
+                can confirm your unsubscribe request.
                 {email && (
                   <span className="block mt-2 font-medium text-slate-800">
                     ({email})
@@ -92,7 +61,7 @@ export default function UnsubscribePage() {
                   onClick={handleUnsubscribe}
                   className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors"
                 >
-                  Yes, Unsubscribe Me
+                  Continue to Manage Subscription
                 </button>
 
                 <a
@@ -106,61 +75,26 @@ export default function UnsubscribePage() {
             </div>
           )}
 
-          {status === "success" && (
-            <div className="py-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-10 h-10 text-green-600" />
-              </div>
-              <h1 className="text-2xl font-bold text-slate-900 mb-2">
-                Unsubscribed
-              </h1>
-              <p className="text-slate-600 mb-8 leading-relaxed">
-                You've been successfully removed from the{" "}
-                <strong>Techinika Daily Digest</strong>.
-                {email && (
-                  <span className="block mt-1 font-medium">({email})</span>
-                )}
-              </p>
-
-              <div className="space-y-3">
-                <a
-                  href="https://techinika.com"
-                  className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-primary hover:bg-primary/80 text-white font-semibold rounded-lg transition-colors"
-                >
-                  <ArrowLeft size={18} />
-                  Back to Techinika
-                </a>
-                <p className="text-xs text-slate-400">
-                  Changed your mind?{" "}
-                  <a href="/subscribe" className="text-primary hover:underline">
-                    Resubscribe here
-                  </a>
-                  .
-                </p>
-              </div>
-            </div>
-          )}
-
           {status === "error" && (
             <div className="py-6">
               <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <AlertTriangle className="w-10 h-10 text-red-600" />
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">
-                Invalid Link
+                Missing Information
               </h1>
               <p className="text-slate-600 mb-8 leading-relaxed">
-                We couldn't process your request. The link might be expired or
-                broken. Please try clicking the link in your email again or
-                contact support.
+                No email address was provided. Please click the unsubscribe link
+                in your email to manage your subscription.
               </p>
 
-              <button
-                onClick={() => window.location.reload()}
-                className="w-full py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg transition-colors"
+              <a
+                href="https://techinika.com"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg transition-colors"
               >
-                Try Again
-              </button>
+                <ArrowLeft size={18} />
+                Back to Techinika
+              </a>
             </div>
           )}
         </div>

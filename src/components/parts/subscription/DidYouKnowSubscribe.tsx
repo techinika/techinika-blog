@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Lightbulb } from "lucide-react";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export default function DidYouKnowSubscribe() {
   const [email, setEmail] = useState("");
@@ -19,20 +19,14 @@ export default function DidYouKnowSubscribe() {
     try {
       setSubscribing(true);
 
-      const result: any = await addSubscriber(email.trim().toLowerCase());
+      const result = await subscribeToNewsletter(email.trim());
 
-      if (result.error) {
-        setMessage("Something went wrong. Please try again.");
-      } else if (result.message) {
+      if (result.success) {
         setMessage(result.message);
         setEmail("");
       } else {
-        setMessage("Subscribed successfully!");
-        setEmail("");
+        setMessage(result.message);
       }
-    } catch (err) {
-      console.error(err);
-      setMessage("Unexpected error. Please try again.");
     } finally {
       setSubscribing(false);
     }

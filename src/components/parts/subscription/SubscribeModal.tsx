@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mail } from "lucide-react";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -102,28 +102,16 @@ export default function SubscribeModal() {
     setStatus("loading");
     setMessage("");
 
-    try {
-      const result: any = await addSubscriber(email.trim().toLowerCase());
+    const result = await subscribeToNewsletter(email.trim());
 
-      if (result.error) {
-        setStatus("error");
-        setMessage("Something went wrong. Please try again.");
-      } else if (result.message) {
-        setStatus("success");
-        setMessage(result.message);
-        setEmail("");
-        // Optional: auto-dismiss after a few seconds
-        setTimeout(() => setOpen(false), 4000);
-      } else {
-        setStatus("success");
-        setMessage("Subscribed successfully!");
-        setEmail("");
-        setTimeout(() => setOpen(false), 4000);
-      }
-    } catch (err) {
-      console.error(err);
+    if (result.success) {
+      setStatus("success");
+      setMessage(result.message);
+      setEmail("");
+      setTimeout(() => setOpen(false), 4000);
+    } else {
       setStatus("error");
-      setMessage("Unexpected error. Please try again.");
+      setMessage(result.message);
     }
   };
 

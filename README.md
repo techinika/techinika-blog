@@ -11,6 +11,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Database**: Supabase (PostgreSQL)
 - **AI Integration**: Google Gemini
 - **Email**: Comms worker (Resend) — all transactional email sent from `no-reply@techinika.com`
+- **Newsletter**: Listmonk (self-hosted at `newsletter.techinika.com`) — subscription forms and mailing lists
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Uploads worker (Cloudflare R2)
 - **Push Notifications**: Firebase Cloud Messaging
@@ -51,6 +52,9 @@ Required environment variables:
 | `VAPID_PRIVATE_KEY` | Private VAPID key for push notifications |
 | `GOOGLE_ANALYTICS_ID` | Google Analytics measurement ID |
 | `EMAIL_TO` | Fallback recipient for opportunity application emails |
+| `LISTMONK_BASE_URL` | Listmonk instance base URL (`https://newsletter.techinika.com`) — used server-side for subscription |
+| `LISTMONK_BLOG_LIST_UUID` | Listmonk UUID of the "Blog Subscribers" list — all newsletter signups are added to this list |
+| `NEXT_PUBLIC_LISTMONK_URL` | Public Listmonk URL (`https://newsletter.techinika.com`) — used for the unsubscribe/subscription management page |
 
 ## Getting Started
 
@@ -124,6 +128,7 @@ src/
 | `/api/events/register` | POST | Server-side event registration: validates event/ticket availability, detects duplicates, creates invoices for paid tickets and sends confirmation email |
 | `/api/events/check-payment` | POST | Check a registration's invoice status and confirm registration when paid |
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
+| `/api/newsletter/subscribe` | POST | Subscribe an email (and optional name) to the Blog Subscribers mailing list via listmonk |
 | `/api/push/subscribe` | POST | Subscribe to push notifications |
 | `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
 | `/api/auth/create-user` | POST | Create user account for event registration |
@@ -155,7 +160,7 @@ Key tables in Supabase:
 - `applications` - Submitted opportunity applications (personal info, portfolio links, cover letter)
 - `featured_startups` - Company/startup profiles (images via `image_ref` referencing `assets`)
 - `article_companies` - Article-to-company mapping (powers "related articles" on company pages; only published articles are shown)
-- `subscribers` - Newsletter subscribers
+- `subscribers` - Newsletter subscribers (legacy Supabase table; new signups are managed in Listmonk)
 - `top_banners` - Top announcement banners with scheduling
 - `forum_topics` - Community problems/solutions (with auto-generated slug, type constraint `'problem'` | `'solution'`)
 - `forum_topic_comments` - Comments on forum topics (cascading delete on topic removal)
@@ -179,7 +184,7 @@ Key tables in Supabase:
 - **Asset Management**: Centralized media storage with views tracking
 - **Cookie Consent**: Customizable cookie preferences banner
 - **Author Management**: Authors can be deactivated (show as "Techinika Team"), images stored in assets table
-- **Subscription**: Email subscription modal with first-scroll trigger
+- **Subscription**: Email subscription modal with first-scroll trigger; newsletter signups (email + optional name) are submitted to Listmonk and always added to the "Blog Subscribers" list, with unsubscribe routed through Listmonk's subscription management
 - **Security**: HTML sanitization via a whitelist sanitizer in `lib/sanitize.ts` on all `dangerouslySetInnerHTML` renderings (articles, events, opportunities, AI content, FAQs, DidYouKnow); XSS-safe email templates (all user fields escaped); server-side file upload validation (MIME type, size, filename) via the uploads worker; API route authentication via Supabase session for admin endpoints; server-side event registration flow (no direct client-side DB writes)
 
 ## SEO Best Practices

@@ -9,11 +9,13 @@ import {
   Zap,
   Loader2,
   ArrowRight,
+  User,
 } from "lucide-react";
-import { addSubscriber } from "@/supabase/crud/INSERT/subscribe";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export default function SubscribePage() {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   type Status = "idle" | "loading" | "success" | "error";
 
   const [status, setStatus] = useState<Status>("idle");
@@ -26,24 +28,13 @@ export default function SubscribePage() {
     setStatus("loading");
     setMessage("");
 
-    try {
-      const result: any = await addSubscriber(email);
+    const result = await subscribeToNewsletter(email, name.trim() || undefined);
 
-      if (result?.error) {
-        setMessage("Something went wrong. Please try again.");
-        setStatus("error");
-        return;
-      }
-
-      // Custom success messages from backend logic
-      if (result?.message) {
-        setMessage(result.message);
-      }
-
+    if (result.success) {
+      setMessage(result.message);
       setStatus("success");
-    } catch (err) {
-      console.error(err);
-      setMessage("Unexpected error. Please try again later.");
+    } else {
+      setMessage(result.message);
       setStatus("error");
     }
   };
@@ -160,6 +151,23 @@ export default function SubscribePage() {
                     value={email}
                     disabled={status === "loading"}
                     onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-primary focus:bg-white rounded-xl outline-none transition-all text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-2 ml-1">
+                  Name <span className="text-slate-400 font-normal">(optional)</span>
+                </label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Your name"
+                    value={name}
+                    disabled={status === "loading"}
+                    onChange={(e) => setName(e.target.value)}
                     className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-primary focus:bg-white rounded-xl outline-none transition-all text-slate-900"
                   />
                 </div>

@@ -11,10 +11,6 @@ export const contributeSchema = z.object({
   slug: z.string().min(1, "Slug is required").regex(/^[a-z0-9-]+$/, "Invalid slug format"),
 });
 
-export const subscribeSchema = z.object({
-  email: z.string().email("Invalid email address"),
-});
-
 export const contactSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
