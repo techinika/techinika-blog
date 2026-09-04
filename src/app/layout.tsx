@@ -9,7 +9,6 @@ import { TechinikaHeader } from "@/components/parts/navigation/Header";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
-import { PushNotificationProvider } from "@/components/ui/PushNotificationProvider";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -94,9 +93,7 @@ export default function RootLayout({
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
-        <PushNotificationProvider>
-          {children}
-        </PushNotificationProvider>
+        {children}
         <PWAInstallPrompt />
         <Footer />
       </body>

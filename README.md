@@ -14,7 +14,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Newsletter**: Listmonk (self-hosted at `newsletter.techinika.com`) — subscription forms and mailing lists
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Uploads worker (Cloudflare R2)
-- **Push Notifications**: Firebase Cloud Messaging
+- **Deployment**: Cloudflare Pages via the OpenNext Cloudflare adapter (@opennextjs/cloudflare)
 
 ## Prerequisites
 
@@ -22,8 +22,8 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - npm or yarn
 - Supabase account
 - Uploads worker (Cloudflare R2) for image uploads
-- Gemini API key
-- Firebase project (for push notifications)
+- Gemini API key (via the AI worker)
+- Cloudflare account (to deploy with OpenNext / the Workers runtime)
 
 ## Environment Setup
 
@@ -40,21 +40,20 @@ Required environment variables:
 | `NEXT_PUBLIC_PROJECT_URL` | Supabase project URL |
 | `NEXT_PUBLIC_API_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
-| `NEXT_PUBLIC_BASE_URL` | Public URL (https://techinika.com) |
+| `NEXT_PUBLIC_BASE_URL` | Canonical site URL (https://techinika.com) |
+| `NEXT_PUBLIC_MAIN_APP_URL` | Main Techinika app URL (used by the `/status` health page) |
 | `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |
 | `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (https://ai.api.techinika.com) |
-| `SMTP_FROM` | Sender for transactional email — must be `"Techinika" <no-reply@techinika.com>` |
-| `RESEND_FROM` | Sender fallback in the comms worker — `"Techinika" <no-reply@techinika.com>` |
-| `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for sending email (https://comms.api.techinika.com) |
+| `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for all transactional email (https://comms.api.techinika.com) |
 | `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for image uploads (https://uploads.api.techinika.com) |
 | `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to worker endpoints |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public VAPID key for push notifications |
-| `VAPID_PRIVATE_KEY` | Private VAPID key for push notifications |
-| `GOOGLE_ANALYTICS_ID` | Google Analytics measurement ID |
 | `EMAIL_TO` | Fallback recipient for opportunity application emails |
 | `LISTMONK_BASE_URL` | Listmonk instance base URL (`https://newsletter.techinika.com`) — used server-side for subscription |
 | `LISTMONK_BLOG_LIST_UUID` | Listmonk UUID of the "Blog Subscribers" list — all newsletter signups are added to this list |
 | `NEXT_PUBLIC_LISTMONK_URL` | Public Listmonk URL (`https://newsletter.techinika.com`) — used for the unsubscribe/subscription management page |
+
+Optional:
+| `ANALYZE` | Set `"true"` to run the Next.js bundle analyzer (`npm run build:analyze`) |
 
 ## Getting Started
 
@@ -129,8 +128,6 @@ src/
 | `/api/events/check-payment` | POST | Check a registration's invoice status and confirm registration when paid |
 | `/api/newsletter/daily-digest` | POST | Send daily newsletter |
 | `/api/newsletter/subscribe` | POST | Subscribe an email (and optional name) to the Blog Subscribers mailing list via listmonk |
-| `/api/push/subscribe` | POST | Subscribe to push notifications |
-| `/api/push/unsubscribe` | POST | Unsubscribe from push notifications |
 | `/api/auth/create-user` | POST | Create user account for event registration |
 | `/api/ads/track-click` | POST | Track external link clicks on banner ads |
 | `/api/opportunities/apply` | POST | Submit opportunity application (with file uploads and email notification) |
@@ -177,7 +174,6 @@ Key tables in Supabase:
 - **Event Registration System**: Full registration flow with ticket selection, custom form fields, invoice generation, and centralized email notifications (shared transporter and HTML templates) with duplicate detection and auto-resend
 - **Event Schema**: JSON-LD structured data for events (Event, JobPosting schemas)
 - **Responsive Navbar**: Adaptive layout with mobile hamburger menu, category grid, Google Translate integration
-- **Push Notifications**: Firebase Cloud Messaging for browser notifications
 - **Link Tracking**: View counts and external link click tracking for events and opportunities
 - **Solutions Forum**: Community-driven problem/solution board with slug-based URLs, N+1-optimized comment counts, type filtering (problems vs solutions), pagination, and auto-generated slugs from titles
 - **Dismissable Top Banner**: Fixed announcement banner scheduling with slide rotation and one-day dismissal
@@ -223,13 +219,31 @@ Implemented optimizations:
 - **Consolidated Sitemap**: Single sitemap with all dynamic entries including lastmod timestamps
 - **Structured Data**: JSON-LD schemas for rich search results
 
+## Cloudflare Deployment (OpenNext)
+
+The blog deploys to **Cloudflare Pages** through the OpenNext Cloudflare adapter (@opennextjs/cloudflare).
+OpenNext outputs a **Workers** bundle (`.open-next/worker.js` + static assets), which Pages serves in its
+single-`_worker.js` mode.
+
+- `wrangler.jsonc` sets `pages_build_output_dir = ".open-next"` and `nodejs_compat`.
+- `scripts/copy-worker-to-pages.mjs` copies `.open-next/worker.js` → `.open-next/_worker.js` after the build
+  so Pages can run it as the app's Worker.
+- Dashboard build settings: **Build command** `npm run build:pages`, **Build output directory** `.open-next`.
+- Runtime/built env vars (all `NEXT_PUBLIC_*` + secrets) must be set in the Pages project's environment
+  (the two Supabase vars are required at **build** time — see the env table above).
+
 ## Scripts
 
 ```bash
-npm run dev      # Start development server
-npm run build    # Build for production
-npm run start    # Start production server
-npm run lint     # Run ESLint
+npm run dev          # Start development server
+npm run build        # Next.js build
+npm run build:analyze# Build with the bundle analyzer (ANALYZE=true)
+npm run build:pages  # OpenNext build for Cloudflare Pages (worker + _worker.js bridge)
+npm run preview      # OpenNext local preview
+npm run deploy       # OpenNext deploy to Cloudflare Workers
+npm run upload       # OpenNext upload (bundle/build only)
+npm run lint         # Run ESLint
+npm run cf-typegen   # Generate Cloudflare env types (cloudflare-env.d.ts)
 ```
 
 ## Contributing

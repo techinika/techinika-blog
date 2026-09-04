@@ -21,7 +21,6 @@ import { generateSlug } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { Button } from "@/components/ui/button";
-import { NotificationBell } from "@/components/ui/NotificationBell";
 import { GoogleTranslate } from "@/components/ui/GoogleTranslate";
 
 export const mainNavItems = [
@@ -238,8 +237,6 @@ export function TechinikaHeader() {
               <Search className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </Link>
-
-          <NotificationBell />
 
           <div
             className="
