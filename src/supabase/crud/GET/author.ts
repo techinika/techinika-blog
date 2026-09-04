@@ -44,11 +44,13 @@ export async function getAuthorByUsername(
           name
         ),
         created_at,
+        published_at,
         views
       `,
       )
       .eq("author_id", author.id)
       .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(9);
 
@@ -85,11 +87,13 @@ export async function getAuthorArticles(
           name
         ),
         created_at,
+        published_at,
         views
       `,
       )
       .eq("author_id", authorId)
       .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
 
@@ -150,11 +154,13 @@ export async function getAuthorContributedArticles(
           active
         ),
         created_at,
+        published_at,
         views
       `,
       )
       .in("id", articleIds)
       .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
 
@@ -197,12 +203,14 @@ export async function searchAuthorArticles(
           active
         ),
         created_at,
+        published_at,
         views
       `,
       )
       .eq("author_id", authorId)
       .eq("status", "published")
       .or(`title.ilike.%${searchTerm}%,summary.ilike.%${searchTerm}%`)
+      .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
 

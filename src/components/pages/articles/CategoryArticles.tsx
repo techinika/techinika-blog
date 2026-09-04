@@ -189,7 +189,7 @@ function ArticleCard({
               </span>
               <span className="flex items-center gap-1">
                 <Calendar size={12} />
-                {new Date(article?.created_at).toLocaleDateString(undefined, {
+                {new Date(article?.published_at ?? article?.created_at).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",
                 })}

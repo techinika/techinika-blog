@@ -97,7 +97,8 @@ export async function getArticlesByCategory(
       .select(articleRelations)
       .eq("category_id", categoryId)
       .eq("status", "published")
-      .order("published_at", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
       .limit(limit);
 
     if (error) {
@@ -129,7 +130,8 @@ export const getArticles = async (
       .from("articles")
       .select(articleRelations)
       .eq("status", "published")
-      .order("published_at", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
       .limit(limit);
 
     if (error) {

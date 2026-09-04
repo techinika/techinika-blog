@@ -43,7 +43,7 @@ export default function SearchPage() {
         slug: article.slug,
         category: article.category?.name || "General",
         excerpt: article.excerpt,
-        date: new Date(article.created_at).toLocaleDateString(),
+        date: new Date(article.published_at ?? article.created_at).toLocaleDateString(),
       }));
 
       setResults(formatted);
@@ -142,7 +142,7 @@ export default function SearchPage() {
                     </span>
                     <span className="text-slate-300 text-xs">•</span>
                     <span className="text-slate-500 text-xs">
-                      {article?.created_at}
+                      {article?.date}
                     </span>
                   </div>
                   <h2 className="text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors mb-2">

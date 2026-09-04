@@ -5,6 +5,7 @@ export interface SearchArticle {
   title: string;
   excerpt: string | null;
   created_at: string;
+  published_at: string | null;
   views: number;
   author: {
     id: string;
@@ -31,6 +32,7 @@ export async function searchArticles(query: string): Promise<SearchArticle[]> {
         slug,
         summary,
         created_at,
+        published_at,
         views,
         author:authors!author_id (
           id,
@@ -48,6 +50,7 @@ export async function searchArticles(query: string): Promise<SearchArticle[]> {
       .or(
         `title.ilike.%${query}%,summary.ilike.%${query}%,content.ilike.%${query}%`,
       )
+      .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(20);
 

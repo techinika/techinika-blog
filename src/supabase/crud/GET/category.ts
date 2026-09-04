@@ -199,7 +199,8 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
     `)
     .eq("category_id", categoryId)
     .eq("status", "published")
-    .order("published_at", { ascending: false });
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("Error fetching category articles:", error);
