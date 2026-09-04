@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { getEnv } from "@/lib/env";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
   try {
-    const baseUrl = process.env.LISTMONK_BASE_URL;
-    const listUuid = process.env.LISTMONK_BLOG_LIST_UUID;
+    const baseUrl = getEnv("LISTMONK_BASE_URL");
+    const listUuid = getEnv("LISTMONK_BLOG_LIST_UUID");
 
     if (!baseUrl || !listUuid) {
       return NextResponse.json(

@@ -1,5 +1,6 @@
 // lib/templates/dailyDigest.ts
 import { escapeHtml } from "@/lib/email";
+import { getEnv } from "@/lib/env";
 
 export function buildDailyDigestTemplate({
   articles,
@@ -7,7 +8,7 @@ export function buildDailyDigestTemplate({
   events,
   subscriberEmail,
 }: any) {
-  const listmonkBase = process.env.LISTMONK_BASE_URL || "https://newsletter.techinika.com";
+  const listmonkBase = getEnv("LISTMONK_BASE_URL") || "https://newsletter.techinika.com";
   const unsubscribeUrl = `${listmonkBase}/subscription/management`;
   const articleHtml = articles
     .map(

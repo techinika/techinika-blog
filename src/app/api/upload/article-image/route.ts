@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/supabase-server";
+import { getEnv } from "@/lib/env";
 
 const UPLOADS_WORKER_URL = (
-  process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL || "https://uploads.api.techinika.com"
+  getEnv("NEXT_PUBLIC_UPLOADS_WORKER_URL") || "https://uploads.api.techinika.com"
 ).replace(/\/+$/, "");
 
 export async function POST(req: Request) {
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     const response = await fetch(`${UPLOADS_WORKER_URL}/api/upload`, {
       method: "POST",
       headers: {
-        "X-API-Key": process.env.WORKER_API_KEY || "",
+        "X-API-Key": getEnv("WORKER_API_KEY") || "",
       },
       body: uploadForm,
     });

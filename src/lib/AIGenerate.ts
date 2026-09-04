@@ -1,7 +1,9 @@
 "use server";
 
+import { getEnv } from "@/lib/env";
+
 const AI_WORKER_URL = (
-  process.env.NEXT_PUBLIC_AI_WORKER_URL || "https://ai.api.techinika.com"
+  getEnv("NEXT_PUBLIC_AI_WORKER_URL") || "https://ai.api.techinika.com"
 ).replace(/\/+$/, "");
 
 async function callAiWorker(body: Record<string, unknown>) {
@@ -11,7 +13,7 @@ async function callAiWorker(body: Record<string, unknown>) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-API-Key": process.env.WORKER_API_KEY || "",
+        "X-API-Key": getEnv("WORKER_API_KEY") || "",
       },
       body: JSON.stringify(body),
     });

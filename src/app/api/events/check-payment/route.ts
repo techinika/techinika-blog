@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getEnv } from "@/lib/env";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
+const supabaseKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 export async function POST(request: NextRequest) {

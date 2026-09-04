@@ -3,9 +3,10 @@ import { sendEmail, escapeHtml } from "@/lib/email";
 import { createClient } from "@supabase/supabase-js";
 import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 import { ApplicationPayload } from "@/types/opportunity";
+import { getEnv } from "@/lib/env";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
+const supabaseKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
 const supabase =
   supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
@@ -227,7 +228,7 @@ export async function POST(request: NextRequest) {
     `;
 
     const sendToEmail =
-      contactEmail || process.env.EMAIL_TO;
+      contactEmail || getEnv("EMAIL_TO");
 
     if (!sendToEmail) {
       console.error("No recipient email configured (EMAIL_TO)");

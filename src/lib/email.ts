@@ -1,5 +1,7 @@
+import { getEnv } from "@/lib/env";
+
 const COMMS_WORKER_URL = (
-  process.env.NEXT_PUBLIC_COMMS_WORKER_URL || "https://comms.api.techinika.com"
+  getEnv("NEXT_PUBLIC_COMMS_WORKER_URL") || "https://comms.api.techinika.com"
 ).replace(/\/+$/, "");
 
 export function escapeHtml(str: string): string {
@@ -34,7 +36,7 @@ export async function sendEmail(opts: SendEmailOptions) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-API-Key": process.env.WORKER_API_KEY || "",
+      "X-API-Key": getEnv("WORKER_API_KEY") || "",
     },
     body: JSON.stringify({
       toEmail,
@@ -68,7 +70,7 @@ export async function sendBatchEmail(opts: {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-API-Key": process.env.WORKER_API_KEY || "",
+      "X-API-Key": getEnv("WORKER_API_KEY") || "",
     },
     body: JSON.stringify({
       toList: opts.toList,
@@ -137,7 +139,7 @@ export async function sendRegistrationEmail({
   } else if (status === "pending_payment") {
     subject = `Complete Your Payment: ${eventTitle}`;
     const payUrl = invoiceId
-      ? `${process.env.NEXT_PUBLIC_PAYMENT_URL}/${invoiceId}`
+      ? `${getEnv("NEXT_PUBLIC_PAYMENT_URL")}/${invoiceId}`
       : paymentLink;
     html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -175,7 +177,7 @@ export async function sendRegistrationEmail({
       to,
       subject,
       html,
-      from: process.env.SMTP_FROM || "no-reply@techinika.com",
+      from: getEnv("SMTP_FROM") || "no-reply@techinika.com",
     });
   } catch (error) {
     console.error("Failed to send email:", error);

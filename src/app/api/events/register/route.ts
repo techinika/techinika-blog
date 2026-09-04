@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendRegistrationEmail } from "@/lib/email";
+import { getEnv } from "@/lib/env";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
+const supabaseKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 async function getOrCreateUser(email: string, fullName: string): Promise<string> {
@@ -18,7 +19,7 @@ async function getOrCreateUser(email: string, fullName: string): Promise<string>
   if (existingUser?.id) return existingUser.id;
 
   const userResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL || "https://techinika.com"}/api/auth/create-user`,
+    `${getEnv("NEXT_PUBLIC_BASE_URL") || "https://techinika.com"}/api/auth/create-user`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
