@@ -39,6 +39,8 @@ export default function HomepageEvents({
 }: {
   events: EventInterface[];
 }) {
+  if (!events || events.length === 0) return null;
+
   return (
     <div className="bg-gray-50 py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto p-4">

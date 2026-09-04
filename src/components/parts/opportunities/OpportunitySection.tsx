@@ -9,6 +9,8 @@ export const OpportunitySection = ({
 }: {
   opportunities: Opportunity[];
 }) => {
+  if (!opportunities || opportunities.length === 0) return null;
+
   return (
     <section className="py-16 bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-6">

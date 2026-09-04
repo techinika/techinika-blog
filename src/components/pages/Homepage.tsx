@@ -59,9 +59,11 @@ export default function HomePage({
           </div>
         </section>
 
-        <section>
-          <OpportunitySection opportunities={opportunities} />
-        </section>
+        {opportunities.length > 0 && (
+          <section>
+            <OpportunitySection opportunities={opportunities} />
+          </section>
+        )}
 
         <PeopleSection articles={articles} />
 

@@ -61,7 +61,7 @@ export const StartupSection = ({
           </Link>
         </div>
 
-        <div className="relative group rounded-4xl overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
+        <div className="relative group rounded-[4px] overflow-hidden bg-slate-800 border border-slate-700 shadow-2xl mb-12">
           <div className="grid lg:grid-cols-2">
             <div className="relative h-64 lg:h-[480px] overflow-hidden">
               <Image
