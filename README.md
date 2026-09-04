@@ -229,8 +229,13 @@ single-`_worker.js` mode.
 - `scripts/copy-worker-to-pages.mjs` copies `.open-next/worker.js` → `.open-next/_worker.js` after the build
   so Pages can run it as the app's Worker.
 - Dashboard build settings: **Build command** `npm run build:pages`, **Build output directory** `.open-next`.
-- Runtime/built env vars (all `NEXT_PUBLIC_*` + secrets) must be set in the Pages project's environment
-  (the two Supabase vars are required at **build** time — see the env table above).
+- Every variable above (all `NEXT_PUBLIC_*` **and** secrets) MUST be set in the Pages project's environment
+  (Project Settings → Environment variables) — the two Supabase vars are required at **build** time.
+  `NEXT_PUBLIC_*` values are baked into the browser bundle by `next build` **on the Pages build machine**
+  (this repo's gitignored `.env` is not present there), so a missing `NEXT_PUBLIC_*` silently ships
+  `undefined` to the client — the browser cannot read Cloudflare bindings at runtime. The build machine
+  uses the dashboard values, and the same values then arrive at runtime as Worker bindings
+  (`process.env.*` is populated from them by the OpenNext worker).
 
 ## Scripts
 

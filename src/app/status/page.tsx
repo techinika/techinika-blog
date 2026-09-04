@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import { RefreshButton } from "@/components/parts/status/RefreshButton";
+import { getEnv } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Platform Status | Techinika",
@@ -32,7 +33,7 @@ interface HealthCheck {
 
 async function getHealthData(): Promise<HealthCheck | null> {
   try {
-    const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL || "https://techinika.com";
+    const mainAppUrl = getEnv("NEXT_PUBLIC_MAIN_APP_URL") || "https://techinika.com";
     const baseUrl = /localhost|127\.0\.0\.1|\.local(\b|$)/.test(mainAppUrl)
       ? "https://techinika.com"
       : mainAppUrl;
