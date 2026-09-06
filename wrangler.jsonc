@@ -1,7 +1,44 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
   "name": "techinika-blog",
-  "pages_build_output_dir": ".open-next",
-  "compatibility_date": "2025-09-11",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"]
+  "compatibility_date": "2026-09-06",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "techinika-blog"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "techinika-blog-opennext-cache"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_PROJECT_URL": "https://api.techinika.com",
+    "NEXT_PUBLIC_BASE_URL": "https://techinika.com",
+    "NEXT_PUBLIC_MAIN_APP_URL": "https://techinika.com",
+    "NEXT_PUBLIC_PAYMENT_URL": "https://pay.techinika.com",
+    "NEXT_PUBLIC_AI_WORKER_URL": "https://ai.api.techinika.com",
+    "NEXT_PUBLIC_COMMS_WORKER_URL": "https://comms.api.techinika.com",
+    "NEXT_PUBLIC_UPLOADS_WORKER_URL": "https://uploads.api.techinika.com",
+    "NEXT_PUBLIC_LISTMONK_URL": "https://newsletter.techinika.com",
+    "EMAIL_TO": "info@techinika.com",
+    "LISTMONK_BASE_URL": "https://newsletter.techinika.com",
+    "LISTMONK_BLOG_LIST_UUID": "2f63c4d2-de10-494c-bc81-8341c1c3be06"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  }
 }

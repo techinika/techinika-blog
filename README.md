@@ -14,7 +14,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Newsletter**: Listmonk (self-hosted at `newsletter.techinika.com`) — subscription forms and mailing lists
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Uploads worker (Cloudflare R2)
-- **Deployment**: Cloudflare Pages via the OpenNext Cloudflare adapter (@opennextjs/cloudflare)
+- **Deployment**: Cloudflare Workers via the OpenNext Cloudflare adapter (@opennextjs/cloudflare)
 
 ## Prerequisites
 
@@ -24,6 +24,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - Uploads worker (Cloudflare R2) for image uploads
 - Gemini API key (via the AI worker)
 - Cloudflare account (to deploy with OpenNext / the Workers runtime)
+- R2 bucket `techinika-blog-opennext-cache` (OpenNext incremental cache; create once with `npx wrangler r2 bucket create techinika-blog-opennext-cache`)
 
 ## Environment Setup
 
@@ -219,34 +220,57 @@ Implemented optimizations:
 - **Consolidated Sitemap**: Single sitemap with all dynamic entries including lastmod timestamps
 - **Structured Data**: JSON-LD schemas for rich search results
 
-## Cloudflare Deployment (OpenNext)
+## Cloudflare Deployment (OpenNext Worker)
 
-The blog deploys to **Cloudflare Pages** through the OpenNext Cloudflare adapter (@opennextjs/cloudflare).
-OpenNext outputs a **Workers** bundle (`.open-next/worker.js` + static assets), which Pages serves in its
-single-`_worker.js` mode.
+The blog runs entirely on **Cloudflare Workers** through the OpenNext Cloudflare adapter
+(`@opennextjs/cloudflare`). OpenNext outputs a Workers bundle (`.open-next/worker.js`), static
+files (`.open-next/assets`), and the server bundle (`.open-next/server-functions`).
 
-- `wrangler.jsonc` sets `pages_build_output_dir = ".open-next"` and `nodejs_compat`.
-- `scripts/copy-worker-to-pages.mjs` copies `.open-next/worker.js` → `.open-next/_worker.js` after the build
-  so Pages can run it as the app's Worker.
-- Dashboard build settings: **Build command** `npm run build:pages`, **Build output directory** `.open-next`.
-- Every variable above (all `NEXT_PUBLIC_*` **and** secrets) MUST be set in the Pages project's environment
-  (Project Settings → Environment variables) — the two Supabase vars are required at **build** time.
-  `NEXT_PUBLIC_*` values are baked into the browser bundle by `next build` **on the Pages build machine**
-  (this repo's gitignored `.env` is not present there), so a missing `NEXT_PUBLIC_*` silently ships
-  `undefined` to the client — the browser cannot read Cloudflare bindings at runtime. The build machine
-  uses the dashboard values, and the same values then arrive at runtime as Worker bindings
-  (`process.env.*` is populated from them by the OpenNext worker).
+### Worker configuration
+
+`wrangler.jsonc` is a Workers config:
+
+- `main: ".open-next/worker.js"` with `compatibility_flags`: `nodejs_compat`, `global_fetch_strictly_public`
+- `assets` → `.open-next/assets` bound as `ASSETS` (serves the public folder and `/_next/static`)
+- `services` → `WORKER_SELF_REFERENCE` self-binding (used by OpenNext cache/revalidation)
+- `r2_buckets` → `NEXT_INC_CACHE_R2_BUCKET` on `techinika-blog-opennext-cache` (persistent ISR cache)
+- `vars` → plain, non-secret configuration (all `NEXT_PUBLIC_*` URLs, `EMAIL_TO`, Listmonk settings)
+- `observability` → logs + traces enabled
+
+### Secrets
+
+Set once, never committed to the repo:
+
+```bash
+npx wrangler secret put NEXT_PUBLIC_API_KEY --name techinika-blog
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --name techinika-blog
+npx wrangler secret put WORKER_API_KEY --name techinika-blog
+```
+
+Cloudflare only allows editing secrets when the latest Worker version is deployed, so run
+`npm run deploy` first and re-run the `wrangler secret put` commands immediately after.
+
+### Build-time variables
+
+`NEXT_PUBLIC_*` values are baked into the browser bundle by `next build` from this repo's
+gitignored `.env` — the browser cannot read Cloudflare bindings at runtime. After changing `.env`
+you MUST rebuild before deploying. `npm run deploy` (build + deploy) handles this; a bare
+`opennextjs-cloudflare deploy` reuses the previous build and ships stale inlined values.
+
+### Domain & routing
+
+Attach the custom domain in the Cloudflare dashboard (Worker → Settings → Domains & Routes).
+This is a dashboard step and is not managed in `wrangler.jsonc`.
 
 ## Scripts
 
 ```bash
 npm run dev          # Start development server
-npm run build        # Next.js build
+npm run build        # Next.js build (production build for `next start`)
 npm run build:analyze# Build with the bundle analyzer (ANALYZE=true)
-npm run build:pages  # OpenNext build for Cloudflare Pages (worker + _worker.js bridge)
-npm run preview      # OpenNext local preview
-npm run deploy       # OpenNext deploy to Cloudflare Workers
-npm run upload       # OpenNext upload (bundle/build only)
+npm run preview      # OpenNext build + local preview via wrangler dev
+npm run deploy       # OpenNext build + deploy to Cloudflare Workers
+npm run upload       # OpenNext build + upload a version (no deploy)
 npm run lint         # Run ESLint
 npm run cf-typegen   # Generate Cloudflare env types (cloudflare-env.d.ts)
 ```

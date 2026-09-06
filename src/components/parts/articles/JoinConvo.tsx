@@ -46,26 +46,6 @@ export default function JoinConversation({
           <p className="text-gray-600 max-w-md">
             Share your thoughts, ask questions, and connect with the community.
           </p>
-
-          {/* Social Proof Avatars */}
-          <div className="flex items-center justify-center md:justify-start gap-3">
-            <div className="flex -space-x-3">
-              {activeUsers.map((url, i) => (
-                <Image
-                  key={i}
-                  src={url}
-                  alt="User"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
-                />
-              ))}
-            </div>
-            <span className="text-sm font-medium text-gray-500 flex items-center gap-1">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              Active Now
-            </span>
-          </div>
         </div>
 
         <Link
