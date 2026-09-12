@@ -1,45 +1,8 @@
-# Dependencies
+.git
 node_modules
-.pnp
-.pnp.*
-
-# Build output
 .next
-.out
-dist
-build
-
-# Cloudflare / OpenNext artifacts (not needed for the Docker image)
 .open-next
 .wrangler
-wrangler.jsonc
-open-next.config.ts
-cloudflare-env.d.ts
-.vscode
-.vercel
-
-# Env files: never bake secrets into the image. NEXT_PUBLIC_* are passed as
-# --build-arg; server secrets are injected at runtime via --env-file/.env.
-.env
-.env.*
-
-# Logs, temp, OS
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 *.log
-npm_output.log
-.DS_Store
-*.pem
-
-# TypeScript incremental build state
 *.tsbuildinfo
-next-env.d.ts
-
-# Tests / coverage
-coverage
-
-# Git
-.git
-.gitignore
+.DS_Store

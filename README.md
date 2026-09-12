@@ -280,22 +280,22 @@ npm run cf-typegen    # Generate Cloudflare env types (cloudflare-env.d.ts)
 
 Alternative to the Cloudflare Worker: a standalone Next.js server image that runs anywhere
 (own VPS, Docker/Caddy/Nginx). The Cloudflare pipeline is untouched — standalone output is only
-emitted when `DOCKER_DEPLOY=true` (set inside the Dockerfile and `build:docker`).
+emitted when `DOCKER_DEPLOY=true` (set for `npm run build:docker` and inside the Dockerfile).
 
-Build (pass the Supabase anon key; `NEXT_PUBLIC_*` API endpoints default to production values):
+Env vars all come from the repo's `.env` — no build args needed:
+- `next build` auto-loads `.env` and inlines the `NEXT_PUBLIC_*` values into the client bundle.
+- The same `.env` is passed to the container at runtime (`env_file` / `--env-file`) for server
+  secrets (`SUPABASE_SERVICE_ROLE_KEY`, `WORKER_API_KEY`, `EMAIL_TO`, `LISTMONK_*`).
+- `.env` is copied into the build stage only; the shipped runner image contains no secrets.
 
 ```bash
-docker build --build-arg NEXT_PUBLIC_API_KEY=your_supabase_anon_key -t techinika-blog .
+docker compose up -d --build
 ```
 
-Or with docker compose (`docker compose up -d --build`), which interpolates build args and the
-runtime `env_file` from a single `.env`.
-
-Runtime secrets are injected at runtime, not baked into the image:
-`SUPABASE_SERVICE_ROLE_KEY`, `WORKER_API_KEY`, `EMAIL_TO`, `LISTMONK_BASE_URL`,
-`LISTMONK_BLOG_LIST_UUID`. Put them in `.env` on the server:
+Or without compose:
 
 ```bash
+docker build -t techinika-blog .
 docker run -d --name techinika-blog -p 3000:3000 --env-file .env \
   -v blog_isr_cache:/app/.next/cache techinika-blog
 ```
