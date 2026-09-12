@@ -89,17 +89,27 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    let contactEmail: string | null = null;
+    let opportunityContactEmail: string | null = null;
+    let companyEmail: string | null = null;
+    let applicationMethod: "dashboard" | "email" = "dashboard";
 
     if (supabase) {
       const { data: oppData } = await supabase
         .from("opportunities")
-        .select("contact_email")
+        .select("contact_email, application_method, company:featured_startups(email)")
         .eq("id", opportunityId)
         .single();
 
       if (oppData) {
-        contactEmail = (oppData as { contact_email: string | null }).contact_email;
+        const opp = oppData as {
+          contact_email: string | null;
+          application_method?: string | null;
+          company?: { email?: string | null } | null;
+        };
+        opportunityContactEmail = opp.contact_email ?? null;
+        companyEmail = opp.company?.email ?? null;
+        if (opp.application_method === "email") applicationMethod = "email";
+        else if (opp.application_method === "dashboard") applicationMethod = "dashboard";
       }
     }
 
@@ -149,10 +159,42 @@ export async function POST(request: NextRequest) {
     const safeTenderEmail = escapeHtml(tenderEmail || "");
     const safeCoverLetter = escapeHtml(coverLetter || "");
 
-    const emailHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    // The opportunity creator chooses how applications are delivered:
+    // - "dashboard" -> stored in the `applications` table for org-cms review
+    // - "email"     -> emailed (with attachments) to the opportunity's contact
+    //   email, falling back to the company profile email, then EMAIL_TO
+    if (applicationMethod === "dashboard") {
+      const applicationPayload: ApplicationPayload = {
+        opportunity_id: opportunityId,
+        name: name || undefined,
+        email: email,
+        phone: phone || undefined,
+        location: location || undefined,
+        cover_letter: coverLetter || undefined,
+        company_name: companyName || undefined,
+        tender_email: tenderEmail || undefined,
+        portfolios: portfolios,
+      };
+
+      await sendApplication(applicationPayload);
+
+      return NextResponse.json({ success: true });
+    }
+
+    const sendToEmail =
+      opportunityContactEmail || companyEmail || getEnv("EMAIL_TO");
+
+    if (!sendToEmail) {
+      console.error("No recipient email configured for email-mode application");
+      return NextResponse.json(
+        { error: "Email delivery not configured" },
+        { status: 500 },
+      );
+    }
+
+    const emailHtml = `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #3182ce;">New Application Received</h2>
-        
+
         <div style="background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
           <h3 style="margin-top: 0;">Opportunity: ${safeTitle}</h3>
           ${companyName ? `<p><strong>Company:</strong> ${safeCompany}</p>` : ""}
@@ -224,33 +266,7 @@ export async function POST(request: NextRequest) {
         <p style="margin-top: 30px; color: #718096; font-size: 12px;">
           This application was submitted through Techinika.com
         </p>
-      </div>
-    `;
-
-    const sendToEmail =
-      contactEmail || getEnv("EMAIL_TO");
-
-    if (!sendToEmail) {
-      console.error("No recipient email configured (EMAIL_TO)");
-      return NextResponse.json(
-        { error: "Email delivery not configured" },
-        { status: 500 },
-      );
-    }
-
-    const applicationPayload: ApplicationPayload = {
-      opportunity_id: opportunityId,
-      name: name || undefined,
-      email: email,
-      phone: phone || undefined,
-      location: location || undefined,
-      cover_letter: coverLetter || undefined,
-      company_name: companyName || undefined,
-      tender_email: tenderEmail || undefined,
-      portfolios: portfolios,
-    };
-
-    await sendApplication(applicationPayload);
+      </div>`;
 
     const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
 

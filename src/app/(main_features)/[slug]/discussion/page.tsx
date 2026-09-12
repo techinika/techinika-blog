@@ -1,10 +1,23 @@
 import NotFoundPage from "@/app/not-found";
 import ArticleCommentsPage from "@/components/pages/articles/ArticleDiscussionPage";
 import { defaultTags } from "@/lib/utils";
-import { getArticleBySlug } from "@/supabase/crud/GET/article";
+import { getArticleBySlug, getArticles } from "@/supabase/crud/GET/article";
 import React from "react";
 
-export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const articles = await getArticles(10000);
+    return (articles ?? []).flatMap((article: any) =>
+      typeof article?.slug === "string" && article.slug.length > 0
+        ? [{ slug: article.slug }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

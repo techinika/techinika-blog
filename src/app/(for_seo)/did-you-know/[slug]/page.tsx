@@ -1,4 +1,4 @@
-import { getDidYouKnowBySlug, getRelatedDidYouKnows } from "@/supabase/crud/GET/did-you-know";
+import { getDidYouKnowBySlug, getRelatedDidYouKnows, getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { getSidebarAds } from "@/supabase/crud/GET/banner_ad";
 import { baseUrl } from "@/lib/utils";
@@ -7,7 +7,20 @@ import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { BannerAd } from "@/types/banner_ad";
 import SingleFactPage from "@/components/pages/did-you-know/OneDidYouKnowPage";
 
-export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const facts = await getAllDidYouKnows();
+    return (facts ?? []).flatMap((fact: any) =>
+      typeof fact?.slug === "string" && fact.slug.length > 0
+        ? [{ slug: fact.slug }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

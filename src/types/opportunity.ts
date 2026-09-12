@@ -11,6 +11,7 @@ export interface Opportunity {
   location: string;
   salary?: string | null;
   application_link?: string | null;
+  application_method?: "dashboard" | "email" | null;
   contact_email?: string | null;
   tags?: string[];
   description: string;

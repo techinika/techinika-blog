@@ -1,13 +1,26 @@
 import CompanyProfilePage from "@/components/pages/companies/OneCompanyPage";
 import { defaultTags } from "@/lib/utils";
-import { getOneCompany } from "@/supabase/crud/GET/company";
+import { getFeaturedStartups, getOneCompany } from "@/supabase/crud/GET/company";
 import { getOpportunitiesByCompany } from "@/supabase/crud/GET/opportunity";
 import { getArticlesByCompany } from "@/supabase/crud/GET/article-extra";
 import { getCompanyEvents } from "@/supabase/crud/GET/event";
 import { Metadata } from "next";
 import React from "react";
 
-export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const companies = await getFeaturedStartups();
+    return (companies ?? []).flatMap((company: any) =>
+      typeof company?.slug === "string" && company.slug.length > 0
+        ? [{ company: company.slug }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

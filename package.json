@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:docker": "DOCKER_DEPLOY=true next build",
     "build:analyze": "ANALYZE=true next build",
     "start": "next start",
     "lint": "next lint",
@@ -32,10 +33,10 @@
     "framer-motion": "^12.35.0",
     "lucide-react": "^0.577.0",
     "next": "^16.3.4",
-    "nodemailer": "^8.0.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanitize-html": "^2.17.6",
+    "sharp": "^0.35.4",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"
   },
@@ -45,7 +46,6 @@
     "@tailwindcss/postcss": "^4.2.4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^25",
-    "@types/nodemailer": "^7.0.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",

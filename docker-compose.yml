@@ -1,0 +1,31 @@
+services:
+  blog:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Build-time (inlined into client bundle). Read from your shell/.env.
+        # NEXT_PUBLIC_API_KEY is the public Supabase anon key (required).
+        NEXT_PUBLIC_PROJECT_URL: ${NEXT_PUBLIC_PROJECT_URL:-https://api.techinika.com}
+        NEXT_PUBLIC_API_KEY: ${NEXT_PUBLIC_API_KEY:?set NEXT_PUBLIC_API_KEY (Supabase anon key) in .env}
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-https://techinika.com}
+        NEXT_PUBLIC_MAIN_APP_URL: ${NEXT_PUBLIC_MAIN_APP_URL:-https://techinika.com}
+        NEXT_PUBLIC_PAYMENT_URL: ${NEXT_PUBLIC_PAYMENT_URL:-https://pay.techinika.com}
+        NEXT_PUBLIC_AI_WORKER_URL: ${NEXT_PUBLIC_AI_WORKER_URL:-https://ai.api.techinika.com}
+        NEXT_PUBLIC_COMMS_WORKER_URL: ${NEXT_PUBLIC_COMMS_WORKER_URL:-https://comms.api.techinika.com}
+        NEXT_PUBLIC_UPLOADS_WORKER_URL: ${NEXT_PUBLIC_UPLOADS_WORKER_URL:-https://uploads.api.techinika.com}
+        NEXT_PUBLIC_LISTMONK_URL: ${NEXT_PUBLIC_LISTMONK_URL:-https://newsletter.techinika.com}
+    image: techinika-blog:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+    volumes:
+      # Persist ISR revalidation cache across restarts.
+      - blog_isr_cache:/app/.next/cache
+
+volumes:
+  blog_isr_cache:

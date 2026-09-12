@@ -17,6 +17,9 @@ const pwaConfig = withPWA({
 });
 
 const nextConfig: NextConfig = {
+  // Docker self-hosted deployment (see `npm run build:docker`) builds with
+  // standalone output. The Cloudflare/OpenNext pipeline stays as-is.
+  ...(process.env.DOCKER_DEPLOY === "true" ? { output: "standalone" } : {}),
   turbopack: {},
   images: {
     remotePatterns: [

@@ -1,10 +1,22 @@
 import OneTechPage from "@/components/pages/technologies/OneTechPage";
-import { defaultTags } from "@/lib/utils";
-import { getTechBySlug } from "@/supabase/crud/GET/technology";
+import { defaultTags, generateSlug } from "@/lib/utils";
+import { getTechBySlug, getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { Metadata } from "next";
 import React from "react";
 
-export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const technologies = await getTrendingTechnologies();
+    return (technologies ?? []).flatMap((tech: any) => {
+      const slug = generateSlug(tech?.name) ?? tech?.slug;
+      return typeof slug === "string" && slug.length > 0 ? [{ tech: slug }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

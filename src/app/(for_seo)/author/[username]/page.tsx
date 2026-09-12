@@ -4,7 +4,6 @@ import { getAuthors } from "@/supabase/crud/GET/author";
 import React from "react";
 
 export const dynamicParams = true;
-export const revalidate = 60;
 
 export async function generateStaticParams() {
   try {

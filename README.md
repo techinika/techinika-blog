@@ -10,7 +10,7 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **UI Components**: Radix UI + shadcn/ui
 - **Database**: Supabase (PostgreSQL)
 - **AI Integration**: Google Gemini
-- **Email**: Comms worker (Resend) — all transactional email sent from `no-reply@techinika.com`
+- **Email**: Comms worker (Amazon SES) — all transactional email sent from `no-reply@techinika.com`
 - **Newsletter**: Listmonk (self-hosted at `newsletter.techinika.com`) — subscription forms and mailing lists
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Uploads worker (Cloudflare R2)
@@ -265,15 +265,43 @@ This is a dashboard step and is not managed in `wrangler.jsonc`.
 ## Scripts
 
 ```bash
-npm run dev          # Start development server
-npm run build        # Next.js build (production build for `next start`)
-npm run build:analyze# Build with the bundle analyzer (ANALYZE=true)
-npm run preview      # OpenNext build + local preview via wrangler dev
-npm run deploy       # OpenNext build + deploy to Cloudflare Workers
-npm run upload       # OpenNext build + upload a version (no deploy)
-npm run lint         # Run ESLint
-npm run cf-typegen   # Generate Cloudflare env types (cloudflare-env.d.ts)
+npm run dev           # Start development server
+npm run build         # Next.js build (production build for `next start`)
+npm run build:docker  # Next.js standalone build (DOCKER_DEPLOY=true)
+npm run build:analyze # Build with the bundle analyzer (ANALYZE=true)
+npm run preview       # OpenNext build + local preview via wrangler dev
+npm run deploy        # OpenNext build + deploy to Cloudflare Workers
+npm run upload        # OpenNext build + upload a version (no deploy)
+npm run lint          # Run ESLint
+npm run cf-typegen    # Generate Cloudflare env types (cloudflare-env.d.ts)
 ```
+
+## Self-host with Docker
+
+Alternative to the Cloudflare Worker: a standalone Next.js server image that runs anywhere
+(own VPS, Docker/Caddy/Nginx). The Cloudflare pipeline is untouched — standalone output is only
+emitted when `DOCKER_DEPLOY=true` (set inside the Dockerfile and `build:docker`).
+
+Build (pass the Supabase anon key; `NEXT_PUBLIC_*` API endpoints default to production values):
+
+```bash
+docker build --build-arg NEXT_PUBLIC_API_KEY=your_supabase_anon_key -t techinika-blog .
+```
+
+Or with docker compose (`docker compose up -d --build`), which interpolates build args and the
+runtime `env_file` from a single `.env`.
+
+Runtime secrets are injected at runtime, not baked into the image:
+`SUPABASE_SERVICE_ROLE_KEY`, `WORKER_API_KEY`, `EMAIL_TO`, `LISTMONK_BASE_URL`,
+`LISTMONK_BLOG_LIST_UUID`. Put them in `.env` on the server:
+
+```bash
+docker run -d --name techinika-blog -p 3000:3000 --env-file .env \
+  -v blog_isr_cache:/app/.next/cache techinika-blog
+```
+
+Terminate TLS at a reverse proxy (Caddy/Nginx) in front of port 3000. Mount
+`/app/.next/cache` to keep the ISR revalidation cache across restarts.
 
 ## Contributing
 

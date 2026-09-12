@@ -1,9 +1,26 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArticleClient from "@/components/pages/articles/ArticleClient";
-import { getArticleBySlug, getArticlesByCategory } from "@/supabase/crud/GET/article";
+import {
+  getArticleBySlug,
+  getArticles,
+  getArticlesByCategory,
+} from "@/supabase/crud/GET/article";
 
-export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const articles = await getArticles(10000);
+    return (articles ?? []).flatMap((article: any) =>
+      typeof article?.slug === "string" && article.slug.length > 0
+        ? [{ slug: article.slug }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

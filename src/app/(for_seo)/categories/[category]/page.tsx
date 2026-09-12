@@ -2,7 +2,19 @@ import OneCategory from "@/components/pages/articles/CategoryArticles";
 import { generateSlug } from "@/lib/utils";
 import { getCategories, getCategoryPage } from "@/supabase/crud/GET/category";
 export const dynamicParams = true;
-export const revalidate = 60;
+
+export async function generateStaticParams() {
+  try {
+    const categories = await getCategories();
+    return (categories ?? []).flatMap((cat) =>
+      typeof cat?.name === "string" && cat.name.length > 0
+        ? [{ category: generateSlug(cat.name) }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
