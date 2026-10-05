@@ -279,7 +279,9 @@ export default function TermsOfUsePage() {
                 <ul>
                   <li>
                     <strong>Email:</strong>{" "}
-                    <a href="mailto:legal@techinika.com">legal@techinika.com</a>
+                    <a href="mailto:editorial@techinika.com">
+                      editorial@techinika.com
+                    </a>
                   </li>
                   <li>
                     <strong>Address:</strong> Kigali, Rwanda
