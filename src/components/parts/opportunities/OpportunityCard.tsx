@@ -18,7 +18,7 @@ export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
         generateSlug(opportunity?.title) + "-" + opportunity?.id
       }`}
       className={`
-      bg-white p-6 rounded-xl shadow-lg transition-all duration-300
+      bg-white p-6 rounded-xl border border-gray-200 transition-all duration-300
       hover:shadow-xl border ${
         expired
           ? "border-gray-200 opacity-70"

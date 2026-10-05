@@ -1,5 +1,7 @@
 import AuthorPage from "@/components/pages/AuthorPage";
 import { getAuthor, getAuthorArticles } from "@/supabase/crud/GET/author";
+import { notFound } from "next/navigation";
+import Script from "next/script";
 import { getAuthors } from "@/supabase/crud/GET/author";
 import React from "react";
 
@@ -39,6 +41,24 @@ export async function generateMetadata({
     alternates: {
       canonical: `https://techinika.com/author/${authorData?.username}`,
     },
+    keywords: [
+      fullName || "",
+      "Techinika author",
+      "Rwanda tech writer",
+      "technology journalist",
+    ],
+    twitter: {
+      card: "summary_large_image",
+      title: `${fullName} | Techinika`,
+      description:
+        authorData?.bio ||
+        `Learn more about ${fullName} and their contributions to Techinika.`,
+      images: [
+        authorData?.image?.url ||
+          authorData?.image_url ||
+          "https://techinika.com/techinika.png",
+      ],
+    },
     openGraph: {
       title: `${title} | Techinika`,
       description:
@@ -60,28 +80,37 @@ export async function generateMetadata({
         },
       ],
     },
-    twitter: {
-      card: "summary_large_image",
-      title: `${fullName} | Techinika`,
-      description:
-        authorData?.bio ||
-        `Learn more about ${fullName} and their contributions to Techinika.`,
-    },
   };
 }
 
 async function page({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const authorData = await getAuthor(username);
-  
-  const initialArticles = authorData 
-    ? await getAuthorArticles(authorData.id, 9, 0)
-    : [];
+
+  if (!authorData) notFound();
+
+  const initialArticles = await getAuthorArticles(authorData.id, 9, 0);
+
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: authorData.name,
+    url: `https://techinika.com/author/${authorData.username}`,
+    image: authorData?.image?.url || authorData?.image_url || undefined,
+    jobTitle: authorData?.title || undefined,
+    description: authorData?.bio || undefined,
+    worksFor: { "@type": "Organization", name: "Techinika" },
+  };
 
   return (
     <div>
-      <AuthorPage 
-        username={username} 
+      <Script
+        id="author-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+      />
+      <AuthorPage
+        username={username}
         initialAuthor={authorData}
         initialArticles={initialArticles}
       />

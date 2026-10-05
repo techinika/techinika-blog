@@ -11,7 +11,7 @@ interface ApplicationTipsProps {
 export const ApplicationTips: React.FC<ApplicationTipsProps> = ({
   opportunity,
 }) => (
-  <div className="sticky top-10 bg-white p-6 rounded-xl shadow-lg border border-yellow-100 space-y-6">
+  <div className="sticky top-10 rounded-xl border border-yellow-200 bg-yellow-50 p-6 space-y-6">
     <div className="flex items-center text-xl font-bold border-b pb-3 text-yellow-600">
       <Lightbulb className="w-6 h-6 mr-3" />
       Insider Tips & Hints

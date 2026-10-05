@@ -46,7 +46,7 @@ export default function SingleFactPage({
             </h1>
 
             <div
-              className="prose prose-slate prose-lg max-w-none"
+              className="article-body max-w-none"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentFact?.content ?? "") }}
             ></div>
 

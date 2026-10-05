@@ -68,19 +68,19 @@ export default function ArticleSummary({
   }, [contentSource, article?.created_at]);
 
   return (
-    <div className="text-[9px]">
+    <div>
       <div
-        className={`rounded-xl m-3 mb-0 bg-white 
-                           border border-gray-200 shadow transition duration-500 ease-in-out text-[10px]
+        className={`rounded-xl bg-white 
+                           border border-gray-200 transition duration-500 ease-in-out text-sm
                            ${
                              summaryLoading
                                ? "border-l-4 border-primary/40"
                                : "border-l-4 border-primary"
                            }`}
       >
-        <div className="flex items-center gap-3 p-3 rounded-t-2xl bg-blue-50 border-b border-blue-100">
-          <Bot className="w-6 h-6 text-primary" />
-          <h2 className="text-xl font-bold text-gray-800">AI Quick Summary</h2>
+        <div className="flex items-center gap-2 p-3 rounded-t-xl bg-blue-50 border-b border-blue-100">
+          <Bot className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-bold text-gray-800">AI Quick Summary</h2>
         </div>
 
         <div>
@@ -98,7 +98,7 @@ export default function ArticleSummary({
             summary && (
               <div
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(summary) }}
-                className="prose prose-[9px] sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 text-gray-700 leading-relaxed transition-opacity duration-1000 opacity-100"
+                className="p-4 text-[13px] leading-6 text-gray-700 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1 transition-opacity duration-1000 opacity-100"
               ></div>
             )
           )}

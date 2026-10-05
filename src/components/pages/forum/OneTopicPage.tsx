@@ -200,7 +200,7 @@ export const OneTopicPage: React.FC<OneTopicPageProps> = ({
             </span>
           </div>
 
-          <div className="prose prose-gray max-w-none">
+          <div className="article-body max-w-none">
             <p className="text-lg leading-relaxed text-gray-700 whitespace-pre-wrap">
               {topic.description}
             </p>

@@ -1,137 +1,125 @@
 import React from "react";
 import {
-  ArrowLeft,
   TrendingUp,
-  Clock,
   Calendar,
   User,
   Zap,
   Eye,
+  BookOpenText,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { JoinedArticle } from "@/types/article";
 import { AuthorList } from "@/lib/AuthorFormatter";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import CategorySidebarNav from "@/components/parts/articles/CategorySidebarNav";
+import PaginationBar from "@/components/ui/pagination-bar";
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  created_at?: string;
+}
 
 export default function OneCategory({
   categoryName,
   categoryDescription,
   topArticles,
   latestArticles,
+  categories = [],
+  currentSlug,
+  page = 1,
 }: {
   categoryName: string;
   categoryDescription: string;
   topArticles: JoinedArticle[];
   latestArticles: JoinedArticle[];
+  categories?: CategoryItem[];
+  currentSlug?: string;
+  page?: number;
 }) {
+  const allArticles = [...topArticles, ...latestArticles];
+  const PER_PAGE = 9;
+  const pageCount = Math.max(1, Math.ceil(allArticles.length / PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const pagedArticles = allArticles.slice(
+    (currentPage - 1) * PER_PAGE,
+    currentPage * PER_PAGE,
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20 font-sans">
-      <header className="bg-primary/90 text-white pt-20 pb-16 shadow-2xl rounded-b-[3rem] relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <Link
-            href="/categories/all"
-            className="inline-flex items-center gap-2 text-blue-200 hover:text-white mb-8 transition-colors group bg-transparent border-none cursor-pointer"
-          >
-            <ArrowLeft
-              size={18}
-              className="group-hover:-translate-x-1 transition-transform"
-            />
-            <span className="font-bold text-sm uppercase tracking-widest">
-              Back to Categories
-            </span>
-          </Link>
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-[1400px] mx-auto px-4 py-6">
+        <Breadcrumb
+          crumbs={[
+            { label: "Categories", href: "/categories/all" },
+            { label: categoryName },
+          ]}
+        />
 
-          <h1 className="text-4xl md:text-6xl font-black mb-4 leading-tight">
-            {categoryName} <span className="text-blue-300">Insights</span>
+        <header className="mt-4 mb-6">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-gray-900">
+            <BookOpenText className="size-6 text-primary" />
+            {categoryName}
           </h1>
-          <p className="text-blue-100 text-lg md:text-xl font-medium opacity-90 max-w-2xl">
+          <p className="mt-1 max-w-2xl text-sm text-gray-500">
             {categoryDescription}
+            {allArticles.length > 0 && ` · ${allArticles.length} articles`}
           </p>
-        </div>
-      </header>
+        </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <div className="space-y-20">
-          {topArticles.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-amber-100 text-amber-600 rounded-lg">
-                    <TrendingUp size={20} />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Most Popular Now
-                  </h2>
+        <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <aside className="hidden lg:block" aria-label="Categories">
+            <CategorySidebarNav categories={categories} currentSlug={currentSlug} />
+          </aside>
+
+          <div>
+            {pagedArticles.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {pagedArticles.map((article: any) => (
+                    <CategoryArticleCard
+                      key={article?.slug}
+                      article={article}
+                      variant="standard"
+                    />
+                  ))}
                 </div>
-                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {topArticles.map((article: any) => (
-                  <ArticleCard
-                    key={article?.slug}
-                    article={article}
-                    variant="featured"
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {latestArticles.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 text-primary rounded-lg">
-                    <Clock size={20} />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Latest Updates
-                  </h2>
+                <PaginationBar
+                  basePath={`/categories/${currentSlug}`}
+                  currentPage={currentPage}
+                  pageCount={pageCount}
+                />
+              </>
+            ) : (
+              <div className="bg-white rounded-xl p-20 text-center border border-gray-200">
+                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Zap size={40} className="text-gray-300" />
                 </div>
-                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                  The collection is growing
+                </h2>
+                <p className="text-gray-500 max-w-sm mx-auto">
+                  We haven't published any articles in{" "}
+                  <strong>{categoryName}</strong> yet. Stay tuned for expert
+                  insights coming soon!
+                </p>
+                <Link href="/categories/all">
+                  <button className="mt-8 bg-primary hover:bg-primary/90 text-white rounded-lg px-8 py-4 font-bold border-none cursor-pointer transition-all">
+                    Explore Other Categories
+                  </button>
+                </Link>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {latestArticles.map((article: any) => (
-                  <ArticleCard
-                    key={article.slug}
-                    article={article}
-                    variant="standard"
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-
-        {!latestArticles && !topArticles && (
-          <div className="bg-white rounded-[3rem] p-20 text-center shadow-sm border border-gray-100">
-            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Zap size={40} className="text-gray-300" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">
-              The collection is growing
-            </h2>
-            <p className="text-gray-500 max-w-sm mx-auto">
-              We haven't published any articles in{" "}
-              <strong>{categoryName}</strong> yet. Stay tuned for expert
-              insights coming soon!
-            </p>
-            <Link href="/categories/all">
-              <button className="mt-8 bg-primary hover:bg-primary/90 text-white rounded-full px-8 py-4 font-bold border-none cursor-pointer shadow-lg hover:shadow-blue-200 transition-all">
-                Explore Other Categories
-              </button>
-            </Link>
+            )}
           </div>
-        )}
-      </main>
+        </div>
+      </div>
     </div>
   );
 }
 
-function ArticleCard({
+export function CategoryArticleCard({
   article,
   variant,
 }: {
@@ -139,9 +127,9 @@ function ArticleCard({
   variant: string;
 }) {
   return (
-    <Link href={`/${article?.slug}`} className="group cursor-pointer">
-      <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 h-full flex flex-col">
-        <div className="aspect-16/10 overflow-hidden relative">
+    <div className="group cursor-pointer">
+      <div className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-blue-200 hover:shadow-md transition-all duration-300 h-full flex flex-col">
+        <Link href={`/${article?.slug}`} className="aspect-16/10 overflow-hidden relative block">
           <Image
             src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
             alt={article?.title}
@@ -154,9 +142,9 @@ function ArticleCard({
               <TrendingUp size={10} /> Trending
             </div>
           )}
-        </div>
+        </Link>
 
-        <div className="p-6 grow flex flex-col">
+        <div className="p-4 grow flex flex-col">
           <div className="flex items-center gap-2 mb-3">
             <span className="px-2 py-0.5 bg-blue-50 text-primary text-[10px] font-bold uppercase tracking-wider rounded">
               {article?.category?.name || "Topic"}
@@ -167,11 +155,11 @@ function ArticleCard({
             </span>
           </div>
 
-          <h3 className="text-xl font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors mb-4 line-clamp-2">
-            {article?.title}
+          <h3 className="text-lg font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors mb-4 line-clamp-2">
+            <Link href={`/${article?.slug}`}>{article?.title}</Link>
           </h3>
 
-          <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+          <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
                 <User size={12} />
@@ -198,6 +186,6 @@ function ArticleCard({
           </div>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

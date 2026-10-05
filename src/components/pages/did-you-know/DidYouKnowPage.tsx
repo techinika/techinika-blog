@@ -8,6 +8,7 @@ import Loading from "@/app/loading";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { FactCard } from "@/components/parts/did-you-know/FactCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export default function DidYouKnowPage({
   initialFacts = [],
@@ -48,15 +49,16 @@ export default function DidYouKnowPage({
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100">
-      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10 p-6">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12 mb-10 p-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Did You Know" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
+          <p className="text-gray-500 flex items-center text-sm font-semibold mb-2">
             <Sparkles className="w-4 h-4 mr-1.5" /> UNLIMITED KNOWLEDGE
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
             Did You Know?
           </h1>
-          <p className="text-lg text-blue-200">
+          <p className="text-lg text-gray-500">
             A curated collection of tech trivia, historical milestones, and
             fascinating facts from the ever-evolving world of technology.
           </p>

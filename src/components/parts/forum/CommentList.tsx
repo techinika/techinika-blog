@@ -4,7 +4,7 @@ import React from "react";
 import { MessageCircle, User } from "lucide-react";
 import { ForumComment } from "@/types/forum";
 import { formatDistanceToNow } from "date-fns";
-import { CustomPagination } from "@/components/parts/miscelaneous/Pagination";
+import { ClientPaginationBar } from "@/components/ui/pagination-bar";
 
 interface CommentListProps {
   comments: ForumComment[];
@@ -65,9 +65,8 @@ export const CommentList: React.FC<CommentListProps> = ({
 
       {total > pageSize && (
         <div className="mt-6">
-          <CustomPagination
-            totalItems={total}
-            itemsPerPage={pageSize}
+          <ClientPaginationBar
+            pageCount={Math.ceil(total / pageSize)}
             currentPage={currentPage}
             onPageChange={onPageChange}
           />

@@ -1,4 +1,5 @@
 import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportunityPage";
+import { generateOpportunityBreadcrumbs } from "@/lib/breadcrumb";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
@@ -110,6 +111,11 @@ async function page({ params }: { params: Promise<{ opportunity: string }> }) {
 
   return (
     <div>
+      <Script
+        id="opportunity-breadcrumb"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateOpportunityBreadcrumbs(opportunity.title, opportunity.type)) }}
+      />
       <Script
         id="opportunity-schema"
         type="application/ld+json"

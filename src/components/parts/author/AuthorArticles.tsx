@@ -9,29 +9,41 @@ import {
 import { SmallArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
-import { CustomPagination } from "../miscelaneous/Pagination";
+import Image from "next/image";
 import { Author } from "@/types/users";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
-  <div className="bg-white p-5 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5">
-    <h3 className="text-lg font-bold text-gray-900 mb-2 truncate">
-      {article.title}
-    </h3>
-    <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-      {article?.summary}
-    </p>
-    <div className="flex justify-between items-center text-xs text-gray-500">
-      <div className="flex items-center">
-        <Clock className="w-3.5 h-3.5 mr-1" />
-        <span>
-          {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), { addSuffix: true })}
-        </span>
-      </div>
-      <Link href={`/${article?.slug}`} className="text-primary font-medium">
-        Read More &rarr;
-      </Link>
+  <Link
+    href={`/${article?.slug}`}
+    className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-blue-200 hover:shadow-md"
+  >
+    <div className="relative aspect-16/10 overflow-hidden bg-gray-100">
+      <Image
+        src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
+        alt={article.title}
+        fill
+        sizes="(max-width: 768px) 100vw, 33vw"
+        className="object-cover transition-transform duration-300 group-hover:scale-105"
+      />
     </div>
-  </div>
+    <div className="flex flex-1 flex-col p-4">
+      <h3 className="mb-2 line-clamp-2 text-base font-bold text-gray-900 transition group-hover:text-primary">
+        {article.title}
+      </h3>
+      <p className="mb-4 line-clamp-2 text-sm text-gray-600">
+        {article?.summary}
+      </p>
+      <div className="mt-auto flex items-center justify-between text-xs text-gray-500">
+        <div className="flex items-center">
+          <Clock className="w-3.5 h-3.5 mr-1" />
+          <span>
+            {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), { addSuffix: true })}
+          </span>
+        </div>
+        <span className="font-medium text-primary">Read More &rarr;</span>
+      </div>
+    </div>
+  </Link>
 );
 
 interface AuthorArticlesProps {
@@ -98,7 +110,7 @@ const AuthorArticles = ({
   return (
     <>
       {contributedArticles.length > 0 && (
-        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-10">
+        <div className="rounded-xl border border-gray-200 bg-white p-6 mb-10">
           <div className="flex gap-4 border-b">
             <button
               onClick={() => onTabChange("written")}
@@ -136,22 +148,39 @@ const AuthorArticles = ({
             </span>
           </h2>
           {renderArticles(currentItems)}
-          {filteredArticles.length > itemsPerPage && (
-            <CustomPagination
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              currentPage={currentPage}
-              onPageChange={onPageChange}
-            />
-          )}
-          {hasMore && !searchTerm && (
-            <button
-              onClick={onLoadMore}
-              disabled={loadingMore}
-              className="w-full py-3 mt-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50"
-            >
-              {loadingMore ? "Loading..." : "Load More Articles"}
-            </button>
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-1.5 flex-wrap">
+              {currentPage > 1 && (
+                <button
+                  onClick={() => onPageChange(currentPage - 1)}
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Previous
+                </button>
+              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <button
+                  key={p}
+                  onClick={() => onPageChange(p)}
+                  aria-current={p === currentPage ? "page" : undefined}
+                  className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
+                    p === currentPage
+                      ? "border-primary bg-primary text-white"
+                      : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+              {currentPage < totalPages && (
+                <button
+                  onClick={() => onPageChange(currentPage + 1)}
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Next
+                </button>
+              )}
+            </div>
           )}
         </section>
       ) : (

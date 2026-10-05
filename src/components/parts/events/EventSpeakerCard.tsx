@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Speaker } from "@/types/event";
 
 export const SpeakerCard: React.FC<{ speaker: Speaker }> = ({ speaker }) => (
-  <div className="bg-white p-6 rounded-xl shadow-lg text-center hover:shadow-xl transition duration-300 border border-gray-100">
+  <div className="bg-white p-6 rounded-xl border border-gray-200 text-center hover:shadow-xl transition duration-300 border border-gray-100">
     <Image
       src={speaker?.profile_picture || "/techinika.png"}
       alt={speaker?.name || "Event speaker"}

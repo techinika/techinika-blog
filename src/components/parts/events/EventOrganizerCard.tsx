@@ -7,7 +7,7 @@ export const OrganizerContact = ({
 }: {
   organizer: FeaturedStartup;
 }) => (
-  <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+  <div className="bg-white p-6 rounded-xl border border-gray-200 border border-gray-100">
     <div className="space-y-3">
       <div className="flex items-center text-gray-700">
         <Building className="w-5 h-5 mr-3 text-primary shrink-0" />

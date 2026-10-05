@@ -1,8 +1,8 @@
-
 import React from "react";
 import { Clipboard, Users, Zap, Mail, MessageCircle, Info } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "../parts/ContactForm";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export default function ContactPage() {
   const contactReasons = [
@@ -66,12 +66,15 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+          <Breadcrumb crumbs={[{ label: "Contact" }]} />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-4 tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 tracking-tight">
             Get in Touch with Techinika
           </h1>
-          <p className="text-lg sm:text-xl text-blue-200 max-w-4xl mx-auto">
+          <p className="text-lg sm:text-xl text-gray-500 max-w-4xl mx-auto">
             We are always excited to connect with our community and potential
             partners. Whether it is a quick question or a major collaboration,
             your message matters.

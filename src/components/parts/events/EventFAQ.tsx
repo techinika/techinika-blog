@@ -27,7 +27,7 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
         }`}
       >
         <div
-          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
+          className="article-body max-w-none!"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(answer ?? "") }}
         ></div>
       </div>
@@ -40,7 +40,7 @@ export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => (
     <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
       Important Logistics & FAQs
     </h2>
-    <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
+    <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl border border-gray-200 border border-gray-100">
       <div className="divide-y divide-gray-100">
         {faqs.map((faq) => (
           <FAQItem

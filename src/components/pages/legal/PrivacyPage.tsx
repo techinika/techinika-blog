@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { Lock, ChevronRight } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const tocSections = [
   { id: "data-collected", title: "1. What Data We Collect" },
@@ -93,10 +94,11 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Privacy" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
-            <Lock className="w-12 h-12 mr-5 text-blue-200 shrink-0" />
+            <Lock className="w-12 h-12 mr-5 text-gray-500 shrink-0" />
             <div>
               <h1 className="text-4xl font-extrabold mt-1 leading-tight">
                 Privacy Policy
@@ -106,7 +108,7 @@ export default function PrivacyPolicyPage() {
                 Techinika collects, uses, protects, and discloses your personal
                 information.
               </p>
-              <p className="mt-2 text-sm text-blue-200">
+              <p className="mt-2 text-sm text-gray-500">
                 Last Updated: November 16, 2025
               </p>
             </div>
@@ -122,7 +124,7 @@ export default function PrivacyPolicyPage() {
             </div>
 
             <div className="lg:col-span-9">
-              <div className="prose prose-lg max-w-none prose-blue prose-headings:font-bold prose-headings:text-gray-900 prose-a:text-primary hover:prose-a:text-primary">
+              <div className="article-body max-w-none">
                 <p>
                   This Privacy Policy governs the manner in which Techinika
                   collects, uses, maintains, and discloses information collected

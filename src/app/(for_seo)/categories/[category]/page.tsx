@@ -1,4 +1,6 @@
 import OneCategory from "@/components/pages/articles/CategoryArticles";
+import Script from "next/script";
+import { generateCategoryBreadcrumbs } from "@/lib/breadcrumb";
 import { generateSlug } from "@/lib/utils";
 import { getCategories, getCategoryPage } from "@/supabase/crud/GET/category";
 export const dynamicParams = true;
@@ -62,17 +64,37 @@ export async function generateMetadata({
   };
 }
 
-async function page({ params }: { params: Promise<{ category: string }> }) {
+async function page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { category } = await params;
-  const result = await getCategoryPage(category);
+  const { page } = await searchParams;
+  const [result, categories] = await Promise.all([
+    getCategoryPage(category),
+    getCategories(),
+  ]);
 
   return (
     <div>
+      <Script
+        id="category-breadcrumb"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(generateCategoryBreadcrumbs(result?.category?.name ?? category)),
+        }}
+      />
       <OneCategory
         categoryName={result?.category?.name || category.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
         categoryDescription={result?.category?.description || ""}
         topArticles={result?.top_articles || []}
         latestArticles={result?.latest_articles || []}
+        categories={categories ?? []}
+        currentSlug={category}
+        page={Math.max(1, parseInt(page ?? "1", 10) || 1)}
       />
     </div>
   );

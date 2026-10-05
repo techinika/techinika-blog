@@ -7,6 +7,7 @@ import { SubscriptionCTA } from "../parts/subscription/SubscriptionCTA";
 import { Author } from "@/types/users";
 import { getAuthorByUsername, getAuthorArticles, searchAuthorArticles, getAuthorContributedArticles } from "@/supabase/crud/GET/author";
 import AuthorHeader from "../parts/author/AuthorHeader";
+import { Breadcrumb } from "../ui/breadcrumb";
 import AuthorArticles from "../parts/author/AuthorArticles";
 
 interface AuthorPageProps {
@@ -137,17 +138,33 @@ const AuthorPage = ({ username, initialAuthor, initialArticles = [] }: AuthorPag
 
   const currentItems = filteredArticles.slice(indexOfFirstItem, indexOfLastItem);
 
-  const handlePageChange = (pageNumber: number) => {
+  const handlePageChange = async (pageNumber: number) => {
     if (pageNumber < 1 || pageNumber > totalPages) return;
     setCurrentPage(pageNumber);
-    
-    if (pageNumber > currentPage && hasMore && !searchTerm.trim()) {
-      loadMoreArticles();
+
+    if (!searchTerm.trim() && author) {
+      const needed = pageNumber * itemsPerPage;
+      let loaded = articles.length;
+      let more = hasMore;
+      while (loaded < needed && more) {
+        const offset = loaded;
+        const batch = await getAuthorArticles(author.id, itemsPerPage, offset);
+        if (batch.length === 0) break;
+        setArticles((prev) => [...prev, ...batch]);
+        loaded += batch.length;
+        more = batch.length >= itemsPerPage;
+      }
+      setHasMore(more);
     }
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <Breadcrumb
+          crumbs={[{ label: author?.name || username }]}
+        />
+      </div>
       <AuthorHeader author={author} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

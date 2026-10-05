@@ -20,6 +20,7 @@ import { CompanyEvent } from "@/types/event";
 import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import { RatingSection } from "../../parts/companies/CompanyRatingSection";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,
@@ -78,7 +79,8 @@ const CompanyProfilePage = ({
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-primary text-white pt-16 pb-20 shadow-xl rounded-b-3xl">
+      <div className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Company" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
           <Image
             src={company.image?.url ?? company.logo_url ?? "/techinika.png"}
@@ -94,7 +96,7 @@ const CompanyProfilePage = ({
                 <Zap className="w-6 h-6 ml-3 fill-yellow-400 text-yellow-400" />
               )}
             </h1>
-            <p className="text-blue-200 text-lg flex items-center">
+            <p className="text-gray-500 text-lg flex items-center">
               <Cpu className="w-5 h-5 mr-2" /> {company.industry}
             </p>
           </div>

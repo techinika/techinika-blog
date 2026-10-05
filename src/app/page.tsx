@@ -11,6 +11,7 @@ import { fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { getDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
+import { getCategories } from "@/supabase/crud/GET/category";
 import { JoinedArticle } from "@/types/article";
 import { baseUrl } from "@/lib/utils";
 
@@ -66,6 +67,7 @@ export default async function Page() {
     startups,
     didYouKnowData,
     opportunities,
+    categories,
   ] = await Promise.all([
     getPeopleArticles(),
     getLatestHomeArticles(),
@@ -76,6 +78,7 @@ export default async function Page() {
     getFeaturedStartups(),
     getDidYouKnow(),
     getUpcomingOpportunities(),
+    getCategories(),
   ]);
 
   const articles = (peopleArticles?.data ?? []) as unknown as JoinedArticle[];
@@ -164,6 +167,7 @@ export default async function Page() {
         featuredStartup={featuredStartup}
         didYouKnow={didYouKnow}
         opportunities={opportunities}
+        categories={categories ?? []}
       />
     </>
   );

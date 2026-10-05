@@ -30,7 +30,7 @@ export const FilterSidebar: React.FC<{
 
   return (
     <div className="lg:sticky lg:top-8 space-y-6">
-      <div className="bg-white p-4 rounded-xl shadow-lg border border-gray-100">
+      <div className="bg-white p-4 rounded-xl border border-gray-200">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
@@ -51,7 +51,7 @@ export const FilterSidebar: React.FC<{
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+      <div className="bg-white p-6 rounded-xl border border-gray-200">
         <h3 className="font-bold text-gray-800 mb-4">Filter by Type</h3>
         <div className="space-y-2">
           {EVENT_TYPES.map((type) => (
@@ -66,7 +66,7 @@ export const FilterSidebar: React.FC<{
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+      <div className="bg-white p-6 rounded-xl border border-gray-200">
         <h3 className="font-bold text-gray-800 mb-4">Show Past Events</h3>
         <label className="flex items-center cursor-pointer">
           <div className="relative">

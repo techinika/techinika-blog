@@ -16,6 +16,7 @@ import Loading from "@/app/loading";
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { CompanyCard } from "@/components/parts/companies/CompanyCard";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const CompaniesShowcasePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -94,12 +95,13 @@ const CompaniesShowcasePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+      <div className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Companies" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-5xl font-extrabold mb-3 flex items-center">
             Our Tech Ecosystem Companies
           </h1>
-          <p className="text-blue-200 text-xl">
+          <p className="text-gray-500 text-xl">
             Discover the innovative startups, key partners, and leading
             organizations driving the future of technology across the continent.
           </p>

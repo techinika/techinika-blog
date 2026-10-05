@@ -4,20 +4,23 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { JoinedArticle } from "@/types/article";
 import { BannerAd } from "@/types/banner_ad";
-import { googleAdsenseId } from "@/lib/utils";
+import { googleAdsenseId, generateSlug } from "@/lib/utils";
 import { blocksToHtml } from "@/lib/blocksParser";
 import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
-import JoinConversation from "@/components/parts/articles/JoinConvo";
-import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
 import AuthorSection from "@/components/parts/articles/AuthorSection";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
 import { sanitizeHtml } from "@/lib/sanitize";
 import ReadingProgress from "@/components/parts/articles/ReadingProgress";
 import ArticleHeader from "@/components/parts/articles/ArticleHeader";
 import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
-import RelatedArticles from "@/components/parts/articles/RelatedArticles";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { SidebarAds } from "@/components/parts/ads/SidebarAds";
+import ArticleComments from "@/components/parts/articles/ArticleComments";
+import ArticleShareButtons from "@/components/parts/articles/ArticleShareButtons";
+import SidebarSubscribe from "@/components/parts/articles/SidebarSubscribe";
+import { Sparkles } from "lucide-react";
 
 interface ArticleClientProps {
   article: JoinedArticle;
@@ -165,7 +168,7 @@ export default function ArticleClient({
               "@type": "ListItem",
               position: 2,
               name: article.category.name,
-              item: `https://techinika.com/categories/${article.category.name.toLowerCase()}`,
+              item: `https://techinika.com/categories/${generateSlug(article.category.name)}`,
             },
           ]
         : []),
@@ -190,21 +193,43 @@ export default function ArticleClient({
 
       <ReadingProgress />
 
-      <main className="grow max-w-7xl mx-auto py-8 px-4">
-        <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
-          <ArticleSidebar article={article} sidebarAds={sidebarAds} />
+      <div className="lg:hidden">
+        <ArticleShareButtons title={article.title} />
+      </div>
 
-          <article className="md:col-span-3 lg:col-span-9">
+      <main className="grow mx-auto w-full max-w-[1400px] px-0 py-6 sm:px-4 sm:py-8">
+        <header className="mb-6 px-4 sm:px-0">
+          <Breadcrumb
+            crumbs={[
+              ...(article.category?.name
+                ? [
+                    {
+                      label: article.category.name,
+                      href: `/categories/${generateSlug(article.category.name)}`,
+                    },
+                  ]
+                : []),
+              { label: article.title },
+            ]}
+          />
+        </header>
+
+        <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+          <aside className="hidden lg:block" aria-label="Article navigation">
+            <ArticleSidebar article={article} />
+          </aside>
+
+          <article className="min-w-0 border-y border-gray-200 bg-white px-4 py-6 sm:rounded-xl sm:border sm:px-8">
             <ArticleHeader article={article} />
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
             <div
-              className="prose prose-lg lg:prose-xl max-w-none! p-4 text-gray-700"
+              className="article-body max-w-none!"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(processedContent) }}
             />
-            <Separator className="mx-4" />
+            <Separator />
 
-            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
+            <p className="italic text-sm text-gray-600">
               If you enjoyed this article,{" "}
               <Link
                 href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
@@ -220,7 +245,7 @@ export default function ArticleClient({
               or use <Link href="/contact">our contact page</Link>.
             </p>
 
-            <JoinConversation onJoin={`/${slug}/discussion`} />
+            <ArticleComments slug={slug} />
 
             <AuthorSection
               author={article.author}
@@ -229,10 +254,46 @@ export default function ArticleClient({
 
             <NextArticleLink article={nextArticle} />
           </article>
-        </div>
-        <SimpleSubscription />
 
-        <RelatedArticles relatedArticles={relatedArticles} />
+          <aside className="hidden lg:block" aria-label="Article sidebar">
+            <div className="sticky top-20 space-y-5 pb-8">
+              {relatedArticles.length > 0 && (
+                <section className="rounded-xl border border-gray-200 bg-white p-4">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-gray-900">
+                    Related posts
+                  </h2>
+                  <ol className="mt-2">
+                    {relatedArticles.slice(0, 6).map((a, i) => (
+                      <li
+                        key={a.slug}
+                        className="flex gap-3 border-b border-gray-100 py-2.5 last:border-0"
+                      >
+                        <span className="mt-0.5 w-6 shrink-0 text-center text-sm font-extrabold text-gray-400">
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/${a.slug}`}
+                            className="line-clamp-2 text-sm font-medium leading-snug text-gray-700 transition-colors hover:text-primary hover:underline"
+                          >
+                            {a.title}
+                          </Link>
+                          {a.category?.name && (
+                            <span className="mt-1 block text-xs text-gray-400">
+                              {a.category.name}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+              <SidebarSubscribe />
+              <SidebarAds ads={sidebarAds} />
+            </div>
+          </aside>
+        </div>
       </main>
     </div>
   );

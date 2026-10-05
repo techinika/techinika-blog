@@ -6,6 +6,9 @@ import { getArticlesByCompany } from "@/supabase/crud/GET/article-extra";
 import { getCompanyEvents } from "@/supabase/crud/GET/event";
 import { Metadata } from "next";
 import React from "react";
+import { notFound } from "next/navigation";
+import Script from "next/script";
+import { generateBreadcrumbSchema } from "@/lib/breadcrumb";
 
 export const dynamicParams = true;
 
@@ -84,9 +87,17 @@ async function page({ params }: { params: Promise<{ company: string }> }) {
   const { company: slug } = await params;
   const company = await getOneCompany(slug);
 
-  if (!company) {
-    return <div>Company not found</div>;
-  }
+  if (!company) notFound();
+
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: company.name,
+    url: `https://techinika.com/companies/${slug}`,
+    logo: company.logo_url ?? undefined,
+    description: company.description ?? undefined,
+    sameAs: [company.website].filter(Boolean),
+  };
 
   const [opportunities, articles, events] = await Promise.all([
     getOpportunitiesByCompany(company.id),
@@ -96,6 +107,24 @@ async function page({ params }: { params: Promise<{ company: string }> }) {
 
   return (
     <div>
+      <Script
+        id="company-breadcrumb"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Companies", url: "/companies" },
+              { name: company.name, url: "" },
+            ]),
+          ),
+        }}
+      />
+      <Script
+        id="company-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+      />
       <CompanyProfilePage
         company={company}
         events={events}

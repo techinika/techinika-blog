@@ -5,8 +5,9 @@ import { Lightbulb, AlertCircle, Plus, X } from "lucide-react";
 import { ForumTopic } from "@/types/forum";
 import { TopicCard } from "@/components/parts/forum/TopicCard";
 import { TopicForm } from "@/components/parts/forum/TopicForm";
-import { CustomPagination } from "@/components/parts/miscelaneous/Pagination";
+import { ClientPaginationBar } from "@/components/ui/pagination-bar";
 import Loading from "@/app/loading";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -69,7 +70,8 @@ export const SolutionsForumPage: React.FC<SolutionsForumPageProps> = ({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-gradient-to-br from-primary via-primary to-blue-800 pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Solutions Forum" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
@@ -207,9 +209,8 @@ export const SolutionsForumPage: React.FC<SolutionsForumPageProps> = ({
 
             {total > ITEMS_PER_PAGE && (
               <div className="mt-8">
-                <CustomPagination
-                  totalItems={total}
-                  itemsPerPage={ITEMS_PER_PAGE}
+                <ClientPaginationBar
+                  pageCount={Math.ceil(total / ITEMS_PER_PAGE)}
                   currentPage={currentPage}
                   onPageChange={setCurrentPage}
                 />

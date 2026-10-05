@@ -3,6 +3,9 @@ import { defaultTags, generateSlug } from "@/lib/utils";
 import { getTechBySlug, getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { Metadata } from "next";
 import React from "react";
+import { notFound } from "next/navigation";
+import Script from "next/script";
+import { generateBreadcrumbSchema } from "@/lib/breadcrumb";
 
 export const dynamicParams = true;
 
@@ -72,8 +75,39 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ tech: string }> }) {
   const { tech } = await params;
+  const technology = await getTechBySlug(tech);
+
+  if (!technology) notFound();
+
+  const techSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: technology.name,
+    description: technology.description || undefined,
+    url: `https://techinika.com/technology/${technology.slug}`,
+    image: technology.icon || undefined,
+  };
+
   return (
     <div>
+      <Script
+        id="technology-breadcrumb"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Technology", url: "/technology" },
+              { name: technology.name, url: "" },
+            ]),
+          ),
+        }}
+      />
+      <Script
+        id="technology-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(techSchema) }}
+      />
       <OneTechPage tech={tech} />
     </div>
   );

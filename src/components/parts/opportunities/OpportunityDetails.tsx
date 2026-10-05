@@ -17,7 +17,7 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
   daysLeft,
 }) => (
   <>
-    <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+    <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
       <div className="flex items-start justify-between mb-4">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
           {opportunity?.title ?? ""}
@@ -61,12 +61,12 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
       </div>
     </div>
 
-    <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+    <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
       <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">
         Full Opportunity Description
       </h2>
       <div
-        className="prose max-w-none text-gray-700 leading-relaxed"
+        className="article-body max-w-none"
         dangerouslySetInnerHTML={{
           __html: sanitizeHtml(opportunity?.full_description ?? ""),
         }}
@@ -74,24 +74,24 @@ export const OpportunityDetails: React.FC<OpportunityDetailsProps> = ({
     </div>
 
     {opportunity?.requirements && (
-      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+      <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
         <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">
           Requirements
         </h2>
         <div
-          className="prose max-w-none text-gray-700 leading-relaxed"
+          className="article-body max-w-none"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.requirements) }}
         />
       </div>
     )}
 
     {opportunity?.benefits && (
-      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+      <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
         <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">
           Benefits
         </h2>
         <div
-          className="prose max-w-none text-gray-700 leading-relaxed"
+          className="article-body max-w-none"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(opportunity.benefits) }}
         />
       </div>

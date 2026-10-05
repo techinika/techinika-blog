@@ -12,6 +12,7 @@ import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { AgendaItem } from "@/types/event";
 import { baseUrl, defaultTags } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
+import { generateEventBreadcrumbs } from "@/lib/breadcrumb";
 
 export const revalidate = 60;
 
@@ -140,6 +141,11 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
 
   return (
     <div>
+      <Script
+        id="event-breadcrumb"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateEventBreadcrumbs(event.title)) }}
+      />
       <Script
         id="event-schema"
         type="application/ld+json"

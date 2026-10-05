@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { List, Search, Sliders } from "lucide-react";
+import { Search, Sliders } from "lucide-react";
 import { OPPORTUNITY_TYPES } from "@/types/opportunity";
 
 interface OpportunityFiltersProps {
@@ -17,38 +17,48 @@ export const OpportunityFilters: React.FC<OpportunityFiltersProps> = ({
   selectedType,
   onSelectedTypeChange,
 }) => (
-  <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 mb-10 -mt-16 relative">
-    <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-      <Sliders className="w-6 h-6 mr-2 text-primary" /> Filter Listings
+  <form role="search" onSubmit={(e) => e.preventDefault()} className="bg-white p-6 rounded-xl border border-gray-200 space-y-5">
+    <h2 className="text-base font-bold text-gray-900 flex items-center">
+      <Sliders className="w-5 h-5 mr-2 text-primary" /> Filter Listings
     </h2>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div className="relative col-span-1 md:col-span-2">
+
+    <div>
+      <label htmlFor="opportunities-search" className="mb-1 block text-sm font-semibold text-gray-700">
+        Search
+      </label>
+      <div className="relative">
         <input
-          type="text"
-          placeholder="Search by title, organization, or description..."
+          id="opportunities-search"
+          type="search"
+          placeholder="Title, organization, or description..."
           value={searchTerm}
           onChange={(e) => onSearchTermChange(e.target.value)}
-          className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150 text-base shadow-sm"
+          className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition text-sm"
         />
-        <Search className="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-      </div>
-
-      <div>
-        <div className="relative">
-          <select
-            value={selectedType}
-            onChange={(e) => onSelectedTypeChange(e.target.value)}
-            className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl appearance-none focus:ring-primary focus:border-primary transition duration-150 bg-white text-base shadow-sm cursor-pointer"
-          >
-            {OPPORTUNITY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type === "All" ? "All Types" : type}
-              </option>
-            ))}
-          </select>
-          <List className="w-5 h-5 absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" />
-        </div>
+        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
       </div>
     </div>
-  </div>
+
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-gray-700">Type</legend>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Opportunity type">
+        {OPPORTUNITY_TYPES.map((type) => (
+          <button
+            key={type}
+            type="button"
+            role="radio"
+            aria-checked={selectedType === type}
+            onClick={() => onSelectedTypeChange(type)}
+            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              selectedType === type
+                ? "border-primary bg-primary text-white"
+                : "border-gray-200 bg-gray-50 text-gray-700 hover:border-primary hover:text-primary"
+            }`}
+          >
+            {type === "All" ? "All Types" : type}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  </form>
 );

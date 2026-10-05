@@ -11,6 +11,7 @@ import { getLatestArticles } from "@/supabase/crud/GET/article";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { OpportunityDetails } from "@/components/parts/opportunities/OpportunityDetails";
 import { OpportunitySidebar } from "@/components/parts/opportunities/OpportunitySidebar";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 interface OpportunityPageProps {
   oppo: string;
@@ -74,6 +75,22 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto mb-6">
+        <Breadcrumb
+          crumbs={[
+            { label: "Opportunities", href: "/opportunities" },
+            ...(opportunity?.type
+              ? [
+                  {
+                    label: opportunity.type,
+                    href: `/opportunities?type=${opportunity.type.toLowerCase()}`,
+                  },
+                ]
+              : []),
+            { label: opportunity?.title ?? "" },
+          ]}
+        />
+      </div>
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
           <OpportunityDetails
@@ -95,6 +112,22 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
         </div>
       </div>
       <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+
+      {!isExpired && (
+        <div className="fixed bottom-0 inset-x-0 z-40 border-t border-gray-200 bg-white p-3 lg:hidden">
+          <a
+            href={
+              opportunity?.application_link === "apply"
+                ? `/opportunities/${oppo}/apply`
+                : (opportunity?.application_link ?? "#")
+            }
+            target={opportunity?.application_link === "apply" ? undefined : "_blank"}
+            className="block w-full rounded-xl bg-primary py-3 text-center text-base font-bold text-white"
+          >
+            Apply Now
+          </a>
+        </div>
+      )}
     </div>
   );
 };

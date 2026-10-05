@@ -93,7 +93,7 @@ const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
 const CompanyInfoCard: React.FC<{ company: FeaturedStartup | null }> = ({
   company,
 }) => (
-  <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-6">
+  <div className="bg-white p-6 rounded-xl border border-gray-200 border border-gray-100 mb-6">
     <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
       <Building className="w-5 h-5 mr-2 text-primary" /> About the Company
     </h3>

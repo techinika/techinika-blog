@@ -150,12 +150,12 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary text-white p-6 md:p-12 shadow-2xl rounded-b-3xl">
+      <header className="border-b border-gray-200 bg-white py-12">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">
             {article?.title}
           </h1>
-          <p className="text-blue-200 text-lg mb-6">{article?.summary}</p>
+          <p className="text-gray-500 text-lg mb-6">{article?.summary}</p>
           <Link
             href={`/${slug}`}
             className="inline-flex items-center px-6 py-3 bg-white text-primary font-bold rounded-full shadow-lg hover:bg-gray-100 transition transform hover:scale-[1.02]"
@@ -166,7 +166,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
       </header>
 
       <main className="max-w-7xl mx-auto p-4 md:p-8">
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-2xl border border-gray-100 mb-10">
+        <div className="bg-white p-6 md:p-8 rounded-xl border border-gray-200 mb-10">
           <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
             <MessageSquare className="w-6 h-6 mr-2 text-primary" /> Join the
             Conversation
@@ -223,7 +223,7 @@ const ArticleCommentsPage = ({ slug }: ArticlePageProps) => {
           {visibleComments.map((comment) => (
             <div
               key={comment?.id}
-              className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300"
+              className="bg-white p-6 rounded-xl border border-gray-200"
             >
               <div className="flex items-center justify-between mb-3 border-b pb-3">
                 <div className="font-extrabold text-primary text-lg flex items-center">

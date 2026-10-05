@@ -16,6 +16,9 @@ export const metadata: Metadata = {
     "Business technology questions",
     ...defaultTags,
   ],
+  alternates: {
+    canonical: "https://techinika.com/contact",
+  },
   openGraph: {
     title: "Contact Us - Techinika",
     description:

@@ -53,7 +53,7 @@ export const PartnersSection: React.FC<{ partners: PartnerType[] }> = ({
     );
 
   return (
-    <div className="mt-16 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+    <div className="mt-16 bg-white p-8 rounded-xl border border-gray-200 border border-gray-100">
       <h2 className="text-3xl font-bold text-gray-900 mb-10 text-center flex justify-center items-center">
         <Handshake className="w-7 h-7 mr-3 text-primary" /> Our Valued Partners
       </h2>

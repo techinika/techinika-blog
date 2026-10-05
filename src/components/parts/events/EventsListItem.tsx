@@ -15,7 +15,7 @@ export const EventListItem: React.FC<{ event: EventInterface }> = ({
       className={`p-5 rounded-xl transition duration-300 transform border ${
         isPast
           ? "bg-gray-50 border-gray-200"
-          : "bg-white hover:shadow-lg border-blue-100"
+          : "bg-white border-gray-200 hover:border-blue-200 hover:shadow-md"
       }`}
     >
       <div className="flex items-center justify-between mb-3">

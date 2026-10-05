@@ -15,6 +15,7 @@ import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { OpportunityCard } from "@/components/parts/opportunities/OpportunityCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { OpportunityFilters } from "@/components/parts/opportunities/OpportunityFilters";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 interface OpportunitiesPageProps {
   initialOpportunities?: Opportunity[];
@@ -106,6 +107,9 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
   const [showExpired, setShowExpired] = useState(showExpiredInitially);
   const [expiredLoaded, setExpiredLoaded] = useState(showExpiredInitially);
   const [loadingExpired, setLoadingExpired] = useState(false);
+  const [page, setPage] = useState(1);
+
+  React.useEffect(() => setPage(1), [searchTerm, selectedType]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -242,15 +246,16 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
       />
 
-      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12 mb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Opportunities" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
+          <p className="text-gray-500 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> CAREER & FUNDING
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
             Global Opportunity Hub
           </h1>
-          <p className="text-lg text-blue-200">
+          <p className="text-lg text-gray-500">
             Find the latest jobs, grants, tenders, and internships tailored to
             your needs in the technology industry.
           </p>
@@ -258,12 +263,18 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-3">
+        <div className="sticky top-20">
         <OpportunityFilters
           searchTerm={searchTerm}
           onSearchTermChange={setSearchTerm}
           selectedType={selectedType}
           onSelectedTypeChange={setSelectedType}
         />
+        </div>
+        </div>
+        <div className="lg:col-span-9">
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
             <Zap className="w-6 h-6 mr-2 text-green-600" /> Active Opportunities
@@ -271,7 +282,20 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
               ({active.length})
             </span>
           </h2>
-          {renderOpportunities(active, true)}
+          {renderOpportunities(active.slice((page - 1) * 9, page * 9), true)}
+          {Math.ceil(active.length / 9) > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-1.5 flex-wrap">
+              {page > 1 && (
+                <button onClick={() => setPage(page - 1)} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Previous</button>
+              )}
+              {Array.from({ length: Math.ceil(active.length / 9) }, (_, i) => i + 1).map((p) => (
+                <button key={p} onClick={() => setPage(p)} aria-current={p === page ? "page" : undefined} className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${p === page ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{p}</button>
+              ))}
+              {page < Math.ceil(active.length / 9) && (
+                <button onClick={() => setPage(page + 1)} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Next</button>
+              )}
+            </div>
+          )}
         </section>
         {showExpired && (
           <section>
@@ -294,6 +318,8 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
           </button>
         )}
         <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+        </div>
+      </div>
       </div>
     </div>
   );

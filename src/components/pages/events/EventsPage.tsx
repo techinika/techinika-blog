@@ -11,6 +11,7 @@ import { FilterSidebar } from "@/components/parts/events/EventsSidebarFilter";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { EventListItem } from "@/components/parts/events/EventsListItem";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 interface EventsPageProps {
   initialEvents?: EventInterface[];
@@ -35,6 +36,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
   const [showPast, setShowPast] = useState(showPastInitially);
   const [events, setEvents] = useState<EventInterface[]>(initialEvents);
   const [loading, setLoading] = useState(!initialEvents.length);
+  const [page, setPage] = useState(1);
   const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
   const [pastEventsLoaded, setPastEventsLoaded] = useState(showPastInitially);
   const [loadingPast, setLoadingPast] = useState(false);
@@ -124,6 +126,8 @@ const EventsPage: React.FC<EventsPageProps> = ({
     return list;
   }, [searchTerm, selectedType, showPast, events]);
 
+  React.useEffect(() => setPage(1), [searchTerm, selectedType, showPast]);
+
   const upcomingFiltered = filteredEvents.filter((e) => e.status !== "Past");
   const pastFiltered = filteredEvents.filter((e) => e.status === "Past");
 
@@ -140,12 +144,13 @@ const EventsPage: React.FC<EventsPageProps> = ({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
       />
-      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Events" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">
             Global Tech Event Hub
           </h1>
-          <p className="text-blue-200 text-lg">
+          <p className="text-gray-500 text-lg">
             Discover the next major tech events happening worldwide.
           </p>
         </div>
@@ -154,6 +159,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-4">
           <div className="lg:col-span-3">
+            <div className="sticky top-20">
             <FilterSidebar
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
@@ -163,6 +169,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
               setShowPast={setShowPast}
               onShowPastChange={handleShowPastChange}
             />
+            </div>
           </div>
 
           <div className="lg:col-span-9 space-y-10">
@@ -205,16 +212,32 @@ const EventsPage: React.FC<EventsPageProps> = ({
                 Filtered Upcoming Events ({upcomingFiltered.length})
               </h2>
               {upcomingFiltered.length > 0 ? (
+                <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
                   {upcomingFiltered
                     .toSorted(
                       (a, b) =>
                         Date.parse(a.start_date) - Date.parse(b.start_date),
                     )
+                    .slice((page - 1) * 8, page * 8)
                     .map((event) => (
                       <EventListItem key={event.id} event={event} />
                     ))}
                 </div>
+                {Math.ceil(upcomingFiltered.length / 8) > 1 && (
+                  <div className="mt-8 flex items-center justify-center gap-1.5 flex-wrap">
+                    {page > 1 && (
+                      <button onClick={() => setPage(page - 1)} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Previous</button>
+                    )}
+                    {Array.from({ length: Math.ceil(upcomingFiltered.length / 8) }, (_, i) => i + 1).map((p) => (
+                      <button key={p} onClick={() => setPage(p)} aria-current={p === page ? "page" : undefined} className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${p === page ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{p}</button>
+                    ))}
+                    {page < Math.ceil(upcomingFiltered.length / 8) && (
+                      <button onClick={() => setPage(page + 1)} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Next</button>
+                    )}
+                  </div>
+                )}
+                </>
               ) : (
                 <p className="text-lg text-gray-500 p-6 bg-white rounded-xl shadow">
                   No upcoming events match your current filters.

@@ -8,6 +8,7 @@ import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Opportunity } from "@/types/opportunity";
 import { ApplicationForm } from "../../parts/opportunities/ApplicationForm";
 import { ApplicationTips } from "../../parts/opportunities/ApplicationTips";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 interface ApplyPageProps {
   opportunitySlug: string;
@@ -174,10 +175,11 @@ export default function OpportunityApplicationPage({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Apply" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
-            <Briefcase className="w-12 h-12 mr-5 text-blue-200" />
+            <Briefcase className="w-12 h-12 mr-5 text-gray-500" />
             <div>
               <p className="text-sm font-semibold uppercase opacity-80">
                 {opportunity?.type} Application

@@ -8,7 +8,8 @@ import Link from "next/link";
 import { TrendingTechnology } from "@/types/technology";
 import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { TechCard } from "@/components/parts/technologies/OneTechCard";
-import { CustomPagination } from "@/components/parts/miscelaneous/Pagination";
+import { ClientPaginationBar } from "@/components/ui/pagination-bar";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const Input = ({
   type,
@@ -139,12 +140,13 @@ function RateTechnologyPage() {
 
   return (
     <div className="bg-gray-50 text-gray-900 min-h-screen pb-16">
-      <div className="bg-primary text-white pt-20 pb-16 shadow-2xl rounded-b-3xl">
+      <div className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Rate a Technology" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-5xl font-extrabold mb-3 flex items-center">
             Trending Technologies
           </h1>
-          <p className="text-blue-200 text-xl max-w-3xl">
+          <p className="text-gray-500 text-xl max-w-3xl">
             Explore, rate, and share your opinions on the most influential
             technologies shaping the industry, from AI to frontend frameworks.
           </p>
@@ -196,9 +198,8 @@ function RateTechnologyPage() {
         )}
 
         {totalItems > itemsPerPage && (
-          <CustomPagination
-            totalItems={totalItems}
-            itemsPerPage={itemsPerPage}
+          <ClientPaginationBar
+            pageCount={totalPages}
             currentPage={currentPage}
             onPageChange={handlePageChange}
           />

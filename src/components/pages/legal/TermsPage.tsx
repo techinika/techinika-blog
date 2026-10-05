@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { BookOpen, ChevronRight } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const tocSections = [
   { id: "acceptance-of-terms", title: "1. Acceptance of Terms" },
@@ -95,10 +96,11 @@ export default function TermsOfUsePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
+      <header className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Terms" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start">
-            <BookOpen className="w-12 h-12 mr-5 text-blue-200 shrink-0" />
+            <BookOpen className="w-12 h-12 mr-5 text-gray-500 shrink-0" />
             <div>
               <h1 className="text-4xl font-extrabold mt-1 leading-tight">
                 Terms of Use
@@ -107,7 +109,7 @@ export default function TermsOfUsePage() {
                 This document outlines the legal terms that govern your use of
                 the Techinika platform and services.
               </p>
-              <p className="mt-2 text-sm text-blue-200">
+              <p className="mt-2 text-sm text-gray-500">
                 Last Updated: November 16, 2025
               </p>
             </div>
@@ -125,7 +127,7 @@ export default function TermsOfUsePage() {
 
             {/* Main Document Content */}
             <div className="lg:col-span-9">
-              <div className="prose prose-lg max-w-none prose-blue prose-headings:font-bold prose-headings:text-gray-900 prose-a:text-primary hover:prose-a:text-primary">
+              <div className="article-body max-w-none">
                 <p>
                   Welcome to Techinika. By accessing or using our website,
                   content, and professional services (including corporate

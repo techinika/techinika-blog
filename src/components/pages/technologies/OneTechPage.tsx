@@ -12,6 +12,7 @@ import { getArticlesByTechnology } from "@/supabase/crud/GET/article-extra";
 import { getTechBySlug, getTechReviews } from "@/supabase/crud/GET/technology";
 import { addNewRating } from "@/supabase/crud/INSERT/tech-rating";
 import { RatingDrawer } from "@/components/parts/technologies/RatingDrawer";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 interface TechPageProps {
   tech: string;
 }
@@ -121,9 +122,10 @@ function OneTechPage({ tech }: TechPageProps) {
         </div>
       )}
 
-      <div className="bg-primary pt-16 pb-12 shadow-inner rounded-b-3xl">
+      <div className="border-b border-gray-200 bg-white text-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6"><Breadcrumb crumbs={[{ label: "Technology" }]} /></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
+          <p className="text-gray-500 flex items-center text-sm font-semibold mb-2">
             <TrendingUp className="w-4 h-4 mr-1.5" /> TRENDING TECH SPOTLIGHT
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
