@@ -5,6 +5,7 @@ import { getOpportunitiesByCompany } from "@/supabase/crud/GET/opportunity";
 import { getArticlesByCompany } from "@/supabase/crud/GET/article-extra";
 import { getCompanyEvents } from "@/supabase/crud/GET/event";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import React from "react";
 
 export const dynamicParams = true;
@@ -12,7 +13,7 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   try {
     const companies = await getFeaturedStartups();
-    return (companies ?? []).flatMap((company: any) =>
+    return (companies ?? []).flatMap((company: { slug?: string | null }) =>
       typeof company?.slug === "string" && company.slug.length > 0
         ? [{ company: company.slug }]
         : [],
@@ -80,12 +81,16 @@ export async function generateMetadata({
   };
 }
 
-async function page({ params }: { params: Promise<{ company: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ company: string }>;
+}) {
   const { company: slug } = await params;
   const company = await getOneCompany(slug);
 
   if (!company) {
-    return <div>Company not found</div>;
+    notFound();
   }
 
   const [opportunities, articles, events] = await Promise.all([
@@ -95,15 +100,11 @@ async function page({ params }: { params: Promise<{ company: string }> }) {
   ]);
 
   return (
-    <div>
-      <CompanyProfilePage
-        company={company}
-        events={events}
-        articles={articles}
-        opportunities={opportunities}
-      />
-    </div>
+    <CompanyProfilePage
+      company={company}
+      events={events}
+      articles={articles}
+      opportunities={opportunities}
+    />
   );
 }
-
-export default page;

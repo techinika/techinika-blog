@@ -49,9 +49,9 @@ export default function HomepageEvents({
   if (!events || events.length === 0) return null;
 
   return (
-    <section className="bg-slate-50 py-14 sm:py-16 border-b border-slate-200/70">
+    <section className="bg-slate-50 py-14 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white text-primary rounded-lg border border-slate-200">
               <Calendar className="w-5 h-5" />

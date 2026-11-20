@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle, TrendingUp } from "lucide-react";
+import { ArrowLeft, CheckCircle, TrendingUp } from "lucide-react";
+import Link from "next/link";
 import { SmallArticle } from "@/types/article";
 import { getCookie } from "cookies-next/client";
 import Loading from "@/app/loading";
@@ -15,13 +16,25 @@ import { RatingDrawer } from "@/components/parts/technologies/RatingDrawer";
 
 interface TechPageProps {
   tech: string;
+  initialTechnology?: TrendingTechnology | null;
+  initialReviews?: Review[];
+  initialArticles?: SmallArticle[];
 }
 
-function OneTechPage({ tech }: TechPageProps) {
-  const [technology, setTechnology] = useState<TrendingTechnology | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+function OneTechPage({
+  tech,
+  initialTechnology,
+  initialReviews,
+  initialArticles,
+}: TechPageProps) {
+  const [technology, setTechnology] = useState<TrendingTechnology | null>(
+    initialTechnology ?? null,
+  );
+  const [loading, setLoading] = useState<boolean>(
+    initialTechnology === undefined,
+  );
   const [activeTab, setActiveTab] = useState("reviews");
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<Review[]>(initialReviews ?? []);
   const [isLoadingReviews, setIsLoadingReviews] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,7 +49,9 @@ function OneTechPage({ tech }: TechPageProps) {
   const [comment, setComment] = useState("");
   const [nickname, setNickname] = useState<string>("");
   const [message, setMessage] = useState("");
-  const [articles, setArticles] = useState<SmallArticle[]>([]);
+  const [articles, setArticles] = useState<SmallArticle[]>(
+    initialArticles ?? [],
+  );
 
   useEffect(() => {
     const savedName = getCookie("crtempuser_name");
@@ -46,6 +61,14 @@ function OneTechPage({ tech }: TechPageProps) {
   }, []);
 
   useEffect(() => {
+    if (initialTechnology !== undefined) {
+      setTechnology(initialTechnology);
+      setReviews(initialReviews ?? []);
+      setArticles(initialArticles ?? []);
+      setLoading(false);
+      return;
+    }
+
     async function fetchData() {
       try {
         setLoading(true);
@@ -59,17 +82,17 @@ function OneTechPage({ tech }: TechPageProps) {
           ]);
           setReviews(reviewsData);
           setArticles(articlesGot ?? []);
-          setIsLoadingReviews(false);
         }
       } catch (error) {
         console.error("Failed to fetch technology data:", error);
         setTechnology(null);
       } finally {
+        setIsLoadingReviews(false);
         setLoading(false);
       }
     }
     fetchData();
-  }, [tech]);
+  }, [tech, initialTechnology, initialReviews, initialArticles]);
 
   const handleSubmit = async () => {
     if (isSubmitting || !technology?.id) return;
@@ -124,7 +147,7 @@ function OneTechPage({ tech }: TechPageProps) {
   if (loading) return <Loading />;
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-slate-50/60 min-h-screen pb-20">
       <RatingDrawer
         isOpen={isDrawerOpen}
         onClose={() => {
@@ -143,29 +166,42 @@ function OneTechPage({ tech }: TechPageProps) {
       />
 
       {message && (
-        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 p-4 rounded-xl bg-green-600 text-white shadow-2xl flex items-center transition duration-300 animate-in fade-in-0 slide-in-from-top-4">
-          <CheckCircle className="w-5 h-5 mr-3 shrink-0" />
+        <div
+          role="status"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3.5 rounded-xl bg-emerald-600 text-white shadow-lg flex items-center gap-2.5 text-sm font-medium"
+        >
+          <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{message}</span>
         </div>
       )}
 
-      <div className="bg-primary pt-16 pb-12 shadow-inner rounded-b-3xl">
+      <header className="bg-slate-950 text-white py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
-            <TrendingUp className="w-4 h-4 mr-1.5" /> TRENDING TECH SPOTLIGHT
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+          <Link
+            href="/technology"
+            className="inline-flex items-center gap-2 text-blue-300 hover:text-white mb-6 transition-colors group text-xs font-semibold uppercase tracking-[0.14em]"
+          >
+            <ArrowLeft
+              size={14}
+              className="group-hover:-translate-x-1 transition-transform"
+            />
+            All Technologies
+          </Link>
+
+          <div className="inline-flex items-center gap-1.5 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-2 block">
+            <TrendingUp className="w-3.5 h-3.5" /> Technology Spotlight
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
             {technology?.name}
           </h1>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="md:grid md:grid-cols-12 md:gap-8">
-          {/* LEFT COLUMN: Sticky Details & Rating CTA */}
-          <div className="md:col-span-4 lg:col-span-4 pt-4">
-            <div className="md:sticky md:top-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-8">
               {technology && (
                 <TechDetails
                   setIsDrawerOpen={setIsDrawerOpen}
@@ -175,7 +211,7 @@ function OneTechPage({ tech }: TechPageProps) {
             </div>
           </div>
 
-          <div className="md:col-span-8 lg:col-span-8 pt-4">
+          <div className="lg:col-span-8">
             <ContentSection
               activeTab={activeTab}
               setActiveTab={setActiveTab}
@@ -186,7 +222,7 @@ function OneTechPage({ tech }: TechPageProps) {
             />
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

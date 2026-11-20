@@ -42,8 +42,8 @@ export function ArticleInlineAd({ articleSlug, category }: ArticleInlineAdProps)
   if (!ad) return null;
 
   return (
-    <div 
-      className="my-4 mx-4"
+    <div
+      className="my-6"
       data-ad-position={position}
     >
       <Link 

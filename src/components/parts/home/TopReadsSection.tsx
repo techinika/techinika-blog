@@ -13,9 +13,9 @@ export const TopReadSection = ({
   if (topArticles.length === 0) return null;
 
   return (
-    <section className="bg-white py-14 border-b border-slate-200/70">
+    <section className="bg-white py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200/70">
+        <div className="flex items-end justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 text-primary rounded-lg border border-blue-100">
               <TrendingUp size={18} />

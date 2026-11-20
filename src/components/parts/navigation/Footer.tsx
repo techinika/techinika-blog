@@ -131,13 +131,6 @@ export function Footer() {
             <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
             <nav className="mt-4 space-y-2">
               <Link
-                href="https://techinika.co.rw"
-                target="_blank"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Company
-              </Link>
-              <Link
                 href="https://pricing.techinika.com"
                 target="_blank"
                 className="block text-sm text-gray-600 hover:text-gray-900"

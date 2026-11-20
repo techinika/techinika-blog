@@ -1,86 +1,83 @@
 import { CompanyRole, FeaturedStartup } from "@/types/company";
-import {
-  Briefcase,
-  Calendar,
-  Cpu,
-  Layers,
-  MapPin,
-  TrendingUp,
-  Users,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Cpu, MapPin, Zap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-
-const roleIconMap: Record<CompanyRole, React.ReactNode> = {
-  Hiring: <Briefcase className="w-4 h-4 mr-1.5" />,
-  "Event Organizer": <Calendar className="w-4 h-4 mr-1.5" />,
-  "Startup Company": <TrendingUp className="w-4 h-4 mr-1.5" />,
-  Partner: <Users className="w-4 h-4 mr-1.5" />,
-  Other: <Layers className="w-4 h-4 mr-1.5" />,
-};
-
-const roleColorMap: Record<CompanyRole, string> = {
-  Hiring: "bg-yellow-100 text-yellow-800",
-  "Event Organizer": "bg-blue-100 text-primary",
-  "Startup Company": "bg-green-100 text-green-800",
-  Partner: "bg-blue-100 text-primary",
-  Other: "bg-gray-100 text-gray-700",
-};
 
 export const CompanyCard: React.FC<{
   company: FeaturedStartup;
   isFeatured?: boolean;
 }> = ({ company, isFeatured = false }) => {
+  const logoSrc = company.image?.url || company.logo_url || "/techinika.png";
+  const roles = (company.roles as CompanyRole[]) || [];
+
   return (
     <Link
       href={`/companies/${company?.slug}`}
-      rel="noopener noreferrer"
-      className={`p-6 rounded-xl transition duration-300 transform h-full flex flex-col justify-between 
-                ${
-                  isFeatured
-                    ? "bg-white border-2 border-yellow-400 shadow-xl hover:shadow-2xl hover:scale-[1.02]"
-                    : "bg-white border border-gray-100 shadow-lg hover:shadow-xl hover:scale-[1.01]"
-                }`}
+      className="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col h-full"
     >
-      <div className="flex justify-between items-start mb-4">
-        <Image
-          src={company.image?.url ?? "/techinika.png"}
-          alt={`${company.name} Logo`}
-          width={80}
-          height={40}
-          className="h-10 w-20 object-cover rounded"
-        />
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <div className="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center overflow-hidden shrink-0">
+          <Image
+            src={logoSrc}
+            alt={`${company.name} Logo`}
+            width={64}
+            height={48}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain"
+          />
+        </div>
         {isFeatured && (
-          <div className="flex items-center text-sm font-bold text-yellow-700 bg-yellow-100 rounded-full px-3 py-1">
-            <Zap className="w-4 h-4 mr-1 fill-yellow-500" /> TOP FEATURE
-          </div>
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-700">
+            <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+            Featured
+          </span>
         )}
       </div>
 
-      <div>
-        <h3 className="text-2xl font-extrabold text-gray-900 mt-2">
-          {company.name}
-        </h3>
-        <p className="text-sm text-gray-500 flex items-center mb-2">
-          <Cpu className="w-4 h-4 mr-1.5 text-pink-500" />
-          {company.industry}
+      <h3 className="text-xl font-bold text-slate-950 group-hover:text-primary transition-colors mb-2">
+        {company.name}
+      </h3>
+
+      {company.description && (
+        <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-4">
+          {company.description}
         </p>
-        <p className="text-sm text-gray-500 flex items-center mb-4">
-          <MapPin className="w-4 h-4 mr-1.5 text-primary" />
-          {company.country}
-        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500 mb-5">
+        {company.industry && (
+          <span className="inline-flex items-center gap-1.5">
+            <Cpu className="w-3.5 h-3.5 text-primary shrink-0" />
+            {company.industry}
+          </span>
+        )}
+        {company.country && (
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            {company.country}
+          </span>
+        )}
       </div>
 
-      <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
-        {(company.roles as CompanyRole[]).map((role, idx) => (
-          <span
-            key={`${role}-${idx}`}
-            className={`text-xs font-medium px-3 py-1 rounded-full ${roleColorMap[role]} flex items-center`}
-          >
-            {roleIconMap[role]} {role}
-          </span>
-        ))}
+      <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5 min-w-0">
+          {roles.slice(0, 2).map((role, idx) => (
+            <span
+              key={`${role}-${idx}`}
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700"
+            >
+              {role}
+            </span>
+          ))}
+          {roles.length > 2 && (
+            <span className="text-[11px] font-semibold px-2 py-1 text-slate-500">
+              +{roles.length - 2}
+            </span>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary shrink-0 group-hover:translate-x-0.5 transition-transform">
+          Profile <ArrowRight size={13} />
+        </span>
       </div>
     </Link>
   );

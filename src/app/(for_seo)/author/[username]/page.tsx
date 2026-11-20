@@ -1,6 +1,11 @@
 import AuthorPage from "@/components/pages/AuthorPage";
-import { getAuthor, getAuthorArticles } from "@/supabase/crud/GET/author";
-import { getAuthors } from "@/supabase/crud/GET/author";
+import {
+  getAuthor,
+  getAuthorArticles,
+  getAuthorContributedArticles,
+  getAuthors,
+} from "@/supabase/crud/GET/author";
+import { notFound } from "next/navigation";
 import React from "react";
 
 export const dynamicParams = true;
@@ -25,6 +30,13 @@ export async function generateMetadata({
 }) {
   const { username } = await params;
   const authorData = await getAuthor(username);
+
+  if (!authorData) {
+    return {
+      title: "Author Not Found | Techinika",
+      description: "The requested author profile could not be found.",
+    };
+  }
 
   const fullName = authorData?.name || authorData?.username;
   const title = authorData?.title
@@ -70,23 +82,29 @@ export async function generateMetadata({
   };
 }
 
-async function page({ params }: { params: Promise<{ username: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
   const { username } = await params;
   const authorData = await getAuthor(username);
-  
-  const initialArticles = authorData 
-    ? await getAuthorArticles(authorData.id, 9, 0)
-    : [];
+
+  if (!authorData) {
+    notFound();
+  }
+
+  const [initialArticles, initialContributed] = await Promise.all([
+    getAuthorArticles(authorData.id, 100, 0),
+    getAuthorContributedArticles(authorData.id, 100, 0),
+  ]);
 
   return (
-    <div>
-      <AuthorPage 
-        username={username} 
-        initialAuthor={authorData}
-        initialArticles={initialArticles}
-      />
-    </div>
+    <AuthorPage
+      username={username}
+      initialAuthor={authorData}
+      initialArticles={initialArticles}
+      initialContributedArticles={initialContributed}
+    />
   );
 }
-
-export default page;

@@ -68,7 +68,7 @@ export default function ArticleSummary({
   if (!contentSource && !summary) return null;
 
   return (
-    <div className="mb-8 rounded-2xl bg-slate-50 border border-slate-200/90 overflow-hidden max-w-[68ch]">
+    <div className="mb-8 rounded-2xl bg-slate-50 border border-slate-200/90 overflow-hidden w-full">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}

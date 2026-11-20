@@ -5,38 +5,46 @@ import {
   Search,
   Filter,
   Trophy,
-  Zap,
   Building,
   ChevronDown,
   MapPin,
   Cpu,
+  X,
+  RotateCcw,
 } from "lucide-react";
 import Loading from "@/app/loading";
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { CompanyCard } from "@/components/parts/companies/CompanyCard";
 
-const CompaniesShowcasePage: React.FC = () => {
+interface CompaniesShowcasePageProps {
+  initialCompanies?: FeaturedStartup[];
+}
+
+const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
+  initialCompanies,
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<CompanyRole | "All">("All");
   const [industryFilter, setIndustryFilter] = useState<string>("All");
   const [cityFilter, setCityFilter] = useState<string>("All");
-  const [companies, setCompanies] = useState<FeaturedStartup[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const uniqueIndustries = Array.from(
-    new Set(companies.map((c) => c.industry))
-  ).sort();
-  const uniqueCities = Array.from(
-    new Set(companies.map((c) => c.country))
-  ).sort();
+  const [companies, setCompanies] = useState<FeaturedStartup[]>(
+    initialCompanies ?? [],
+  );
+  const [loading, setLoading] = useState(initialCompanies === undefined);
 
   useEffect(() => {
+    if (initialCompanies !== undefined) {
+      setCompanies(initialCompanies);
+      setLoading(false);
+      return;
+    }
+
     const fetchData = async () => {
       setLoading(true);
       try {
         const data = await getFeaturedStartups();
-        setCompanies(data);
+        setCompanies(data ?? []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -44,180 +52,270 @@ const CompaniesShowcasePage: React.FC = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [initialCompanies]);
 
-  const { featuredCompanies, otherCompanies } = useMemo(() => {
+  const uniqueIndustries = useMemo(
+    () =>
+      Array.from(
+        new Set(companies.map((c) => c.industry).filter(Boolean)),
+      ).sort(),
+    [companies],
+  );
+
+  const uniqueCities = useMemo(
+    () =>
+      Array.from(
+        new Set(companies.map((c) => c.country).filter(Boolean)),
+      ).sort(),
+    [companies],
+  );
+
+  const hasActiveFilters =
+    searchTerm.trim() !== "" ||
+    roleFilter !== "All" ||
+    industryFilter !== "All" ||
+    cityFilter !== "All";
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setRoleFilter("All");
+    setIndustryFilter("All");
+    setCityFilter("All");
+  };
+
+  const { featuredCompanies, otherCompanies, totalMatching } = useMemo(() => {
+    const query = searchTerm.toLowerCase().trim();
     const list = companies.filter(
       (c) =>
-        (roleFilter === "All" || c.roles.includes(roleFilter)) &&
+        (roleFilter === "All" || (c.roles ?? []).includes(roleFilter)) &&
         (industryFilter === "All" || c.industry === industryFilter) &&
         (cityFilter === "All" || c.country === cityFilter) &&
-        (searchTerm === "" ||
-          c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.industry.toLowerCase().includes(searchTerm.toLowerCase()))
+        (query === "" ||
+          c.name.toLowerCase().includes(query) ||
+          (c.industry ?? "").toLowerCase().includes(query) ||
+          (c.description ?? "").toLowerCase().includes(query)),
     );
 
-    const allFeatured = list.filter((c) => c?.is_featured);
-    const featured = allFeatured.slice(0, 5);
-
-    const featuredIds = featured.map((c) => c.id);
-    const regular = list.filter(
-      (c) => !c.is_featured || !featuredIds.includes(c.id)
-    );
-
-    regular.sort((a, b) => a.name.localeCompare(b.name));
+    const featured = list.filter((c) => c?.is_featured).slice(0, 6);
+    const featuredIds = new Set(featured.map((c) => c.id));
+    const regular = list
+      .filter((c) => !featuredIds.has(c.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     return {
       featuredCompanies: featured,
       otherCompanies: regular,
+      totalMatching: list.length,
     };
   }, [searchTerm, roleFilter, industryFilter, cityFilter, companies]);
 
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+    <div className="min-h-screen bg-slate-50/60 pb-20">
+      <header className="bg-slate-950 text-white py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-5xl font-extrabold mb-3 flex items-center">
-            Our Tech Ecosystem Companies
-          </h1>
-          <p className="text-blue-200 text-xl">
-            Discover the innovative startups, key partners, and leading
-            organizations driving the future of technology across the continent.
-          </p>
-        </div>
-      </div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
+                <Building size={14} /> Ecosystem Directory
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 leading-tight tracking-tight">
+                Tech Ecosystem Companies
+              </h1>
+              <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+                Discover startups, hiring teams, event organizers, and leading
+                technology companies shaping Rwanda and the region.
+              </p>
+            </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-8">
-        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex items-center gap-6 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4 w-fit shrink-0">
+              <div>
+                <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+                  {companies.length}
+                </p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Companies
+                </p>
+              </div>
+              <div className="w-px h-10 bg-slate-800" />
+              <div>
+                <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+                  {uniqueIndustries.length}
+                </p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Industries
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-12">
+        <section
+          aria-label="Filter companies"
+          className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/80"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="relative">
-              <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search name or industry..."
+                aria-label="Search company name or industry"
+                placeholder="Search company or industry..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-150"
+                className="w-full pl-10 pr-9 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
               />
               {searchTerm && (
                 <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
-                  ✕
+                  <X size={15} />
                 </button>
               )}
             </div>
 
-            {/* Role Filter */}
             <div className="relative">
-              <Filter className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <Filter className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <select
+                aria-label="Filter by role"
                 value={roleFilter}
                 onChange={(e) =>
                   setRoleFilter(e.target.value as CompanyRole | "All")
                 }
-                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-primary focus:border-primary transition duration-150"
+                className="w-full appearance-none pl-10 pr-8 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
               >
-                <option value="All">Filter by Role (All)</option>
+                <option value="All">All Roles</option>
                 <option value="Hiring">Hiring</option>
                 <option value="Event Organizer">Event Organizer</option>
                 <option value="Startup Company">Startup Company</option>
                 <option value="Partner">Partner</option>
                 <option value="Other">Other</option>
               </select>
-              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
-            {/* Industry Filter (New) */}
             <div className="relative">
-              <Cpu className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <Cpu className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <select
+                aria-label="Filter by industry"
                 value={industryFilter}
                 onChange={(e) => setIndustryFilter(e.target.value)}
-                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-pink-500 focus:border-pink-500 transition duration-150"
+                className="w-full appearance-none pl-10 pr-8 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
               >
-                <option value="All">Filter by Tech Category (All)</option>
+                <option value="All">All Industries</option>
                 {uniqueIndustries.map((industry) => (
                   <option key={industry} value={industry}>
                     {industry}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
-            {/* City Filter (New) */}
             <div className="relative">
-              <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <select
+                aria-label="Filter by location"
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="w-full appearance-none pl-10 pr-8 py-3 border border-gray-300 rounded-lg bg-white focus:ring-primary focus:border-primary transition duration-150"
+                className="w-full appearance-none pl-10 pr-8 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
               >
-                <option value="All">Filter by City (All)</option>
+                <option value="All">All Locations</option>
                 {uniqueCities.map((city) => (
                   <option key={city} value={city}>
                     {city}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
-        </div>
-      </div>
 
-      {featuredCompanies.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-            <Trophy className="w-6 h-6 mr-3 text-yellow-500 fill-yellow-200" />{" "}
-            Featured Companies ({featuredCompanies.length} / 5)
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredCompanies.map((company) => (
-              <CompanyCard
-                key={company.id}
-                company={company}
-                isFeatured={true}
-              />
-            ))}
+          <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+            <span className="tabular-nums">
+              Showing {totalMatching}{" "}
+              {totalMatching === 1 ? "company" : "companies"}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-primary font-semibold hover:underline"
+              >
+                <RotateCcw size={13} /> Reset filters
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-          <Building className="w-6 h-6 mr-3 text-primary" /> All Ecosystem
-          Members
-        </h2>
-
-        {otherCompanies.length + featuredCompanies.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {otherCompanies.map((company) => (
-              <CompanyCard key={company.id} company={company} />
-            ))}
+        {totalMatching === 0 ? (
+          <div className="text-center py-16 bg-white rounded-2xl border border-slate-200/80 shadow-xs px-6">
+            <Building className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <h2 className="text-xl font-bold text-slate-900">
+              No companies match your filters
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
+              Try adjusting your search query or resetting your role, industry,
+              or location filters.
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-primary transition-colors"
+              >
+                <RotateCcw size={14} /> Clear filters
+              </button>
+            )}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white rounded-xl shadow-lg border border-gray-100">
-            <Zap className="w-12 h-12 text-gray-400 mx-auto" />
-            <p className="mt-4 text-xl font-semibold text-gray-900">
-              No Companies Match Your Filters
-            </p>
-            <p className="mt-1 text-gray-500">
-              Try adjusting your search query or selecting {`'All'`} options in
-              the filters above.
-            </p>
-          </div>
-        )}
+          <>
+            {featuredCompanies.length > 0 && (
+              <section>
+                <div className="flex items-center gap-2.5 mb-5">
+                  <Trophy className="w-5 h-5 text-amber-500" />
+                  <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+                    Featured Companies
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {featuredCompanies.map((company) => (
+                    <CompanyCard
+                      key={company.id}
+                      company={company}
+                      isFeatured={true}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
-        <div className="mt-12 text-center text-sm text-gray-400">
-          Displaying {featuredCompanies.length + otherCompanies.length}{" "}
-          companies based on current filters.
-        </div>
-      </div>
+            {otherCompanies.length > 0 && (
+              <section>
+                <div className="flex items-center gap-2.5 mb-5">
+                  <Building className="w-5 h-5 text-primary" />
+                  <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+                    {featuredCompanies.length > 0
+                      ? "Ecosystem Directory"
+                      : "All Ecosystem Companies"}
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {otherCompanies.map((company) => (
+                    <CompanyCard key={company.id} company={company} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </main>
     </div>
   );
 };

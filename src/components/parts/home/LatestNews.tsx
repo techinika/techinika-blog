@@ -30,9 +30,9 @@ export const LatestNewsSection = ({
   const featuredReadTime = getReadTimeText(featured.read_time);
 
   return (
-    <section className="bg-white py-10 sm:py-14 border-b border-slate-200/70">
+    <section className="bg-white py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between gap-4 mb-7 pb-4 border-b border-slate-200/70">
+        <div className="flex items-end justify-between gap-4 mb-7">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1">
               Front Page

@@ -287,3 +287,35 @@ export async function getLatestHomeArticles(limit = 5) {
     };
   }
 }
+
+export async function getPaginatedPublishedArticles(
+  page: number = 1,
+  pageSize: number = 9,
+): Promise<{ articles: JoinedArticle[]; totalCount: number }> {
+  try {
+    const safePage = Math.max(1, page);
+    const from = (safePage - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    const { data, count, error } = await supabase
+      .from("articles")
+      .select(articleListRelations, { count: "exact" })
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (error) {
+      console.error("Error fetching paginated articles:", error);
+      return { articles: [], totalCount: 0 };
+    }
+
+    return {
+      articles: (data as unknown as JoinedArticle[]) ?? [],
+      totalCount: count ?? 0,
+    };
+  } catch (err) {
+    console.error("Unexpected error fetching paginated articles:", err);
+    return { articles: [], totalCount: 0 };
+  }
+}

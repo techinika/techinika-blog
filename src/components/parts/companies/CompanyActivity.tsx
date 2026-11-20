@@ -1,11 +1,16 @@
-
 import { formatDate } from "@/lib/utils";
 import { SmallArticle } from "@/types/article";
 import { CompanyTab } from "@/types/company";
 import { CompanyEvent } from "@/types/event";
 import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
-import { BookOpen, Briefcase, Calendar, Clock, Globe } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  Clock,
+} from "lucide-react";
 import Link from "next/link";
 
 export const ActivityContent: React.FC<{
@@ -14,101 +19,137 @@ export const ActivityContent: React.FC<{
   articles: SmallArticle[];
   opportunities: Opportunity[];
 }> = ({ activeTab, events, articles, opportunities }) => {
-  let content: React.ReactNode;
+  if (activeTab === "events") {
+    if (events.length === 0) {
+      return (
+        <div className="mt-6 py-10 text-center rounded-xl bg-slate-50 border border-slate-200/70">
+          <Calendar className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-medium text-slate-600">
+            No events recorded for this company yet.
+          </p>
+        </div>
+      );
+    }
 
-  switch (activeTab) {
-    case "events":
-      content = (
-        <ul className="space-y-4">
-          {events.map((event) => (
-            <li
-              key={event.id}
-              className="p-4 border border-blue-100 rounded-lg bg-blue-50 flex items-start"
+    return (
+      <ul className="mt-6 space-y-3">
+        {events.map((event) => (
+          <li key={event.id}>
+            <Link
+              href={`/events/${event?.event?.slug}`}
+              className="group p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition flex items-start gap-3.5"
             >
-              <Calendar className="w-5 h-5 text-primary mt-1 mr-4 shrink-0" />
-              <div>
-                <Link href={`/events/${event?.event?.slug}`}>
-                  <h4 className="font-semibold text-lg text-gray-900">
-                    {event?.event?.title}
-                  </h4>
-                </Link>
-                <p className="text-sm text-gray-600 flex items-center mt-1">
-                  <Clock className="w-4 h-4 mr-1.5 text-primary" />
-                  Starts on {formatDate(new Date(event?.event?.start_date))} |
-                  Role:{" "}
-                  <span className="ml-1 font-medium text-primary">
-                    {event?.relationship}
+              <Calendar className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <div className="min-w-0 grow">
+                <h4 className="font-bold text-slate-950 group-hover:text-primary transition-colors">
+                  {event?.event?.title}
+                </h4>
+                <p className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    Starts {formatDate(new Date(event?.event?.start_date))}
+                  </span>
+                  {event?.relationship && (
+                    <>
+                      <span className="text-slate-300">·</span>
+                      <span className="font-semibold text-primary">
+                        {event.relationship}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (activeTab === "opportunities") {
+    if (opportunities.length === 0) {
+      return (
+        <div className="mt-6 py-10 text-center rounded-xl bg-slate-50 border border-slate-200/70">
+          <Briefcase className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-medium text-slate-600">
+            No open opportunities listed right now.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <ul className="mt-6 space-y-3">
+        {opportunities.map((opp) => (
+          <li key={opp.id}>
+            <Link
+              href={`/opportunities/${opp?.slug}`}
+              className="group p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition flex items-start gap-3.5"
+            >
+              <Briefcase className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+              <div className="min-w-0 grow">
+                <h4 className="font-bold text-slate-950 group-hover:text-primary transition-colors">
+                  {opp.title}
+                </h4>
+                <p className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
+                  <span className="font-semibold text-emerald-700">
+                    {opp.type}
+                  </span>
+                  <span className="text-slate-300">·</span>
+                  <span>
+                    Expires{" "}
+                    {formatDistanceToNow(
+                      new Date(opp.expires_at ?? new Date()),
+                      { addSuffix: true },
+                    )}
                   </span>
                 </p>
               </div>
-            </li>
-          ))}
-        </ul>
-      );
-      break;
-    case "opportunities":
-      content = (
-        <ul className="space-y-4">
-          {opportunities.map((opp) => (
-            <li
-              key={opp.id}
-              className="p-4 border border-green-100 rounded-lg bg-green-50 flex items-start"
-            >
-              <Briefcase className="w-5 h-5 text-green-600 mt-1 mr-4 shrink-0" />
-              <div>
-                <Link href={`/opportunities/${opp?.slug}`}>
-                  <h4 className="font-semibold text-lg text-gray-900">
-                    {opp.title}
-                  </h4>
-                </Link>
-                <p className="text-sm text-gray-600 flex items-center mt-1">
-                  Type:{" "}
-                  <span className="ml-1 font-medium text-green-700">
-                    {opp.type}
-                  </span>{" "}
-                  | Expires:{" "}
-                  {formatDistanceToNow(new Date(opp.expires_at ?? new Date()), {
-                    addSuffix: true,
-                  })}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      );
-      break;
-    case "articles":
-      content = (
-        <ul className="space-y-4">
-          {articles.map((article) => (
-            <li
-              key={article.id}
-              className="p-4 border border-yellow-100 rounded-lg bg-yellow-50 flex items-start"
-            >
-              <BookOpen className="w-5 h-5 text-yellow-600 mt-1 mr-4 shrink-0" />
-              <div>
-                <Link
-                  href={`/${article?.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-lg text-gray-900 hover:text-yellow-700 transition duration-150"
-                >
-                  {article.title}
-                </Link>
-                <p className="text-sm text-gray-600 flex items-center mt-1">
-                  <Globe className="w-4 h-4 mr-1.5 text-yellow-400" />
-                  Published:{" "}
-                  {formatDistanceToNow(new Date(article?.published_at ?? article?.created_at), {
-                    addSuffix: true,
-                  })}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      );
-      break;
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
-  return <div className="mt-6">{content}</div>;
+  if (articles.length === 0) {
+    return (
+      <div className="mt-6 py-10 text-center rounded-xl bg-slate-50 border border-slate-200/70">
+        <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+        <p className="text-sm font-medium text-slate-600">
+          No news or articles mention this company yet.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="mt-6 space-y-3">
+      {articles.map((article) => (
+        <li key={article.id}>
+          <Link
+            href={`/${article?.slug}`}
+            className="group p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition flex items-start gap-3.5"
+          >
+            <BookOpen className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+            <div className="min-w-0 grow">
+              <h4 className="font-bold text-slate-950 group-hover:text-primary transition-colors">
+                {article.title}
+              </h4>
+              <p className="text-xs text-slate-600 mt-1.5">
+                Published{" "}
+                {formatDistanceToNow(
+                  new Date(article?.published_at ?? article?.created_at),
+                  { addSuffix: true },
+                )}
+              </p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 };

@@ -65,6 +65,10 @@ export type SmallArticle = {
   published_at: string | null;
   summary: string;
   sponsored: boolean | null;
+  category?: {
+    id: string;
+    name: string;
+  } | null;
   author?: {
     id: string;
     name: string;

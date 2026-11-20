@@ -143,6 +143,10 @@ export async function getAuthorContributedArticles(
         slug,
         summary,
         image,
+        thumbnail:assets (
+          id,
+          url
+        ),
         category:categories (
           id,
           name

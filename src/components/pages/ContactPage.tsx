@@ -1,6 +1,5 @@
-
 import React from "react";
-import { Clipboard, Users, Zap, Mail, MessageCircle, Info } from "lucide-react";
+import { Clipboard, Users, Zap, Mail, MessageCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "../parts/ContactForm";
 
@@ -13,13 +12,13 @@ const ContactReasonCard = ({
   title: string;
   description: string;
 }) => (
-  <div className="flex p-4 rounded-xl transition-colors duration-300 border-l-4 border-blue-100 hover:bg-blue-50">
-    <div className="shrink-0 mr-4 mt-1">
-      <Icon className="w-6 h-6 text-primary" />
+  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50/70 border border-slate-200/70">
+    <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-100 text-primary flex items-center justify-center shrink-0">
+      <Icon className="w-4 h-4" />
     </div>
     <div>
-      <h3 className="text-xl font-semibold text-gray-900 mb-1">{title}</h3>
-      <p className="text-gray-600 text-sm">{description}</p>
+      <h3 className="text-sm font-bold text-slate-950 mb-1">{title}</h3>
+      <p className="text-slate-600 text-sm leading-relaxed">{description}</p>
     </div>
   </div>
 );
@@ -32,12 +31,16 @@ const DirectContactInfo: React.FC<{
 }> = ({ icon: Icon, title, value, link }) => (
   <a
     href={link}
-    className="flex items-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition duration-200 shadow-sm border border-gray-200"
+    className="flex items-center gap-3.5 p-4 bg-slate-50/70 rounded-xl hover:bg-blue-50/60 transition border border-slate-200/80"
   >
-    <Icon className="w-6 h-6 mr-4 text-primary shrink-0" />
-    <div>
-      <p className="text-xs font-medium text-gray-500 uppercase">{title}</p>
-      <p className="text-lg font-semibold text-gray-800">{value}</p>
+    <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0">
+      <Icon className="w-5 h-5 text-primary" />
+    </div>
+    <div className="min-w-0">
+      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+        {title}
+      </p>
+      <p className="text-base font-bold text-slate-950 truncate">{value}</p>
     </div>
   </a>
 );
@@ -48,47 +51,52 @@ export default function ContactPage() {
       icon: Zap,
       title: "Feedback & Topic Ideas",
       description:
-        "Got a brilliant idea for technology coverage or suggestions on how to improve our platform? We welcome all input!",
+        "Have a story tip, coverage idea, or suggestion to improve Techinika? Share it directly with our editors.",
     },
     {
       icon: Users,
       title: "Media & Content Partnerships",
       description:
-        "We are open to media collaborations, content exchanges, and strategic partnerships. Let's grow together in the tech space.",
+        "We collaborate on ecosystem research, editorial series, and strategic community partnerships.",
     },
     {
       icon: Clipboard,
-      title: "Event & Business Coverage",
+      title: "Event & Startup Coverage",
       description:
-        "Need your technology event covered or your business operations featured? Reach out to our editorial team for tailored content solutions.",
+        "Want your tech event, product launch, or company milestones covered? Reach our newsroom team.",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-4 tracking-tight">
-            Get in Touch with Techinika
-          </h1>
-          <p className="text-lg sm:text-xl text-blue-200 max-w-4xl mx-auto">
-            We are always excited to connect with our community and potential
-            partners. Whether it is a quick question or a major collaboration,
-            your message matters.
-          </p>
+    <div className="min-h-screen bg-slate-50/60 pb-20">
+      <header className="bg-slate-950 text-white py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
+              <Mail size={14} /> Editorial &amp; Partnerships
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
+              Get in Touch with Techinika
+            </h1>
+            <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+              Reach out for editorial pitches, community inquiries, event
+              coverage, or strategic collaborations across Rwanda and Africa&apos;s
+              tech ecosystem.
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-1 space-y-8">
-            <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 space-y-4">
-              <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">
-                Contact Channels
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <section className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
+              <h2 className="text-lg font-bold text-slate-950">
+                Direct Channels
               </h2>
               <DirectContactInfo
                 icon={Mail}
-                title="Email Us"
+                title="Editorial Email"
                 value="editorial@techinika.com"
                 link="mailto:editorial@techinika.com"
               />
@@ -99,46 +107,51 @@ export default function ContactPage() {
                 link="https://wa.me/250791377446"
               />
 
-              <Link
-                href="/about"
-                className="mt-4 flex items-center text-primary hover:text-primary font-semibold transition text-sm pt-2 border-t border-gray-100"
-              >
-                <Info className="w-4 h-4 mr-2" />
-                Learn more about Techinika
-              </Link>
-            </div>
+              <div className="pt-2">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  Learn more about Techinika
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            </section>
 
-            <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-                Why Contact Us?
+            <section className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+              <h2 className="text-lg font-bold text-slate-950 mb-4">
+                How We Can Work Together
               </h2>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {contactReasons.map((reason, index) => (
                   <ContactReasonCard key={index} {...reason} />
                 ))}
               </div>
-            </div>
+            </section>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-7 space-y-6">
             <ContactForm />
-            <div className="mt-8 p-4 bg-yellow-50 rounded-xl border border-yellow-200 shadow-sm text-sm">
-              <h3 className="font-semibold text-yellow-700 mb-1">
-                For Detailed Coverage
+            <div className="p-5 bg-blue-50/70 rounded-2xl border border-blue-100 text-sm text-slate-700 leading-relaxed">
+              <h3 className="font-bold text-slate-950 mb-1">
+                Press Releases &amp; Media Kits
               </h3>
-              <p className="text-gray-700">
-                If your request involves{" "}
-                <b>
-                  in-depth business operations, product launches, or major
-                  events
-                </b>
-                , please use the <b>email or WhatsApp</b> channels above to
-                attach press releases, documents, or high-quality visuals.
+              <p>
+                For product launches, funding announcements, or event
+                coverage, please email press materials or high-resolution
+                visuals directly to{" "}
+                <a
+                  href="mailto:editorial@techinika.com"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  editorial@techinika.com
+                </a>
+                .
               </p>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

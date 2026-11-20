@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Comment, JoinedArticle } from "@/types/article";
 import { BannerAd } from "@/types/banner_ad";
 import { blocksToHtml } from "@/lib/blocksParser";
-import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
 import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
@@ -219,13 +218,11 @@ export default function ArticleClient({
             <ArticleInlineAd articleSlug={slug} />
 
             <div
-              className="prose prose-slate prose-lg max-w-[68ch] article-prose"
+              className="prose prose-slate prose-lg max-w-none w-full article-prose"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(processedContent) }}
             />
 
-            <div className="max-w-[68ch]">
-              <Separator className="my-8" />
-
+            <div className="w-full mt-10">
               <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
                 If you enjoyed this story,{" "}
                 <Link

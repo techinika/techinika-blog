@@ -16,60 +16,73 @@ export const TechDetails = ({
 }) => {
   const avgRating = useMemo(() => {
     const total =
-      tech.avg_practicability +
-      tech.avg_innovation +
-      tech.avg_adaptability +
-      tech.avg_difficulty +
-      tech?.avg_usefulness;
+      (Number(tech?.avg_practicability) || 0) +
+      (Number(tech?.avg_innovation) || 0) +
+      (Number(tech?.avg_adaptability) || 0) +
+      (Number(tech?.avg_difficulty) || 0) +
+      (Number(tech?.avg_usefulness) || 0);
     return (total / 5).toFixed(1);
   }, [tech]);
 
   const totalReviews = tech?.total_ratings || 0;
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-2xl border-t-4 border-primary">
-      <div className="flex items-center mb-4 border-b pb-4">
-        <Image
-          src={tech.icon ?? ""}
-          alt={`${tech.name} Logo`}
-          width={64}
-          height={64}
-          className="w-16 h-16 object-contain rounded-lg mr-4 bg-gray-100 p-2 border"
-        />
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-900">{tech.name}</h1>
-          <p className="text-sm font-medium text-primary flex items-center mt-1">
-            <Cpu className="w-4 h-4 mr-1" /> CORE TECHNOLOGY
+    <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+      <div className="flex items-center gap-4 pb-5 mb-5 border-b border-slate-100">
+        <div className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-200/80 p-2 flex items-center justify-center shrink-0 overflow-hidden">
+          <Image
+            src={tech.icon || "/techinika.png"}
+            alt={`${tech.name} Logo`}
+            width={64}
+            height={64}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-2xl font-extrabold text-slate-950 truncate">
+            {tech.name}
+          </h2>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary flex items-center gap-1 mt-1">
+            <Cpu className="w-3.5 h-3.5" /> Core Technology
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-center py-6 border-b border-gray-100 mb-4">
-        <p className="text-sm font-semibold text-gray-500 mb-1">
-          Community Average Rating
+      <div className="flex flex-col items-center justify-center py-5 mb-5 border-b border-slate-100">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+          Community Rating
         </p>
-        <div className="flex items-center space-x-2">
-          <span className="text-6xl font-black text-primary">{avgRating}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-5xl font-extrabold text-slate-950 tabular-nums">
+            {avgRating}
+          </span>
           <div className="flex flex-col">
             <StarRating rating={+avgRating} />
-            <p className="text-sm text-gray-500 mt-1">
-              ({totalReviews} reviews)
+            <p className="text-xs text-slate-500 mt-1 tabular-nums">
+              ({totalReviews} {totalReviews === 1 ? "review" : "reviews"})
             </p>
           </div>
         </div>
       </div>
 
-      <div className="space-y-3 mb-6">
-        <h3 className="text-lg font-bold text-gray-800 mb-4">Description</h3>
-        <p>{tech?.description}</p>
-      </div>
+      {tech?.description && (
+        <div className="mb-6">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            Overview
+          </h3>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {tech.description}
+          </p>
+        </div>
+      )}
 
       <Button
         onClick={() => setIsDrawerOpen(true)}
-        className="w-full flex items-center justify-center px-4 py-3 bg-primary text-white font-semibold rounded-lg shadow-md transition duration-150 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-opacity-50"
+        className="w-full flex items-center justify-center gap-2 py-3 bg-primary hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
       >
-        <Star className="w-5 h-5 mr-2 fill-yellow-400 text-yellow-400" />
-        Rate This Technology Now
+        <Star className="w-4 h-4 fill-amber-300 text-amber-300" />
+        Rate This Technology
       </Button>
     </div>
   );

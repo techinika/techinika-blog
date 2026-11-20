@@ -1,4 +1,4 @@
-import { slugToName } from "@/lib/utils";
+import { generateSlug, slugToName } from "@/lib/utils";
 import supabase from "@/supabase/supabase";
 import { Category } from "@/types/article";
 
@@ -125,48 +125,48 @@ export async function getCategoryIdBySlug(
 
 export async function getCategoryPage(slug: string) {
   const searchName = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const searchPattern = `%${searchName}%`;
 
-  const { data: category, error: catError } = await supabase
+  const { data: allCategories, error: catError } = await supabase
     .from("categories")
     .select("id, name, description")
-    .ilike("name", `%${searchName}%`)
-    .maybeSingle();
+    .order("name", { ascending: true });
 
   if (catError) {
-    console.error("Error fetching category:", catError);
+    console.error("Error fetching categories:", catError);
   }
 
-  const categoryId = category?.id;
-
-  if (!categoryId) {
-    const { data: allCategories } = await supabase
-      .from("categories")
-      .select("id, name, description");
-
-    const matchedCategory = allCategories?.find(cat => 
-      cat.name.toLowerCase().includes(searchName.toLowerCase()) ||
-      searchName.toLowerCase().includes(cat.name.toLowerCase())
+  const matchedCategory =
+    allCategories?.find((cat) => generateSlug(cat.name) === slug) ??
+    allCategories?.find(
+      (cat) =>
+        cat.name.toLowerCase().includes(searchName.toLowerCase()) ||
+        searchName.toLowerCase().includes(cat.name.toLowerCase()),
     );
 
-    if (!matchedCategory) {
-      return {
-        category: {
-          name: searchName,
-          description: "",
-        },
-        top_articles: [],
-        latest_articles: [],
-      };
-    }
-
-    return getCategoryPageById(matchedCategory.id, matchedCategory.name, matchedCategory.description);
+  if (!matchedCategory) {
+    return {
+      category: {
+        name: searchName,
+        description: "",
+      },
+      top_articles: [],
+      latest_articles: [],
+      all_articles: [],
+    };
   }
 
-  return getCategoryPageById(categoryId, category.name, category.description);
+  return getCategoryPageById(
+    matchedCategory.id,
+    matchedCategory.name,
+    matchedCategory.description,
+  );
 }
 
-async function getCategoryPageById(categoryId: string, categoryName: string, categoryDescription: string) {
+async function getCategoryPageById(
+  categoryId: string,
+  categoryName: string,
+  categoryDescription: string,
+) {
   const { data: articles, error } = await supabase
     .from("articles")
     .select(`
@@ -177,6 +177,7 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
         image_url,
         image_ref,
         username,
+        active,
         image:assets!image_ref(id, url)
       ),
       category:categories (
@@ -195,6 +196,7 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
           image_url,
           image_ref,
           username,
+          active,
           image:assets!image_ref(id, url)
         )
       )
@@ -216,5 +218,6 @@ async function getCategoryPageById(categoryId: string, categoryName: string, cat
     },
     top_articles: articles?.slice(0, 3) || [],
     latest_articles: articles?.slice(3) || [],
+    all_articles: articles || [],
   };
 }

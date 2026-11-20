@@ -12,7 +12,7 @@ export default function RelatedArticles({
   if (!relatedArticles || relatedArticles.length === 0) return null;
 
   return (
-    <section className="mt-14 pt-10 border-t border-slate-200">
+    <section className="mt-14 pt-6">
       <div className="mb-7">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1">
           Keep Reading

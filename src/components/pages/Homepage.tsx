@@ -45,7 +45,7 @@ export default function HomePage({
 
         <HorizontalAd />
 
-        <section className="bg-slate-50 py-12 sm:py-14 border-b border-slate-200/70">
+        <section className="bg-slate-50 py-12 sm:py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6 lg:gap-8">
             <FeaturedStartupBlock startup={featuredStartup} />
             <DidYouKnowCard didYouKnow={didYouKnow} />

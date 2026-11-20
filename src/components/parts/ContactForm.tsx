@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { sendMessage } from "@/supabase/crud/INSERT/contact";
 import { Button } from "../ui/button";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 
 const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [output, setOutput] = useState("");
   const [subject, setSubject] = useState("");
   const [email, setEmail] = useState("");
@@ -14,123 +16,144 @@ const ContactForm = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
+    setStatus("idle");
+    setOutput("");
     setIsSubmitting(true);
-    setMessage("");
 
-    const res = await sendMessage(message, email, name, subject);
+    try {
+      const res = await sendMessage(message, email, name, subject);
 
-    if (!res?.error) {
-      setOutput("Your message was submitted successfully!");
-    } else {
-      setOutput(
-        "Submission failed: Please ensure all required fields are filled.",
-      );
+      if (!res?.error) {
+        setStatus("success");
+        setOutput("Your message was submitted successfully! We'll get back to you soon.");
+        setName("");
+        setEmail("");
+        setSubject("");
+        setMessage("");
+      } else {
+        setStatus("error");
+        setOutput(
+          "Submission failed: Please ensure all required fields are filled accurately.",
+        );
+      }
+    } catch {
+      setStatus("error");
+      setOutput("Something went wrong. Please try again in a moment.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
   };
+
   return (
-    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl border border-gray-100">
-      <h2 className="text-3xl font-bold text-primary mb-2">
+    <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-slate-200/80">
+      <h2 className="text-2xl font-extrabold text-slate-950 mb-1.5 tracking-tight">
         Send Us a Message
       </h2>
-      <p className="text-gray-600 mb-6">
-        Use the form below for suggestions or general inquiries.
+      <p className="text-sm text-slate-600 mb-6">
+        Use the form below for general inquiries, topic pitches, or feedback.
       </p>
 
-      {output && (
+      {status !== "idle" && output && (
         <div
-          className={`p-3 mb-4 rounded-lg font-medium ${
-            message.includes("successfully")
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
+          role="status"
+          className={`p-4 mb-5 rounded-xl text-sm font-medium flex items-start gap-2.5 border ${
+            status === "success"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+              : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
-          {output}
+          {status === "success" ? (
+            <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          )}
+          <span>{output}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="mb-4">
+          <div>
             <label
-              htmlFor={name}
-              className="block text-sm font-medium text-gray-700 mb-1"
+              htmlFor="contact-name"
+              className="block text-sm font-semibold text-slate-700 mb-1.5"
             >
               Full Name
             </label>
             <input
-              id={name}
-              name={name}
-              placeholder={"Jane Doe"}
+              id="contact-name"
+              name="name"
+              type="text"
+              placeholder="Jane Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
+              className="block w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
             />
           </div>
 
-          <div className="mb-4">
+          <div>
             <label
-              htmlFor={name}
-              className="block text-sm font-medium text-gray-700 mb-1"
+              htmlFor="contact-email"
+              className="block text-sm font-semibold text-slate-700 mb-1.5"
             >
-              Email Address
+              Email Address <span className="text-red-500">*</span>
             </label>
             <input
-              id={email}
-              name={email}
-              required={true}
-              placeholder={"you@example.com"}
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
+              className="block w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
             />
           </div>
         </div>
 
-        <div className="mb-4">
+        <div>
           <label
-            htmlFor={name}
-            className="block text-sm font-medium text-gray-700 mb-1"
+            htmlFor="contact-subject"
+            className="block text-sm font-semibold text-slate-700 mb-1.5"
           >
             Subject
           </label>
           <input
-            id={subject}
-            name={subject}
-            placeholder={"A new idea to try..."}
+            id="contact-subject"
+            name="subject"
+            type="text"
+            placeholder="Story idea, partnership inquiry, or feedback..."
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150"
+            className="block w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
           />
         </div>
 
-        <div className="mb-6">
+        <div>
           <label
-            htmlFor="message"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            htmlFor="contact-message"
+            className="block text-sm font-semibold text-slate-700 mb-1.5"
           >
-            Your Message
+            Your Message <span className="text-red-500">*</span>
           </label>
           <textarea
-            id="message"
+            id="contact-message"
             name="message"
             rows={5}
             required
-            placeholder="Tell us what you're thinking!"
+            placeholder="Tell us how we can help or collaborate..."
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150 resize-none"
-          ></textarea>
+            className="block w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition resize-none"
+          />
         </div>
 
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full text-white py-3 rounded-xl font-bold text-lg transition-colors duration-300 transform hover:scale-[1.01] shadow-lg shadow-primary/50 disabled:cursor-not-allowed flex items-center justify-center"
+          className="w-full py-3 rounded-xl font-semibold text-sm bg-primary hover:bg-blue-700 text-white disabled:opacity-50"
         >
-          {isSubmitting ? "Sending..." : "Submit Inquiry"}
+          {isSubmitting ? "Sending Message..." : "Submit Inquiry"}
         </Button>
       </form>
     </div>

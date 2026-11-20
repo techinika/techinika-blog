@@ -2,7 +2,7 @@
 
 import Loading from "@/app/loading";
 import { generateSlug } from "@/lib/utils";
-import { Code, Search } from "lucide-react";
+import { Code, Cpu, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState, ChangeEvent } from "react";
 import Link from "next/link";
 import { TrendingTechnology } from "@/types/technology";
@@ -10,83 +10,58 @@ import { getTrendingTechnologies } from "@/supabase/crud/GET/technology";
 import { TechCard } from "@/components/parts/technologies/OneTechCard";
 import { CustomPagination } from "@/components/parts/miscelaneous/Pagination";
 
-const Input = ({
-  type,
-  placeholder,
-  className,
-  value,
-  onChange,
-}: {
-  type: string;
-  placeholder: string;
-  className: string;
-  value: string;
-  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
-}) => (
-  <div className="relative w-full max-w-sm">
-    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-    <input
-      type={type}
-      placeholder={placeholder}
-      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition duration-150 ${className}`}
-      value={value}
-      onChange={onChange}
-    />
-  </div>
-);
+interface RateTechnologyPageProps {
+  initialTechnologies?: TrendingTechnology[];
+}
 
-function RateTechnologyPage() {
-  const [technologies, setTechnologies] = useState<TrendingTechnology[]>([]);
+function RateTechnologyPage({ initialTechnologies }: RateTechnologyPageProps) {
   const [allTechnologies, setAllTechnologies] = useState<TrendingTechnology[]>(
-    [],
+    initialTechnologies ?? [],
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialTechnologies === undefined);
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const itemsPerPage = 12;
 
   useEffect(() => {
+    if (initialTechnologies !== undefined) {
+      setAllTechnologies(initialTechnologies);
+      setLoading(false);
+      return;
+    }
+
     const fetchTech = async () => {
       try {
         const data = await getTrendingTechnologies();
-        setTechnologies(data);
-        setAllTechnologies(data);
+        setAllTechnologies(data ?? []);
       } catch (err) {
         console.error("Failed to fetch technologies:", err);
-        setError(
-          "Failed to load technologies. Please check the Supabase connection.",
-        );
+        setError("Failed to load technologies. Please try again later.");
       } finally {
         setLoading(false);
       }
     };
     fetchTech();
-  }, []);
+  }, [initialTechnologies]);
+
   const filteredTechnologies = useMemo(() => {
-    if (!searchTerm || searchTerm.trim() === "") {
-      return allTechnologies;
-    }
+    const query = searchTerm.toLowerCase().trim();
+    if (!query) return allTechnologies;
 
-    const lowerCaseTerm = searchTerm.toLowerCase().trim();
-
-    return allTechnologies.filter((tech) => {
-      if (tech.name.toLowerCase().includes(lowerCaseTerm)) {
-        return true;
-      }
-      if (tech.description.toLowerCase().includes(lowerCaseTerm)) {
-        return true;
-      }
-      return false;
-    });
+    return allTechnologies.filter(
+      (tech) =>
+        tech.name.toLowerCase().includes(query) ||
+        (tech.description ?? "").toLowerCase().includes(query),
+    );
   }, [searchTerm, allTechnologies]);
 
   const totalItems = filteredTechnologies.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfLastItem = safePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-
   const currentItems = filteredTechnologies.slice(
     indexOfFirstItem,
     indexOfLastItem,
@@ -99,8 +74,7 @@ function RateTechnologyPage() {
   };
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    const newSearchTerm = e.target.value;
-    setSearchTerm(newSearchTerm);
+    setSearchTerm(e.target.value);
     setCurrentPage(1);
   };
 
@@ -110,72 +84,116 @@ function RateTechnologyPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8 flex justify-center items-center">
-        <div className="p-8 bg-white rounded-xl shadow-2xl border-l-4 border-red-500">
-          <p className="text-xl font-semibold text-red-600">
-            Error loading data:
-          </p>
-          <p className="mt-2 text-lg text-gray-700">{error}</p>
+      <div className="min-h-screen bg-slate-50/60 p-8 flex justify-center items-center">
+        <div className="p-8 bg-white rounded-2xl shadow-xs border border-slate-200 text-center max-w-md">
+          <p className="text-lg font-bold text-red-600">Error loading data</p>
+          <p className="mt-2 text-sm text-slate-600">{error}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-50 text-gray-900 min-h-screen pb-16">
-      <div className="bg-primary text-white pt-20 pb-16 shadow-2xl rounded-b-3xl">
+    <div className="bg-slate-50/60 text-slate-900 min-h-screen pb-20">
+      <header className="bg-slate-950 text-white py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-5xl font-extrabold mb-3 flex items-center">
-            Trending Technologies
-          </h1>
-          <p className="text-blue-200 text-xl max-w-3xl">
-            Explore, rate, and share your opinions on the most influential
-            technologies shaping the industry, from AI to frontend frameworks.
-          </p>
-        </div>
-      </div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
+                <Cpu size={14} /> Technology Index
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 tracking-tight">
+                Trending Technologies
+              </h1>
+              <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+                Explore community ratings, real-world practicality scores, and
+                coverage of influential frameworks, tools, and platforms.
+              </p>
+            </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-10">
-        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 flex flex-wrap justify-between items-center gap-4">
-          <p className="text-lg font-semibold text-gray-700 hidden sm:block">
-            {totalItems} Technologies found.
-          </p>
-          <div className="w-full sm:w-auto grow sm:grow-0">
-            <Input
-              type="text"
-              placeholder="Search technology..."
-              value={searchTerm}
-              onChange={handleSearch}
-              className={""}
-            />
+            <div className="flex items-center gap-6 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4 w-fit shrink-0">
+              <div>
+                <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+                  {allTechnologies.length}
+                </p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Technologies
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* --- Technology Grid --- */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
+        <section
+          aria-label="Search technologies"
+          className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="relative w-full sm:max-w-md">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              aria-label="Search technology"
+              placeholder="Search frameworks, AI tools, databases..."
+              className="w-full pl-10 pr-9 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+              value={searchTerm}
+              onChange={handleSearch}
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCurrentPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          <p className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
+            Showing {totalItems}{" "}
+            {totalItems === 1 ? "technology" : "technologies"}
+          </p>
+        </section>
+
         {currentItems.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {currentItems.map((tech, index) => (
+            {currentItems.map((tech) => (
               <Link
                 href={`/technology/${tech.slug ?? generateSlug(tech.name)}`}
-                key={index + 1}
+                key={tech.id || tech.slug || tech.name}
+                className="block h-full"
               >
                 <TechCard tech={tech} />
               </Link>
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-xl shadow-xl border border-gray-100">
-            <Code className="w-12 h-12 text-gray-400 mx-auto" />
-            <p className="mt-4 text-2xl font-semibold text-gray-800">
-              No results found.
+          <div className="text-center py-16 bg-white rounded-2xl border border-slate-200/80 px-6">
+            <Code className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <h2 className="text-xl font-bold text-slate-900">
+              No technologies matched
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              We could not find any technologies matching &ldquo;{searchTerm}&rdquo;.
             </p>
-            <p className="mt-2 text-gray-500">
-              We could not find any technologies matching your search term:{" "}
-              {`"
-              ${searchTerm}"`}
-            </p>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCurrentPage(1);
+                }}
+                className="mt-5 px-5 py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-primary transition-colors"
+              >
+                Clear search
+              </button>
+            )}
           </div>
         )}
 
@@ -183,11 +201,11 @@ function RateTechnologyPage() {
           <CustomPagination
             totalItems={totalItems}
             itemsPerPage={itemsPerPage}
-            currentPage={currentPage}
+            currentPage={safePage}
             onPageChange={handlePageChange}
           />
         )}
-      </div>
+      </main>
     </div>
   );
 }

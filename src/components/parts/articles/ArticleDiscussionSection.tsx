@@ -140,7 +140,7 @@ export default function ArticleDiscussionSection({
     <section
       id="discussion"
       aria-labelledby="discussion-heading"
-      className="scroll-mt-24 mt-12 pt-10 border-t border-slate-200"
+      className="scroll-mt-24 mt-12 pt-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
         <div>

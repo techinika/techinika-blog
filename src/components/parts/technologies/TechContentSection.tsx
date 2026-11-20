@@ -18,51 +18,54 @@ import GeminiTechAssistant from "../ai/AIAssistant";
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <Link
     href={`/${article?.slug}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="block p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200 hover:border-blue-300"
+    className="group block p-4 bg-slate-50/50 border border-slate-200/80 rounded-xl hover:bg-white hover:border-slate-300 transition duration-150"
   >
-    <div className="flex items-start">
-      <BookOpen className="w-5 h-5 text-primary mt-1 shrink-0" />
-      <div className="ml-3">
-        <h4 className="font-semibold text-gray-900 leading-snug hover:text-primary">
+    <div className="flex items-start gap-3.5">
+      <BookOpen className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+      <div className="min-w-0 grow">
+        <h4 className="font-bold text-slate-950 leading-snug group-hover:text-primary transition-colors">
           {article.title}
         </h4>
-        <p className="text-sm text-gray-500 mt-1">
-          <span className="mx-1">Published: </span>{" "}
-          {formatDistanceToNow(new Date(article.published_at ?? article.created_at), { addSuffix: true })}
+        <p className="text-xs text-slate-500 mt-1.5">
+          Published{" "}
+          {formatDistanceToNow(
+            new Date(article.published_at ?? article.created_at),
+            { addSuffix: true },
+          )}
         </p>
       </div>
-      <ChevronRight className="w-5 h-5 text-gray-400 ml-auto shrink-0" />
+      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />
     </div>
   </Link>
 );
 
 const ReviewCard = ({ review }: { review: Review }) => {
   const avgRating =
-    (review.adaptability +
-      review.difficulty +
-      review.innovation +
-      review.practicability +
-      review.usefulness) /
+    ((Number(review.adaptability) || 0) +
+      (Number(review.difficulty) || 0) +
+      (Number(review.innovation) || 0) +
+      (Number(review.practicability) || 0) +
+      (Number(review.usefulness) || 0)) /
     5;
 
   return (
-    <div className="p-5 bg-gray-50 rounded-xl border border-gray-200 shadow-inner">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center">
-          <User className="w-5 h-5 text-primary mr-2" />
-          <span className="font-bold text-gray-900">
-            {review?.user?.nickname}
+    <div className="p-5 bg-slate-50/70 rounded-xl border border-slate-200/80">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <User className="w-4 h-4 text-primary" />
+          <span className="font-bold text-sm text-slate-950">
+            {review?.user?.nickname || "Anonymous"}
           </span>
         </div>
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <StarRating rating={avgRating} />
-          <span className="text-xs text-gray-500 ml-2">({avgRating}/5)</span>
+          <span className="text-xs font-medium text-slate-500 tabular-nums">
+            ({avgRating.toFixed(1)}/5)
+          </span>
         </div>
       </div>
-      <p className="text-gray-700 italic border-l-4 border-yellow-400 pl-3 leading-relaxed">
-        {`"${review.comment}"`}
+      <p className="text-sm text-slate-700 leading-relaxed">
+        &ldquo;{review.comment}&rdquo;
       </p>
     </div>
   );
@@ -88,7 +91,7 @@ export const ContentSection = ({
       id: "reviews",
       label: "Community Reviews",
       icon: MessageCircle,
-      count: technology?.total_ratings || 0,
+      count: reviews.length || technology?.total_ratings || 0,
     },
     {
       id: "articles",
@@ -96,7 +99,7 @@ export const ContentSection = ({
       icon: BookOpen,
       count: articles.length,
     },
-    { id: "llm", label: "LLM Insights", icon: Sparkles, count: 3 },
+    { id: "llm", label: "LLM Insights", icon: Sparkles, count: 0 },
   ];
 
   let content;
@@ -107,14 +110,14 @@ export const ContentSection = ({
     switch (activeTab) {
       case "reviews":
         content = (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {reviews.length > 0 ? (
               reviews.map((review) => (
                 <ReviewCard key={review.id} review={review} />
               ))
             ) : (
-              <div className="text-center py-10 text-gray-600 bg-gray-100 rounded-lg">
-                <p className="font-medium">
+              <div className="text-center py-12 text-slate-600 bg-slate-50 rounded-xl border border-slate-200/70">
+                <p className="font-semibold text-sm">
                   Be the first to rate and review {technology?.name}!
                 </p>
               </div>
@@ -124,14 +127,14 @@ export const ContentSection = ({
         break;
       case "articles":
         content = (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {articles.length > 0 ? (
               articles.map((article) => (
                 <ArticleCard key={article.id} article={article} />
               ))
             ) : (
-              <div className="text-center py-10 text-gray-600 bg-gray-100 rounded-lg">
-                <p className="font-medium">
+              <div className="text-center py-12 text-slate-600 bg-slate-50 rounded-xl border border-slate-200/70">
+                <p className="font-semibold text-sm">
                   No articles found for this technology yet.
                 </p>
               </div>
@@ -148,33 +151,25 @@ export const ContentSection = ({
   }
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-2xl border-t-4 border-yellow-400">
-      <div className="border-b border-gray-200 mb-6">
-        <nav className="-mb-px flex space-x-6 overflow-x-auto">
+    <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+      <div className="border-b border-slate-200 mb-6">
+        <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Technology tabs">
           {tabs.map((tab) => (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`
-                                whitespace-nowrap py-3 px-1 border-b-2 font-semibold flex items-center transition duration-200
-                                ${
-                                  activeTab === tab.id
-                                    ? "border-primary text-primary"
-                                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                                }
-                            `}
+              className={`whitespace-nowrap pb-3.5 px-1 border-b-2 font-semibold text-sm sm:text-base flex items-center gap-2 transition-colors ${
+                activeTab === tab.id
+                  ? "border-primary text-primary"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
             >
-              <tab.icon className="w-5 h-5 mr-2" />
-              {tab.label}
+              <tab.icon className="w-4 h-4" />
+              <span>{tab.label}</span>
               {tab.count > 0 && (
-                <span
-                  className={`ml-2 px-2 py-0.5 rounded-full text-xs font-bold ${
-                    activeTab === tab.id
-                      ? "bg-blue-100 text-primary"
-                      : "bg-gray-100 text-gray-600"
-                  }`}
-                >
-                  {tab.count}
+                <span className="text-xs tabular-nums opacity-75">
+                  ({tab.count})
                 </span>
               )}
             </button>

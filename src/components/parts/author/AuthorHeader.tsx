@@ -1,113 +1,156 @@
-"use client";
-
 import React from "react";
-import {
-  MapPin,
-  User,
-  Twitter,
-  Github,
-  Linkedin,
-  Globe,
-} from "lucide-react";
+import { MapPin, User, Globe, BookOpen, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Author } from "@/types/users";
 
 interface AuthorHeaderProps {
   author: Author | null;
+  writtenCount?: number;
+  contributedCount?: number;
 }
 
-const AuthorHeader = ({ author }: AuthorHeaderProps) => {
+const AuthorHeader = ({
+  author,
+  writtenCount = 0,
+  contributedCount = 0,
+}: AuthorHeaderProps) => {
   if (!author) return null;
 
-  return (
-    <>
-      <header className="bg-primary text-white pt-16 pb-32 shadow-2xl rounded-b-3xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-300 flex items-center text-sm font-semibold mb-2">
-            <User className="w-4 h-4 mr-1.5" /> AUTHOR PROFILE
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
-            {author.name}
-          </h1>
-          {author.title && (
-            <p className="text-lg text-blue-300">{author.title}</p>
-          )}
-        </div>
-      </header>
+  const avatarUrl = author?.image?.url || author?.image_url || "";
+  const initials = (author.name || "T")
+    .split(" ")
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
+  return (
+    <header className="bg-slate-950 text-white py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-100 -mt-20 relative mb-5">
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            <div className="flex flex-col items-center">
-              {(author?.image?.url || author?.image_url) && (
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-6 max-w-3xl">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+              {avatarUrl ? (
                 <Image
-                  src={(author?.image?.url || author?.image_url) ?? ''}
+                  src={avatarUrl}
                   alt={author.name}
-                  width={96}
-                  height={96}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-blue-200 shadow-md"
+                  width={112}
+                  height={112}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
                 />
+              ) : (
+                <span className="text-2xl font-extrabold text-blue-300">
+                  {initials}
+                </span>
               )}
-              <div className="mt-4 flex space-x-3">
-                {author?.x_handle && (
-                  <Link
-                    href={`https://x.com/${author?.x_handle}`}
-                    target="_blank"
-                    className="text-gray-500 hover:text-primary transition"
-                  >
-                    <Twitter className="w-5 h-5" />
-                  </Link>
-                )}
-                {author?.github_handle && (
-                  <Link
-                    href={`https://github.com/${author?.github_handle}`}
-                    target="_blank"
-                    className="text-gray-500 hover:text-gray-800 transition"
-                  >
-                    <Github className="w-5 h-5" />
-                  </Link>
-                )}
-                {author?.linkedin_handle && (
-                  <Link
-                    href={`${author?.linkedin_handle}`}
-                    target="_blank"
-                    className="text-gray-500 hover:text-gray-800 transition"
-                  >
-                    <Linkedin className="w-5 h-5" />
-                  </Link>
-                )}
-              </div>
             </div>
 
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2 hidden md:block">
-                {author?.name}
-              </h2>
-              <p className="text-gray-700 mb-4 italic leading-relaxed">
-                {author?.bio}
-              </p>
-              <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-sm text-gray-500 font-medium">
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-1 text-primary" />
-                  {author?.location}
-                </div>
-                {author?.external_link && (
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-1.5 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em]">
+                <User className="w-3.5 h-3.5" />
+                Author Profile
+              </div>
+
+              <div>
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                  {author.name}
+                </h1>
+                {author.title && (
+                  <p className="text-base sm:text-lg text-blue-300 font-medium mt-1">
+                    {author.title}
+                  </p>
+                )}
+              </div>
+
+              {author.bio && (
+                <p className="text-slate-300 text-base leading-relaxed">
+                  {author.bio}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-slate-300">
+                {author.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-blue-400" />
+                    {author.location}
+                  </span>
+                )}
+                {author.x_handle && (
+                  <Link
+                    href={`https://x.com/${author.x_handle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
+                  >
+                    @{author.x_handle.replace(/^@/, "")}
+                    <ExternalLink size={12} />
+                  </Link>
+                )}
+                {author.github_handle && (
+                  <Link
+                    href={`https://github.com/${author.github_handle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
+                  >
+                    GitHub/{author.github_handle}
+                    <ExternalLink size={12} />
+                  </Link>
+                )}
+                {author.linkedin_handle && (
+                  <Link
+                    href={author.linkedin_handle}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
+                  >
+                    LinkedIn
+                    <ExternalLink size={12} />
+                  </Link>
+                )}
+                {author.external_link && (
                   <Link
                     href={author.external_link}
                     target="_blank"
-                    className="flex items-center text-primary hover:text-primary transition"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-blue-300 hover:text-white transition-colors font-medium"
                   >
-                    <Globe className="w-4 h-4 mr-1" />
-                    Personal Portfolio
+                    <Globe className="w-4 h-4" />
+                    Website
                   </Link>
                 )}
               </div>
             </div>
           </div>
+
+          <div className="flex items-center gap-6 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4 w-fit shrink-0">
+            <div>
+              <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+                {writtenCount}
+              </p>
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <BookOpen size={12} /> Published
+              </p>
+            </div>
+            {contributedCount > 0 && (
+              <>
+                <div className="w-px h-10 bg-slate-800" />
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+                    {contributedCount}
+                  </p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    Contributed
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </>
+    </header>
   );
 };
 

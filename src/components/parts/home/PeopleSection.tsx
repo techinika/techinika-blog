@@ -26,9 +26,9 @@ export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
   );
 
   return (
-    <section className="bg-white py-14 sm:py-16 border-t border-b border-slate-200/70">
+    <section className="bg-white py-14 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200/70">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1">
               Profiles & Interviews
