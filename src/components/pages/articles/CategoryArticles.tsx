@@ -72,61 +72,70 @@ export default function OneCategory({
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
-        <CategoryNavStrip
-          categories={categories}
-          articleCounts={articleCounts}
-          totalCount={totalCount}
-          activeSlug={categorySlug}
-        />
-
-        {articles.length > 0 ? (
-          <section>
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  Posts in {categoryName}
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Page {currentPage} of {totalPages} · {totalCategoryArticles}{" "}
-                  {totalCategoryArticles === 1 ? "article" : "articles"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map((article) => (
-                <ArticleCard key={article.id || article.slug} article={article} />
-              ))}
-            </div>
-
-            <UrlPagination
-              basePath={`/categories/${categorySlug}`}
-              currentPage={currentPage}
-              totalPages={totalPages}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-3">
+            <CategoryNavStrip
+              categories={categories}
+              articleCounts={articleCounts}
+              totalCount={totalCount}
+              activeSlug={categorySlug}
             />
-          </section>
-        ) : (
-          <div className="bg-white rounded-2xl p-12 sm:p-16 text-center border border-slate-200">
-            <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
-              <Zap size={30} className="text-slate-400" />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
-              The collection is growing
-            </h2>
-            <p className="text-slate-600 max-w-md mx-auto">
-              We haven&apos;t published any articles in{" "}
-              <strong>{categoryName}</strong> yet. Switch to another category
-              above or explore all stories.
-            </p>
-            <Link
-              href="/categories/all"
-              className="mt-7 inline-flex items-center justify-center bg-primary hover:bg-blue-700 text-white rounded-xl px-6 py-3 font-semibold transition-colors"
-            >
-              Browse All Categories
-            </Link>
           </div>
-        )}
+
+          <div className="lg:col-span-9">
+            {articles.length > 0 ? (
+              <section>
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                      Posts in {categoryName}
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Page {currentPage} of {totalPages} · {totalCategoryArticles}{" "}
+                      {totalCategoryArticles === 1 ? "article" : "articles"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {articles.map((article) => (
+                    <ArticleCard
+                      key={article.id || article.slug}
+                      article={article}
+                    />
+                  ))}
+                </div>
+
+                <UrlPagination
+                  basePath={`/categories/${categorySlug}`}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                />
+              </section>
+            ) : (
+              <div className="bg-white rounded-2xl p-12 sm:p-16 text-center border border-slate-200">
+                <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                  <Zap size={30} className="text-slate-400" />
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                  The collection is growing
+                </h2>
+                <p className="text-slate-600 max-w-md mx-auto">
+                  We haven&apos;t published any articles in{" "}
+                  <strong>{categoryName}</strong> yet. Switch to another
+                  category in the sidebar or explore all stories.
+                </p>
+                <Link
+                  href="/categories/all"
+                  className="mt-7 inline-flex items-center justify-center bg-primary hover:bg-blue-700 text-white rounded-xl px-6 py-3 font-semibold transition-colors"
+                >
+                  Browse All Categories
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
       </main>
     </div>
   );
