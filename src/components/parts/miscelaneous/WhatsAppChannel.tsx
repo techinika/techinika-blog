@@ -3,22 +3,22 @@ import Link from "next/link";
 
 function WhatsAppChannel() {
   return (
-    <div className="bg-green-50 p-6 rounded-xl border border-green-200 shadow-md">
-      <h4 className="font-bold text-green-800 flex items-center space-x-2 mb-2">
-        <MessageCircle className="w-5 h-5" />
-        &nbsp;&nbsp;Stay Updated!
+    <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200/80">
+      <h4 className="font-bold text-emerald-950 flex items-center gap-2 mb-2 text-sm sm:text-base">
+        <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" />
+        <span>WhatsApp Channel</span>
       </h4>
-      <p className="text-sm text-green-700 mb-4">
-        Follow our official WhatsApp Channel for instant alerts on new grants,
-        tenders, and job postings.
+      <p className="text-sm text-emerald-900/80 leading-relaxed mb-4">
+        Follow our official channel for instant alerts on new stories, grants,
+        and tech events.
       </p>
       <Link
         href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full inline-block py-2 rounded-lg text-center font-bold text-white bg-green-600 hover:bg-green-700 transition duration-300"
+        className="w-full inline-block py-2.5 px-4 rounded-xl text-center text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
       >
-        Follow WhatsApp Channel
+        Follow on WhatsApp
       </Link>
     </div>
   );

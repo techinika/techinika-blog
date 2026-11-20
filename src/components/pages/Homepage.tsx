@@ -13,7 +13,6 @@ import TopReadSection from "../parts/home/TopReadsSection";
 import { FeaturedStartupBlock } from "../parts/home/FeaturedStartup";
 import { DidYouKnowCard } from "../parts/did-you-know/DidYouKnow";
 import { OpportunitySection } from "../parts/opportunities/OpportunitySection";
-import { googleAdsenseId } from "@/lib/utils";
 import { HorizontalAd } from "../parts/ads/HorizontalAd";
 
 interface HomePageProps {
@@ -40,20 +39,14 @@ export default function HomePage({
   opportunities,
 }: HomePageProps) {
   return (
-    <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <script
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
-        async
-        crossOrigin="anonymous"
-      />
-
+    <div className="bg-white text-slate-900 min-h-screen flex flex-col">
       <main className="grow">
         <LatestNewsSection articles={latestArticles} />
 
         <HorizontalAd />
 
-        <section className="bg-gray-100 py-12">
-          <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8">
+        <section className="bg-slate-50 py-12 sm:py-14 border-b border-slate-200/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6 lg:gap-8">
             <FeaturedStartupBlock startup={featuredStartup} />
             <DidYouKnowCard didYouKnow={didYouKnow} />
           </div>
@@ -74,8 +67,8 @@ export default function HomePage({
 
         <HomepageEvents events={events} />
 
-        <section className="bg-gray-100 py-12">
-          <div className="max-w-7xl mx-auto px-4">
+        <section className="bg-slate-50 py-14 sm:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <TrendingTech trendingTechnologies={trendingTechnologies} />
           </div>
         </section>

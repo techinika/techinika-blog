@@ -111,10 +111,12 @@ export async function getCategoryIdBySlug(
     .from("categories")
     .select("id")
     .eq("name", name)
-    .single();
+    .maybeSingle();
 
-  if (error) {
-    console.error("Error fetching category by slug:", error);
+  if (error || !data) {
+    if (error) {
+      console.error("Error fetching category by slug:", error);
+    }
     return null;
   }
 

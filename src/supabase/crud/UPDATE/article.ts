@@ -25,28 +25,3 @@ export async function updateViewsField(
     );
   }
 }
-
-export async function updateAISummaryField(
-  articleId: string,
-  newValue: string
-) {
-  try {
-    const { data, error } = await supabase
-      .from("articles")
-      .update({ ai_summary: newValue })
-      .eq("slug", articleId);
-
-    if (error) {
-      console.error(
-        `Supabase Error: Failed to update article ${articleId} field ai_summary.`,
-        error.message
-      );
-      return null;
-    }
-  } catch (err) {
-    console.error(
-      "An unexpected error occurred during the update process:",
-      err
-    );
-  }
-}

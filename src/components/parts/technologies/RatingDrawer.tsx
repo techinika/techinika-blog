@@ -14,6 +14,8 @@ export const RatingDrawer = ({
   nickname,
   setNickname,
   onSubmit,
+  isSubmitting = false,
+  error = null,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -32,6 +34,8 @@ export const RatingDrawer = ({
   nickname: string;
   setNickname: (n: string) => void;
   onSubmit: () => void;
+  isSubmitting?: boolean;
+  error?: string | null;
 }) => {
   const ratingCriteria = useMemo(() => Object.keys(ratings), [ratings]);
 
@@ -147,15 +151,21 @@ export const RatingDrawer = ({
                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
               />
             </div>
+            {error && (
+              <div className="p-3 mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
+                {error}
+              </div>
+            )}
           </div>
 
           <div className="pt-4 border-t border-gray-200">
             <button
               onClick={onSubmit}
-              className="w-full flex items-center justify-center px-4 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-lg hover:bg-green-700 transition duration-150 transform hover:scale-[1.005]"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center px-4 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 transform hover:scale-[1.005]"
             >
               <Send className="w-5 h-5 mr-2" />
-              Submit Rating & Review
+              {isSubmitting ? "Submitting..." : "Submit Rating & Review"}
             </button>
           </div>
         </div>

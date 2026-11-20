@@ -11,7 +11,6 @@ import {
   MapPin,
   Cpu,
 } from "lucide-react";
-import { googleAdsenseId } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
@@ -24,22 +23,6 @@ const CompaniesShowcasePage: React.FC = () => {
   const [cityFilter, setCityFilter] = useState<string>("All");
   const [companies, setCompanies] = useState<FeaturedStartup[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
 
   const uniqueIndustries = Array.from(
     new Set(companies.map((c) => c.industry))

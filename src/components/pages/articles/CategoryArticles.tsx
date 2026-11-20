@@ -1,17 +1,14 @@
 import React from "react";
-import {
-  ArrowLeft,
-  TrendingUp,
-  Clock,
-  Calendar,
-  User,
-  Zap,
-  Eye,
-} from "lucide-react";
+import { ArrowLeft, TrendingUp, Clock, User, Zap, Eye } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { JoinedArticle } from "@/types/article";
 import { AuthorList } from "@/lib/AuthorFormatter";
+
+function stripHtml(html?: string | null): string {
+  if (!html) return "";
+  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export default function OneCategory({
   categoryName,
@@ -24,52 +21,48 @@ export default function OneCategory({
   topArticles: JoinedArticle[];
   latestArticles: JoinedArticle[];
 }) {
+  const hasArticles = topArticles.length > 0 || latestArticles.length > 0;
+
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20 font-sans">
-      <header className="bg-primary/90 text-white pt-20 pb-16 shadow-2xl rounded-b-[3rem] relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div className="min-h-screen bg-slate-50/60 pb-20">
+      <header className="bg-slate-950 text-white py-14 sm:py-18 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/categories/all"
-            className="inline-flex items-center gap-2 text-blue-200 hover:text-white mb-8 transition-colors group bg-transparent border-none cursor-pointer"
+            className="inline-flex items-center gap-2 text-blue-300 hover:text-white mb-6 transition-colors group text-xs font-semibold uppercase tracking-[0.14em]"
           >
             <ArrowLeft
-              size={18}
+              size={15}
               className="group-hover:-translate-x-1 transition-transform"
             />
-            <span className="font-bold text-sm uppercase tracking-widest">
-              Back to Categories
-            </span>
+            <span>All Categories</span>
           </Link>
 
-          <h1 className="text-4xl md:text-6xl font-black mb-4 leading-tight">
-            {categoryName} <span className="text-blue-300">Insights</span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 leading-tight tracking-tight">
+            {categoryName} <span className="text-blue-400">Insights</span>
           </h1>
-          <p className="text-blue-100 text-lg md:text-xl font-medium opacity-90 max-w-2xl">
+          <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
             {categoryDescription}
           </p>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <div className="space-y-20">
+        <div className="space-y-16">
           {topArticles.length > 0 && (
             <section>
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-amber-100 text-amber-600 rounded-lg">
-                    <TrendingUp size={20} />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Most Popular Now
-                  </h2>
+              <div className="flex items-center gap-3 mb-7 pb-3 border-b border-slate-200">
+                <div className="p-2 bg-amber-50 text-amber-600 rounded-lg border border-amber-100">
+                  <TrendingUp size={18} />
                 </div>
-                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
+                  Most Popular Now
+                </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {topArticles.map((article: any) => (
-                  <ArticleCard
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {topArticles.map((article) => (
+                  <CategoryArticleCard
                     key={article?.slug}
                     article={article}
                     variant="featured"
@@ -81,21 +74,18 @@ export default function OneCategory({
 
           {latestArticles.length > 0 && (
             <section>
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 text-primary rounded-lg">
-                    <Clock size={20} />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Latest Updates
-                  </h2>
+              <div className="flex items-center gap-3 mb-7 pb-3 border-b border-slate-200">
+                <div className="p-2 bg-blue-50 text-primary rounded-lg border border-blue-100">
+                  <Clock size={18} />
                 </div>
-                <div className="h-px grow mx-6 bg-gray-200 hidden md:block"></div>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
+                  Latest Updates
+                </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {latestArticles.map((article: any) => (
-                  <ArticleCard
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {latestArticles.map((article) => (
+                  <CategoryArticleCard
                     key={article.slug}
                     article={article}
                     variant="standard"
@@ -106,23 +96,24 @@ export default function OneCategory({
           )}
         </div>
 
-        {!latestArticles && !topArticles && (
-          <div className="bg-white rounded-[3rem] p-20 text-center shadow-sm border border-gray-100">
-            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Zap size={40} className="text-gray-300" />
+        {!hasArticles && (
+          <div className="bg-white rounded-2xl p-12 sm:p-16 text-center border border-slate-200 mt-8">
+            <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <Zap size={32} className="text-slate-400" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">
               The collection is growing
             </h2>
-            <p className="text-gray-500 max-w-sm mx-auto">
-              We haven't published any articles in{" "}
+            <p className="text-slate-600 max-w-md mx-auto">
+              We haven&apos;t published any articles in{" "}
               <strong>{categoryName}</strong> yet. Stay tuned for expert
-              insights coming soon!
+              insights coming soon.
             </p>
-            <Link href="/categories/all">
-              <button className="mt-8 bg-primary hover:bg-primary/90 text-white rounded-full px-8 py-4 font-bold border-none cursor-pointer shadow-lg hover:shadow-blue-200 transition-all">
-                Explore Other Categories
-              </button>
+            <Link
+              href="/categories/all"
+              className="mt-7 inline-flex items-center justify-center bg-primary hover:bg-blue-700 text-white rounded-xl px-6 py-3 font-semibold transition-colors"
+            >
+              Explore Other Categories
             </Link>
           </div>
         )}
@@ -131,73 +122,88 @@ export default function OneCategory({
   );
 }
 
-function ArticleCard({
+function CategoryArticleCard({
   article,
   variant,
 }: {
   article: JoinedArticle;
   variant: string;
 }) {
+  const summary = stripHtml(article?.summary);
+
   return (
-    <Link href={`/${article?.slug}`} className="group cursor-pointer">
-      <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 h-full flex flex-col">
-        <div className="aspect-16/10 overflow-hidden relative">
-          <Image
-            src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
-            alt={article?.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          {variant === "featured" && (
-            <div className="absolute top-4 left-4 px-3 py-1 bg-amber-500/90 backdrop-blur-md rounded-full text-[10px] font-black text-white uppercase tracking-widest shadow-lg flex items-center gap-1">
-              <TrendingUp size={10} /> Trending
-            </div>
+    <article className="group relative bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 h-full flex flex-col">
+      <div className="aspect-16/10 overflow-hidden relative bg-slate-100">
+        <Image
+          src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
+          alt={article?.title}
+          fill
+          referrerPolicy="no-referrer"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        {variant === "featured" && (
+          <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-950/85 rounded-md text-[11px] font-semibold text-amber-300 uppercase tracking-wider flex items-center gap-1">
+            <TrendingUp size={12} /> Trending
+          </div>
+        )}
+      </div>
+
+      <div className="p-5 grow flex flex-col">
+        <div className="flex items-center gap-2 mb-2 text-[11px] font-semibold uppercase tracking-wider">
+          <span className="text-primary">
+            {article?.category?.name || "Topic"}
+          </span>
+          {article?.read_time && (
+            <>
+              <span className="text-slate-300">·</span>
+              <span className="text-slate-500 font-medium normal-case tracking-normal">
+                {article.read_time} min read
+              </span>
+            </>
           )}
         </div>
 
-        <div className="p-6 grow flex flex-col">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="px-2 py-0.5 bg-blue-50 text-primary text-[10px] font-bold uppercase tracking-wider rounded">
-              {article?.category?.name || "Topic"}
-            </span>
-            <span className="text-[10px] text-gray-400 font-bold">•</span>
-            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-              {article?.read_time} Min Read
+        <h3 className="text-lg font-bold text-slate-950 leading-snug group-hover:text-primary transition-colors mb-2 line-clamp-2">
+          <Link
+            href={`/${article?.slug}`}
+            className="after:absolute after:inset-0 focus:outline-none"
+          >
+            {article?.title}
+          </Link>
+        </h3>
+
+        {summary && (
+          <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-4">
+            {summary}
+          </p>
+        )}
+
+        <div className="relative z-10 mt-auto pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <User size={13} className="text-slate-400 shrink-0" />
+            <span className="text-slate-700 font-semibold truncate">
+              <AuthorList
+                mainAuthor={article?.author ?? undefined}
+                contributors={article?.contributors ?? []}
+              />
             </span>
           </div>
-
-          <h3 className="text-xl font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors mb-4 line-clamp-2">
-            {article?.title}
-          </h3>
-
-          <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
-                <User size={12} />
-              </div>
-              <span className="text-xs font-semibold text-gray-600">
-                <AuthorList
-                  mainAuthor={article?.author ?? undefined}
-                  contributors={article?.contributors ?? []}
-                />
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">
-              <span className="flex items-center gap-1">
-                <Eye size={12} /> {article.views.toLocaleString()}
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar size={12} />
-                {new Date(article?.published_at ?? article?.created_at).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}
-              </span>
-            </div>
+          <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+            <span className="flex items-center gap-1">
+              <Eye size={12} /> {article.views.toLocaleString()}
+            </span>
+            <span>
+              {new Date(
+                article?.published_at ?? article?.created_at,
+              ).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
           </div>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

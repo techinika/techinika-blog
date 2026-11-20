@@ -2,8 +2,7 @@ import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 import { assetSelectStr } from "@/lib/supabase-constants";
 
-export const articleRelations = `
-*,
+export const articleRelations = `*,
   author:authors!author_id (
     id,
     name,
@@ -38,8 +37,53 @@ export const articleRelations = `
       active,
       image:assets!image_ref(${assetSelectStr})
     )
-  )
-`;
+  )`;
+
+export const articleListRelations = `
+  id,
+  title,
+  slug,
+  summary,
+  image,
+  created_at,
+  updated_at,
+  published_at,
+  date,
+  views,
+  tags,
+  read_time,
+  category_id,
+  author_id,
+  author:authors!author_id (
+    id,
+    name,
+    image_url,
+    image_ref,
+    username,
+    title,
+    active,
+    image:assets!image_ref(${assetSelectStr})
+  ),
+  category:categories (
+    id,
+    name
+  ),
+  thumbnail:assets (
+    id,
+    url
+  ),
+  contributors:article_contributors (
+    author:authors (
+      id,
+      name,
+      title,
+      image_url,
+      image_ref,
+      username,
+      active,
+      image:assets!image_ref(${assetSelectStr})
+    )
+  )`;
 
 export const getArticleBySlug = async (
   slug: string,
@@ -94,7 +138,7 @@ export async function getArticlesByCategory(
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
+      .select(articleListRelations)
       .eq("category_id", categoryId)
       .eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false })
@@ -128,7 +172,7 @@ export const getArticles = async (
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
+      .select(articleListRelations)
       .eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
@@ -150,7 +194,29 @@ export const getArticles = async (
   }
 };
 
-export const getLatestArticles = async () => {
+export const getArticleSlugs = async (limit: number = 10000) => {
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("slug, tags, created_at, updated_at, published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error("Error fetching article slugs:", error);
+      return [];
+    }
+
+    return data ?? [];
+  } catch (err) {
+    console.error("Unexpected error fetching article slugs:", err);
+    return [];
+  }
+};
+
+export const getLatestArticles = async (limit: number = 10) => {
   try {
     const { data, error } = await supabase
       .from("articles")
@@ -168,7 +234,10 @@ export const getLatestArticles = async () => {
           )
         )`,
       )
-      .eq("status", "published");
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       console.error("Error fetching latest articles:", error);
@@ -190,8 +259,11 @@ export async function getLatestHomeArticles(limit = 5) {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
-      .eq("status", "published");
+      .select(articleListRelations)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       throw new Error(error.message);
@@ -215,5 +287,3 @@ export async function getLatestHomeArticles(limit = 5) {
     };
   }
 }
-
-

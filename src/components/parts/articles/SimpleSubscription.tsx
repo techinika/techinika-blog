@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import { subscribeToNewsletter } from "@/lib/newsletter";
-import Link from "next/link";
 
 export default function SimpleSubscription() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
-  const handleSubscribe = async (e: any) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "loading") return;
 
@@ -34,30 +33,32 @@ export default function SimpleSubscription() {
   };
 
   return (
-    <section className="my-12 bg-gray-50 border border-gray-200 rounded-2xl p-8 md:p-10">
-      <div className="max-w-2xl mx-auto text-center">
-        <Mail className="w-8 h-8 text-gray-600 mx-auto mb-4" />
+    <section className="my-14 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-10">
+      <div className="max-w-xl mx-auto text-center">
+        <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-4 text-primary">
+          <Mail className="w-5 h-5" />
+        </div>
 
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mb-2.5">
           Stay Updated
         </h2>
 
-        <p className="text-gray-600 mb-6">
-          Get the latest tech insights delivered to your inbox. No spam, just
-          quality content.
+        <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+          Get the latest tech stories and ecosystem updates delivered straight to
+          your inbox. No spam, just quality reporting.
         </p>
 
         {status === "success" ? (
-          <div className="py-4 animate-in fade-in duration-500">
-            <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <div className="py-4">
+            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2.5" />
+            <h3 className="text-lg font-bold text-slate-900 mb-1">
               Thank you!
             </h3>
-            <p className="text-gray-600 text-sm">{message}</p>
+            <p className="text-slate-600 text-sm">{message}</p>
           </div>
         ) : (
           <form onSubmit={handleSubscribe} className="space-y-3">
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="email"
                 placeholder="Enter your email"
@@ -66,14 +67,14 @@ export default function SimpleSubscription() {
                   setEmail(e.target.value);
                   if (status === "error") setStatus("idle");
                 }}
-                className={`flex-1 px-4 py-3 border rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300 transition-all ${
-                  status === "error" ? "border-red-400" : "border-gray-300"
+                className={`flex-1 px-4 py-3 bg-white border rounded-xl text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition ${
+                  status === "error" ? "border-red-400" : "border-slate-300"
                 }`}
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="px-6 py-3 bg-gray-900 text-white font-semibold rounded-xl hover:bg-gray-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-slate-950 text-white text-sm sm:text-base font-semibold rounded-xl hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {status === "loading" ? "Subscribing..." : "Subscribe"}
               </button>
@@ -81,13 +82,13 @@ export default function SimpleSubscription() {
 
             {status === "error" && (
               <div className="flex items-center gap-2 text-red-600 text-sm justify-center">
-                <AlertCircle size={16} />
-                {message}
+                <AlertCircle size={15} />
+                <span>{message}</span>
               </div>
             )}
 
-            <p className="text-xs text-gray-500">
-              We respect your privacy. You can unsubscribe at any time.
+            <p className="text-xs text-slate-500">
+              We respect your privacy. Unsubscribe anytime.
             </p>
           </form>
         )}

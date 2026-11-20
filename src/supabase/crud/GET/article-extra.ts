@@ -1,6 +1,6 @@
 import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
-import { articleRelations } from "./article";
+import { articleListRelations } from "./article";
 
 export async function getArticlesByTechnology(
   technologyId: string,
@@ -63,6 +63,7 @@ export const getArticlesByCompany = async (
       `,
       )
       .eq("company_id", companyId);
+
     if (error) {
       console.error("Error fetching articles by company:", error);
       return [];
@@ -82,7 +83,7 @@ export const getArticlesByCompany = async (
   }
 };
 
-export async function getPeopleArticles() {
+export async function getPeopleArticles(limit = 7) {
   try {
     const { data: categoryData, error: categoryError } = await supabase
       .from("categories")
@@ -97,9 +98,12 @@ export async function getPeopleArticles() {
 
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
+      .select(articleListRelations)
       .eq("status", "published")
-      .eq("category_id", categoryData.id);
+      .eq("category_id", categoryData.id)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       throw new Error(error.message);
@@ -122,7 +126,7 @@ export async function getPeopleArticles() {
   }
 }
 
-export async function getStartupArticles() {
+export async function getStartupArticles(limit = 6) {
   try {
     const { data: categoryData, error: categoryError } = await supabase
       .from("categories")
@@ -137,9 +141,12 @@ export async function getStartupArticles() {
 
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
+      .select(articleListRelations)
       .eq("status", "published")
-      .eq("category_id", categoryData.id);
+      .eq("category_id", categoryData.id)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
     if (error) {
       throw new Error(error.message);
@@ -166,7 +173,7 @@ export async function getTopViewedArticles(limit = 10) {
   try {
     const { data, error } = await supabase
       .from("articles")
-      .select(articleRelations)
+      .select(articleListRelations)
       .eq("status", "published")
       .order("views", { ascending: false })
       .limit(limit);
@@ -188,7 +195,7 @@ export async function getTopViewedArticles(limit = 10) {
 export async function getLatestArticlePerCategory() {
   const { data, error } = await supabase
     .rpc("get_latest_article_per_category")
-    .select(articleRelations);
+    .select(articleListRelations);
 
   if (error) {
     console.error(error);

@@ -14,6 +14,42 @@ const tocSections = [
   { id: "contact", title: "8. Contact Us" },
 ];
 
+function TableOfContents({
+  activeSection,
+  onSelect,
+}: {
+  activeSection: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="lg:sticky lg:top-8 lg:h-[calc(100vh-8rem)] overflow-y-auto pr-4 pt-2">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">
+        Table of Contents
+      </h3>
+      <nav className="space-y-1">
+        {tocSections.map((section) => (
+          <button
+            key={section.id}
+            onClick={() => onSelect(section.id)}
+            className={`flex items-center w-full text-left py-2 px-3 rounded-lg transition duration-150 ease-in-out ${
+              activeSection === section.id
+                ? "bg-blue-100 text-primary font-semibold shadow-sm"
+                : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+            }`}
+          >
+            <ChevronRight
+              className={`w-3 h-3 mr-2 ${
+                activeSection === section.id ? "text-primary" : "text-gray-400"
+              }`}
+            />
+            <span className="text-sm">{section.title}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 export default function PrivacyPolicyPage() {
   const [activeSection, setActiveSection] = useState(tocSections[0].id);
 
@@ -60,37 +96,6 @@ export default function PrivacyPolicyPage() {
     }
   }, []);
 
-  const TableOfContents = () => (
-    <div className="lg:sticky lg:top-8 lg:h-[calc(100vh-8rem)] overflow-y-auto pr-4 pt-2">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">
-        Table of Contents
-      </h3>
-      <nav className="space-y-1">
-        {tocSections.map((section) => (
-          <button
-            key={section.id}
-            onClick={() => handleScrollToSection(section.id)}
-            className={`
-                            flex items-center w-full text-left py-2 px-3 rounded-lg transition duration-150 ease-in-out
-                            ${
-                              activeSection === section.id
-                                ? "bg-blue-100 text-primary font-semibold shadow-sm"
-                                : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
-                            }
-                        `}
-          >
-            <ChevronRight
-              className={`w-3 h-3 mr-2 ${
-                activeSection === section.id ? "text-primary" : "text-gray-400"
-              }`}
-            />
-            <span className="text-sm">{section.title}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-primary pt-16 pb-20 text-white rounded-b-3xl shadow-lg">
@@ -118,7 +123,10 @@ export default function PrivacyPolicyPage() {
         <div className="bg-white p-6 sm:p-10 rounded-xl shadow-xl border border-gray-100">
           <div className="lg:grid lg:grid-cols-12 lg:gap-10">
             <div className="hidden lg:block lg:col-span-3 border-r border-gray-200">
-              <TableOfContents />
+              <TableOfContents
+                activeSection={activeSection}
+                onSelect={handleScrollToSection}
+              />
             </div>
 
             <div className="lg:col-span-9">

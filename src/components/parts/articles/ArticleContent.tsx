@@ -103,7 +103,7 @@ export default function ArticleContent({
         or use <Link href="/contact">our contact page</Link>.
       </p>
 
-      <JoinConversation onJoin={`/${slug}/discussion`} />
+      <JoinConversation onJoin="#discussion" />
 
       <AuthorSection
         author={article.author}

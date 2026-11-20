@@ -48,7 +48,6 @@ export default function RegistrationSuccessStep({
 
       if (data.status === "paid" || data.status === "confirmed") {
         setPaymentStatus("confirmed");
-        registrationResult.status = "confirmed";
       } else {
         setPaymentStatus(data.status || "pending");
       }
@@ -58,6 +57,9 @@ export default function RegistrationSuccessStep({
       setCheckingPayment(false);
     }
   };
+  const currentStatus =
+    paymentStatus === "confirmed" ? "confirmed" : registrationResult.status;
+
   return (
     <>
       <div className="text-center py-12 animate-in zoom-in-95 duration-500">
@@ -66,21 +68,21 @@ export default function RegistrationSuccessStep({
         </div>
 
         <h2 className="text-3xl font-black mb-2">
-          {registrationResult.status === "pending_approval"
+          {currentStatus === "pending_approval"
             ? "Application Submitted!"
-            : registrationResult.status === "pending_payment"
+            : currentStatus === "pending_payment"
               ? "Order Created!"
               : "Registration Confirmed!"}
         </h2>
 
         <p className="text-slate-500 mb-8 max-w-sm mx-auto">
-          {registrationResult.status === "pending_approval" &&
+          {currentStatus === "pending_approval" &&
             "Your registration is under review. You'll receive an email once a decision is made. Please check your email (and spam folder) for updates."}
 
-          {registrationResult.status === "pending_payment" &&
+          {currentStatus === "pending_payment" &&
             "Your registration is saved. Payment information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
 
-          {registrationResult.status === "confirmed" &&
+          {currentStatus === "confirmed" &&
             "Your registration is confirmed! Check-in information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
 
           {submitError && (
@@ -104,7 +106,7 @@ export default function RegistrationSuccessStep({
             </div>
 
             <div className="px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded uppercase">
-              {registrationResult.status.replace("_", " ")}
+              {currentStatus.replace("_", " ")}
             </div>
           </div>
 
@@ -113,13 +115,13 @@ export default function RegistrationSuccessStep({
               <QrCode
                 size={140}
                 className={
-                  registrationResult.status !== "confirmed"
+                  currentStatus !== "confirmed"
                     ? "opacity-10 grayscale"
                     : "text-slate-800"
                 }
               />
 
-              {registrationResult.status !== "confirmed" && (
+              {currentStatus !== "confirmed" && (
                 <div className="absolute inset-0 flex items-center justify-center flex-col gap-1">
                   <Clock
                     size={32}

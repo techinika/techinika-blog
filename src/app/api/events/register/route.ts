@@ -15,30 +15,60 @@ const supabase =
 async function getOrCreateUser(email: string, fullName: string): Promise<string> {
   if (!supabase) throw new Error("Database not configured");
 
+  const normalizedEmail = email.trim().toLowerCase();
+
   const { data: existingUser } = await supabase
     .from("authors")
     .select("id")
-    .eq("email", email)
+    .eq("email", normalizedEmail)
     .maybeSingle();
 
   if (existingUser?.id) return existingUser.id;
 
-  const userResponse = await fetch(
-    `${getEnv("NEXT_PUBLIC_BASE_URL") || "https://techinika.com"}/api/auth/create-user`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, fullName }),
-    }
-  );
+  const randomPassword = `${crypto.randomUUID()}A1!`;
+  const { data: newUser, error: createError } =
+    await supabase.auth.admin.createUser({
+      email: normalizedEmail,
+      password: randomPassword,
+      email_confirm: true,
+      user_metadata: { full_name: fullName },
+    });
 
-  if (!userResponse.ok) {
-    const errorData = await userResponse.json();
-    throw new Error(errorData.error || "Failed to create user account");
+  if (createError || !newUser?.user) {
+    // Fallback if auth user already exists without an authors row
+    const { data: authUsers } = await supabase.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+    const existingAuthUser = authUsers?.users?.find(
+      (u) => u.email?.toLowerCase() === normalizedEmail
+    );
+    if (existingAuthUser) {
+      await supabase.from("authors").upsert(
+        {
+          id: existingAuthUser.id,
+          name: fullName,
+          email: normalizedEmail,
+          role: "undecided",
+        },
+        { onConflict: "id" }
+      );
+      return existingAuthUser.id;
+    }
+    throw new Error(createError?.message || "Failed to create event attendee record");
   }
 
-  const { userId } = await userResponse.json();
-  return userId;
+  const { error: authorError } = await supabase.from("authors").insert({
+    id: newUser.user.id,
+    name: fullName,
+    email: normalizedEmail,
+    role: "undecided",
+  });
+  if (authorError) {
+    console.error("Failed to create author record:", authorError);
+  }
+
+  return newUser.user.id;
 }
 
 export async function POST(request: NextRequest) {

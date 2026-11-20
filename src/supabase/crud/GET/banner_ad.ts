@@ -9,7 +9,7 @@ export async function getBannerAds(
   category?: string,
 ): Promise<BannerAd[]> {
   try {
-    let query = supabase
+    const query = supabase
       .from("banner_ads")
       .select(`*, image:assets!image_ref(${assetSelectStr})`)
       .eq("is_active", true)

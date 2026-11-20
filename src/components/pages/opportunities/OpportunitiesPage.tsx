@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   TrendingUp,
 } from "lucide-react";
-import { googleAdsenseId, isExpired } from "@/lib/utils";
+import { isExpired } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { Opportunity } from "@/types/opportunity";
 import { getOpportunities, getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
@@ -23,74 +23,12 @@ interface OpportunitiesPageProps {
 }
 
 const jsonSchema = {
-  $schema:
-    "[http://json-schema.org/draft-07/schema#](http://json-schema.org/draft-07/schema#)",
-  title: "SEOMetadata",
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Global Opportunity Hub | Techinika",
   description:
-    "Standardized metadata for SEO, Open Graph, and Twitter integration.",
-  type: "object",
-  required: ["title", "description", "canonicalUrl"],
-  properties: {
-    title: {
-      type: "string",
-      maxLength: 60,
-      description:
-        "Primary page title (appearing in browser tabs and search results).",
-    },
-    description: {
-      type: "string",
-      minLength: 50,
-      maxLength: 160,
-      description:
-        "Short summary of the page content for search engine snippets.",
-    },
-    canonicalUrl: {
-      type: "string",
-      format: "uri",
-      description:
-        "The preferred URL for this page to prevent duplicate content issues.",
-    },
-    keywords: {
-      type: "array",
-      items: { type: "string" },
-      description:
-        "List of relevant keywords (though less significant for modern Google SEO).",
-    },
-    openGraph: {
-      type: "object",
-      properties: {
-        title: { type: "string" },
-        description: { type: "string" },
-        type: {
-          type: "string",
-          enum: ["website", "article", "profile", "job_listing"],
-          default: "website",
-        },
-        url: { type: "string", format: "uri" },
-        images: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              url: { type: "string", format: "uri" },
-              width: { type: "integer" },
-              height: { type: "integer" },
-              alt: { type: "string" },
-            },
-          },
-        },
-        siteName: { type: "string" },
-      },
-    },
-    robots: {
-      type: "object",
-      properties: {
-        index: { type: "boolean", default: true },
-        follow: { type: "boolean", default: true },
-        nocache: { type: "boolean", default: false },
-      },
-    },
-  },
+    "Find the latest technology jobs, grants, tenders, and internships.",
+  url: "https://techinika.com/opportunities",
 };
 
 const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
@@ -106,22 +44,6 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
   const [showExpired, setShowExpired] = useState(showExpiredInitially);
   const [expiredLoaded, setExpiredLoaded] = useState(showExpiredInitially);
   const [loadingExpired, setLoadingExpired] = useState(false);
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (initialOpportunities.length > 0) return;

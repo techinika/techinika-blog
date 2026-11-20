@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/parts/navigation/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { defaultTags, baseUrl } from "@/lib/utils";
+import { defaultTags, baseUrl, googleAdsenseId } from "@/lib/utils";
 import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBanner";
-import { Work_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
 
-const workSans = Work_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-work-sans",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -83,8 +97,11 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
-      <body className={`antialiased ${workSans.variable}`}>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${sourceSerif.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="antialiased bg-white text-slate-900 font-sans">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -96,6 +113,12 @@ export default function RootLayout({
         {children}
         <PWAInstallPrompt />
         <Footer />
+        <Script
+          id="google-adsense"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+        />
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />
     </html>

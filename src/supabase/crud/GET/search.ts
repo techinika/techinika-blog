@@ -3,6 +3,8 @@ import supabase from "@/supabase/supabase";
 export interface SearchArticle {
   id: string;
   title: string;
+  slug: string;
+  summary: string | null;
   excerpt: string | null;
   created_at: string;
   published_at: string | null;
@@ -12,15 +14,21 @@ export interface SearchArticle {
     name: string;
     username: string;
     image_url: string | null;
-  };
+  } | null;
   category: {
     id: string;
     name: string;
-  };
+  } | null;
+}
+
+function sanitizeSearchTerm(raw: string): string {
+  // Strip PostgREST filter syntax metacharacters to prevent filter injection
+  return raw.replace(/[,()*%\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }
 
 export async function searchArticles(query: string): Promise<SearchArticle[]> {
-  if (!query.trim()) return [];
+  const cleanQuery = sanitizeSearchTerm(query);
+  if (!cleanQuery) return [];
 
   try {
     const { data, error } = await supabase
@@ -48,7 +56,7 @@ export async function searchArticles(query: string): Promise<SearchArticle[]> {
       )
       .eq("status", "published")
       .or(
-        `title.ilike.%${query}%,summary.ilike.%${query}%,content.ilike.%${query}%`,
+        `title.ilike.%${cleanQuery}%,summary.ilike.%${cleanQuery}%,content.ilike.%${cleanQuery}%`,
       )
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
@@ -59,7 +67,10 @@ export async function searchArticles(query: string): Promise<SearchArticle[]> {
       return [];
     }
 
-    return data as unknown as SearchArticle[];
+    return (data ?? []).map((row: any) => ({
+      ...row,
+      excerpt: row.summary ?? null,
+    })) as SearchArticle[];
   } catch (err) {
     console.error("Unexpected search error:", err);
     return [];

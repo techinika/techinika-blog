@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { updateExternalLinksClicks } from "@/supabase/crud/UPDATE/opportunity";
+import { baseUrl } from "@/lib/utils";
 import { FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
@@ -169,31 +170,34 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
     }
   }, [showShareMenu]);
 
-  const handleShare = (platform: string) => {
+  const handleShare = async (platform: string) => {
     setShowShareMenu(false);
 
-    let url = `${process.env.NEXT_PUBLIC_BASE_URL}/opportunities/${oppo}`;
-
-    const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${opportunity?.company?.name}. Link: ${url}`;
+    const shareUrl = `${baseUrl}/opportunities/${oppo}`;
+    const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${opportunity?.company?.name}. Link: ${shareUrl}`;
     const encodedShareText = encodeURIComponent(shareText);
 
     if (platform === "copy") {
-      const tempInput = document.createElement("textarea");
-      tempInput.value = shareText;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-
       try {
-        document.execCommand("copy");
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+        }
         setCopiedFeedback(true);
         setTimeout(() => setCopiedFeedback(false), 2000);
       } catch (err) {
         console.error("Could not copy text: ", err);
-      } finally {
-        document.body.removeChild(tempInput);
       }
       return;
     }
+
+    let url = "";
     switch (platform) {
       case "whatsapp":
         url = `https://api.whatsapp.com/send?text=${encodedShareText}`;
@@ -202,10 +206,10 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
         url = `https://twitter.com/intent/tweet?text=${encodedShareText}`;
         break;
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
         break;
       case "linkedin":
-        url = `https://www.linkedin.com/feed/?shareActive=true&text=${opportunity?.type} opportunity at ${opportunity?.company?.name}: ${url}`;
+        url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${opportunity?.type} opportunity at ${opportunity?.company?.name}: ${shareUrl}`)}`;
         break;
       default:
         return;
@@ -235,16 +239,20 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
           href={linkToApply}
           target={
             isExpired || opportunity?.application_link === "apply"
-              ? ""
+              ? undefined
               : "_blank"
           }
+          rel={
+            isExpired || opportunity?.application_link === "apply"
+              ? undefined
+              : "noopener noreferrer"
+          }
           onClick={handleExternalLinkClick}
-          className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 
-            ${
-              isExpired || !linkToApply
-                ? "bg-gray-400 text-gray-700 cursor-not-allowed"
-                : "bg-primary text-white hover:bg-primary shadow-md hover:shadow-lg"
-            }`}
+          className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 ${
+            isExpired || !linkToApply
+              ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+              : "bg-primary text-white hover:bg-primary shadow-md hover:shadow-lg"
+          }`}
         >
           {isExpired ? "Application Closed" : "Apply Now"}
         </Link>
@@ -263,7 +271,7 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
             className="w-full py-3 rounded-xl text-center font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition duration-300 flex justify-center items-center space-x-2"
           >
             <Share2 className="w-4 h-4" />
-            <span>Share Opportunity</span>
+            <span>{copiedFeedback ? "Link Copied!" : "Share Opportunity"}</span>
           </button>
           {showShareMenu && (
             <div

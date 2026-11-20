@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Send, Loader2 } from "lucide-react";
+import { getCookie, setCookie } from "cookies-next/client";
 
 interface CommentFormProps {
   topicId: string;
@@ -16,6 +17,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
   const [authorName, setAuthorName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const saved = getCookie("crtempuser_name");
+    if (typeof saved === "string" && saved.trim()) {
+      setAuthorName(saved);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +44,15 @@ export const CommentForm: React.FC<CommentFormProps> = ({
 
       if (!response.ok) {
         throw new Error(data.error || "Failed to add comment");
+      }
+
+      const trimmedName = authorName.trim();
+      if (trimmedName) {
+        setCookie("crtempuser_name", trimmedName, {
+          path: "/",
+          maxAge: 60 * 60 * 24 * 365,
+          sameSite: "lax",
+        });
       }
 
       setContent("");

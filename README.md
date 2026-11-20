@@ -127,7 +127,6 @@ src/
 | `/api/upload/article-image` | POST | Upload article images via the uploads worker (authenticated session required) |
 | `/api/events/register` | POST | Server-side event registration: validates event/ticket availability, detects duplicates, creates invoices for paid tickets and sends confirmation email |
 | `/api/events/check-payment` | POST | Check a registration's invoice status and confirm registration when paid |
-| `/api/newsletter/daily-digest` | POST | Send daily newsletter |
 | `/api/newsletter/subscribe` | POST | Subscribe an email (and optional name) to the Blog Subscribers mailing list via listmonk |
 | `/api/auth/create-user` | POST | Create user account for event registration |
 | `/api/ads/track-click` | POST | Track external link clicks on banner ads |

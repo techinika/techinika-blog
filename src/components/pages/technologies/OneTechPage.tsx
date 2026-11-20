@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle, TrendingUp } from "lucide-react";
 import { SmallArticle } from "@/types/article";
-import { googleAdsenseId } from "@/lib/utils";
+import { getCookie } from "cookies-next/client";
 import Loading from "@/app/loading";
 import { TechDetails } from "../../parts/technologies/TechDetails";
 import { ContentSection } from "../../parts/technologies/TechContentSection";
@@ -12,6 +12,7 @@ import { getArticlesByTechnology } from "@/supabase/crud/GET/article-extra";
 import { getTechBySlug, getTechReviews } from "@/supabase/crud/GET/technology";
 import { addNewRating } from "@/supabase/crud/INSERT/tech-rating";
 import { RatingDrawer } from "@/components/parts/technologies/RatingDrawer";
+
 interface TechPageProps {
   tech: string;
 }
@@ -23,6 +24,8 @@ function OneTechPage({ tech }: TechPageProps) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoadingReviews, setIsLoadingReviews] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [ratings, setRatings] = useState({
     Practicability: 3,
     Innovation: 3,
@@ -36,22 +39,12 @@ function OneTechPage({ tech }: TechPageProps) {
   const [articles, setArticles] = useState<SmallArticle[]>([]);
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
+    const savedName = getCookie("crtempuser_name");
+    if (typeof savedName === "string" && savedName.trim()) {
+      setNickname(savedName);
+    }
   }, []);
 
-  // Data Fetching Effect (Logic Preserved)
   useEffect(() => {
     async function fetchData() {
       try {
@@ -60,14 +53,16 @@ function OneTechPage({ tech }: TechPageProps) {
         const fetchedTech = await getTechBySlug(tech);
         setTechnology(fetchedTech);
         if (fetchedTech) {
-          const reviews = await getTechReviews(fetchedTech.id);
-          const articlesGot = await getArticlesByTechnology(fetchedTech.id);
-          setReviews(reviews);
+          const [reviewsData, articlesGot] = await Promise.all([
+            getTechReviews(fetchedTech.id),
+            getArticlesByTechnology(fetchedTech.id),
+          ]);
+          setReviews(reviewsData);
           setArticles(articlesGot ?? []);
           setIsLoadingReviews(false);
         }
       } catch (error) {
-        console.error("Failed to fetch article data:", error);
+        console.error("Failed to fetch technology data:", error);
         setTechnology(null);
       } finally {
         setLoading(false);
@@ -77,25 +72,53 @@ function OneTechPage({ tech }: TechPageProps) {
   }, [tech]);
 
   const handleSubmit = async () => {
-    await addNewRating(comment, ratings, technology?.id ?? "", nickname);
+    if (isSubmitting || !technology?.id) return;
+    setSubmitError(null);
+    if (!comment.trim()) {
+      setSubmitError("Please share a short comment or review with your rating.");
+      return;
+    }
 
-    const updatedReviews = await getTechReviews(technology?.id ?? "");
-    setReviews(updatedReviews);
+    setIsSubmitting(true);
+    try {
+      const result = await addNewRating(
+        comment,
+        ratings,
+        technology.id,
+        nickname.trim() || "Anonymous",
+      );
 
-    setMessage("Thank you for your feedback! Your review has been submitted.");
-    setIsDrawerOpen(false);
+      if (result?.error) {
+        const errMsg =
+          typeof result.error === "string"
+            ? result.error
+            : (result.error as { message?: string })?.message ||
+              "Failed to submit your review. Please try again.";
+        setSubmitError(errMsg);
+        return;
+      }
 
-    setRatings({
-      Practicability: 3,
-      Innovation: 3,
-      Adaptability: 3,
-      Usefulness: 3,
-      Difficulty: 3,
-    });
-    setComment("");
-    setNickname("");
+      const updatedReviews = await getTechReviews(technology.id);
+      setReviews(updatedReviews);
 
-    setTimeout(() => setMessage(""), 5000);
+      setMessage("Thank you for your feedback! Your review has been submitted.");
+      setIsDrawerOpen(false);
+
+      setRatings({
+        Practicability: 3,
+        Innovation: 3,
+        Adaptability: 3,
+        Usefulness: 3,
+        Difficulty: 3,
+      });
+      setComment("");
+
+      setTimeout(() => setMessage(""), 5000);
+    } catch {
+      setSubmitError("Something went wrong while submitting your review.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (loading) return <Loading />;
@@ -104,7 +127,10 @@ function OneTechPage({ tech }: TechPageProps) {
     <div className="bg-gray-50 min-h-screen">
       <RatingDrawer
         isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        onClose={() => {
+          setIsDrawerOpen(false);
+          setSubmitError(null);
+        }}
         ratings={ratings}
         setRatings={setRatings}
         comment={comment}
@@ -112,12 +138,14 @@ function OneTechPage({ tech }: TechPageProps) {
         nickname={nickname}
         setNickname={setNickname}
         onSubmit={handleSubmit}
+        isSubmitting={isSubmitting}
+        error={submitError}
       />
 
       {message && (
         <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 p-4 rounded-xl bg-green-600 text-white shadow-2xl flex items-center transition duration-300 animate-in fade-in-0 slide-in-from-top-4">
-          <CheckCircle className="w-5 h-5 mr-3" />
-          {message}
+          <CheckCircle className="w-5 h-5 mr-3 shrink-0" />
+          <span>{message}</span>
         </div>
       )}
 

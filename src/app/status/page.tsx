@@ -1,7 +1,10 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import { RefreshButton } from "@/components/parts/status/RefreshButton";
-import { getEnv } from "@/lib/env";
+import { checkPlatformHealth, ServiceStatus } from "@/lib/health";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Platform Status | Techinika",
@@ -18,35 +21,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-interface ServiceStatus {
-  status: string;
-  latency?: string;
-  error?: string;
-}
-
-interface HealthCheck {
-  status: string;
-  timestamp: string;
-  services: Record<string, ServiceStatus>;
-}
-
-async function getHealthData(): Promise<HealthCheck | null> {
-  try {
-    const mainAppUrl = getEnv("NEXT_PUBLIC_MAIN_APP_URL") || "https://techinika.com";
-    const baseUrl = /localhost|127\.0\.0\.1|\.local(\b|$)/.test(mainAppUrl)
-      ? "https://techinika.com"
-      : mainAppUrl;
-    const res = await fetch(`${baseUrl}/api/health`, {
-      cache: "no-store",
-      next: { revalidate: 0 },
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 function StatusBadge({ status }: { status: string }) {
   if (status === "healthy" || status === "ok") {
@@ -70,6 +44,13 @@ function StatusBadge({ status }: { status: string }) {
       </span>
     );
   }
+  if (status === "unconfigured") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">
+        <AlertTriangle className="h-4 w-4" /> Not Configured
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm font-medium">
       <XCircle className="h-4 w-4" /> Unavailable
@@ -87,7 +68,7 @@ function ServiceCard({ name, data }: { name: string; data: ServiceStatus }) {
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between gap-2 mb-4">
         <h3 className="text-lg font-semibold text-gray-900">{displayName}</h3>
         <StatusBadge status={data.status} />
       </div>
@@ -113,22 +94,17 @@ function ServiceCard({ name, data }: { name: string; data: ServiceStatus }) {
 }
 
 export default async function StatusPage() {
-  const health = await getHealthData();
-
-  const allOperational =
-    health &&
-    Object.values(health.services).every(
-      (s) => s.status === "healthy" || s.status === "configured",
-    );
+  const health = await checkPlatformHealth();
+  const allOperational = health.allHealthy;
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
             Platform Status
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="text-base sm:text-lg text-gray-600">
             Current health and status of Techinika services
           </p>
           {health?.timestamp && (
@@ -142,15 +118,15 @@ export default async function StatusPage() {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-sm mb-8">
-          <div className="flex items-center justify-between mb-6">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 shadow-sm mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+            <h2 className="text-xl font-semibold text-gray-900">
+              Overall Status
+            </h2>
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-semibold text-gray-900">
-                Overall Status
-              </h2>
+              <StatusBadge status={allOperational ? "healthy" : "degraded"} />
+              <RefreshButton />
             </div>
-            <StatusBadge status={allOperational ? "healthy" : "degraded"} />
-            <RefreshButton />
           </div>
           <p className="text-gray-600">
             {allOperational
@@ -160,29 +136,17 @@ export default async function StatusPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {health?.services
-            ? Object.entries(health.services).map(([name, data]) => (
-                <ServiceCard key={name} name={name} data={data} />
-              ))
-            : [
-                { name: "database", status: "unknown" },
-                { name: "storage", status: "unknown" },
-                { name: "ai", status: "unknown" },
-              ].map((s) => (
-                <ServiceCard
-                  key={s.name}
-                  name={s.name}
-                  data={{ status: s.status }}
-                />
-              ))}
+          {Object.entries(health.services).map(([name, data]) => (
+            <ServiceCard key={name} name={name} data={data} />
+          ))}
         </div>
 
         <div className="mt-10 text-center text-sm text-gray-500">
           <p>
             Need help?{" "}
-            <a href="/contact" className="text-primary hover:underline">
+            <Link href="/contact" className="text-primary hover:underline">
               Contact Support
-            </a>
+            </Link>
           </p>
         </div>
       </div>

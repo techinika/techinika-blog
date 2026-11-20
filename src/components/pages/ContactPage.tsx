@@ -4,6 +4,44 @@ import { Clipboard, Users, Zap, Mail, MessageCircle, Info } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "../parts/ContactForm";
 
+const ContactReasonCard = ({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+}) => (
+  <div className="flex p-4 rounded-xl transition-colors duration-300 border-l-4 border-blue-100 hover:bg-blue-50">
+    <div className="shrink-0 mr-4 mt-1">
+      <Icon className="w-6 h-6 text-primary" />
+    </div>
+    <div>
+      <h3 className="text-xl font-semibold text-gray-900 mb-1">{title}</h3>
+      <p className="text-gray-600 text-sm">{description}</p>
+    </div>
+  </div>
+);
+
+const DirectContactInfo: React.FC<{
+  icon: React.ElementType;
+  title: string;
+  value: string;
+  link: string;
+}> = ({ icon: Icon, title, value, link }) => (
+  <a
+    href={link}
+    className="flex items-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition duration-200 shadow-sm border border-gray-200"
+  >
+    <Icon className="w-6 h-6 mr-4 text-primary shrink-0" />
+    <div>
+      <p className="text-xs font-medium text-gray-500 uppercase">{title}</p>
+      <p className="text-lg font-semibold text-gray-800">{value}</p>
+    </div>
+  </a>
+);
+
 export default function ContactPage() {
   const contactReasons = [
     {
@@ -25,44 +63,6 @@ export default function ContactPage() {
         "Need your technology event covered or your business operations featured? Reach out to our editorial team for tailored content solutions.",
     },
   ];
-
-  const ContactReasonCard = ({
-    icon: Icon,
-    title,
-    description,
-  }: {
-    icon: React.ElementType;
-    title: string;
-    description: string;
-  }) => (
-    <div className="flex p-4 rounded-xl transition-colors duration-300 border-l-4 border-blue-100 hover:bg-blue-50">
-      <div className="shrink-0 mr-4 mt-1">
-        <Icon className="w-6 h-6 text-primary" />
-      </div>
-      <div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-1">{title}</h3>
-        <p className="text-gray-600 text-sm">{description}</p>
-      </div>
-    </div>
-  );
-
-  const DirectContactInfo: React.FC<{
-    icon: React.ElementType;
-    title: string;
-    value: string;
-    link: string;
-  }> = ({ icon: Icon, title, value, link }) => (
-    <a
-      href={link}
-      className="flex items-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition duration-200 shadow-sm border border-gray-200"
-    >
-      <Icon className="w-6 h-6 mr-4 text-primary shrink-0" />
-      <div>
-        <p className="text-xs font-medium text-gray-500 uppercase">{title}</p>
-        <p className="text-lg font-semibold text-gray-800">{value}</p>
-      </div>
-    </a>
-  );
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -2,14 +2,12 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { JoinedArticle } from "@/types/article";
+import { Comment, JoinedArticle } from "@/types/article";
 import { BannerAd } from "@/types/banner_ad";
-import { googleAdsenseId } from "@/lib/utils";
 import { blocksToHtml } from "@/lib/blocksParser";
 import { Separator } from "@/components/ui/separator";
 import ArticleSummary from "@/components/parts/ai/ArticleSummary";
 import { NextArticleLink } from "@/components/parts/articles/NextArticle";
-import JoinConversation from "@/components/parts/articles/JoinConvo";
 import SimpleSubscription from "@/components/parts/articles/SimpleSubscription";
 import AuthorSection from "@/components/parts/articles/AuthorSection";
 import { ArticleInlineAd } from "@/components/parts/ads/ArticleInlineAd";
@@ -18,19 +16,29 @@ import ReadingProgress from "@/components/parts/articles/ReadingProgress";
 import ArticleHeader from "@/components/parts/articles/ArticleHeader";
 import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
 import RelatedArticles from "@/components/parts/articles/RelatedArticles";
+import ArticleDiscussionSection from "@/components/parts/articles/ArticleDiscussionSection";
 
 interface ArticleClientProps {
   article: JoinedArticle;
   relatedArticles: JoinedArticle[];
+  initialComments?: Comment[];
   slug: string;
 }
 
 export default function ArticleClient({
   article,
   relatedArticles,
+  initialComments = [],
   slug,
 }: ArticleClientProps) {
   const [sidebarAds, setSidebarAds] = useState<BannerAd[]>([]);
+  const [commentCount, setCommentCount] = useState<number>(
+    initialComments.length,
+  );
+
+  React.useEffect(() => {
+    setCommentCount(initialComments.length);
+  }, [initialComments]);
 
   React.useEffect(() => {
     const loadSidebarAds = async () => {
@@ -79,17 +87,27 @@ export default function ArticleClient({
 
     if (!randomArticle) return baseContent;
 
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const safeSlug = encodeURIComponent(randomArticle?.slug || "");
+    const safeTitle = escapeHtml(randomArticle?.title || "");
+
     const readAlsoHtml = `
-      <div class="my-10 py-6 border-y-2 border-gray-100 flex items-center group cursor-pointer not-prose">
-        <div class="bg-primary w-1 h-12 rounded-full mr-6 group-hover:h-16 transition-all duration-300"></div>
-        <div>
-          <span class="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1 block">Read Also</span>
-          <a href="/${randomArticle?.slug}" class="text-xl md:text-2xl font-black text-gray-900 leading-tight hover:text-primary transition-colors">
-            ${randomArticle?.title}
+      <div class="my-8 p-5 rounded-2xl border border-slate-200 bg-slate-50/80 flex items-center justify-between gap-4 group not-prose">
+        <div class="min-w-0">
+          <span class="text-xs font-semibold text-primary uppercase tracking-[0.14em] mb-1 block">Read Also</span>
+          <a href="/${safeSlug}" class="text-base sm:text-lg font-bold text-slate-950 leading-snug hover:text-primary transition-colors break-words no-underline">
+            ${safeTitle}
           </a>
         </div>
-        <div class="ml-auto pl-4 opacity-0 group-hover:opacity-100 transition-opacity">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        <div class="shrink-0 text-primary hidden sm:block">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </div>
       </div>
     `;
@@ -178,7 +196,7 @@ export default function ArticleClient({
   };
 
   return (
-    <div className="bg-white text-gray-900 min-h-screen flex flex-col">
+    <div className="bg-white text-slate-900 min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -190,46 +208,75 @@ export default function ArticleClient({
 
       <ReadingProgress />
 
-      <main className="grow max-w-7xl mx-auto py-8 px-4">
-        <div className="grid md:grid-cols-4 lg:grid-cols-12 gap-8">
-          <ArticleSidebar article={article} sidebarAds={sidebarAds} />
+      <main className="grow max-w-7xl w-full mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        {/* Story Header First Across All Devices */}
+        <ArticleHeader article={article} commentCount={commentCount} />
 
-          <article className="md:col-span-3 lg:col-span-9">
-            <ArticleHeader article={article} />
+        {/* Editorial Split: Comfortable Reading Column + Sticky Right Utility Rail */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-12 items-start">
+          <article className="lg:col-span-8 min-w-0">
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
+
             <div
-              className="prose prose-lg lg:prose-xl max-w-none! p-4 text-gray-700"
+              className="prose prose-slate prose-lg max-w-[68ch] article-prose"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(processedContent) }}
             />
-            <Separator className="mx-4" />
 
-            <p className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! p-4 italic text-sm text-gray-600">
-              If you enjoyed this article,{" "}
-              <Link
-                href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
-                target="_blank"
-              >
-                follow us on WhatsApp
-              </Link>{" "}
-              for daily tech updates. If you have an idea, need to be featured
-              or need to partner, reach out to us at{" "}
-              <Link href="mailto:editorial@techinika.com" target="_blank">
-                editorial@techinika.com
-              </Link>{" "}
-              or use <Link href="/contact">our contact page</Link>.
-            </p>
+            <div className="max-w-[68ch]">
+              <Separator className="my-8" />
 
-            <JoinConversation onJoin={`/${slug}/discussion`} />
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+                If you enjoyed this story,{" "}
+                <Link
+                  href="https://whatsapp.com/channel/0029Vb73U7eEKyZ8IRA5Gb1W"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary font-semibold hover:underline"
+                >
+                  follow us on WhatsApp
+                </Link>{" "}
+                for daily tech updates. Have a story idea, partnership inquiry, or
+                news tip? Write to{" "}
+                <Link
+                  href="mailto:editorial@techinika.com"
+                  className="text-primary font-semibold hover:underline"
+                >
+                  editorial@techinika.com
+                </Link>{" "}
+                or visit{" "}
+                <Link
+                  href="/contact"
+                  className="text-primary font-semibold hover:underline"
+                >
+                  our contact page
+                </Link>
+                .
+              </p>
 
-            <AuthorSection
-              author={article.author}
-              isActive={article.author?.active !== false}
-            />
+              <AuthorSection
+                author={article.author}
+                isActive={article.author?.active !== false}
+              />
 
-            <NextArticleLink article={nextArticle} />
+              <NextArticleLink article={nextArticle} />
+
+              <ArticleDiscussionSection
+                articleId={article.id}
+                articleTitle={article.title}
+                initialComments={initialComments}
+                onCountChange={setCommentCount}
+              />
+            </div>
           </article>
+
+          <ArticleSidebar
+            article={article}
+            sidebarAds={sidebarAds}
+            commentCount={commentCount}
+          />
         </div>
+
         <SimpleSubscription />
 
         <RelatedArticles relatedArticles={relatedArticles} />

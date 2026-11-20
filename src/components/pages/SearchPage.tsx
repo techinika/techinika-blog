@@ -2,26 +2,16 @@
 
 import { searchArticles } from "@/supabase/crud/GET/search";
 import Link from "next/link";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 
 export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const searchInputRef: any = useRef(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get("q");
-    if (q) {
-      setSearchQuery(q);
-      performSearch(q);
-    }
-    searchInputRef.current?.focus();
-  }, []);
-
-  const performSearch = async (query: string) => {
+  const performSearch = useCallback(async (query: string) => {
     if (!query.trim()) {
       setResults([]);
       setHasSearched(false);
@@ -42,7 +32,7 @@ export default function SearchPage() {
         title: article.title,
         slug: article.slug,
         category: article.category?.name || "General",
-        excerpt: article.excerpt,
+        summary: article.summary || article.excerpt || "",
         date: new Date(article.published_at ?? article.created_at).toLocaleDateString(),
       }));
 
@@ -52,30 +42,40 @@ export default function SearchPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const handleFormSubmit = (e: any) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      setSearchQuery(q);
+      performSearch(q);
+    }
+    searchInputRef.current?.focus();
+  }, [performSearch]);
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     performSearch(searchQuery);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <header className="bg-white border-b border-slate-200 pt-16 pb-12 px-4 sticky top-0 z-10 shadow-sm">
+      <header className="bg-white border-b border-slate-200 pt-10 pb-8 sm:pt-16 sm:pb-12 px-4 sticky top-0 z-10 shadow-sm">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
               Techinika <span className="text-primary">Search</span>
             </h1>
-            <p className="text-slate-500">
+            <p className="text-sm sm:text-base text-slate-500">
               Discover articles, tutorials, and insights from the tech world.
             </p>
           </div>
 
           <form onSubmit={handleFormSubmit} className="relative group">
-            <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+            <div className="absolute inset-y-0 left-0 pl-4 sm:pl-6 flex items-center pointer-events-none">
               <svg
-                className="h-6 w-6 text-slate-400 group-focus-within:text-primary transition-colors"
+                className="h-5 w-5 sm:h-6 sm:w-6 text-slate-400 group-focus-within:text-primary transition-colors"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -94,30 +94,30 @@ export default function SearchPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="What are you looking for?"
-              className="block w-full pl-16 pr-24 py-5 text-xl bg-white border-2 border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-primary transition-all shadow-lg shadow-slate-100 placeholder:text-slate-300"
+              className="block w-full pl-11 sm:pl-16 pr-24 sm:pr-32 py-3.5 sm:py-5 text-base sm:text-xl bg-white border-2 border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-primary transition-all shadow-lg shadow-slate-100 placeholder:text-slate-300"
             />
             <button
               type="submit"
               disabled={isLoading}
-              className="absolute right-3 top-2.5 bottom-2.5 px-6 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center"
+              className="absolute right-2 sm:right-3 top-2 bottom-2 sm:top-2.5 sm:bottom-2.5 px-4 sm:px-6 text-sm sm:text-base bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center"
             >
               {isLoading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-1.5 sm:mr-2"></div>
               ) : null}
               {isLoading ? "Searching..." : "Search"}
             </button>
           </form>
 
           {hasSearched && !isLoading && (
-            <div className="mt-4 flex items-center justify-between text-sm text-slate-500 px-2">
-              <span>Showing results for "{searchQuery}"</span>
-              <span>{results.length} results found</span>
+            <div className="mt-4 flex items-center justify-between text-xs sm:text-sm text-slate-500 px-2">
+              <span className="truncate mr-2">Showing results for &ldquo;{searchQuery}&rdquo;</span>
+              <span className="shrink-0">{results.length} results found</span>
             </div>
           )}
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-12">
+      <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
         {isLoading ? (
           <div className="space-y-6">
             {[1, 2, 3].map((i) => (
@@ -135,7 +135,7 @@ export default function SearchPage() {
           <div className="space-y-6">
             {results.map((article) => (
               <Link key={article?.slug} href={`/${article?.slug}`}>
-                <article className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer my-5">
+                <article className="group bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer my-4 sm:my-5">
                   <div className="flex items-center space-x-2 mb-3">
                     <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-xs font-bold uppercase tracking-wider">
                       {article?.category}
@@ -145,12 +145,14 @@ export default function SearchPage() {
                       {article?.date}
                     </span>
                   </div>
-                  <h2 className="text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors mb-2">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors mb-2">
                     {article?.title}
                   </h2>
-                  <p className="text-slate-600 leading-relaxed mb-4">
-                    {article?.summary}
-                  </p>
+                  {article?.summary && (
+                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4 line-clamp-3">
+                      {article.summary}
+                    </p>
+                  )}
                   <div className="flex items-center text-primary font-semibold text-sm">
                     Read article
                     <svg

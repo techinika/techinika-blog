@@ -83,6 +83,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (supportingDocsFiles.length > 5) {
+      return NextResponse.json(
+        { error: "Maximum 5 supporting documents allowed." },
+        { status: 400 },
+      );
+    }
     for (let i = 0; i < supportingDocsFiles.length; i++) {
       const file = supportingDocsFiles[i];
       if (file && file.size > 0) {
@@ -95,21 +101,24 @@ export async function POST(request: NextRequest) {
 
     let opportunityContactEmail: string | null = null;
     let companyEmail: string | null = null;
+    let opportunityTitle: string | null = null;
     let applicationMethod: "dashboard" | "email" = "dashboard";
 
     if (supabase) {
       const { data: oppData } = await supabase
         .from("opportunities")
-        .select("contact_email, application_method, company:featured_startups(email)")
+        .select("title, contact_email, application_method, company:featured_startups(email)")
         .eq("id", opportunityId)
         .single();
 
       if (oppData) {
         const opp = oppData as {
+          title?: string | null;
           contact_email: string | null;
           application_method?: string | null;
           company?: { email?: string | null } | null;
         };
+        opportunityTitle = opp.title ?? null;
         opportunityContactEmail = opp.contact_email ?? null;
         companyEmail = opp.company?.email ?? null;
         if (opp.application_method === "email") applicationMethod = "email";
@@ -117,7 +126,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const portfolios = portfoliosJson ? JSON.parse(portfoliosJson) : [];
+    let portfolios: string[] = [];
+    if (portfoliosJson) {
+      try {
+        const parsed = JSON.parse(portfoliosJson);
+        if (Array.isArray(parsed)) {
+          portfolios = parsed.filter((item): item is string => typeof item === "string");
+        }
+      } catch {
+        return NextResponse.json(
+          { error: "Invalid portfolios payload" },
+          { status: 400 },
+        );
+      }
+    }
 
     const attachments: Array<{
       filename: string;
@@ -154,7 +176,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const safeTitle = escapeHtml(opportunityTitleFromForm || "Unknown");
+    const resolvedTitle = opportunityTitle || opportunityTitleFromForm || "Unknown";
+    const safeTitle = escapeHtml(resolvedTitle);
     const safeCompany = escapeHtml(companyName || "");
     const safeName = escapeHtml(name || "N/A");
     const safeEmail = escapeHtml(email);
@@ -272,7 +295,7 @@ export async function POST(request: NextRequest) {
         </p>
       </div>`;
 
-    const subject = `[New Application] for ${opportunityTitleFromForm || "Unknown"}`;
+    const subject = `[New Application] for ${resolvedTitle}`;
 
     await sendEmail({
       to: sendToEmail,

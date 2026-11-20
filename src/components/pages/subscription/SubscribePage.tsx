@@ -83,28 +83,28 @@ export default function SubscribePage() {
   return (
     <div className="min-h-screen bg-slate-50 selection:bg-blue-100">
       <main className="max-w-6xl mx-auto px-6 py-12 md:py-20 flex flex-col md:flex-row items-center gap-16">
-        <div className="flex-1 space-y-8">
-          <div className="inline-flex items-center gap-2 bg-blue-50 text-primary px-4 py-2 rounded-full text-sm font-bold">
-            <Bell size={16} />
-            JOIN 5,000+ TECH ENTHUSIASTS
+        <div className="flex-1 space-y-6">
+          <div className="inline-flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-[0.14em]">
+            <Bell size={15} />
+            Join 5,000+ Tech Readers
           </div>
 
-          <h1 className="text-5xl md:text-6xl font-bold text-slate-900 leading-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-950 leading-[1.1] tracking-tight">
             Master the future of{" "}
-            <span className="text-primary underline decoration-blue-200">
+            <span className="text-primary underline decoration-blue-200 underline-offset-4">
               Technology
             </span>
             .
           </h1>
 
-          <p className="text-xl text-slate-600 leading-relaxed max-w-xl">
+          <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-xl">
             Get curated tech news, insights, deep-dives into emerging software,
-            and industry news delivered straight to your inbox every Tuesday.
+            and ecosystem updates delivered straight to your inbox.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex items-start gap-3">
-              <div className="mt-1 bg-white p-1 rounded shadow-sm">
+              <div className="mt-1 bg-white p-1.5 rounded-lg border border-slate-200">
                 <Shield className="text-primary w-5 h-5" />
               </div>
               <div>
@@ -115,13 +115,13 @@ export default function SubscribePage() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="mt-1 bg-white p-1 rounded shadow-sm">
+              <div className="mt-1 bg-white p-1.5 rounded-lg border border-slate-200">
                 <Zap className="text-primary w-5 h-5" />
               </div>
               <div>
                 <h3 className="font-bold text-slate-800">Actionable</h3>
                 <p className="text-sm text-slate-500">
-                  Practical tips you can use today.
+                  Practical insights you can use today.
                 </p>
               </div>
             </div>
@@ -129,12 +129,9 @@ export default function SubscribePage() {
         </div>
 
         <div className="w-full max-w-md">
-          <div className="bg-white p-8 rounded-3xl shadow-2xl border border-slate-100 relative">
-            <div className="absolute -top-4 -right-4 w-12 h-12 bg-blue-100 rounded-full -z-10" />
-            <div className="absolute -bottom-6 -left-6 w-20 h-20 bg-blue-50 rounded-full -z-10" />
-
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">
-              Join the Techinika Digest
+          <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative">
+            <h2 className="text-2xl font-bold text-slate-950 mb-6">
+              Subscribe to Techinika
             </h2>
 
             <form onSubmit={handleSubscribe} className="space-y-4">

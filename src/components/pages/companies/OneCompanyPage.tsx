@@ -15,7 +15,6 @@ import {
 import { SmallArticle } from "@/types/article";
 import Image from "next/image";
 import { ActivityContent } from "../../parts/companies/CompanyActivity";
-import { googleAdsenseId } from "@/lib/utils";
 import { CompanyEvent } from "@/types/event";
 import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
@@ -49,22 +48,6 @@ const CompanyProfilePage = ({
   opportunities: Opportunity[];
 }) => {
   const [activeTab, setActiveTab] = useState<CompanyTab>("events");
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
 
   const tabs: { id: CompanyTab; label: string; count: number }[] = [
     { id: "events", label: "Events Participated", count: events.length },

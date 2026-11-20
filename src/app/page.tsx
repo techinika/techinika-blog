@@ -16,6 +16,11 @@ import { baseUrl } from "@/lib/utils";
 
 export const revalidate = 300;
 
+function pickRandomItem<T>(items: T[] | null | undefined): T | null {
+  if (!items || items.length === 0) return null;
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 export const metadata: Metadata = {
   title:
     "Techinika | Rwanda's Technology News, Startup Showcase & Digital Innovation",
@@ -82,10 +87,7 @@ export default async function Page() {
   const latestArticles = (latest?.data ?? []) as unknown as JoinedArticle[];
   const startupArticles = (startup?.data ?? []) as unknown as JoinedArticle[];
   const topArticles = (top?.data ?? []) as unknown as JoinedArticle[];
-  const featuredStartup =
-    startups && startups.length > 0
-      ? startups[Math.ceil(Math.random() * startups.length)]
-      : null;
+  const featuredStartup = pickRandomItem(startups);
   const didYouKnow =
     didYouKnowData && didYouKnowData.length > 0 ? didYouKnowData[0] : null;
 

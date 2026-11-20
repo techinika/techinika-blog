@@ -1,16 +1,5 @@
 import { z } from "zod";
 
-export const contributeSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200, "Title too long"),
-  summary: z.string().min(1, "Summary is required").max(500, "Summary too long"),
-  content: z.string().min(1, "Content is required"),
-  category_id: z.string().uuid("Invalid category ID"),
-  author_name: z.string().min(1, "Author name is required"),
-  featured_images: z.array(z.string().url()).optional(),
-  sources: z.array(z.string().url()).optional(),
-  slug: z.string().min(1, "Slug is required").regex(/^[a-z0-9-]+$/, "Invalid slug format"),
-});
-
 export const contactSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),

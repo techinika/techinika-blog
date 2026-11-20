@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
 import supabase from "@/supabase/supabase";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function POST(request: Request) {
   try {
-    const { ad_id } = await request.json();
+    const body = await request.json().catch(() => null);
+    const ad_id = typeof body?.ad_id === "string" ? body.ad_id.trim() : "";
 
-    if (!ad_id) {
+    if (!ad_id || !UUID_REGEX.test(ad_id)) {
       return NextResponse.json(
-        { error: "Ad ID is required" },
+        { error: "Valid ad ID is required" },
         { status: 400 }
       );
     }
 
-    // First get current clicks count
     const { data: ad, error: fetchError } = await supabase
       .from("banner_ads")
       .select("current_clicks")
@@ -20,19 +23,14 @@ export async function POST(request: Request) {
       .single();
 
     if (fetchError || !ad) {
-      console.error("Error fetching ad:", fetchError);
-      return NextResponse.json(
-        { error: "Ad not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Ad not found" }, { status: 404 });
     }
 
-    // Update with incremented value
     const { error } = await supabase
       .from("banner_ads")
-      .update({ 
+      .update({
         current_clicks: (ad.current_clicks || 0) + 1,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq("id", ad_id);
 

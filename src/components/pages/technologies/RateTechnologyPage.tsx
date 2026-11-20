@@ -1,7 +1,7 @@
 "use client";
 
 import Loading from "@/app/loading";
-import { generateSlug, googleAdsenseId } from "@/lib/utils";
+import { generateSlug } from "@/lib/utils";
 import { Code, Search } from "lucide-react";
 import { useEffect, useMemo, useState, ChangeEvent } from "react";
 import Link from "next/link";
@@ -45,22 +45,6 @@ function RateTechnologyPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const itemsPerPage = 12;
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const fetchTech = async () => {

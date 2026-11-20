@@ -11,26 +11,33 @@ const EventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
   const { day, month } = formatDateForCard(new Date(event.start_date));
 
   return (
-    <div className="flex bg-white rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-300 transform hover:-translate-y-1 overflow-hidden">
-      <div className="shrink-0 w-20 flex flex-col items-center justify-center bg-primary text-white p-2">
-        <span className="text-sm font-medium">{month}</span>
-        <span className="text-3xl font-extrabold leading-none">{day}</span>
+    <Link
+      href={`/events/${event?.slug}`}
+      className="group flex bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 overflow-hidden"
+    >
+      <div className="shrink-0 w-20 flex flex-col items-center justify-center bg-slate-950 text-white p-3 group-hover:bg-primary transition-colors">
+        <span className="text-xs font-semibold tracking-wider text-blue-300 group-hover:text-blue-100">
+          {month}
+        </span>
+        <span className="text-2xl font-extrabold leading-none mt-1 tabular-nums">
+          {day}
+        </span>
       </div>
 
-      <div className="p-4 grow">
-        <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1">
+      <div className="p-4 grow min-w-0 flex flex-col justify-center">
+        <h3 className="text-[15px] sm:text-base font-bold text-slate-900 line-clamp-2 mb-1.5 group-hover:text-primary transition-colors leading-snug">
           {event.title}
         </h3>
-        <div className="flex items-center text-sm text-gray-500">
-          <MapPin className="w-4 h-4 mr-1 text-primary" />
-          <span>{event.location}</span>
+        <div className="flex items-center text-xs sm:text-sm text-slate-500">
+          <MapPin className="w-3.5 h-3.5 mr-1.5 text-primary shrink-0" />
+          <span className="truncate">{event.location}</span>
         </div>
       </div>
 
-      <Link href={`/events/${event?.slug}`} className="flex items-center p-4">
-        <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary transition" />
-      </Link>
-    </div>
+      <div className="flex items-center pr-4 pl-2 shrink-0">
+        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+      </div>
+    </Link>
   );
 };
 
@@ -42,25 +49,34 @@ export default function HomepageEvents({
   if (!events || events.length === 0) return null;
 
   return (
-    <div className="bg-gray-50 py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto p-4">
-        <div className="flex justify-between items-end mb-10 border-b pb-4 border-blue-100">
-          <h2 className="text-3xl font-extrabold text-gray-900 flex items-center">
-            <Calendar className="w-7 h-7 mr-3 text-primary" />
-            Next Events on the Schedule
-          </h2>
+    <section className="bg-slate-50 py-14 sm:py-16 border-b border-slate-200/70">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white text-primary rounded-lg border border-slate-200">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                Community Calendar
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                Upcoming Tech Events
+              </h2>
+            </div>
+          </div>
 
           <Link
             href="/events"
-            className="text-primary font-semibold transition duration-150 flex items-center group"
+            className="text-primary font-semibold text-sm inline-flex items-center gap-1.5 hover:text-blue-700 transition-colors shrink-0"
           >
-            View All
-            <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition duration-200" />
+            View all ({events.length})
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         {events.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {events
               .toSorted(
                 (a, b) => Date.parse(a.start_date) - Date.parse(b.start_date),
@@ -71,23 +87,14 @@ export default function HomepageEvents({
               ))}
           </div>
         ) : (
-          <div className="p-8 bg-white rounded-xl text-center text-gray-500 border border-dashed border-gray-300">
-            <Clock className="w-8 h-8 mx-auto mb-3 text-gray-400" />
+          <div className="p-8 bg-white rounded-2xl text-center text-slate-500 border border-dashed border-slate-300">
+            <Clock className="w-8 h-8 mx-auto mb-3 text-slate-400" />
             <p className="font-medium">
               No upcoming events are scheduled right now. Check back soon!
             </p>
           </div>
         )}
-
-        <div className="text-center mt-12">
-          <Link
-            href="/events"
-            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-primary focus:outline-none focus:ring-4 focus:ring-primary focus:ring-opacity-50 transition duration-300"
-          >
-            See All Upcoming ({events.length} Events)
-          </Link>
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

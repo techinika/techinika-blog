@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Send, Loader2 } from "lucide-react";
 import { TopicType } from "@/types/forum";
+import { getCookie, setCookie } from "cookies-next/client";
 
 interface TopicFormProps {
   onSuccess: () => void;
@@ -16,6 +17,13 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    const saved = getCookie("crtempuser_name");
+    if (typeof saved === "string" && saved.trim()) {
+      setAuthorName(saved);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,10 +48,18 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
         throw new Error(data.error || "Failed to submit");
       }
 
+      const trimmedName = authorName.trim();
+      if (trimmedName) {
+        setCookie("crtempuser_name", trimmedName, {
+          path: "/",
+          maxAge: 60 * 60 * 24 * 365,
+          sameSite: "lax",
+        });
+      }
+
       setSuccess(true);
       setTitle("");
       setDescription("");
-      setAuthorName("");
       setTimeout(() => {
         setSuccess(false);
         onSuccess();

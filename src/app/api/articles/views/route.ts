@@ -3,20 +3,20 @@ import supabase from "@/supabase/supabase";
 
 export async function POST(request: Request) {
   try {
-    const { slug } = await request.json();
-
-    if (!slug) {
-      return NextResponse.json({ error: "Slug is required" }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
+    if (!slug || slug.length > 250) {
+      return NextResponse.json({ error: "Valid slug is required" }, { status: 400 });
     }
 
     const { data: article, error: fetchError } = await supabase
       .from("articles")
       .select("views")
       .eq("slug", slug)
+      .eq("status", "published")
       .single();
 
     if (fetchError || !article) {
-      console.error("Error fetching article views:", fetchError);
       return NextResponse.json({ error: "Article not found" }, { status: 404 });
     }
 

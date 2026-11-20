@@ -9,7 +9,6 @@ import {
   Zap,
   Compass,
   Send,
-  LogIn,
   Coffee,
   Book,
   Search,
@@ -154,7 +153,7 @@ export function TechinikaHeader() {
         marginTop: "var(--banner-height, 0px)",
       }}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-1 sm:gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-1 sm:gap-2">
         <div className="flex items-center gap-3 lg:gap-8 min-w-0 shrink">
           <Link
             href={"/"}
@@ -245,17 +244,8 @@ export function TechinikaHeader() {
             <GoogleTranslate />
           </div>
 
-          <div className="hidden lg:flex items-center gap-1.5">
-            <Link href={"https://auth.techinika.com"} target="_blank">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="whitespace-nowrap text-xs lg:text-sm"
-              >
-                <LogIn className="h-4 w-4 mr-1" /> Sign in
-              </Button>
-            </Link>
-            <Link href={"https://agaseke.me/techinika"} target="_blank">
+          <div className="hidden md:flex items-center gap-1.5">
+            <Link href={"https://agaseke.me/techinika"} target="_blank" rel="noopener noreferrer">
               <Button
                 size="sm"
                 className="whitespace-nowrap text-xs lg:text-sm"
@@ -338,22 +328,11 @@ export function TechinikaHeader() {
             </div>
           </div>
 
-          <div className="pt-4 mt-2 flex flex-col gap-2 border-t border-gray-100 space-y-2">
-            <Link
-              href={"https://auth.techinika.com"}
-              target="_blank"
-              onClick={closeMobileMenu}
-            >
-              <Button
-                variant="outline"
-                className="flex items-center justify-center w-full py-5"
-              >
-                <LogIn className="h-4 w-4 mr-2" /> Sign in
-              </Button>
-            </Link>
+          <div className="pt-4 mt-2 flex flex-col gap-2 border-t border-gray-100">
             <Link
               href="https://agaseke.me/techinika"
               target="_blank"
+              rel="noopener noreferrer"
               onClick={closeMobileMenu}
             >
               <Button className="flex items-center justify-center w-full py-5">

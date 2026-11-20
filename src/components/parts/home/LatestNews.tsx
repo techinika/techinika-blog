@@ -1,9 +1,20 @@
 import React from "react";
-import { Clock, ChevronRight, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 import Image from "next/image";
 import { AuthorList } from "@/lib/AuthorFormatter";
+
+function stripHtml(html?: string | null): string {
+  if (!html) return "";
+  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function getReadTimeText(readTime?: string | null): string {
+  if (!readTime) return "";
+  const match = readTime.match(/\d+/);
+  return match ? `${match[0]} min read` : readTime;
+}
 
 export const LatestNewsSection = ({
   articles,
@@ -15,110 +26,169 @@ export const LatestNewsSection = ({
 
   const featured = latestFive[0];
   const others = latestFive.slice(1);
+  const featuredSummary = stripHtml(featured.summary);
+  const featuredReadTime = getReadTimeText(featured.read_time);
 
   return (
-    <section className="bg-white py-12 border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-            </span>
-            <h2 className="text-xl font-black tracking-tight text-gray-900 uppercase">
-              The Latest <span className="text-gray-400">/ 05</span>
+    <section className="bg-white py-10 sm:py-14 border-b border-slate-200/70">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-end justify-between gap-4 mb-7 pb-4 border-b border-slate-200/70">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1">
+              Front Page
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
+              Latest Stories
             </h2>
           </div>
-          <Link href="/categories/all">
-            <button className="hidden sm:flex items-center gap-2 text-xs font-bold text-primary hover:gap-3 transition-all">
-              VIEW ALL NEWS <ArrowRight size={14} />
-            </button>
+          <Link
+            href="/categories/all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700 transition-colors shrink-0"
+          >
+            All articles <ArrowRight size={15} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 group cursor-pointer">
-            <div className="relative aspect-16/10 sm:aspect-video overflow-hidden rounded-2xl bg-gray-100">
-              <Link href={`/${featured?.slug}`}>
-                <Image
-                  src={featured?.thumbnail?.url ?? featured.image ?? "/techinika.png"}
-                  alt={featured.title}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </Link>
-              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6 sm:p-10">
-                <span className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full w-fit mb-4">
-                  {featured.category?.name || "Featured"}
-                </span>
-                <Link href={`/${featured?.slug}`}>
-                  <h3 className="text-2xl sm:text-4xl font-bold text-white leading-tight group-hover:underline decoration-primary">
-                    {featured.title}
-                  </h3>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Featured First Story Card */}
+          <article className="lg:col-span-7 group relative overflow-hidden rounded-2xl bg-slate-950 min-h-[360px] sm:min-h-[430px] lg:min-h-[480px] flex flex-col justify-end shadow-sm">
+            <Image
+              src={featured?.thumbnail?.url ?? featured.image ?? "/techinika.png"}
+              alt={featured.title}
+              fill
+              priority
+              referrerPolicy="no-referrer"
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+
+            {/* High-contrast directional scrim ensures crisp white text over bright imagery */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/15"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-slate-950/55 to-transparent"
+            />
+
+            <div className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col justify-end">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300 mb-3">
+                <span>{featured.category?.name || "Featured"}</span>
+                {featuredReadTime && (
+                  <>
+                    <span className="text-slate-400">·</span>
+                    <span className="text-slate-200 font-medium normal-case tracking-normal">
+                      {featuredReadTime}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <h3 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white leading-[1.18] tracking-tight mb-3">
+                <Link
+                  href={`/${featured?.slug}`}
+                  className="after:absolute after:inset-0 focus:outline-none group-hover:underline decoration-blue-300 underline-offset-4"
+                >
+                  {featured.title}
                 </Link>
-                <div className="flex items-center gap-4 mt-4 text-gray-300 text-xs font-medium uppercase tracking-wider">
-                  <span>
-                    {new Date(featured.created_at).toLocaleDateString("en-US", {
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  <span>
-                    By{" "}
+              </h3>
+
+              {featuredSummary && (
+                <p className="text-slate-200 text-sm sm:text-base leading-relaxed line-clamp-2 max-w-2xl mb-4">
+                  {featuredSummary}
+                </p>
+              )}
+
+              <div className="relative z-20 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-200 font-medium">
+                <span>
+                  By{" "}
+                  <span className="text-white font-semibold">
                     <AuthorList
                       mainAuthor={featured?.author ?? undefined}
                       contributors={featured?.contributors ?? []}
                     />
                   </span>
-                </div>
+                </span>
+                <span className="text-slate-400">·</span>
+                <time dateTime={featured.published_at ?? featured.created_at}>
+                  {new Date(
+                    featured.published_at ?? featured.created_at,
+                  ).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </time>
               </div>
             </div>
-          </div>
+          </article>
 
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            {others.map((article, idx) => (
-              <div
-                key={idx}
-                className="flex gap-2 group cursor-pointer items-start"
-              >
-                <Link href={`/${article?.slug}`}>
-                  <div className="relative w-20 h-20 sm:w-32 sm:h-20 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+          {/* Secondary Latest Stories List */}
+          <div className="lg:col-span-5 flex flex-col divide-y divide-slate-200/80">
+            {others.map((article) => {
+              const readTime = getReadTimeText(article.read_time);
+              return (
+                <article
+                  key={article.id || article.slug}
+                  className="group relative flex gap-4 py-4 first:pt-0 last:pb-0 items-start"
+                >
+                  <div className="relative w-24 h-20 sm:w-32 sm:h-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/60">
                     <Image
-                      src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
+                      src={
+                        article?.thumbnail?.url ??
+                        article?.image ??
+                        "/techinika.png"
+                      }
                       alt={article.title}
                       fill
-                      sizes="80px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      referrerPolicy="no-referrer"
+                      sizes="(max-width: 640px) 96px, 128px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
-                </Link>
-                <div className="flex flex-col justify-center">
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">
-                    {article.category?.name}
-                  </span>
-                  <Link href={`/${article?.slug}`}>
-                    <h4 className="text-sm sm:text-base font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
-                      {article.title}
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-primary mb-1">
+                      <span>{article.category?.name || "News"}</span>
+                    </div>
+                    <h4 className="text-base font-bold text-slate-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                      <Link
+                        href={`/${article?.slug}`}
+                        className="after:absolute after:inset-0 focus:outline-none"
+                      >
+                        {article.title}
+                      </Link>
                     </h4>
-                  </Link>
-                  <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-400 font-semibold uppercase">
-                    <Clock size={10} />
-                    <span>
-                      {new Date(article.created_at).toLocaleDateString()}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500 font-medium">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} />
+                        {new Date(
+                          article.published_at ?? article.created_at,
+                        ).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                      {readTime && (
+                        <>
+                          <span className="text-slate-300">·</span>
+                          <span>{readTime}</span>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </article>
+              );
+            })}
 
-            <Link href={`/categories/all`}>
-              <button className="sm:hidden w-full py-4 border-2 border-gray-100 rounded-xl text-xs font-black text-gray-900 flex items-center justify-center gap-2">
-                BROWSE ALL UPDATES <ChevronRight size={14} />
-              </button>
-            </Link>
+            <div className="pt-5 sm:hidden">
+              <Link
+                href="/categories/all"
+                className="w-full py-3 px-4 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors"
+              >
+                Browse all stories <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

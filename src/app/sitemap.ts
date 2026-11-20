@@ -1,5 +1,5 @@
 import { baseUrl, generateSlug } from "@/lib/utils";
-import { getArticles } from "@/supabase/crud/GET/article";
+import { getArticleSlugs } from "@/supabase/crud/GET/article";
 import { fetchAllEvents } from "@/supabase/crud/GET/event";
 import { getOpportunities } from "@/supabase/crud/GET/opportunity";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
@@ -102,7 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [articles, events, opportunities, companies, technologies, authors, categories, facts, forumTopics] =
     await Promise.all([
-      getArticles(10000).catch(() => [] as any[]),
+      getArticleSlugs(10000).catch(() => [] as any[]),
       fetchAllEvents().catch(() => [] as any[]),
       getOpportunities().catch(() => [] as any[]),
       getFeaturedStartups().catch(() => [] as any[]),

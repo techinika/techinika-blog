@@ -17,16 +17,18 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
   const [newComment, setNewComment] = useState("");
   const [nickname, setNickname] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [userId, setUserId] = useState("");
+  const [feedback, setFeedback] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
-      const userId = (await getCookie("crtempuser")) ?? "";
-      setUserId(userId);
+      const savedNickname = String((await getCookie("crtempuser_name")) ?? "");
+      if (savedNickname) setNickname(savedNickname);
       try {
         const data = await getCompanyRatingSummary(companyId);
         setReviews(data);
-      } catch (error) {}
+      } catch (error) {
+        console.error("Failed to fetch reviews:", error);
+      }
     };
     fetchData();
   }, [companyId]);
@@ -39,26 +41,35 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFeedback(null);
+
     if (newRating === 0 || newComment.trim() === "") {
-      console.error("Please provide a rating and a comment.");
+      setFeedback({ type: "error", text: "Please select a star rating and enter a review." });
       return;
     }
 
+    setIsSubmitting(true);
     try {
-      const data = await addCompanyRating(
+      const result = await addCompanyRating(
         companyId,
         newRating,
         newComment,
-        nickname
+        nickname,
       );
-
-      if (data) {
-        setNewComment("");
-        setNewRating(0);
-        setNickname(userId ?? "");
+      if (result?.error) {
+        setFeedback({ type: "error", text: "Failed to submit review. Please try again." });
+        return;
       }
+      setNewComment("");
+      setNewRating(0);
+      setFeedback({ type: "success", text: "Thank you for your review!" });
+      const updated = await getCompanyRatingSummary(companyId);
+      setReviews(updated);
     } catch (error) {
       console.error(error);
+      setFeedback({ type: "error", text: "Failed to submit review. Please try again." });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -70,7 +81,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
       </h3>
 
       <div className="flex items-end mb-6 border-b pb-4">
-        <span className="text-6xl font-extrabold text-gray-900 mr-4">
+        <span className="text-5xl sm:text-6xl font-extrabold text-gray-900 mr-4">
           {averageRating}
         </span>
         <div>
@@ -84,7 +95,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
       <div className="mb-8 p-4 bg-gray-50 rounded-lg border">
         <h4 className="font-semibold text-lg mb-3">Leave Your Rating</h4>
         <form onSubmit={handleSubmit}>
-          <div className="flex items-center mb-3">
+          <div className="flex items-center gap-1 mb-3">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
                 key={star}
@@ -97,8 +108,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
               />
             ))}
           </div>
-
-          <div className="mb-6">
+          <div className="mb-4">
             <label
               htmlFor="nickname"
               className="block text-sm font-medium text-gray-700 mb-2"
@@ -108,27 +118,35 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
             <Input
               id="nickname"
               type="text"
-              value={userId ? userId : nickname}
+              maxLength={60}
+              value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              disabled={userId ? true : false}
+              disabled={isSubmitting}
               placeholder="e.g., ExpertDev"
               className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition"
             />
           </div>
-
           <textarea
             className="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary mb-3 text-sm"
             rows={3}
             placeholder="Share your experience (e.g., quality of opportunities, community involvement)..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
+            disabled={isSubmitting}
             required
           ></textarea>
+          {feedback && (
+            <p
+              className={`text-sm font-medium mb-3 ${
+                feedback.type === "error" ? "text-red-600" : "text-green-700"
+              }`}
+            >
+              {feedback.text}
+            </p>
+          )}
           <Button
             type="submit"
-            className={`w-full py-2 rounded-lg text-white font-semibold transition duration-200 ${
-              isSubmitting ? "bg-primary cursor-not-allowed" : "bg-primary"
-            }`}
+            className="w-full py-2 rounded-lg text-white font-semibold transition duration-200 bg-primary disabled:opacity-50"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Submitting..." : "Submit Review"}
@@ -147,7 +165,7 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
             </div>
             <p className="text-gray-800 mb-1 text-sm">{review?.comment}</p>
             <p className="text-xs font-medium text-gray-600">
-              — {review?.user?.nickname}
+              — {review?.user?.nickname || "Anonymous"}
             </p>
           </div>
         ))}

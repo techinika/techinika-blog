@@ -8,14 +8,13 @@ import {
   PartnerType,
   Speaker,
 } from "@/types/event";
-import { formatDate, formatTime, googleAdsenseId } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import {
   countExternalLinkClicks,
   updateEventViewsField,
 } from "@/supabase/crud/UPDATE/event";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
-import Script from "next/script";
 import { OrganizerContact } from "@/components/parts/events/EventOrganizerCard";
 import { PartnersSection } from "@/components/parts/events/EventPartnerSection";
 import { FAQSection } from "@/components/parts/events/EventFAQ";
@@ -88,17 +87,6 @@ const SingleEventPage = ({
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <Script
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
-        strategy="afterInteractive"
-        onLoad={() => {
-          try {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-          } catch (e) {
-            console.error("Adsense push failed:", e);
-          }
-        }}
-      />
 
       <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

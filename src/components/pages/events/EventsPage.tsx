@@ -2,10 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Calendar, Clock, X } from "lucide-react";
-import Script from "next/script";
 import { EventInterface, EventTypeFilter } from "@/types/event";
 import Loading from "@/app/loading";
-import { googleAdsenseId } from "@/lib/utils";
 import { fetchAllEvents, fetchUpcomingEvents } from "@/supabase/crud/GET/event";
 import { FilterSidebar } from "@/components/parts/events/EventsSidebarFilter";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
@@ -19,7 +17,7 @@ interface EventsPageProps {
 }
 
 const jsonSchema = {
-  "@context": "[https://schema.org](https://schema.org)",
+  "@context": "https://schema.org",
   "@type": "ItemList",
   name: "Techinika Events",
   description: "A list of upcoming technology conferences and events.",
@@ -74,14 +72,6 @@ const EventsPage: React.FC<EventsPageProps> = ({
     }
   }, [pastEventsLoaded]);
 
-  useEffect(() => {
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.error("Adsense push failed:", e);
-    }
-  }, []);
-
   const handleShowPastChange = (show: boolean) => {
     if (show && !pastEventsLoaded) {
       loadPastEvents().then(() => setShowPast(show));
@@ -131,11 +121,6 @@ const EventsPage: React.FC<EventsPageProps> = ({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Script
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
-        strategy="afterInteractive"
-        crossOrigin="anonymous"
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}

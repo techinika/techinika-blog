@@ -1,7 +1,6 @@
 "use client";
 
 import Loading from "@/app/loading";
-import { googleAdsenseId } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { updateOpportunityViewsField } from "@/supabase/crud/UPDATE/opportunity";
 import { FeaturedStartup } from "@/types/company";
@@ -21,28 +20,13 @@ const OpportunityDetailPage = ({ oppo }: OpportunityPageProps) => {
   const [company, setCompany] = useState<FeaturedStartup | null>(null);
   const [loading, setLoading] = useState(true);
   const [latestArticles, setLatestArticles] = useState<any[]>([]);
+  const [referenceTime] = useState(() => Date.now());
 
   const daysLeft = Math.floor(
-    (new Date(opportunity?.expires_at ?? new Date()).getTime() - Date.now()) /
+    (new Date(opportunity?.expires_at ?? referenceTime).getTime() - referenceTime) /
       86400000,
   );
   const isExpired = daysLeft < 0;
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    document.body.appendChild(script);
-
-    script.onload = () => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.error("Adsense push failed:", e);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const fetchData = async () => {

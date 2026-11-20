@@ -12,46 +12,54 @@ export const ArticleMiniCard = ({
   article: JoinedArticle;
   horizontal?: boolean;
 }) => (
-  <div
+  <article
     className={clsx(
-      "group flex gap-4 items-center p-2 rounded-xl transition-all hover:bg-slate-50",
-      horizontal ? "flex-col" : "flex-row",
+      "group relative flex gap-3.5 rounded-xl transition-colors",
+      horizontal ? "flex-col items-stretch" : "flex-row items-start",
     )}
   >
-    <Link href={`/${article?.slug}`}>
+    <Link
+      href={`/${article?.slug}`}
+      aria-label={article.title}
+      className={clsx(
+        "block shrink-0",
+        horizontal ? "w-full" : "w-24",
+      )}
+    >
       <div
         className={clsx(
-          "relative overflow-hidden rounded-lg bg-gray-100 shrink-0",
-          horizontal ? "w-full aspect-video" : "w-24 h-24",
+          "relative overflow-hidden rounded-xl bg-slate-100 border border-slate-200/60",
+          horizontal ? "w-full aspect-16/10" : "w-24 h-20",
         )}
       >
         {article?.thumbnail?.url ?? article?.image ? (
           <Image
-            src={article?.thumbnail?.url ?? article?.image}
+            src={article?.thumbnail?.url ?? article?.image ?? "/techinika.png"}
             alt={article.title}
             fill
-            sizes="(max-width: 640px) 30vw, 160px"
+            referrerPolicy="no-referrer"
+            sizes={horizontal ? "(max-width: 640px) 100vw, 280px" : "96px"}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            <User size={32} />
+          <div className="w-full h-full flex items-center justify-center text-slate-400">
+            <User size={24} />
           </div>
         )}
       </div>
     </Link>
-    <div className="grow">
-      <Link href={`/${article?.slug}`}>
-        <h4 className="font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+    <div className="grow min-w-0">
+      <h4 className="font-bold text-[15px] sm:text-base text-slate-900 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+        <Link href={`/${article?.slug}`} className="focus:outline-none">
           {article.title}
-        </h4>
-      </Link>
-      <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-medium">
+        </Link>
+      </h4>
+      <p className="text-xs text-slate-500 mt-1.5 font-medium truncate">
         <AuthorList
           mainAuthor={article?.author ?? undefined}
           contributors={article?.contributors ?? []}
         />
       </p>
     </div>
-  </div>
+  </article>
 );
