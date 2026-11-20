@@ -1,23 +1,121 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_API_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Supabase environment variables are not set.");
+function createMockQueryBuilder() {
+  let isSingle = false;
+  let isMaybeSingle = false;
+
+  const getResult = () => {
+    if (isSingle) {
+      return {
+        data: null,
+        error: { message: "Supabase not configured (mock)", code: "PGRST116" },
+        count: 0,
+      };
+    }
+    if (isMaybeSingle) {
+      return { data: null, error: null, count: 0 };
+    }
+    return { data: [], error: null, count: 0 };
+  };
+
+  const builder: any = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        if (prop === "then") {
+          return (onFulfilled: any, onRejected: any) =>
+            Promise.resolve(getResult()).then(onFulfilled, onRejected);
+        }
+        if (prop === "catch") {
+          return (onRejected: any) =>
+            Promise.resolve(getResult()).catch(onRejected);
+        }
+        if (prop === "finally") {
+          return (onFinally: any) =>
+            Promise.resolve(getResult()).finally(onFinally);
+        }
+        if (prop === "single") {
+          return () => {
+            isSingle = true;
+            return builder;
+          };
+        }
+        if (prop === "maybeSingle") {
+          return () => {
+            isMaybeSingle = true;
+            return builder;
+          };
+        }
+        return () => builder;
+      },
+    },
+  );
+
+  return builder;
 }
 
-const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "");
+function createMockSupabaseClient(): SupabaseClient {
+  return {
+    from: () => createMockQueryBuilder(),
+    rpc: () => createMockQueryBuilder(),
+    auth: {
+      getUser: async () => ({ data: { user: null }, error: null }),
+      getSession: async () => ({ data: { session: null }, error: null }),
+      signInWithOtp: async () => ({
+        data: { user: null, session: null },
+        error: { message: "Supabase is not configured" },
+      }),
+      signOut: async () => ({ error: null }),
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => {} } },
+      }),
+      admin: {
+        listUsers: async () => ({ data: { users: [] }, error: null }),
+        createUser: async () => ({
+          data: { user: null },
+          error: { message: "Supabase is not configured" },
+        }),
+      },
+    },
+    storage: {
+      from: () => ({
+        upload: async () => ({
+          data: null,
+          error: { message: "Supabase is not configured" },
+        }),
+        getPublicUrl: () => ({ data: { publicUrl: "" } }),
+      }),
+    },
+  } as unknown as SupabaseClient;
+}
 
-let _supabaseAdmin: typeof supabase | null = null;
+let supabase: SupabaseClient;
 
-export function getSupabaseAdmin(): typeof supabase {
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.warn(
+    "[AI Studio] Supabase environment variables are not set — using mock client",
+  );
+  supabase = createMockSupabaseClient();
+} else {
+  supabase = createClient(supabaseUrl, supabaseAnonKey);
+}
+
+let _supabaseAdmin: SupabaseClient | null = null;
+
+export function getSupabaseAdmin(): SupabaseClient {
   if (!_supabaseAdmin) {
-    if (!supabaseServiceRoleKey) {
-      throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+    if (!supabaseUrl || !supabaseServiceRoleKey) {
+      console.warn(
+        "[AI Studio] SUPABASE_SERVICE_ROLE_KEY is not set — using mock admin client",
+      );
+      _supabaseAdmin = createMockSupabaseClient();
+    } else {
+      _supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
     }
-    _supabaseAdmin = createClient(supabaseUrl || "", supabaseServiceRoleKey || "");
   }
   return _supabaseAdmin;
 }

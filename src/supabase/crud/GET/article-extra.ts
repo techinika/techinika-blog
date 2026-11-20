@@ -5,32 +5,41 @@ import { articleRelations } from "./article";
 export async function getArticlesByTechnology(
   technologyId: string,
 ): Promise<SmallArticle[]> {
-  const { data, error } = await supabase
-    .from("article_technologies")
-    .select(
-      `
-      article:articles (
-        id,
-        title,
-        summary,
-        slug,
-        image,
-        created_at,
-        published_at
+  try {
+    const { data, error } = await supabase
+      .from("article_technologies")
+      .select(
+        `
+        article:articles (
+          id,
+          title,
+          summary,
+          slug,
+          image,
+          created_at,
+          published_at
+        )
+      `,
       )
-    `,
-    )
-    .eq("technology_id", technologyId);
+      .eq("technology_id", technologyId);
 
-  if (error) throw new Error(error.message);
+    if (error) {
+      console.error("Error fetching articles by technology:", error);
+      return [];
+    }
 
-  return ((data ?? []) as unknown as { article: SmallArticle }[])
-    .map((item) => item.article)
-    .sort((a, b) => {
-      const dateA = new Date(a.published_at ?? a.created_at).getTime();
-      const dateB = new Date(b.published_at ?? b.created_at).getTime();
-      return dateB - dateA;
-    });
+    return ((data ?? []) as unknown as { article: SmallArticle }[])
+      .map((item) => item.article)
+      .filter(Boolean)
+      .sort((a, b) => {
+        const dateA = new Date(a.published_at ?? a.created_at).getTime();
+        const dateB = new Date(b.published_at ?? b.created_at).getTime();
+        return dateB - dateA;
+      });
+  } catch (err) {
+    console.error("Unexpected error fetching technology articles:", err);
+    return [];
+  }
 }
 
 export const getArticlesByCompany = async (
