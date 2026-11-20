@@ -5,7 +5,12 @@ import { getEnv } from "@/lib/env";
 
 const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
 const supabaseKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+const supabase =
+  supabaseUrl && supabaseKey
+    ? createClient(supabaseUrl, supabaseKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      })
+    : null;
 
 async function getOrCreateUser(email: string, fullName: string): Promise<string> {
   if (!supabase) throw new Error("Database not configured");

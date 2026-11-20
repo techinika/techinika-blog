@@ -39,8 +39,8 @@ Required environment variables:
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_PROJECT_URL` | Supabase project URL |
-| `NEXT_PUBLIC_API_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
+| `NEXT_PUBLIC_API_KEY` | Supabase publishable key (`sb_publishable_...`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret / service role key (server-side only) |
 | `NEXT_PUBLIC_BASE_URL` | Canonical site URL (https://techinika.com) |
 | `NEXT_PUBLIC_MAIN_APP_URL` | Main Techinika app URL (used by the `/status` health page) |
 | `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |

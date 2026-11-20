@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_PROJECT_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_API_KEY;
+const supabasePublishableKey = process.env.NEXT_PUBLIC_API_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 function createMockQueryBuilder() {
@@ -95,13 +95,13 @@ function createMockSupabaseClient(): SupabaseClient {
 
 let supabase: SupabaseClient;
 
-if (!supabaseUrl || !supabaseAnonKey) {
+if (!supabaseUrl || !supabasePublishableKey) {
   console.warn(
     "[AI Studio] Supabase environment variables are not set — using mock client",
   );
   supabase = createMockSupabaseClient();
 } else {
-  supabase = createClient(supabaseUrl, supabaseAnonKey);
+  supabase = createClient(supabaseUrl, supabasePublishableKey);
 }
 
 let _supabaseAdmin: SupabaseClient | null = null;
@@ -114,7 +114,12 @@ export function getSupabaseAdmin(): SupabaseClient {
       );
       _supabaseAdmin = createMockSupabaseClient();
     } else {
-      _supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
+      _supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      });
     }
   }
   return _supabaseAdmin;

@@ -5,14 +5,14 @@ import { getEnv } from "@/lib/env";
 
 export async function authenticateRequest() {
   const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
-  const supabaseAnonKey = getEnv("NEXT_PUBLIC_API_KEY");
+  const supabasePublishableKey = getEnv("NEXT_PUBLIC_API_KEY");
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
 
   const cookieStore = await cookies();
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
