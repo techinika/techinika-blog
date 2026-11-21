@@ -31,6 +31,10 @@ export const metadata: Metadata = {
     type: "website",
   },
 
+  alternates: {
+    canonical: `${baseUrl}/about`,
+  },
+
   twitter: {
     card: "summary_large_image",
     title: "About Techinika: Mission, Vision, and Services | Rwanda Tech",
@@ -40,14 +44,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const revalidate = 3600;
+
 async function page() {
   const authors = await fetchAuthors();
 
-  return (
-    <div>
-      <AboutPage authors={authors ?? []} />
-    </div>
-  );
+  return <AboutPage authors={authors ?? []} />;
 }
 
 export default page;
