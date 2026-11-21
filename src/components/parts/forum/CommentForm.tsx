@@ -19,9 +19,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = getCookie("crtempuser_name");
-    if (typeof saved === "string" && saved.trim()) {
-      setAuthorName(saved);
+    try {
+      const saved = getCookie("crtempuser_name");
+      if (typeof saved === "string" && saved.trim()) {
+        setAuthorName(saved);
+      }
+    } catch {
+      // Ignore cookie read failures
     }
   }, []);
 
@@ -40,7 +44,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.error || "Failed to add comment");
@@ -48,65 +52,80 @@ export const CommentForm: React.FC<CommentFormProps> = ({
 
       const trimmedName = authorName.trim();
       if (trimmedName) {
-        setCookie("crtempuser_name", trimmedName, {
-          path: "/",
-          maxAge: 60 * 60 * 24 * 365,
-          sameSite: "lax",
-        });
+        try {
+          setCookie("crtempuser_name", trimmedName, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        } catch {
+          // Ignore cookie write failures
+        }
       }
 
       setContent("");
       onSuccess();
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setError(err?.message || "Something went wrong");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+        <div
+          role="alert"
+          className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm"
+        >
           {error}
         </div>
       )}
 
       <div>
+        <label htmlFor="forum-comment-content" className="sr-only">
+          Your comment
+        </label>
         <textarea
+          id="forum-comment-content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Share your thoughts on this idea..."
+          placeholder="Share your perspective or constructive feedback..."
           required
           maxLength={2000}
           rows={3}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-y text-sm"
+          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-y"
         />
-        <p className="text-xs text-gray-400 mt-1 text-right">
+        <p className="text-xs text-slate-500 mt-1 text-right tabular-nums">
           {content.length}/2000
         </p>
       </div>
 
       <div className="flex items-center flex-wrap gap-3">
+        <label htmlFor="forum-comment-author" className="sr-only">
+          Your name
+        </label>
         <input
+          id="forum-comment-author"
           type="text"
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="Your name (Anonymous)"
           maxLength={100}
-          className="flex-1 p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm"
+          className="flex-1 min-w-[200px] px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
         <button
           type="submit"
           disabled={isSubmitting || !content.trim()}
-          className="py-2.5 px-6 bg-primary text-white rounded-full font-semibold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shrink-0"
+          className="py-2.5 px-6 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shrink-0"
         >
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
               <Send className="w-4 h-4" />
-              Comment
+              Post Comment
             </>
           )}
         </button>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getArticleInlineAds } from "@/supabase/crud/GET/banner_ad";
 import { BannerAd } from "@/types/banner_ad";
+import { normalizeHttpUrl } from "@/lib/utils";
 
 interface ArticleInlineAdProps {
   articleSlug?: string;
@@ -32,7 +33,6 @@ export function ArticleInlineAd({ articleSlug, category }: ArticleInlineAdProps)
       const ads = await getArticleInlineAds(articleSlug, category, 1);
       if (ads.length > 0) {
         setAd(ads[0]);
-        // Random position between 30% and 70% of the article
         setPosition(Math.floor(Math.random() * 40) + 30);
       }
     };
@@ -41,23 +41,25 @@ export function ArticleInlineAd({ articleSlug, category }: ArticleInlineAdProps)
 
   if (!ad) return null;
 
+  const imgSrc = ad.image?.url || ad.image_url;
+  const safeHref = normalizeHttpUrl(ad.link_url);
+  if (!imgSrc || !safeHref) return null;
+
   return (
-    <div
-      className="my-6"
-      data-ad-position={position}
-    >
-      <Link 
-        href={ad.link_url} 
-        target="_blank" 
+    <div className="my-6" data-ad-position={position}>
+      <Link
+        href={safeHref}
+        target="_blank"
         rel="noopener noreferrer"
         className="block"
         onClick={() => trackAdClick(ad.id)}
       >
         <Image
-          src={(ad.image?.url || ad.image_url) ?? ''}
-          alt={ad.title}
+          src={imgSrc}
+          alt={ad.title || "Advertisement"}
           width={1200}
           height={300}
+          referrerPolicy="no-referrer"
           sizes="(max-width: 1280px) 100vw, 1280px"
           className="w-full mx-auto h-auto hover:opacity-90 transition-opacity"
         />

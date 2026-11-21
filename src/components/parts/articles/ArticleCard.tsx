@@ -1,4 +1,5 @@
 import { AuthorList } from "@/lib/AuthorFormatter";
+import { parseSafeDate } from "@/lib/utils";
 import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import Image from "next/image";
@@ -76,10 +77,12 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
           </span>
           <span className="text-slate-300">·</span>
           <span>
-            {formatDistanceToNow(
-              new Date(article?.published_at ?? article?.created_at),
-              { addSuffix: true },
-            )}
+            {(() => {
+              const pubDate = parseSafeDate(article?.published_at ?? article?.created_at);
+              return pubDate
+                ? formatDistanceToNow(pubDate, { addSuffix: true })
+                : "Recently";
+            })()}
           </span>
         </div>
       </div>

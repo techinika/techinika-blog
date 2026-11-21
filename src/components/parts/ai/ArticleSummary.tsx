@@ -40,10 +40,9 @@ export default function ArticleSummary({
       setSummary("");
 
       try {
-        const prompt = `Summarize this article for me. Keep it concise, with short lines and clear structure but no heading, I just need the result:\n\n${contentSource}`;
         const res = await AIArticleSummary(
-          prompt,
-          article?.created_at,
+          "",
+          article?.created_at || "",
           article?.slug,
         );
 

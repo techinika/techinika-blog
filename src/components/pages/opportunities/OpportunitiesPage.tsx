@@ -1,16 +1,14 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import {
-  Zap,
-  Clock,
-  AlertTriangle,
-  TrendingUp,
-} from "lucide-react";
-import { isExpired } from "@/lib/utils";
+import { Zap, Clock, AlertTriangle, TrendingUp } from "lucide-react";
+import { isExpired, parseSafeDate } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { Opportunity } from "@/types/opportunity";
-import { getOpportunities, getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
+import {
+  getOpportunities,
+  getUpcomingOpportunities,
+} from "@/supabase/crud/GET/opportunity";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { OpportunityCard } from "@/components/parts/opportunities/OpportunityCard";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
@@ -31,30 +29,42 @@ const jsonSchema = {
   url: "https://techinika.com/opportunities",
 };
 
+function isOpportunityExpired(opp: Opportunity): boolean {
+  const parsed = parseSafeDate(opp.expires_at);
+  if (!parsed) return false;
+  return isExpired(parsed);
+}
+
 const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
-  initialOpportunities = [],
+  initialOpportunities,
   initialLatestArticles = [],
   showExpiredInitially = true,
 }) => {
+  const hasInitialData = initialOpportunities !== undefined;
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
-  const [opportunities, setOpportunities] = useState<Opportunity[]>(initialOpportunities);
-  const [loading, setLoading] = useState(!initialOpportunities.length);
-  const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
+  const [opportunities, setOpportunities] =
+    useState<Opportunity[]>(initialOpportunities ?? []);
+  const [loading, setLoading] = useState(!hasInitialData);
+  const [latestArticles, setLatestArticles] = useState<any[]>(
+    initialLatestArticles,
+  );
   const [showExpired, setShowExpired] = useState(showExpiredInitially);
   const [expiredLoaded, setExpiredLoaded] = useState(showExpiredInitially);
   const [loadingExpired, setLoadingExpired] = useState(false);
 
   useEffect(() => {
-    if (initialOpportunities.length > 0) return;
+    if (hasInitialData) return;
 
     const fetchData = async () => {
       setLoading(true);
       try {
-        const opp = await getUpcomingOpportunities();
-        const latest = await getLatestArticles();
+        const [opp, latest] = await Promise.all([
+          getUpcomingOpportunities(),
+          getLatestArticles(),
+        ]);
         setLatestArticles(latest ?? []);
-        setOpportunities(opp);
+        setOpportunities(opp ?? []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -62,14 +72,14 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
       }
     };
     fetchData();
-  }, []);
+  }, [hasInitialData]);
 
   const loadExpiredOpportunities = useCallback(async () => {
     if (expiredLoaded) return;
     setLoadingExpired(true);
     try {
       const allOpp = await getOpportunities();
-      setOpportunities(allOpp);
+      setOpportunities(allOpp ?? []);
       setExpiredLoaded(true);
     } catch (error) {
       console.error(error);
@@ -86,137 +96,165 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
     }
   };
 
+  const resetFilters = () => {
+    setSearchTerm("");
+    setSelectedType("All");
+  };
+
   const { active, expired } = useMemo(() => {
+    const lowerSearchTerm = searchTerm.trim().toLowerCase();
+
     const filtered = opportunities.filter((opp) => {
-      const lowerSearchTerm = searchTerm.toLowerCase();
+      const title = (opp.title ?? "").toLowerCase();
+      const description = (opp.description ?? "").toLowerCase();
+      const org = (opp.organization ?? opp.company?.name ?? "").toLowerCase();
+      const location = (opp.location ?? "").toLowerCase();
 
       const matchesSearch =
-        opp.title.toLowerCase().includes(lowerSearchTerm) ||
-        opp.description.toLowerCase().includes(lowerSearchTerm);
+        !lowerSearchTerm ||
+        title.includes(lowerSearchTerm) ||
+        description.includes(lowerSearchTerm) ||
+        org.includes(lowerSearchTerm) ||
+        location.includes(lowerSearchTerm);
 
       const matchesType = selectedType === "All" || opp.type === selectedType;
 
       return matchesSearch && matchesType;
     });
 
-    const activeOpportunities = filtered.filter(
-      (opp) => !isExpired(new Date(opp?.expires_at ?? new Date())),
-    );
-    const expiredOpportunities = filtered.filter((opp) =>
-      isExpired(new Date(opp?.expires_at ?? new Date())),
-    );
+    const activeOpportunities = filtered
+      .filter((opp) => !isOpportunityExpired(opp))
+      .sort((a, b) => {
+        const aTime =
+          parseSafeDate(a.expires_at)?.getTime() ?? Number.POSITIVE_INFINITY;
+        const bTime =
+          parseSafeDate(b.expires_at)?.getTime() ?? Number.POSITIVE_INFINITY;
+        return aTime - bTime;
+      });
 
-    activeOpportunities.sort((a, b) => {
-      const aTime = a.expires_at
-        ? new Date(a.expires_at).getTime()
-        : Number.POSITIVE_INFINITY;
-      const bTime = b.expires_at
-        ? new Date(b.expires_at).getTime()
-        : Number.POSITIVE_INFINITY;
-      return aTime - bTime;
-    });
-    expiredOpportunities.sort((a, b) => {
-      const aTime = a.expires_at
-        ? new Date(a.expires_at).getTime()
-        : Number.NEGATIVE_INFINITY;
-      const bTime = b.expires_at
-        ? new Date(b.expires_at).getTime()
-        : Number.NEGATIVE_INFINITY;
-      return bTime - aTime;
-    });
+    const expiredOpportunities = filtered
+      .filter((opp) => isOpportunityExpired(opp))
+      .sort((a, b) => {
+        const aTime =
+          parseSafeDate(a.expires_at)?.getTime() ?? Number.NEGATIVE_INFINITY;
+        const bTime =
+          parseSafeDate(b.expires_at)?.getTime() ?? Number.NEGATIVE_INFINITY;
+        return bTime - aTime;
+      });
 
     return { active: activeOpportunities, expired: expiredOpportunities };
   }, [searchTerm, selectedType, opportunities]);
 
+  const hasFilters = Boolean(searchTerm.trim() || selectedType !== "All");
+
   const renderOpportunities = useCallback(
-    (opportunities: Opportunity[], isActive: boolean) => {
-      if (opportunities.length === 0) {
+    (list: Opportunity[], isActive: boolean) => {
+      if (list.length === 0) {
         return (
-          <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-            <AlertTriangle className="w-8 h-8 mx-auto mb-3 text-yellow-500" />
-            <p className="text-lg font-medium">
+          <div className="text-center py-14 px-6 bg-white rounded-2xl border border-slate-200/80">
+            <AlertTriangle className="w-8 h-8 mx-auto mb-3 text-amber-500" />
+            <p className="text-lg font-bold text-slate-900">
               {isActive
                 ? "No active opportunities match your filters."
-                : "No expired opportunities found matching your criteria."}
+                : "No expired opportunities match your filters."}
             </p>
-            <p className="text-sm mt-1">Try adjusting the search or filters.</p>
+            <p className="text-sm text-slate-600 mt-1">
+              Try adjusting your search keywords or selecting a different category.
+            </p>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-5 px-5 py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         );
       }
 
       return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {opportunities.map((opp: Opportunity) => (
+          {list.map((opp: Opportunity) => (
             <OpportunityCard key={opp.id} opportunity={opp} />
           ))}
         </div>
       );
     },
-    [],
+    [hasFilters],
   );
 
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50/60 pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
       />
 
-      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl mb-10">
+      <header className="bg-slate-950 text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-blue-200 flex items-center text-sm font-semibold mb-2">
-            <TrendingUp className="w-4 h-4 mr-1.5" /> CAREER & FUNDING
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
-            Global Opportunity Hub
-          </h1>
-          <p className="text-lg text-blue-200">
-            Find the latest jobs, grants, tenders, and internships tailored to
-            your needs in the technology industry.
-          </p>
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
+              <TrendingUp className="w-4 h-4" /> Career &amp; Funding
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 leading-tight tracking-tight">
+              Global Opportunity Hub
+            </h1>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Find technology jobs, grants, tenders, and internships across Rwanda&apos;s ecosystem and beyond.
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <OpportunityFilters
           searchTerm={searchTerm}
           onSearchTermChange={setSearchTerm}
           selectedType={selectedType}
           onSelectedTypeChange={setSelectedType}
         />
+
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-            <Zap className="w-6 h-6 mr-2 text-green-600" /> Active Opportunities
-            <span className="ml-3 text-lg font-extrabold text-green-600">
-              ({active.length})
-            </span>
-          </h2>
+          <div className="flex items-center gap-2.5 mb-6">
+            <Zap className="w-5 h-5 text-emerald-600" />
+            <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+              Active Opportunities ({active.length})
+            </h2>
+          </div>
           {renderOpportunities(active, true)}
         </section>
+
         {showExpired && (
-          <section>
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center border-b pb-2">
-              <Clock className="w-6 h-6 mr-2 text-gray-500" /> Expired
-              Opportunities
-              <span className="ml-3 text-lg font-extrabold text-gray-500">
-                ({expired.length})
-              </span>
-            </h2>
+          <section className="mb-10">
+            <div className="flex items-center gap-2.5 mb-6">
+              <Clock className="w-5 h-5 text-slate-500" />
+              <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+                Expired Opportunities ({expired.length})
+              </h2>
+            </div>
             {renderOpportunities(expired, false)}
           </section>
         )}
+
         {!showExpired && (
-          <button 
-            onClick={() => handleShowExpiredChange(true)}
-            className="w-full py-4 text-primary font-semibold hover:underline"
-          >
-            {loadingExpired ? "Loading..." : "Show Expired Opportunities"}
-          </button>
+          <div className="text-center mb-10">
+            <button
+              type="button"
+              onClick={() => handleShowExpiredChange(true)}
+              disabled={loadingExpired}
+              className="px-6 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors disabled:opacity-60"
+            >
+              {loadingExpired ? "Loading Archive..." : "View Expired Opportunities"}
+            </button>
+          </div>
         )}
+
         <LatestArticlesSection latestArticles={latestArticles} limit={3} />
-      </div>
+      </main>
     </div>
   );
 };

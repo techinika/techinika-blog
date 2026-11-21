@@ -1,6 +1,9 @@
 import supabase from "@/supabase/supabase";
 import { getCookie, setCookie } from "cookies-next";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const COOKIE_OPTIONS = {
   path: "/",
   maxAge: 60 * 60 * 24 * 365,
@@ -13,7 +16,11 @@ export async function addArticleComment(
   nickname: string,
 ) {
   try {
-    const cleanMessage = message.trim();
+    if (!article_id || !UUID_REGEX.test(article_id)) {
+      return { data: null, error: { message: "Invalid article identifier." } };
+    }
+
+    const cleanMessage = typeof message === "string" ? message.trim() : "";
     if (!cleanMessage) {
       return { data: null, error: { message: "Comment cannot be empty." } };
     }
@@ -24,8 +31,11 @@ export async function addArticleComment(
       };
     }
 
-    const cleanNickname = nickname.trim().slice(0, 60) || "Anonymous";
-    let userId = String((await getCookie("crtempuser")) ?? "").trim();
+    const cleanNickname =
+      (typeof nickname === "string" ? nickname.trim().slice(0, 60) : "") ||
+      "Anonymous";
+    const rawUserId = String((await getCookie("crtempuser")) ?? "").trim();
+    let userId = UUID_REGEX.test(rawUserId) ? rawUserId : "";
 
     if (!userId) {
       userId = crypto.randomUUID();

@@ -238,6 +238,7 @@ export default function AboutPage({ authors }: { authors: AuthorCard[] }) {
                         src={(member?.image?.url || member?.image_url) ?? ""}
                         alt={member?.name}
                         fill
+                        referrerPolicy="no-referrer"
                         sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-cover"
                       />
@@ -276,6 +277,7 @@ export default function AboutPage({ authors }: { authors: AuthorCard[] }) {
               <Link
                 href="https://agaseke.me/techinika"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-white text-primary px-8 py-4 rounded-2xl font-bold hover:bg-blue-50 transition-colors shadow-lg"
               >
                 <Heart className="text-rose-500" fill="currentColor" />

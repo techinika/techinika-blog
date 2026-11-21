@@ -26,124 +26,137 @@ export default function RegistrationForm({
   handleNext,
   hasMissingRequiredFields,
 }: Props) {
+  const clearFieldError = (fieldId: string) => {
+    if (formErrors[fieldId]) {
+      setFormErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[fieldId];
+        return copy;
+      });
+    }
+  };
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4">
+    <div>
       <div className="flex items-center gap-2 mb-6">
         <button
+          type="button"
+          aria-label="Back to ticket selection"
           onClick={handleBack}
-          className="p-2 hover:bg-slate-100 rounded-lg text-slate-500"
+          className="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors"
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={18} />
         </button>
-        <h2 className="text-xl font-bold">Registration Details</h2>
+        <h2 className="text-xl font-bold text-slate-950">
+          Registration Details
+        </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {mergedFormFields.map((field) => (
-          <div key={field.id} className="flex flex-col">
-            <label className="text-sm font-semibold text-slate-700 mb-1.5">
-              {field.label}
-              {field.is_required && (
-                <span className="text-red-500 ml-1">*</span>
-              )}
-            </label>
-
-            {field.field_type === "select" && (
-              <select
-                className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 outline-none"
-                value={formAnswers[field.id] ?? ""}
-                onChange={(e) => {
-                  handleFieldChange(field.id, e.target.value);
-                  if (formErrors[field.id]) {
-                    setFormErrors((prev) => {
-                      const copy = { ...prev };
-                      delete copy[field.id];
-                      return copy;
-                    });
-                  }
-                }}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {mergedFormFields.map((field) => {
+          const inputId = `reg-field-${field.id}`;
+          return (
+            <div
+              key={field.id}
+              className={`flex flex-col ${
+                field.field_type === "textarea" ? "md:col-span-2" : ""
+              }`}
+            >
+              <label
+                htmlFor={inputId}
+                className="text-sm font-semibold text-slate-700 mb-1.5"
               >
-                <option value="">Select option...</option>
-                {field.options?.map((opt: string) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            )}
+                {field.label}
+                {field.is_required && (
+                  <span className="text-red-500 ml-1">*</span>
+                )}
+              </label>
 
-            {field.field_type === "textarea" && (
-              <textarea
-                rows={4}
-                placeholder={field.placeholder ?? ""}
-                className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 outline-none"
-                value={formAnswers[field.id] ?? ""}
-                onChange={(e) => {
-                  handleFieldChange(field.id, e.target.value);
-                  if (formErrors[field.id]) {
-                    setFormErrors((prev) => {
-                      const copy = { ...prev };
-                      delete copy[field.id];
-                      return copy;
-                    });
-                  }
-                }}
-              />
-            )}
+              {field.field_type === "select" && (
+                <select
+                  id={inputId}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  value={formAnswers[field.id] ?? ""}
+                  onChange={(e) => {
+                    handleFieldChange(field.id, e.target.value);
+                    clearFieldError(field.id);
+                  }}
+                >
+                  <option value="">Select option...</option>
+                  {field.options?.map((opt: string) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              )}
 
-            {["text", "email", "number", "phone"].includes(
-              field.field_type,
-            ) && (
-              <input
-                type={field.field_type}
-                placeholder={field.placeholder ?? `Enter ${field.label}`}
-                className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 outline-none"
-                value={formAnswers[field.id] ?? ""}
-                onChange={(e) => {
-                  handleFieldChange(field.id, e.target.value);
-                  if (formErrors[field.id]) {
-                    setFormErrors((prev) => {
-                      const copy = { ...prev };
-                      delete copy[field.id];
-                      return copy;
-                    });
-                  }
-                }}
-              />
-            )}
-            {formErrors[field.id] && (
-              <p className="text-xs text-red-500 mt-1">
-                {formErrors[field.id]}
-              </p>
-            )}
-          </div>
-        ))}
+              {field.field_type === "textarea" && (
+                <textarea
+                  id={inputId}
+                  rows={4}
+                  placeholder={field.placeholder ?? ""}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-y"
+                  value={formAnswers[field.id] ?? ""}
+                  onChange={(e) => {
+                    handleFieldChange(field.id, e.target.value);
+                    clearFieldError(field.id);
+                  }}
+                />
+              )}
+
+              {["text", "email", "number", "phone", "tel"].includes(
+                field.field_type,
+              ) && (
+                <input
+                  id={inputId}
+                  type={field.field_type === "phone" ? "tel" : field.field_type}
+                  placeholder={field.placeholder ?? `Enter ${field.label}`}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  value={formAnswers[field.id] ?? ""}
+                  onChange={(e) => {
+                    handleFieldChange(field.id, e.target.value);
+                    clearFieldError(field.id);
+                  }}
+                />
+              )}
+
+              {formErrors[field.id] && (
+                <p className="text-xs text-red-600 mt-1 font-medium">
+                  {formErrors[field.id]}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {eventDetails?.requires_approval && (
-        <div className="mt-8 p-4 bg-amber-50 rounded-xl border border-amber-100 flex gap-3 text-amber-800 text-sm">
-          <Info className="shrink-0" size={18} />
+        <div className="mt-6 p-4 bg-amber-50/70 rounded-xl border border-amber-200 flex gap-3 text-amber-900 text-sm">
+          <Info className="shrink-0 mt-0.5" size={16} />
           <p>
-            This event requires host approval. You will be notified once
-            your registration is reviewed.
+            This event requires organizer approval. You will receive an email
+            notification once your registration is reviewed.
           </p>
         </div>
       )}
 
-      <div className="flex justify-between mt-10">
+      <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-100">
         <button
+          type="button"
           onClick={handleBack}
-          className="px-6 py-3 font-bold text-slate-500 hover:text-slate-800 transition-colors"
+          className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-950 transition-colors"
         >
           Back
         </button>
 
         <button
+          type="button"
           onClick={handleNext}
-          className="bg-primary text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/80 transition-all shadow-lg shadow-blue-200"
+          className="bg-primary text-white px-7 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           disabled={hasMissingRequiredFields}
         >
-          Review Order <ChevronRight size={18} />
+          Review Details <ChevronRight size={16} />
         </button>
       </div>
     </div>

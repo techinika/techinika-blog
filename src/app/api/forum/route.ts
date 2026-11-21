@@ -8,8 +8,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const type = searchParams.get("type") || undefined;
+    const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const rawType = searchParams.get("type");
+    const type =
+      rawType && TOPIC_TYPES.includes(rawType as (typeof TOPIC_TYPES)[number])
+        ? rawType
+        : undefined;
     const pageSize = 12;
 
     const { topics, total } = await getForumTopics(page, pageSize, type);
@@ -19,7 +24,7 @@ export async function GET(request: NextRequest) {
       total,
       page,
       pageSize,
-      totalPages: Math.ceil(total / pageSize),
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
     });
   } catch (error) {
     console.error("Error fetching forum topics:", error);
@@ -32,38 +37,79 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { title, description, type, author_name } = body;
-
-    if (!title || !description || !type || !author_name) {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
       return NextResponse.json(
-        { error: "All fields are required" },
+        { error: "Invalid request payload" },
         { status: 400 },
       );
     }
 
-    if (title.length > 200) {
+    const { title, description, type, author_name } = body as Record<
+      string,
+      unknown
+    >;
+
+    if (
+      typeof title !== "string" ||
+      typeof description !== "string" ||
+      typeof type !== "string" ||
+      (author_name !== undefined && typeof author_name !== "string")
+    ) {
+      return NextResponse.json(
+        { error: "Invalid field types in submission" },
+        { status: 400 },
+      );
+    }
+
+    const cleanTitle = title.trim();
+    const cleanDescription = description.trim();
+    const cleanAuthor =
+      typeof author_name === "string" && author_name.trim()
+        ? author_name.trim()
+        : "Anonymous";
+
+    if (!cleanTitle || !cleanDescription) {
+      return NextResponse.json(
+        { error: "Title and description are required" },
+        { status: 400 },
+      );
+    }
+
+    if (cleanTitle.length > 200) {
       return NextResponse.json(
         { error: "Title must be 200 characters or less" },
         { status: 400 },
       );
     }
 
-    if (description.length > 5000) {
+    if (cleanDescription.length > 5000) {
       return NextResponse.json(
         { error: "Description must be 5000 characters or less" },
         { status: 400 },
       );
     }
 
-    if (!TOPIC_TYPES.includes(type)) {
+    if (cleanAuthor.length > 100) {
+      return NextResponse.json(
+        { error: "Author name must be 100 characters or less" },
+        { status: 400 },
+      );
+    }
+
+    if (!TOPIC_TYPES.includes(type as (typeof TOPIC_TYPES)[number])) {
       return NextResponse.json(
         { error: "Type must be 'problem' or 'solution'" },
         { status: 400 },
       );
     }
 
-    const result = await createForumTopic({ title, description, type, author_name });
+    const result = await createForumTopic({
+      title: cleanTitle,
+      description: cleanDescription,
+      type: type as "problem" | "solution",
+      author_name: cleanAuthor,
+    });
 
     if (!result) {
       return NextResponse.json(

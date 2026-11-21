@@ -14,6 +14,7 @@ import { formatDistanceToNow } from "date-fns";
 import { SmallArticle } from "@/types/article";
 import { Review, TrendingTechnology } from "@/types/technology";
 import GeminiTechAssistant from "../ai/AIAssistant";
+import { parseSafeDate } from "@/lib/utils";
 
 const ArticleCard = ({ article }: { article: SmallArticle }) => (
   <Link
@@ -28,10 +29,12 @@ const ArticleCard = ({ article }: { article: SmallArticle }) => (
         </h4>
         <p className="text-xs text-slate-500 mt-1.5">
           Published{" "}
-          {formatDistanceToNow(
-            new Date(article.published_at ?? article.created_at),
-            { addSuffix: true },
-          )}
+          {(() => {
+            const pubDate = parseSafeDate(article.published_at ?? article.created_at);
+            return pubDate
+              ? formatDistanceToNow(pubDate, { addSuffix: true })
+              : "recently";
+          })()}
         </p>
       </div>
       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />

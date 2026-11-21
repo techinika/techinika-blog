@@ -19,9 +19,13 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    const saved = getCookie("crtempuser_name");
-    if (typeof saved === "string" && saved.trim()) {
-      setAuthorName(saved);
+    try {
+      const saved = getCookie("crtempuser_name");
+      if (typeof saved === "string" && saved.trim()) {
+        setAuthorName(saved);
+      }
+    } catch {
+      // Ignore cookie read failures
     }
   }, []);
 
@@ -42,7 +46,7 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.error || "Failed to submit");
@@ -50,11 +54,15 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
 
       const trimmedName = authorName.trim();
       if (trimmedName) {
-        setCookie("crtempuser_name", trimmedName, {
-          path: "/",
-          maxAge: 60 * 60 * 24 * 365,
-          sameSite: "lax",
-        });
+        try {
+          setCookie("crtempuser_name", trimmedName, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        } catch {
+          // Ignore cookie write failures
+        }
       }
 
       setSuccess(true);
@@ -63,39 +71,45 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
       setTimeout(() => {
         setSuccess(false);
         onSuccess();
-      }, 2000);
+      }, 1500);
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setError(err?.message || "Something went wrong");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+        <div
+          role="alert"
+          className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm"
+        >
           {error}
         </div>
       )}
       {success && (
-        <div className="p-3 bg-green-50 text-green-700 rounded-lg text-sm">
+        <div
+          role="status"
+          className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium"
+        >
           Your idea has been shared successfully!
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          I want to share a
-        </label>
-        <div className="flex gap-3">
+        <span className="block text-sm font-semibold text-slate-700 mb-2">
+          Post Type
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setType("problem")}
-            className={`flex-1 py-2.5 px-4 rounded-lg border-2 text-sm font-semibold transition-all ${
+            className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-colors ${
               type === "problem"
-                ? "border-red-500 bg-red-50 text-red-700"
-                : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                ? "border-red-600 bg-red-50 text-red-700"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
             }`}
           >
             Problem I Face
@@ -103,10 +117,10 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
           <button
             type="button"
             onClick={() => setType("solution")}
-            className={`flex-1 py-2.5 px-4 rounded-lg border-2 text-sm font-semibold transition-all ${
+            className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-colors ${
               type === "solution"
-                ? "border-green-500 bg-green-50 text-green-700"
-                : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
             }`}
           >
             Solution I Found
@@ -115,10 +129,14 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Title
+        <label
+          htmlFor="forum-topic-title"
+          className="block text-sm font-semibold text-slate-700 mb-1.5"
+        >
+          Title <span className="text-red-500">*</span>
         </label>
         <input
+          id="forum-topic-title"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -129,60 +147,68 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
           }
           required
           maxLength={200}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description
+        <label
+          htmlFor="forum-topic-description"
+          className="block text-sm font-semibold text-slate-700 mb-1.5"
+        >
+          Description <span className="text-red-500">*</span>
         </label>
         <textarea
+          id="forum-topic-description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={
             type === "problem"
               ? "Describe the problem in detail. Who experiences it? How often? What impact does it have?"
-              : "Describe your solution. How does it work? Who does it help? What makes it innovative?"
+              : "Describe your solution. How does it work? Who does it help? What makes it practical?"
           }
           required
           maxLength={5000}
           rows={4}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary resize-y"
+          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-y"
         />
-        <p className="text-xs text-gray-400 mt-1 text-right">
+        <p className="text-xs text-slate-500 mt-1 text-right tabular-nums">
           {description.length}/5000
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label
+          htmlFor="forum-topic-author"
+          className="block text-sm font-semibold text-slate-700 mb-1.5"
+        >
           Your Name
         </label>
         <input
+          id="forum-topic-author"
           type="text"
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="Anonymous"
           maxLength={100}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting || !title.trim() || !description.trim()}
-        className="w-full py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-3 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin" />
             Submitting...
           </>
         ) : (
           <>
             <Send className="w-4 h-4" />
-            Share Your Idea
+            Publish Idea
           </>
         )}
       </button>

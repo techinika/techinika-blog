@@ -1,68 +1,67 @@
-import { Calendar, MapPin, Users } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin, Users } from "lucide-react";
 import { EventInterface } from "@/types/event";
 import Link from "next/link";
-import { formatDate } from "@/lib/utils";
+import { safeFormatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export const EventListItem: React.FC<{ event: EventInterface }> = ({
   event,
 }) => {
   const isPast = event.status === "Past";
-  const primaryColor = "text-primary";
+  const summary = (event.seo_description ?? "").trim();
 
   return (
-    <div
-      className={`p-5 rounded-xl transition duration-300 transform border ${
+    <article
+      className={`group relative p-6 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
         isPast
-          ? "bg-gray-50 border-gray-200"
-          : "bg-white hover:shadow-lg border-blue-100"
+          ? "bg-slate-50/80 border-slate-200/80"
+          : "bg-white border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md"
       }`}
     >
-      <div className="flex items-center justify-between mb-3">
-        <StatusBadge status={event.status} />
-        <span
-          className={`text-sm ${primaryColor} font-medium flex items-center`}
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <StatusBadge status={event.status} />
+          <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+            <Users className="w-3.5 h-3.5 text-primary" />
+            {event.format}
+          </span>
+        </div>
+
+        <h3
+          className={`text-lg font-bold leading-snug mb-2 group-hover:text-primary transition-colors ${
+            isPast ? "text-slate-700" : "text-slate-950"
+          }`}
         >
-          <Users className="w-4 h-4 mr-1" />
-          {event.format}
-        </span>
+          <Link
+            href={`/events/${event.slug}`}
+            className="after:absolute after:inset-0 focus:outline-none"
+          >
+            {event.title}
+          </Link>
+        </h3>
+
+        {summary && (
+          <p className="text-sm text-slate-600 mb-4 line-clamp-2 leading-relaxed">
+            {summary}
+          </p>
+        )}
       </div>
 
-      <h3
-        className={`text-xl font-bold ${
-          isPast ? "text-gray-500" : "text-gray-900"
-        } mb-2`}
-      >
-        {event.title}
-      </h3>
-      <p
-        className={`text-sm ${
-          isPast ? "text-gray-400" : "text-gray-500"
-        } mb-4 line-clamp-2`}
-      >
-        {event.seo_description.slice(0, 150)}
-      </p>
-
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center text-gray-600">
-          <Calendar className={`w-4 h-4 mr-2 ${primaryColor}`} />
-          <span>Starts on {formatDate(new Date(event.start_date))}</span>
+      <div className="pt-4 border-t border-slate-100 space-y-2">
+        <div className="flex items-center text-xs text-slate-600 font-medium">
+          <Calendar className="w-3.5 h-3.5 mr-2 text-primary shrink-0" />
+          <span>{safeFormatDate(event.start_date)}</span>
         </div>
-        <div className="flex items-center text-gray-600">
-          <MapPin className={`w-4 h-4 mr-2 ${primaryColor}`} />
-          <span>{event.location}</span>
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-medium">
+          <div className="flex items-center min-w-0">
+            <MapPin className="w-3.5 h-3.5 mr-2 text-primary shrink-0" />
+            <span className="truncate">{event.location || "TBA"}</span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-primary font-semibold shrink-0 group-hover:underline">
+            Details <ArrowUpRight className="w-3.5 h-3.5" />
+          </span>
         </div>
       </div>
-
-      <Link href={`/events/${event?.slug}`}>
-        <button
-          className={`mt-4 w-full py-2 ${
-            !isPast ? "bg-primary text-white" : "bg-gray-400 text-primary"
-          } font-semibold rounded-lg transition duration-200 cursor-pointer shadow-md`}
-        >
-          Learn More
-        </button>
-      </Link>
-    </div>
+    </article>
   );
 };

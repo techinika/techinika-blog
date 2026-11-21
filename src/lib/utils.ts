@@ -173,4 +173,58 @@ function normalizeBaseUrl(value: string | undefined): string {
   return candidate;
 }
 
+export function normalizeHttpUrl(value?: string | null): string | null {
+  if (!value || typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "#" || trimmed.startsWith("/")) return null;
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(trimmed)
+      ? `https://${trimmed}`
+      : trimmed;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function parseSafeDate(value?: string | Date | null): Date | null {
+  if (!value) return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value;
+  }
+  const str = String(value).trim();
+  if (!str) return null;
+  // Parse pure YYYY-MM-DD as local midnight to prevent UTC timezone day-shift
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    const [y, m, d] = str.split("-").map(Number);
+    const localDate = new Date(y, m - 1, d);
+    return Number.isNaN(localDate.getTime()) ? null : localDate;
+  }
+  const parsed = new Date(str);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function safeFormatDate(
+  value?: string | Date | null,
+  options: Intl.DateTimeFormatOptions = {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  },
+  fallback = "TBA",
+): string {
+  const date = parseSafeDate(value);
+  if (!date) return fallback;
+  return date.toLocaleDateString("en-US", options);
+}
+
 export const baseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_BASE_URL);

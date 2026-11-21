@@ -16,6 +16,7 @@ import ArticleHeader from "@/components/parts/articles/ArticleHeader";
 import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
 import RelatedArticles from "@/components/parts/articles/RelatedArticles";
 import ArticleDiscussionSection from "@/components/parts/articles/ArticleDiscussionSection";
+import { generateSlug } from "@/lib/utils";
 
 interface ArticleClientProps {
   article: JoinedArticle;
@@ -105,8 +106,8 @@ export default function ArticleClient({
             ${safeTitle}
           </a>
         </div>
-        <div class="shrink-0 text-primary hidden sm:block">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        <div class="shrink-0 text-primary hidden sm:block font-bold text-lg" aria-hidden="true">
+          &rarr;
         </div>
       </div>
     `;
@@ -148,7 +149,7 @@ export default function ArticleClient({
     author: {
       "@type": "Person",
       name: article.author?.name || "Techinika Team",
-      url: `https://techinika.com/author/${article.author?.username || "team"}`,
+      url: `https://techinika.com/author/${encodeURIComponent(article.author?.username || "team")}`,
     },
     publisher: {
       "@type": "Organization",
@@ -182,7 +183,7 @@ export default function ArticleClient({
               "@type": "ListItem",
               position: 2,
               name: article.category.name,
-              item: `https://techinika.com/categories/${article.category.name.toLowerCase()}`,
+              item: `https://techinika.com/categories/${generateSlug(article.category.name)}`,
             },
           ]
         : []),
@@ -198,11 +199,15 @@ export default function ArticleClient({
     <div className="bg-white text-slate-900 min-h-screen flex flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <ReadingProgress />

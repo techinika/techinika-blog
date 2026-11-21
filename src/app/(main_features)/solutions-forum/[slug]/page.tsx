@@ -27,10 +27,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const path = topic.slug || topic.id;
+  const safeDesc = (topic.description ?? "").slice(0, 160);
 
   return {
     title: `${topic.title} | Solutions Forum | Techinika`,
-    description: topic.description.slice(0, 160),
+    description: safeDesc,
     robots: {
       index: true,
       follow: true,
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     openGraph: {
       title: `${topic.title} | Solutions Forum | Techinika`,
-      description: topic.description.slice(0, 160),
+      description: safeDesc,
       url: `${baseUrl}/solutions-forum/${path}`,
       type: "article",
       siteName: "Techinika",
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     twitter: {
       card: "summary_large_image",
       title: `${topic.title} | Solutions Forum | Techinika`,
-      description: topic.description.slice(0, 160),
+      description: safeDesc,
       images: [`${baseUrl}/techinika.png`],
     },
   };

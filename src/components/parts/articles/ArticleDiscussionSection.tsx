@@ -16,6 +16,7 @@ import { formatDistanceToNow } from "date-fns";
 import { getCookie } from "cookies-next";
 import { getCommentsByArticle } from "@/supabase/crud/GET/comment";
 import { addArticleComment } from "@/supabase/crud/INSERT/comment";
+import { parseSafeDate } from "@/lib/utils";
 
 const COMMENTS_PER_PAGE = 10;
 
@@ -105,10 +106,11 @@ export default function ArticleDiscussionSection({
 
       const refreshed = await getCommentsByArticle(articleId);
       if (Array.isArray(refreshed)) {
-        const sorted = [...refreshed].sort(
-          (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-        );
+        const sorted = [...refreshed].sort((a, b) => {
+          const bTime = parseSafeDate(b.created_at)?.getTime() ?? 0;
+          const aTime = parseSafeDate(a.created_at)?.getTime() ?? 0;
+          return bTime - aTime;
+        });
         setComments(sorted);
         onCountChange?.(sorted.length);
       } else if (result?.data) {
@@ -264,11 +266,12 @@ export default function ArticleDiscussionSection({
                 </div>
                 <div className="flex items-center text-xs text-slate-500">
                   <Clock className="w-3.5 h-3.5 mr-1 shrink-0" />
-                  {comment?.created_at
-                    ? formatDistanceToNow(new Date(comment.created_at), {
-                        addSuffix: true,
-                      })
-                    : ""}
+                  {(() => {
+                    const commentDate = parseSafeDate(comment?.created_at);
+                    return commentDate
+                      ? formatDistanceToNow(commentDate, { addSuffix: true })
+                      : "Recently";
+                  })()}
                 </div>
               </div>
               <p className="text-slate-700 text-[15px] leading-relaxed whitespace-pre-wrap">

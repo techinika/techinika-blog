@@ -3,9 +3,11 @@ import { CreateTopicPayload, CreateCommentPayload } from "@/types/forum";
 import { generateSlug } from "@/lib/utils";
 
 function generateForumSlug(title: string, description: string): string {
-  const raw = title.trim() || description.trim().split(/\s+/).slice(0, 5).join(" ");
-  const slug = generateSlug(raw);
-  return slug || "idea";
+  const raw =
+    title.trim() || description.trim().split(/\s+/).slice(0, 5).join(" ");
+  const base = generateSlug(raw).slice(0, 80) || "idea";
+  const suffix = Math.random().toString(36).slice(2, 6);
+  return `${base}-${suffix}`;
 }
 
 export async function createForumTopic(data: CreateTopicPayload) {

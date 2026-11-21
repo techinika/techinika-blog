@@ -2,7 +2,7 @@
 
 import Loading from "@/app/loading";
 import { JoinedArticle } from "@/types/article";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { decodeSlug } from "@/lib/utils";
@@ -92,23 +92,10 @@ function SearchPage({ keyword }: KeyPageProps) {
             ))
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-12 px-4 bg-gray-50 rounded-xl shadow-inner text-gray-500">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="64"
-                height="64"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-search-x mb-4 text-gray-400"
-              >
-                <path d="m13.5 8.5-5 5" />
-                <path d="m8.5 8.5 5 5" />
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
+              <SearchX
+                className="w-16 h-16 mb-4 text-gray-400"
+                strokeWidth={1.5}
+              />
               <p className="text-lg font-medium text-center">
                 No articles found for {`"${decodedKey}"`}.
               </p>

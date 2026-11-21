@@ -13,7 +13,7 @@ import {
 import { JoinedArticle } from "@/types/article";
 import { formatDistanceToNow } from "date-fns";
 import { AuthorList } from "@/lib/AuthorFormatter";
-import { generateSlug } from "@/lib/utils";
+import { generateSlug, parseSafeDate } from "@/lib/utils";
 
 function getReadTimeNumber(readTime: string | null | undefined): string {
   if (!readTime) return "";
@@ -105,12 +105,16 @@ export default function ArticleHeader({
 
         <div className="flex items-center gap-1.5">
           <CalendarDays className="h-4 w-4 text-slate-400" />
-          <time dateTime={article?.published_at ?? article?.created_at}>
-            {formatDistanceToNow(
-              new Date(article?.published_at ?? article?.created_at),
-              { addSuffix: true },
-            )}
-          </time>
+          {(() => {
+            const pubDate = parseSafeDate(article?.published_at ?? article?.created_at);
+            return (
+              <time dateTime={article?.published_at ?? article?.created_at}>
+                {pubDate
+                  ? formatDistanceToNow(pubDate, { addSuffix: true })
+                  : "Recently"}
+              </time>
+            );
+          })()}
         </div>
 
         {readTime && (

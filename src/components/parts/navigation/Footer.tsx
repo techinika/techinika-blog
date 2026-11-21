@@ -88,7 +88,12 @@ export function Footer() {
               Rwanda.
             </p>
             <div className="mt-6 flex space-x-2">
-              <Link href="https://x.com/techinika">
+              <Link
+                href="https://x.com/techinika"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Techinika on X"
+              >
                 <Button
                   variant="ghost"
                   size="icon"
@@ -97,7 +102,12 @@ export function Footer() {
                   <Twitter className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https://linkedin.com/company/techinika">
+              <Link
+                href="https://linkedin.com/company/techinika"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Techinika on LinkedIn"
+              >
                 <Button
                   variant="ghost"
                   size="icon"
@@ -106,7 +116,12 @@ export function Footer() {
                   <Linkedin className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https://facebook.com/techinika">
+              <Link
+                href="https://facebook.com/techinika"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Techinika on Facebook"
+              >
                 <Button
                   variant="ghost"
                   size="icon"
@@ -115,7 +130,12 @@ export function Footer() {
                   <Facebook className="h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="https://youtube.com/@techinika">
+              <Link
+                href="https://youtube.com/@techinika"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Techinika on YouTube"
+              >
                 <Button
                   variant="ghost"
                   size="icon"
@@ -133,6 +153,7 @@ export function Footer() {
               <Link
                 href="https://pricing.techinika.com"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
                 Pricing

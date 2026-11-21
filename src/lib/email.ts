@@ -138,18 +138,27 @@ export async function sendRegistrationEmail({
     `;
   } else if (status === "pending_payment") {
     subject = `Complete Your Payment: ${eventTitle}`;
-    const payUrl = invoiceId
-      ? `${getEnv("NEXT_PUBLIC_PAYMENT_URL")}/${invoiceId}`
-      : paymentLink;
+    const paymentBaseUrl = getEnv("NEXT_PUBLIC_PAYMENT_URL")?.replace(/\/+$/, "");
+    const rawPayUrl =
+      invoiceId && paymentBaseUrl
+        ? `${paymentBaseUrl}/${encodeURIComponent(invoiceId)}`
+        : paymentLink;
+    const isSafePayUrl =
+      typeof rawPayUrl === "string" && /^https?:\/\//i.test(rawPayUrl);
+    const safePayUrl = isSafePayUrl ? escapeHtml(rawPayUrl) : null;
     html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Complete Your Registration</h2>
         <p>Hi ${safeName},</p>
         <p>Your registration for <strong>${safeTitle}</strong> is saved.</p>
-        <p>Please complete your payment using the link below:</p>
+        ${
+          safePayUrl
+            ? `<p>Please complete your payment using the link below:</p>
         <p style="margin: 20px 0;">
-          <a href="${payUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Pay Now</a>
-        </p>
+          <a href="${safePayUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Pay Now</a>
+        </p>`
+            : `<p>Please reply to support@techinika.com with your Registration ID to complete payment.</p>`
+        }
         <p><strong>Registration ID:</strong> ${safeId}</p>
         <hr style="margin: 20px 0;" />
         <p style="color: #666; font-size: 12px;">If you don't see this email in your inbox, please check your spam folder.</p>

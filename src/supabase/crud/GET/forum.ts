@@ -12,11 +12,18 @@ const TOPIC_SELECT = `
   updated_at
 `;
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const getForumTopics = async (
   page: number = 1,
   pageSize: number = 12,
   type?: string,
 ): Promise<{ topics: ForumTopic[]; total: number }> => {
+  const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
+  const safeSize =
+    Number.isFinite(pageSize) && pageSize > 0 ? Math.min(Math.floor(pageSize), 50) : 12;
+
   try {
     let countQuery = supabase
       .from("forum_topics")
@@ -32,7 +39,7 @@ export const getForumTopics = async (
       .from("forum_topics")
       .select(TOPIC_SELECT)
       .order("created_at", { ascending: false })
-      .range((page - 1) * pageSize, page * pageSize - 1);
+      .range((safePage - 1) * safeSize, safePage * safeSize - 1);
 
     if (type && type !== "all") {
       query = query.eq("type", type);
@@ -76,20 +83,20 @@ export const getForumTopics = async (
   }
 };
 
-export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | null> => {
+export const getForumTopicBySlug = async (
+  slug: string,
+): Promise<ForumTopic | null> => {
+  if (!slug || typeof slug !== "string") return null;
   try {
     const { data, error } = await supabase
       .from("forum_topics")
       .select(TOPIC_SELECT)
       .eq("slug", slug)
-      .single();
+      .maybeSingle();
 
-    if (error) {
-      console.error(`[getForumTopicBySlug] Supabase error for slug '${slug}':`, error);
+    if (error || !data) {
       return null;
     }
-
-    if (error) return null;
 
     const { count } = await supabase
       .from("forum_topic_comments")
@@ -103,20 +110,20 @@ export const getForumTopicBySlug = async (slug: string): Promise<ForumTopic | nu
   }
 };
 
-export const getOneForumTopic = async (id: string): Promise<ForumTopic | null> => {
+export const getOneForumTopic = async (
+  id: string,
+): Promise<ForumTopic | null> => {
+  if (!id || typeof id !== "string" || !UUID_REGEX.test(id)) return null;
   try {
     const { data, error } = await supabase
       .from("forum_topics")
       .select(TOPIC_SELECT)
       .eq("id", id)
-      .single();
+      .maybeSingle();
 
-    if (error) {
-      console.error(`[getOneForumTopic] Supabase error for ID '${id}':`, error);
+    if (error || !data) {
       return null;
     }
-
-    if (error) return null;
 
     const { count } = await supabase
       .from("forum_topic_comments")
@@ -135,6 +142,13 @@ export const getTopicComments = async (
   page: number = 1,
   pageSize: number = 20,
 ): Promise<{ comments: ForumComment[]; total: number }> => {
+  if (!topicId || !UUID_REGEX.test(topicId)) {
+    return { comments: [], total: 0 };
+  }
+  const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
+  const safeSize =
+    Number.isFinite(pageSize) && pageSize > 0 ? Math.min(Math.floor(pageSize), 50) : 20;
+
   try {
     const { count } = await supabase
       .from("forum_topic_comments")
@@ -146,7 +160,7 @@ export const getTopicComments = async (
       .select("*")
       .eq("topic_id", topicId)
       .order("created_at", { ascending: false })
-      .range((page - 1) * pageSize, page * pageSize - 1);
+      .range((safePage - 1) * safeSize, safePage * safeSize - 1);
 
     if (error) {
       console.error("Error fetching comments:", error);
@@ -160,7 +174,9 @@ export const getTopicComments = async (
   }
 };
 
-export const getAllForumTopics = async (): Promise<Pick<ForumTopic, "id" | "slug" | "title" | "updated_at">[]> => {
+export const getAllForumTopics = async (): Promise<
+  Pick<ForumTopic, "id" | "slug" | "title" | "updated_at">[]
+> => {
   try {
     const { data, error } = await supabase
       .from("forum_topics")
@@ -172,7 +188,10 @@ export const getAllForumTopics = async (): Promise<Pick<ForumTopic, "id" | "slug
       return [];
     }
 
-    return (data ?? []) as Pick<ForumTopic, "id" | "slug" | "title" | "updated_at">[];
+    return (data ?? []) as Pick<
+      ForumTopic,
+      "id" | "slug" | "title" | "updated_at"
+    >[];
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];

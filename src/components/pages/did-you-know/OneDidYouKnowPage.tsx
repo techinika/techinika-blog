@@ -16,6 +16,7 @@ import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
 import { SidebarAds } from "@/components/parts/ads/SidebarAds";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import DidYouKnowSubscribe from "@/components/parts/subscription/DidYouKnowSubscribe";
+import { normalizeHttpUrl, safeFormatDate } from "@/lib/utils";
 
 export default function SingleFactPage({
   currentFact,
@@ -74,7 +75,7 @@ export default function SingleFactPage({
                 <span className="text-slate-300">·</span>
                 <span className="text-slate-500 font-medium inline-flex items-center gap-1.5">
                   <Calendar size={13} />
-                  {new Date(currentFact.created_at).toLocaleDateString("en-US", {
+                  {safeFormatDate(currentFact.created_at, {
                     month: "short",
                     day: "numeric",
                     year: "numeric",
@@ -104,10 +105,10 @@ export default function SingleFactPage({
                 </div>
               )}
 
-              {currentFact.link && (
+              {normalizeHttpUrl(currentFact.link) && (
                 <div className="mt-7">
                   <a
-                    href={currentFact.link}
+                    href={normalizeHttpUrl(currentFact.link)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-sm text-primary font-semibold hover:underline group"

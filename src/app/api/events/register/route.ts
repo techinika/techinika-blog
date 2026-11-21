@@ -12,18 +12,40 @@ const supabase =
       })
     : null;
 
-async function getOrCreateUser(email: string, fullName: string): Promise<string> {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function findAuthUserIdByEmail(normalizedEmail: string): Promise<string | null> {
+  if (!supabase) return null;
+  let page = 1;
+  const perPage = 200;
+  while (page <= 10) {
+    const { data, error } = await supabase.auth.admin.listUsers({
+      page,
+      perPage,
+    });
+    if (error || !data?.users?.length) break;
+    const match = data.users.find(
+      (u) => u.email?.trim().toLowerCase() === normalizedEmail,
+    );
+    if (match?.id) return match.id;
+    if (data.users.length < perPage) break;
+    page += 1;
+  }
+  return null;
+}
+
+async function getOrCreateAttendeeId(email: string, fullName: string): Promise<string> {
   if (!supabase) throw new Error("Database not configured");
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const { data: existingUser } = await supabase
+  const { data: existingAuthor } = await supabase
     .from("authors")
     .select("id")
-    .eq("email", normalizedEmail)
+    .ilike("email", normalizedEmail)
     .maybeSingle();
 
-  if (existingUser?.id) return existingUser.id;
+  if (existingAuthor?.id) return existingAuthor.id;
 
   const randomPassword = `${crypto.randomUUID()}A1!`;
   const { data: newUser, error: createError } =
@@ -35,27 +57,17 @@ async function getOrCreateUser(email: string, fullName: string): Promise<string>
     });
 
   if (createError || !newUser?.user) {
-    // Fallback if auth user already exists without an authors row
-    const { data: authUsers } = await supabase.auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    });
-    const existingAuthUser = authUsers?.users?.find(
-      (u) => u.email?.toLowerCase() === normalizedEmail
-    );
-    if (existingAuthUser) {
-      await supabase.from("authors").upsert(
-        {
-          id: existingAuthUser.id,
-          name: fullName,
-          email: normalizedEmail,
-          role: "undecided",
-        },
-        { onConflict: "id" }
-      );
-      return existingAuthUser.id;
+    const existingAuthId = await findAuthUserIdByEmail(normalizedEmail);
+    if (existingAuthId) {
+      await supabase.from("authors").insert({
+        id: existingAuthId,
+        name: fullName,
+        email: normalizedEmail,
+        role: "undecided",
+      });
+      return existingAuthId;
     }
-    throw new Error(createError?.message || "Failed to create event attendee record");
+    throw new Error("Failed to create event attendee record");
   }
 
   const { error: authorError } = await supabase.from("authors").insert({
@@ -77,35 +89,82 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Database not configured" }, { status: 500 });
     }
 
-    const { event, eventDetails, eventTickets, selectedTicket, formAnswers } =
-      await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+    }
+
+    const { event, selectedTicket, formAnswers } = body as {
+      event?: { id?: unknown };
+      selectedTicket?: { id?: unknown } | null;
+      formAnswers?: Record<string, unknown>;
+    };
 
     const eventId = event?.id;
-    if (!eventId || typeof eventId !== "string") {
+    if (!eventId || typeof eventId !== "string" || eventId.length > 100) {
       return NextResponse.json({ error: "Event ID is required" }, { status: 400 });
     }
 
-    const email = formAnswers?.["email"];
-    const fullName = formAnswers?.["full_name"];
+    if (!formAnswers || typeof formAnswers !== "object" || Array.isArray(formAnswers)) {
+      return NextResponse.json({ error: "Registration answers are required" }, { status: 400 });
+    }
 
-    if (!email || !fullName) {
+    const rawEmail = formAnswers["email"];
+    const rawFullName = formAnswers["full_name"];
+
+    if (typeof rawEmail !== "string" || typeof rawFullName !== "string") {
       return NextResponse.json({ error: "Email and full name are required" }, { status: 400 });
     }
 
-    const [{ data: eventRow }, { data: meta }] = await Promise.all([
-      supabase.from("events").select("id, title, publish_status").eq("id", eventId).maybeSingle(),
+    const email = rawEmail.trim().toLowerCase();
+    const fullName = rawFullName.trim();
+
+    if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
+      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
+    }
+
+    if (!fullName || fullName.length > 150) {
+      return NextResponse.json({ error: "Full name must be between 1 and 150 characters" }, { status: 400 });
+    }
+
+    const serializedAnswers = JSON.stringify(formAnswers);
+    if (Object.keys(formAnswers).length > 50 || serializedAnswers.length > 50000) {
+      return NextResponse.json({ error: "Registration submission is too large" }, { status: 400 });
+    }
+
+    const [{ data: eventRow }, { data: meta }, { data: activeTickets }] = await Promise.all([
+      supabase.from("events").select("id, title, publish_status, status").eq("id", eventId).maybeSingle(),
       supabase.from("event_meta_details").select("*").eq("event_id", eventId).maybeSingle(),
+      supabase
+        .from("event_tickets")
+        .select("id, price, currency, is_active")
+        .eq("event_id", eventId)
+        .eq("is_active", true),
     ]);
 
     if (!eventRow || eventRow.publish_status !== "published") {
       return NextResponse.json({ error: "Event not found or not published" }, { status: 404 });
     }
 
-    if (meta?.registration_open === false) {
-      return NextResponse.json({ error: "Registration is closed" }, { status: 409 });
+    if (eventRow.status === "Past" || meta?.registration_open === false) {
+      return NextResponse.json({ error: "Registration is closed for this event" }, { status: 409 });
+    }
+
+    const capacity = Number(meta?.capacity || 0);
+    if (capacity > 0) {
+      const { count: currentRegistrations } = await supabase
+        .from("event_registrations")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", eventId)
+        .neq("status", "cancelled");
+
+      if ((currentRegistrations ?? 0) >= capacity) {
+        return NextResponse.json({ error: "This event has reached full capacity" }, { status: 409 });
+      }
     }
 
     let serverTicket: { id: string; price: number; currency: string } | null = null;
+    const paidTicketsExist = (activeTickets ?? []).some((t) => Number(t.price) > 0);
 
     if (selectedTicket) {
       const ticketId = selectedTicket?.id;
@@ -113,24 +172,24 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Invalid ticket selection" }, { status: 400 });
       }
 
-      const { data: ticketRow } = await supabase
-        .from("event_tickets")
-        .select("id, price, currency, is_active")
-        .eq("id", ticketId)
-        .eq("event_id", eventId)
-        .maybeSingle();
-
-      if (!ticketRow || !ticketRow.is_active) {
+      const matchedTicket = (activeTickets ?? []).find((t) => t.id === ticketId);
+      if (!matchedTicket) {
         return NextResponse.json({ error: "Selected ticket is not available" }, { status: 400 });
       }
 
-      serverTicket = { id: ticketRow.id, price: ticketRow.price, currency: ticketRow.currency };
+      serverTicket = {
+        id: matchedTicket.id,
+        price: Number(matchedTicket.price) || 0,
+        currency: matchedTicket.currency || "RWF",
+      };
+    } else if (paidTicketsExist && meta?.is_free === false) {
+      return NextResponse.json({ error: "Please select a ticket to continue" }, { status: 400 });
     }
 
-    const isFree = serverTicket ? serverTicket.price === 0 : !!(meta?.is_free ?? true);
+    const isFree = serverTicket ? serverTicket.price === 0 : !!(meta?.is_free ?? !paidTicketsExist);
     const requiresApproval = !!(meta?.requires_approval ?? false);
 
-    const userId = await getOrCreateUser(email, fullName);
+    const userId = await getOrCreateAttendeeId(email, fullName);
 
     const { data: existingRegs } = await supabase
       .from("event_registrations")
@@ -163,20 +222,16 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         error: `You are already registered for this event. Your registration status is: ${existingReg.status}.`,
-        registration: existingReg,
+        registration: { id: existingReg.id, status: existingReg.status },
         alreadyRegistered: true,
       });
     }
 
-    let registrationStatus: "confirmed" | "pending_payment" | "pending_approval";
-
-    if (requiresApproval) {
-      registrationStatus = "pending_approval";
-    } else if (isFree) {
-      registrationStatus = "confirmed";
-    } else {
-      registrationStatus = "pending_payment";
-    }
+    const registrationStatus: "confirmed" | "pending_payment" | "pending_approval" = requiresApproval
+      ? "pending_approval"
+      : isFree
+        ? "confirmed"
+        : "pending_payment";
 
     const { data: registration, error: regError } = await supabase
       .from("event_registrations")
@@ -185,9 +240,9 @@ export async function POST(request: NextRequest) {
         user_id: userId,
         ticket_id: serverTicket?.id ?? null,
         status: registrationStatus,
-        answers: JSON.stringify(formAnswers),
+        answers: serializedAnswers,
       })
-      .select()
+      .select("id, status, created_at")
       .single();
 
     if (regError || !registration) {
@@ -206,7 +261,7 @@ export async function POST(request: NextRequest) {
           currency: serverTicket.currency,
           status: "pending",
         })
-        .select()
+        .select("id")
         .single();
 
       if (invError) {
@@ -224,7 +279,7 @@ export async function POST(request: NextRequest) {
         invoice_id: invoiceId || null,
         status: registrationStatus === "confirmed" ? "attending" : "registered",
       },
-      { onConflict: "user_id,event_id" }
+      { onConflict: "user_id,event_id" },
     );
 
     if (userEventError) {
@@ -246,13 +301,13 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      registration: { ...registration, status: registrationStatus },
+      registration: { id: registration.id, status: registrationStatus },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Registration failed:", error);
     return NextResponse.json(
-      { error: error.message || "Registration failed" },
-      { status: 500 }
+      { error: "Registration failed. Please try again later." },
+      { status: 500 },
     );
   }
 }

@@ -17,73 +17,84 @@ export default function RegistrationTicketStep({
   onNext,
 }: Props) {
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-      <div className="text-center mb-8">
-        <h2 className="text-xl font-bold">
+    <div className="space-y-6">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-slate-950">
           {isFree && eventTickets.length === 0
-            ? "Free Event"
-            : "Select your ticket"}
+            ? "Free Admission"
+            : "Select Your Ticket"}
         </h2>
-        <p className="text-slate-500">
+        <p className="text-sm text-slate-600 mt-1">
           {isFree && eventTickets.length === 0
             ? "No ticket selection is required for this event."
-            : "Choose the experience that fits you best."}
+            : "Choose the ticket option that fits you best."}
         </p>
       </div>
 
-      {isFree || eventTickets.length === 0 ? (
-        <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
-              <CheckCircle2 size={24} />
+      {isFree && eventTickets.length === 0 ? (
+        <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 text-center">
+          <div className="flex justify-center mb-3">
+            <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <CheckCircle2 size={22} />
             </div>
           </div>
-          <p className="font-bold text-green-700">
-            This is a free event
-          </p>
-          <p className="text-sm text-green-600 mt-1">
-            You can proceed directly to registration.
+          <p className="font-bold text-emerald-800">Free Event Entry</p>
+          <p className="text-sm text-emerald-700 mt-1">
+            Proceed directly to complete your registration details.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {eventTickets.map((ticket) => (
-            <button
-              key={ticket.id}
-              onClick={() => onSelectTicket(ticket)}
-              className={`relative p-6 rounded-2xl border-2 text-left transition-all ${
-                selectedTicket?.id === ticket.id
-                  ? "border-primary bg-blue-50/50 shadow-md ring-4 ring-blue-500/10"
-                  : "border-slate-100 bg-white hover:border-slate-300"
-              }`}
-            >
-              <h3 className="font-bold text-lg">{ticket.name}</h3>
-              <p className="text-xs text-slate-500 mb-4">
-                {ticket.description}
-              </p>
-              <div className="text-2xl font-black text-primary">
-                {ticket.price.toLocaleString()}{" "}
-                <span className="text-xs">{ticket.currency}</span>
-              </div>
-              {selectedTicket?.id === ticket.id && (
-                <div className="absolute top-4 right-4 text-primary">
-                  <CheckCircle2 size={24} />
+          {eventTickets.map((ticket) => {
+            const isSelected = selectedTicket?.id === ticket.id;
+            const price = Number(ticket.price) || 0;
+
+            return (
+              <button
+                key={ticket.id}
+                type="button"
+                onClick={() => onSelectTicket(ticket)}
+                className={`relative p-5 rounded-2xl border text-left transition-all ${
+                  isSelected
+                    ? "border-primary bg-blue-50/40 ring-2 ring-primary/20"
+                    : "border-slate-200 bg-white hover:border-slate-300"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold text-base text-slate-950">
+                    {ticket.name}
+                  </h3>
+                  {isSelected && (
+                    <CheckCircle2
+                      size={18}
+                      className="text-primary shrink-0"
+                    />
+                  )}
                 </div>
-              )}
-            </button>
-          ))}
+                {ticket.description && (
+                  <p className="text-xs text-slate-600 mt-1.5 mb-4 line-clamp-2">
+                    {ticket.description}
+                  </p>
+                )}
+                <div className="text-xl font-extrabold text-primary mt-3 tabular-nums">
+                  {price === 0
+                    ? "FREE"
+                    : `${price.toLocaleString()} ${ticket.currency || "RWF"}`}
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
-      <div className="flex justify-end mt-8">
+      <div className="flex justify-end pt-4">
         <button
-          disabled={
-            !isFree && eventTickets.length > 0 && !selectedTicket
-          }
+          type="button"
+          disabled={!isFree && eventTickets.length > 0 && !selectedTicket}
           onClick={onNext}
-          className="bg-primary text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/80 disabled:opacity-50 transition-all shadow-lg shadow-blue-200"
+          className="bg-primary text-white px-7 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Continue <ChevronRight size={18} />
+          Continue <ChevronRight size={16} />
         </button>
       </div>
     </div>

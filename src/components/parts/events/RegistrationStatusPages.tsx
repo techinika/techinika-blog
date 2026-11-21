@@ -6,29 +6,29 @@ import Link from "next/link";
 export function RegistrationClosed({ event }: { event: EventInterface | null }) {
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="bg-slate-800 p-8 text-white text-center">
-            <h1 className="text-3xl font-black mb-2">
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-slate-950 p-8 text-white text-center">
+            <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">
               Registration Closed
             </h1>
-            <p className="text-slate-300">{event?.title}</p>
+            <p className="text-slate-300 text-sm">{event?.title}</p>
           </div>
 
-          <div className="p-10 text-center">
-            <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Clock size={40} />
+          <div className="p-8 sm:p-10 text-center">
+            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <Clock size={32} />
             </div>
 
-            <p className="text-slate-600 max-w-md mx-auto mb-8">
-              This event is not accepting registrations at the moment.
-              Please check back later or explore other upcoming events.
+            <p className="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">
+              This event is no longer accepting registrations. Explore other upcoming technology events on Techinika.
             </p>
 
-            <Link href="/events">
-              <button className="bg-primary text-white px-8 py-4 rounded-xl font-bold hover:bg-primary/80 transition-all">
-                Browse Other Events
-              </button>
+            <Link
+              href="/events"
+              className="inline-flex items-center justify-center bg-primary text-white px-7 py-3 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
+            >
+              Browse Other Events
             </Link>
           </div>
         </div>
@@ -40,28 +40,29 @@ export function RegistrationClosed({ event }: { event: EventInterface | null }) 
 export function EventFull({ event }: { event: EventInterface }) {
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="bg-slate-800 p-8 text-white text-center">
-            <h1 className="text-3xl font-black mb-2">Event Full</h1>
-            <p className="text-slate-300">{event.title}</p>
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-slate-950 p-8 text-white text-center">
+            <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">
+              Event Full
+            </h1>
+            <p className="text-slate-300 text-sm">{event.title}</p>
           </div>
 
-          <div className="p-10 text-center">
-            <div className="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <User size={40} />
+          <div className="p-8 sm:p-10 text-center">
+            <div className="w-16 h-16 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <User size={32} />
             </div>
 
-            <p className="text-slate-600 max-w-md mx-auto mb-8">
-              This event has reached its maximum capacity.
-              <br />
-              Registration is now closed.
+            <p className="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">
+              This event has reached full capacity and registration is now closed.
             </p>
 
-            <Link href="/events">
-              <button className="bg-primary text-white px-8 py-4 rounded-xl font-bold hover:bg-primary/80 transition-all">
-                Browse Other Events
-              </button>
+            <Link
+              href="/events"
+              className="inline-flex items-center justify-center bg-primary text-white px-7 py-3 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
+            >
+              Browse Other Events
             </Link>
           </div>
         </div>

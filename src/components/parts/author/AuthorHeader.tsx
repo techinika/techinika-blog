@@ -3,6 +3,7 @@ import { MapPin, User, Globe, BookOpen, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Author } from "@/types/users";
+import { normalizeHttpUrl } from "@/lib/utils";
 
 interface AuthorHeaderProps {
   author: Author | null;
@@ -79,7 +80,7 @@ const AuthorHeader = ({
                 )}
                 {author.x_handle && (
                   <Link
-                    href={`https://x.com/${author.x_handle}`}
+                    href={`https://x.com/${encodeURIComponent(author.x_handle.replace(/^@/, ""))}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
@@ -90,7 +91,7 @@ const AuthorHeader = ({
                 )}
                 {author.github_handle && (
                   <Link
-                    href={`https://github.com/${author.github_handle}`}
+                    href={`https://github.com/${encodeURIComponent(author.github_handle)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
@@ -99,9 +100,9 @@ const AuthorHeader = ({
                     <ExternalLink size={12} />
                   </Link>
                 )}
-                {author.linkedin_handle && (
+                {normalizeHttpUrl(author.linkedin_handle) && (
                   <Link
-                    href={author.linkedin_handle}
+                    href={normalizeHttpUrl(author.linkedin_handle)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
@@ -110,9 +111,9 @@ const AuthorHeader = ({
                     <ExternalLink size={12} />
                   </Link>
                 )}
-                {author.external_link && (
+                {normalizeHttpUrl(author.external_link) && (
                   <Link
-                    href={author.external_link}
+                    href={normalizeHttpUrl(author.external_link)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-blue-300 hover:text-white transition-colors font-medium"

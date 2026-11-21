@@ -1,14 +1,19 @@
 "use client";
 
 import React, { useEffect, useCallback } from "react";
-import { MapPin, Calendar, Users, Zap, Link2 } from "lucide-react";
+import { MapPin, Calendar, Users, ArrowUpRight, ArrowLeft } from "lucide-react";
 import {
   AgendaItem,
   EventInterface,
   PartnerType,
   Speaker,
 } from "@/types/event";
-import { formatDate, formatTime } from "@/lib/utils";
+import {
+  formatTime,
+  normalizeHttpUrl,
+  parseSafeDate,
+  safeFormatDate,
+} from "@/lib/utils";
 import {
   countExternalLinkClicks,
   updateEventViewsField,
@@ -32,37 +37,58 @@ interface EventPageProps {
   latestArticles: any[];
 }
 
-const registerLink = (event: EventInterface) =>
-  event.external_link === "register"
-    ? `/events/${event.slug}/register`
-    : (event.external_link ?? "#");
-
-const registerTarget = (event: EventInterface) =>
-  event.external_link === "register" ? "_self" : "_blank";
+function resolveRegistrationAction(event: EventInterface): {
+  href: string | null;
+  isExternal: boolean;
+} {
+  if (event.status === "Past") return { href: null, isExternal: false };
+  if (event.external_link === "register") {
+    return { href: `/events/${event.slug}/register`, isExternal: false };
+  }
+  const safeExternal = normalizeHttpUrl(event.external_link);
+  if (safeExternal) {
+    return { href: safeExternal, isExternal: true };
+  }
+  return { href: null, isExternal: false };
+}
 
 const RegisterButton = ({
   event,
   onClick,
   fullWidth = false,
-  icon = true,
 }: {
   event: EventInterface;
   onClick?: () => void;
   fullWidth?: boolean;
-  icon?: boolean;
-}) => (
-  <Link
-    href={registerLink(event)}
-    target={registerTarget(event)}
-    onClick={onClick}
-    className={`${
-      fullWidth ? "w-full" : "inline-flex"
-    } mt-6 flex items-center justify-center px-8 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-primary transition duration-300 shadow-md`}
-  >
-    {icon && <Link2 className="w-5 h-5 mr-2" />}
-    Register Now
-  </Link>
-);
+}) => {
+  const { href, isExternal } = resolveRegistrationAction(event);
+  const widthClass = fullWidth ? "w-full" : "inline-flex";
+
+  if (!href) {
+    return (
+      <div
+        className={`${widthClass} mt-6 items-center justify-center px-6 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold`}
+      >
+        {event.status === "Past"
+          ? "This event has ended"
+          : "Registration details available from the organizer"}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      onClick={isExternal ? onClick : undefined}
+      className={`${widthClass} mt-6 items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-blue-700 transition-colors shadow-xs`}
+    >
+      <span>Register Now</span>
+      <ArrowUpRight className="w-4 h-4" />
+    </Link>
+  );
+};
 
 const SingleEventPage = ({
   event,
@@ -72,147 +98,162 @@ const SingleEventPage = ({
   latestArticles,
 }: EventPageProps) => {
   useEffect(() => {
-    const viewed = sessionStorage.getItem(`event_viewed_${event.id}`);
-    if (!viewed) {
-      updateEventViewsField(event.id);
-      sessionStorage.setItem(`event_viewed_${event.id}`, "1");
+    try {
+      const key = `event_viewed_${event.id}`;
+      const viewed = window.sessionStorage.getItem(key);
+      if (!viewed) {
+        updateEventViewsField(event.id);
+        window.sessionStorage.setItem(key, "1");
+      }
+    } catch {
+      // Ignore storage errors in privacy-restricted contexts
     }
   }, [event.id]);
 
   const handleExternalLinkClick = useCallback(async () => {
-    if (event?.external_link) {
+    if (event?.external_link && event.external_link !== "register") {
       await countExternalLinkClicks(event.id);
     }
   }, [event.id, event.external_link]);
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-16">
+  const startDate = parseSafeDate(event?.start_date);
+  const endDate = parseSafeDate(event?.end_date);
 
-      <div className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+  return (
+    <div className="min-h-screen bg-slate-50/60 pb-16">
+      <header className="bg-slate-950 text-white py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-start">
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 hover:text-white transition-colors mb-6"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            All Events
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-4 mb-4">
             <StatusBadge status={event.status} />
-            <span className="text-sm font-medium bg-primary px-3 py-1 rounded-full flex items-center">
-              <Users className="w-4 h-4 mr-1" /> {event?.format}
+            <span className="text-slate-600" aria-hidden="true">
+              /
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300">
+              <Users className="w-3.5 h-3.5" /> {event?.format}
             </span>
           </div>
 
-          <h1 className="text-5xl font-extrabold mt-4 mb-3 leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] max-w-4xl">
             {event.title}
           </h1>
 
-          <div className="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 text-blue-200 mt-4">
-            <div className="flex items-center text-lg font-medium">
-              <Calendar className="w-6 h-6 mr-3" />
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-slate-300 mt-6 text-sm sm:text-base">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-blue-300 shrink-0" />
               <span>
-                {`${formatDate(new Date(event?.start_date))} ${
-                  !event?.end_date
-                    ? "at " + formatTime(new Date(event?.start_date))
-                    : " - " + formatDate(new Date(event?.end_date))
-                }`}
+                {startDate
+                  ? `${safeFormatDate(startDate)}${
+                      !endDate
+                        ? ` at ${formatTime(startDate)}`
+                        : ` – ${safeFormatDate(endDate)}`
+                    }`
+                  : "Date TBA"}
               </span>
             </div>
-            <div className="flex items-center text-lg font-medium">
-              <MapPin className="w-6 h-6 mr-3" />
-              <span>{event.location}</span>
+            <div className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-blue-300 shrink-0" />
+              <span>{event.location || "Location TBA"}</span>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-12">
-            <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-              <h2 className="text-3xl font-bold text-gray-900 flex items-center mb-6 border-b pb-2">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-10">
+            <section className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight mb-5">
                 About This Event
               </h2>
               <div
-                className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
+                className="prose prose-slate sm:prose-base lg:prose-lg max-w-none text-slate-700 leading-relaxed"
                 dangerouslySetInnerHTML={{
                   __html: sanitizeHtml(event?.full_description ?? ""),
                 }}
-              ></div>
+              />
               <RegisterButton event={event} onClick={handleExternalLinkClick} />
-            </div>
+            </section>
 
             <AgendaSection agenda={agenda} speakers={speakers} />
           </div>
 
-          <div className="lg:col-span-1 space-y-8">
-            <div className="sticky top-8 space-y-8">
-              {event?.organizer && (
-                <OrganizerContact organizer={event?.organizer} />
-              )}
+          <aside className="lg:col-span-4 lg:sticky lg:top-8 space-y-6">
+            {event?.organizer && (
+              <OrganizerContact organizer={event.organizer} />
+            )}
 
-              <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 border-b pb-2">
-                  Event Details
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center text-gray-700">
-                    <Calendar className="w-5 h-5 mr-3 text-primary" />
-                    <div>
-                      <div className="font-semibold">Date & Time</div>
-                      <div className="text-sm">
-                        In {formatDistanceToNow(new Date(event?.start_date))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center text-gray-700">
-                    <MapPin className="w-5 h-5 mr-3 text-primary" />
-                    <div>
-                      <div className="font-semibold">Location</div>
-                      <div className="text-sm">{event.location}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center text-gray-700">
-                    <Users className="w-5 h-5 mr-3 text-primary" />
-                    <div>
-                      <div className="font-semibold">Format</div>
-                      <div className="text-sm">{event?.format}</div>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h3 className="text-lg font-bold text-slate-950 mb-4">
+                Event Details
+              </h3>
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start gap-3 text-slate-700">
+                  <Calendar className="w-4 h-4 mt-0.5 text-primary shrink-0" />
+                  <div>
+                    <div className="font-semibold text-slate-900">Timing</div>
+                    <div className="text-slate-600">
+                      {startDate
+                        ? formatDistanceToNow(startDate, { addSuffix: true })
+                        : "Date TBA"}
                     </div>
                   </div>
                 </div>
-
-                <RegisterButton
-                  event={event}
-                  onClick={handleExternalLinkClick}
-                  fullWidth
-                />
+                <div className="flex items-start gap-3 text-slate-700">
+                  <MapPin className="w-4 h-4 mt-0.5 text-primary shrink-0" />
+                  <div>
+                    <div className="font-semibold text-slate-900">Location</div>
+                    <div className="text-slate-600">{event.location || "TBA"}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 text-slate-700">
+                  <Users className="w-4 h-4 mt-0.5 text-primary shrink-0" />
+                  <div>
+                    <div className="font-semibold text-slate-900">Format</div>
+                    <div className="text-slate-600">{event?.format}</div>
+                  </div>
+                </div>
               </div>
+
+              <RegisterButton
+                event={event}
+                onClick={handleExternalLinkClick}
+                fullWidth
+              />
             </div>
-          </div>
+          </aside>
         </div>
-      </div>
 
-      {speakers.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-          <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
-            Meet the Speakers
-          </h2>
+        {speakers.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mb-6">
+              Speakers
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {speakers.map((speaker) => (
+                <SpeakerCard key={speaker.id} speaker={speaker} />
+              ))}
+            </div>
+          </section>
+        )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-            {speakers.map((speaker) => (
-              <SpeakerCard key={speaker.id} speaker={speaker} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {event?.faqs && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+        {Array.isArray(event?.faqs) && event.faqs.length > 0 && (
           <FAQSection faqs={event.faqs} />
-        </div>
-      )}
+        )}
 
-      {partners && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {Array.isArray(partners) && partners.length > 0 && (
           <PartnersSection partners={partners} />
-        </div>
-      )}
+        )}
 
-      <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+        <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+      </main>
     </div>
   );
 };

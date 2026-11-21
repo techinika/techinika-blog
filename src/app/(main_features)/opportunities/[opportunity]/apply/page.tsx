@@ -2,6 +2,7 @@ import OpportunityApplicationPage from "@/components/pages/opportunities/Opportu
 import { baseUrl, defaultTags } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import React from "react";
 
 export async function generateMetadata({
@@ -19,7 +20,8 @@ export async function generateMetadata({
     };
   }
 
-  const companyName = opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+  const companyName =
+    opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
 
   return {
     title: `Apply for ${opportunity.type} opportunity at ${companyName} | ${opportunity.title}`,
@@ -27,6 +29,7 @@ export async function generateMetadata({
       opportunity?.seo_description ||
       `Apply for ${opportunity.title} opportunity at ${companyName}.`,
     keywords: [...(opportunity?.tags ?? []), ...defaultTags],
+    robots: { index: false },
     openGraph: {
       title: `Apply for ${opportunity.type} opportunity at ${companyName} | Techinika`,
       description:
@@ -38,11 +41,19 @@ export async function generateMetadata({
 }
 
 async function page({ params }: { params: Promise<{ opportunity: string }> }) {
-  const { opportunity } = await params;
+  const { opportunity: oppSlug } = await params;
+  const opportunity = await getOneOpportunity(oppSlug);
+
+  if (!opportunity) {
+    notFound();
+  }
 
   return (
     <div>
-      <OpportunityApplicationPage opportunitySlug={opportunity} />
+      <OpportunityApplicationPage
+        opportunitySlug={oppSlug}
+        initialOpportunity={opportunity}
+      />
     </div>
   );
 }

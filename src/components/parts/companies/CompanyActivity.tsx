@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/utils";
+import { parseSafeDate, safeFormatDate } from "@/lib/utils";
 import { SmallArticle } from "@/types/article";
 import { CompanyTab } from "@/types/company";
 import { CompanyEvent } from "@/types/event";
@@ -47,7 +47,7 @@ export const ActivityContent: React.FC<{
                 <p className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    Starts {formatDate(new Date(event?.event?.start_date))}
+                    Starts {safeFormatDate(event?.event?.start_date)}
                   </span>
                   {event?.relationship && (
                     <>
@@ -98,11 +98,12 @@ export const ActivityContent: React.FC<{
                   </span>
                   <span className="text-slate-300">·</span>
                   <span>
-                    Expires{" "}
-                    {formatDistanceToNow(
-                      new Date(opp.expires_at ?? new Date()),
-                      { addSuffix: true },
-                    )}
+                    {(() => {
+                      const expiryDate = parseSafeDate(opp.expires_at);
+                      return expiryDate
+                        ? `Expires ${formatDistanceToNow(expiryDate, { addSuffix: true })}`
+                        : "Rolling / Open";
+                    })()}
                   </span>
                 </p>
               </div>
@@ -140,10 +141,12 @@ export const ActivityContent: React.FC<{
               </h4>
               <p className="text-xs text-slate-600 mt-1.5">
                 Published{" "}
-                {formatDistanceToNow(
-                  new Date(article?.published_at ?? article?.created_at),
-                  { addSuffix: true },
-                )}
+                {(() => {
+                  const pubDate = parseSafeDate(article?.published_at ?? article?.created_at);
+                  return pubDate
+                    ? formatDistanceToNow(pubDate, { addSuffix: true })
+                    : "recently";
+                })()}
               </p>
             </div>
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 mt-1" />

@@ -1,11 +1,20 @@
 import supabase from "@/supabase/supabase";
 import { getCookie, setCookie } from "cookies-next";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const COOKIE_OPTIONS = {
   path: "/",
   maxAge: 60 * 60 * 24 * 365,
   sameSite: "lax" as const,
 };
+
+function clampScore(value: number): number | null {
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < 1 || num > 5) return null;
+  return num;
+}
 
 export async function addNewRating(
   comment: string,
@@ -20,10 +29,47 @@ export async function addNewRating(
   nickname: string,
 ) {
   try {
-    const cleanNickname = nickname.trim().slice(0, 60) || "Anonymous";
-    let userId = String(
+    if (!tech || !UUID_REGEX.test(tech)) {
+      return { data: null, error: { message: "Invalid technology identifier." } };
+    }
+
+    const cleanComment = typeof comment === "string" ? comment.trim() : "";
+    if (!cleanComment) {
+      return { data: null, error: { message: "Please provide a review comment." } };
+    }
+    if (cleanComment.length > 2000) {
+      return {
+        data: null,
+        error: { message: "Review comment must be 2000 characters or less." },
+      };
+    }
+
+    const practicability = clampScore(ratings.Practicability);
+    const innovation = clampScore(ratings.Innovation);
+    const usefulness = clampScore(ratings.Usefulness);
+    const adaptability = clampScore(ratings.Adaptability);
+    const difficulty = clampScore(ratings.Difficulty);
+
+    if (
+      practicability === null ||
+      innovation === null ||
+      usefulness === null ||
+      adaptability === null ||
+      difficulty === null
+    ) {
+      return {
+        data: null,
+        error: { message: "All rating scores must be whole numbers between 1 and 5." },
+      };
+    }
+
+    const cleanNickname =
+      (typeof nickname === "string" ? nickname.trim().slice(0, 60) : "") ||
+      "Anonymous";
+    const rawUserId = String(
       (await getCookie("trtempuser")) ?? (await getCookie("crtempuser")) ?? "",
     ).trim();
+    let userId = UUID_REGEX.test(rawUserId) ? rawUserId : "";
 
     if (!userId) {
       userId = crypto.randomUUID();
@@ -48,12 +94,12 @@ export async function addNewRating(
     setCookie("crtempuser_name", cleanNickname, COOKIE_OPTIONS);
 
     const { data, error } = await supabase.from("ratings").insert({
-      comment: comment.trim(),
-      practicability: ratings.Practicability,
-      innovation: ratings.Innovation,
-      usefulness: ratings.Usefulness,
-      adaptability: ratings.Adaptability,
-      difficulty: ratings.Difficulty,
+      comment: cleanComment,
+      practicability,
+      innovation,
+      usefulness,
+      adaptability,
+      difficulty,
       user_id: userId,
       tech_id: tech,
     });

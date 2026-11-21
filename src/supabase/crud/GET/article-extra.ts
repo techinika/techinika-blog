@@ -83,7 +83,7 @@ export const getArticlesByCompany = async (
   }
 };
 
-export async function getPeopleArticles(limit = 7) {
+export async function getPeopleArticles(limit = 11) {
   try {
     const { data: categoryData, error: categoryError } = await supabase
       .from("categories")

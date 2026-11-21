@@ -10,7 +10,7 @@ import {
 } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { AgendaItem } from "@/types/event";
-import { baseUrl, defaultTags } from "@/lib/utils";
+import { baseUrl, defaultTags, normalizeHttpUrl } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
 export const revalidate = 60;
@@ -37,7 +37,7 @@ export async function generateMetadata({
   const title = `${event.title} | Techinika`;
   const description =
     event?.seo_description ||
-    event?.full_description?.slice(0, 160) ||
+    event?.full_description?.replace(/<[^>]*>/g, " ").slice(0, 160).trim() ||
     "Discover more about this event hosted by Techinika.";
 
   return {
@@ -90,34 +90,41 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
     notFound();
   }
 
-  const [speakerData, partners, latestArticles] = await Promise.all([
+  const [speakerData, partners, scheduleData, latestArticles] = await Promise.all([
     getEventSpeakers(event.id),
     getEventCompanies(event.id),
+    getEventSchedule(event.id),
     getLatestArticles(),
   ]);
 
-  const agenda: AgendaItem[] = (await getEventSchedule(event.id)) ?? [];
+  const agenda: AgendaItem[] = scheduleData ?? [];
+  const speakers = speakerData?.map((s) => s.speaker).filter(Boolean) ?? [];
 
-  const speakers = speakerData?.map((s) => s.speaker) ?? [];
+  const virtualLocationUrl =
+    event.external_link === "register"
+      ? `${baseUrl}/events/${slug}/register`
+      : normalizeHttpUrl(event.external_link) || `${baseUrl}/events/${slug}`;
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
     description:
-      event.seo_description || event.full_description?.slice(0, 200),
+      event.seo_description ||
+      event.full_description?.replace(/<[^>]*>/g, " ").slice(0, 200).trim(),
     startDate: event.start_date,
     ...(event.end_date ? { endDate: event.end_date } : {}),
-    location: event.format === "Webinar"
-      ? { "@type": "VirtualLocation", url: event.external_link }
-      : { "@type": "Place", name: event.location },
+    location:
+      event.format === "Webinar"
+        ? { "@type": "VirtualLocation", url: virtualLocationUrl }
+        : { "@type": "Place", name: event.location },
     ...(event.organizer
       ? {
           organizer: {
             "@type": "Organization",
             name: event.organizer.name,
-            ...(event.organizer.website
-              ? { url: event.organizer.website }
+            ...(normalizeHttpUrl(event.organizer.website)
+              ? { url: normalizeHttpUrl(event.organizer.website) }
               : {}),
           },
         }
@@ -150,7 +157,7 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
         speakers={speakers}
         partners={partners}
         agenda={agenda}
-        latestArticles={latestArticles}
+        latestArticles={latestArticles ?? []}
       />
     </div>
   );

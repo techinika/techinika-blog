@@ -5,11 +5,19 @@ import Link from "next/link";
 import { getActiveTopBanners } from "@/supabase/crud/GET/top_banner";
 import type { TopBanner as TopBannerType } from "@/types/top_banner";
 import { X } from "lucide-react";
+import { normalizeHttpUrl } from "@/lib/utils";
 
 const BANNER_VAR = "--banner-height";
 
 function setBannerHeight(px: number) {
   document.documentElement.style.setProperty(BANNER_VAR, `${px}px`);
+}
+
+function resolveBannerHref(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  return normalizeHttpUrl(trimmed);
 }
 
 export function TopBanner() {
@@ -20,24 +28,32 @@ export function TopBanner() {
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const dismissedId = localStorage.getItem("top_banner_dismissed_id");
-    const dismissedTime = localStorage.getItem("top_banner_dismissed_at");
-    const oneDay = 24 * 60 * 60 * 1000;
-    if (
-      dismissedId &&
-      dismissedTime &&
-      Date.now() - Number(dismissedTime) < oneDay
-    ) {
-      setDismissed(true);
-      setBannerHeight(0);
+    try {
+      const dismissedId = localStorage.getItem("top_banner_dismissed_id");
+      const dismissedTime = localStorage.getItem("top_banner_dismissed_at");
+      const oneDay = 24 * 60 * 60 * 1000;
+      if (
+        dismissedId &&
+        dismissedTime &&
+        Date.now() - Number(dismissedTime) < oneDay
+      ) {
+        setDismissed(true);
+        setBannerHeight(0);
+      }
+    } catch {
+      // Ignore storage failures in restricted contexts
     }
   }, []);
 
   useEffect(() => {
-    getActiveTopBanners().then((data) => {
-      setBanners(data);
-      setLoaded(true);
-    });
+    getActiveTopBanners()
+      .then((data) => {
+        setBanners(data);
+        setLoaded(true);
+      })
+      .catch(() => {
+        setLoaded(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -59,8 +75,12 @@ export function TopBanner() {
   const handleDismiss = () => {
     const currentBanner = banners[currentIndex];
     if (currentBanner) {
-      localStorage.setItem("top_banner_dismissed_id", currentBanner.id);
-      localStorage.setItem("top_banner_dismissed_at", String(Date.now()));
+      try {
+        localStorage.setItem("top_banner_dismissed_id", currentBanner.id);
+        localStorage.setItem("top_banner_dismissed_at", String(Date.now()));
+      } catch {
+        // Ignore storage failures
+      }
     }
     setDismissed(true);
   };
@@ -68,6 +88,7 @@ export function TopBanner() {
   if (!loaded || dismissed || banners.length === 0) return null;
 
   const currentBanner = banners[currentIndex];
+  const safeHref = resolveBannerHref(currentBanner.link_url);
 
   return (
     <div
@@ -79,9 +100,9 @@ export function TopBanner() {
         <p className="text-white text-sm md:text-base font-medium">
           <span className="font-bold">{currentBanner.title}:</span>{" "}
           {currentBanner.content}
-          {currentBanner.link_url && currentBanner.link_text && (
+          {safeHref && currentBanner.link_text && (
             <Link
-              href={currentBanner.link_url}
+              href={safeHref}
               className="ml-2 underline hover:text-gray-200 whitespace-nowrap"
               style={{ color: currentBanner.text_color || "#FFFFFF" }}
             >
@@ -92,9 +113,10 @@ export function TopBanner() {
 
         {banners.length > 1 && (
           <div className="hidden md:flex items-center gap-1.5">
-            {banners.map((_, idx) => (
+            {banners.map((banner, idx) => (
               <button
-                key={idx++}
+                key={banner.id || idx}
+                type="button"
                 onClick={() => setCurrentIndex(idx)}
                 className={`w-2 h-2 rounded-full transition-all ${
                   idx === currentIndex
@@ -108,6 +130,7 @@ export function TopBanner() {
         )}
 
         <button
+          type="button"
           onClick={handleDismiss}
           className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
           aria-label="Dismiss banner"

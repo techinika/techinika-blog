@@ -1,4 +1,4 @@
-import { baseUrl, generateSlug } from "@/lib/utils";
+import { baseUrl, generateSlug, parseSafeDate } from "@/lib/utils";
 import { getArticleSlugs } from "@/supabase/crud/GET/article";
 import { fetchAllEvents } from "@/supabase/crud/GET/event";
 import { getOpportunities } from "@/supabase/crud/GET/opportunity";
@@ -115,28 +115,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article: any) => ({
     url: `${baseUrl}/${article?.slug}`,
-    lastModified: new Date(article.updated_at ?? article.published_at ?? article.created_at),
+    lastModified: parseSafeDate(article.updated_at ?? article.published_at ?? article.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
   const eventEntries: MetadataRoute.Sitemap = events.map((e: any) => ({
     url: `${baseUrl}/events/${e?.slug}`,
-    lastModified: new Date(e.updated_at ?? e.created_at),
+    lastModified: parseSafeDate(e.updated_at ?? e.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
   const opportunityEntries: MetadataRoute.Sitemap = opportunities.map((opp: any) => ({
     url: `${baseUrl}/opportunities/${opp?.slug}`,
-    lastModified: new Date(opp.updated_at ?? opp.created_at),
+    lastModified: parseSafeDate(opp.updated_at ?? opp.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
   const companyEntries: MetadataRoute.Sitemap = companies.map((company: any) => ({
     url: `${baseUrl}/companies/${company?.slug}`,
-    lastModified: new Date(company.created_at),
+    lastModified: parseSafeDate(company.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
@@ -164,7 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const factsEntries: MetadataRoute.Sitemap = (facts ?? []).map((item: any) => ({
     url: `${baseUrl}/did-you-know/${item?.slug}`,
-    lastModified: new Date(item.created_at),
+    lastModified: parseSafeDate(item.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
@@ -181,7 +181,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!keywordEntries.has(url)) {
         keywordEntries.set(url, {
           url,
-          lastModified: new Date(article.updated_at ?? article.created_at),
+          lastModified: parseSafeDate(article.updated_at ?? article.created_at) ?? new Date(),
           changeFrequency: "daily",
           priority: 0.5,
         });
@@ -191,7 +191,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const forumEntries: MetadataRoute.Sitemap = (forumTopics ?? []).map((topic: any) => ({
     url: `${baseUrl}/solutions-forum/${topic?.slug || topic?.id}`,
-    lastModified: new Date(topic.updated_at ?? topic.created_at),
+    lastModified: parseSafeDate(topic.updated_at ?? topic.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));

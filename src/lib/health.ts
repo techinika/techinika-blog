@@ -20,10 +20,14 @@ export async function checkPlatformHealth(): Promise<HealthCheckResult> {
     try {
       const { error } = await supabase.from("categories").select("id").limit(1);
       const latency = `${Date.now() - start}ms`;
-      if (error) throw error;
+      if (error) {
+        console.error("Database health check failed:", error);
+        return { status: "unhealthy", error: "Database connection failed" };
+      }
       return { status: "healthy", latency };
     } catch (e) {
-      return { status: "unhealthy", error: String(e) };
+      console.error("Database health check exception:", e);
+      return { status: "unhealthy", error: "Database check failed" };
     }
   };
 
@@ -35,8 +39,8 @@ export async function checkPlatformHealth(): Promise<HealthCheckResult> {
         return { status: "unconfigured", error: "Storage not configured" };
       }
       return { status: "configured", latency: `${Date.now() - start}ms` };
-    } catch (e) {
-      return { status: "unhealthy", error: String(e) };
+    } catch {
+      return { status: "unhealthy", error: "Storage check failed" };
     }
   };
 
@@ -46,8 +50,8 @@ export async function checkPlatformHealth(): Promise<HealthCheckResult> {
         return { status: "unconfigured", error: "AI services not configured" };
       }
       return { status: "configured", latency: "N/A" };
-    } catch (e) {
-      return { status: "unhealthy", error: String(e) };
+    } catch {
+      return { status: "unhealthy", error: "AI service check failed" };
     }
   };
 

@@ -74,14 +74,13 @@ export default function OneCategory({
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-3">
-            <CategoryNavStrip
-              categories={categories}
-              articleCounts={articleCounts}
-              totalCount={totalCount}
-              activeSlug={categorySlug}
-            />
-          </div>
+          <CategoryNavStrip
+            categories={categories}
+            articleCounts={articleCounts}
+            totalCount={totalCount}
+            activeSlug={categorySlug}
+            className="lg:col-span-3"
+          />
 
           <div className="lg:col-span-9">
             {articles.length > 0 ? (

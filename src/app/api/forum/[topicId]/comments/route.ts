@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getTopicComments } from "@/supabase/crud/GET/forum";
+import {
+  getForumTopicBySlug,
+  getOneForumTopic,
+  getTopicComments,
+} from "@/supabase/crud/GET/forum";
 import { createTopicComment } from "@/supabase/crud/INSERT/forum";
 
 export const dynamic = "force-dynamic";
+
+async function resolveForumTopic(topicIdOrSlug: string) {
+  let topic = await getOneForumTopic(topicIdOrSlug);
+  if (!topic) {
+    topic = await getForumTopicBySlug(topicIdOrSlug);
+  }
+  return topic;
+}
 
 export async function GET(
   request: NextRequest,
@@ -10,18 +22,31 @@ export async function GET(
 ) {
   try {
     const { topicId } = await params;
+    const existingTopic = await resolveForumTopic(topicId);
+    if (!existingTopic) {
+      return NextResponse.json(
+        { error: "Forum topic not found" },
+        { status: 404 },
+      );
+    }
+
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
+    const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
     const pageSize = 20;
 
-    const { comments, total } = await getTopicComments(topicId, page, pageSize);
+    const { comments, total } = await getTopicComments(
+      existingTopic.id,
+      page,
+      pageSize,
+    );
 
     return NextResponse.json({
       comments,
       total,
       page,
       pageSize,
-      totalPages: Math.ceil(total / pageSize),
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
     });
   } catch (error) {
     console.error("Error fetching comments:", error);
@@ -38,27 +63,65 @@ export async function POST(
 ) {
   try {
     const { topicId } = await params;
-    const body = await request.json();
-    const { content, author_name } = body;
-
-    if (!content || !author_name) {
+    const existingTopic = await resolveForumTopic(topicId);
+    if (!existingTopic) {
       return NextResponse.json(
-        { error: "Content and author name are required" },
+        { error: "Forum topic not found" },
+        { status: 404 },
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { error: "Invalid request payload" },
         { status: 400 },
       );
     }
 
-    if (content.length > 2000) {
+    const { content, author_name } = body as Record<string, unknown>;
+
+    if (
+      typeof content !== "string" ||
+      (author_name !== undefined && typeof author_name !== "string")
+    ) {
+      return NextResponse.json(
+        { error: "Invalid field types in comment" },
+        { status: 400 },
+      );
+    }
+
+    const cleanContent = content.trim();
+    const cleanAuthor =
+      typeof author_name === "string" && author_name.trim()
+        ? author_name.trim()
+        : "Anonymous";
+
+    if (!cleanContent) {
+      return NextResponse.json(
+        { error: "Comment content is required" },
+        { status: 400 },
+      );
+    }
+
+    if (cleanContent.length > 2000) {
       return NextResponse.json(
         { error: "Comment must be 2000 characters or less" },
         { status: 400 },
       );
     }
 
+    if (cleanAuthor.length > 100) {
+      return NextResponse.json(
+        { error: "Author name must be 100 characters or less" },
+        { status: 400 },
+      );
+    }
+
     const result = await createTopicComment({
-      topic_id: topicId,
-      content,
-      author_name,
+      topic_id: existingTopic.id,
+      content: cleanContent,
+      author_name: cleanAuthor,
     });
 
     if (!result) {

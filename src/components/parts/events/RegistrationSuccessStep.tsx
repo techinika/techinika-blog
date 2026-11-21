@@ -7,6 +7,7 @@ import {
   Zap,
   User,
   RefreshCw,
+  Printer,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -57,77 +58,73 @@ export default function RegistrationSuccessStep({
       setCheckingPayment(false);
     }
   };
+
   const currentStatus =
-    paymentStatus === "confirmed" ? "confirmed" : registrationResult.status;
+    paymentStatus === "confirmed"
+      ? "confirmed"
+      : registrationResult?.status || "confirmed";
 
   return (
-    <>
-      <div className="text-center py-12 animate-in zoom-in-95 duration-500">
-        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 size={40} />
+    <div>
+      <div className="text-center py-6">
+        <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <CheckCircle2 size={32} />
         </div>
 
-        <h2 className="text-3xl font-black mb-2">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 mb-2">
           {currentStatus === "pending_approval"
-            ? "Application Submitted!"
+            ? "Application Submitted"
             : currentStatus === "pending_payment"
-              ? "Order Created!"
-              : "Registration Confirmed!"}
+              ? "Order Created"
+              : "Registration Confirmed"}
         </h2>
 
-        <p className="text-slate-500 mb-8 max-w-sm mx-auto">
+        <p className="text-sm text-slate-600 mb-8 max-w-md mx-auto leading-relaxed">
           {currentStatus === "pending_approval" &&
-            "Your registration is under review. You'll receive an email once a decision is made. Please check your email (and spam folder) for updates."}
-
+            "Your registration is under review. You will receive an email once a decision is made."}
           {currentStatus === "pending_payment" &&
-            "Your registration is saved. Payment information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
-
+            "Your registration is saved. Payment instructions have been sent to your email. If you don't see it, check spam or contact support@techinika.com."}
           {currentStatus === "confirmed" &&
-            "Your registration is confirmed! Check-in information has been sent to your email. If you don't see it, check your spam or reach out to support@techinika.com."}
-
-          {submitError && (
-            <span className="text-red-500 block mt-2 font-medium">
-              {submitError}
-            </span>
-          )}
+            "Your registration is confirmed! Check-in details have been sent to your email."}
         </p>
 
-        <div className="bg-white border-2 border-slate-100 rounded-3xl p-8 max-w-sm mx-auto shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-2 bg-primary" />
+        {submitError && (
+          <div className="max-w-md mx-auto mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+            {submitError}
+          </div>
+        )}
 
-          <div className="flex justify-between items-start mb-6">
-            <div className="text-left">
-              <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm mx-auto shadow-xs text-left">
+          <div className="flex justify-between items-start gap-3 pb-4 border-b border-slate-100">
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-widest">
                 Registration ID
               </p>
-              <p className="font-mono text-sm font-bold">
+              <p className="font-mono text-xs font-bold text-slate-900 mt-0.5 truncate">
                 {registrationResult.id}
               </p>
             </div>
 
-            <div className="px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded uppercase">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary shrink-0">
               {currentStatus.replace("_", " ")}
-            </div>
+            </span>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-2xl mb-6 flex items-center justify-center border border-slate-100">
+          <div className="bg-slate-50 p-6 rounded-xl my-5 flex items-center justify-center border border-slate-100">
             <div className="relative">
               <QrCode
-                size={140}
+                size={132}
                 className={
                   currentStatus !== "confirmed"
-                    ? "opacity-10 grayscale"
-                    : "text-slate-800"
+                    ? "opacity-15 grayscale"
+                    : "text-slate-900"
                 }
               />
 
               {currentStatus !== "confirmed" && (
                 <div className="absolute inset-0 flex items-center justify-center flex-col gap-1">
-                  <Clock
-                    size={32}
-                    className="text-amber-500 animate-pulse"
-                  />
-                  <span className="text-[10px] font-bold text-amber-600 uppercase">
+                  <Clock size={28} className="text-amber-600" />
+                  <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
                     Action Pending
                   </span>
                 </div>
@@ -135,38 +132,44 @@ export default function RegistrationSuccessStep({
             </div>
           </div>
 
-          <div className="text-left space-y-3">
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Attendee</span>
-              <span className="font-bold">
-                {formAnswers["full_name"]}
+          <div className="space-y-2.5 text-sm">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Attendee</span>
+              <span className="font-semibold text-slate-900 truncate">
+                {formAnswers["full_name"] || "Guest"}
               </span>
             </div>
 
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Ticket</span>
-              <span className="font-bold">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Ticket</span>
+              <span className="font-semibold text-slate-900">
                 {isFree ? "Free Entry" : selectedTicket?.name || "Standard"}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex gap-4 justify-center flex-wrap">
-          {registrationResult.status === "confirmed" && (
-            <button className="px-8 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">
-              Download Ticket
+        <div className="mt-8 flex gap-3 justify-center flex-wrap">
+          {currentStatus === "confirmed" && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-6 py-3 bg-slate-100 text-slate-800 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors inline-flex items-center gap-2"
+            >
+              <Printer size={16} />
+              Print Confirmation
             </button>
           )}
 
-          {registrationResult.status === "pending_payment" && (
+          {currentStatus === "pending_payment" && (
             <button
+              type="button"
               onClick={checkPaymentStatus}
               disabled={checkingPayment}
-              className="px-8 py-3 bg-amber-500 text-white rounded-xl font-bold hover:bg-amber-600 transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-3 bg-amber-600 text-white rounded-xl font-semibold text-sm hover:bg-amber-700 transition-colors flex items-center gap-2 disabled:opacity-50"
             >
               <RefreshCw
-                size={18}
+                size={16}
                 className={checkingPayment ? "animate-spin" : ""}
               />
               {checkingPayment ? "Checking..." : "Check Payment Status"}
@@ -174,42 +177,45 @@ export default function RegistrationSuccessStep({
           )}
 
           {paymentStatus === "confirmed" && (
-            <p className="w-full text-green-600 font-bold text-center">
-              Payment confirmed! Your registration is now confirmed.
+            <p className="w-full text-emerald-700 font-semibold text-sm">
+              Payment verified! Your registration is now confirmed.
             </p>
           )}
 
-          {paymentStatus && paymentStatus !== "confirmed" && paymentStatus !== "error" && (
-            <p className="w-full text-amber-600 font-medium text-center text-sm">
-              Payment is still {paymentStatus}. If you've already paid, it may take a few minutes to process.
-            </p>
-          )}
+          {paymentStatus &&
+            paymentStatus !== "confirmed" &&
+            paymentStatus !== "error" && (
+              <p className="w-full text-amber-700 font-medium text-sm">
+                Payment is still {paymentStatus}. If you&apos;ve already paid, please wait a moment and check again.
+              </p>
+            )}
 
           {paymentStatus === "error" && (
-            <p className="w-full text-red-500 font-medium text-center text-sm">
-              Could not check payment status. Please try again or contact support@techinika.com.
+            <p className="w-full text-red-600 font-medium text-sm">
+              Could not check payment status right now. Please try again or contact support@techinika.com.
             </p>
           )}
 
-          <Link href="/events">
-            <button className="px-8 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/80 transition-all">
-              Back to Events
-            </button>
+          <Link
+            href="/events"
+            className="px-6 py-3 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
+          >
+            Back to Events
           </Link>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-8 text-slate-400 text-xs uppercase font-bold tracking-widest">
-        <div className="flex items-center gap-2">
-          <ShieldCheck size={16} /> Secure Payment
+      <div className="flex flex-wrap items-center justify-center gap-6 pt-6 mt-4 border-t border-slate-100 text-slate-500 text-xs uppercase font-semibold tracking-wider">
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck size={15} /> Secure Registration
         </div>
-        <div className="flex items-center gap-2">
-          <Zap size={16} /> Instant Checkout
+        <div className="flex items-center gap-1.5">
+          <Zap size={15} /> Instant Confirmation
         </div>
-        <div className="flex items-center gap-2">
-          <User size={16} /> Support Available
+        <div className="flex items-center gap-1.5">
+          <User size={15} /> Support Available
         </div>
       </div>
-    </>
+    </div>
   );
 }

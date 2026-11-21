@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { Calendar, Clock, X } from "lucide-react";
+import { Calendar, Clock, Sparkles, X } from "lucide-react";
 import { EventInterface, EventTypeFilter } from "@/types/event";
 import Loading from "@/app/loading";
 import { fetchAllEvents, fetchUpcomingEvents } from "@/supabase/crud/GET/event";
@@ -24,31 +24,32 @@ const jsonSchema = {
 };
 
 const EventsPage: React.FC<EventsPageProps> = ({
-  initialEvents = [],
+  initialEvents,
   initialLatestArticles = [],
   showPastInitially = true,
 }) => {
+  const hasInitialData = initialEvents !== undefined;
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState<EventTypeFilter>("All");
   const [showPast, setShowPast] = useState(showPastInitially);
-  const [events, setEvents] = useState<EventInterface[]>(initialEvents);
-  const [loading, setLoading] = useState(!initialEvents.length);
+  const [events, setEvents] = useState<EventInterface[]>(initialEvents ?? []);
+  const [loading, setLoading] = useState(!hasInitialData);
   const [latestArticles, setLatestArticles] = useState<any[]>(initialLatestArticles);
   const [pastEventsLoaded, setPastEventsLoaded] = useState(showPastInitially);
   const [loadingPast, setLoadingPast] = useState(false);
 
-  const primaryColorClass = "text-primary";
-
   useEffect(() => {
-    if (initialEvents.length > 0) return;
-    
+    if (hasInitialData) return;
+
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const data = await fetchUpcomingEvents();
-        const latest = await getLatestArticles();
+        const [data, latest] = await Promise.all([
+          fetchUpcomingEvents(),
+          getLatestArticles(),
+        ]);
         setLatestArticles(latest ?? []);
-        setEvents(data);
+        setEvents(data ?? []);
       } catch {
         setEvents([]);
       } finally {
@@ -56,7 +57,7 @@ const EventsPage: React.FC<EventsPageProps> = ({
       }
     };
     fetchEvents();
-  }, []);
+  }, [hasInitialData]);
 
   const loadPastEvents = useCallback(async () => {
     if (pastEventsLoaded) return;
@@ -80,8 +81,13 @@ const EventsPage: React.FC<EventsPageProps> = ({
     }
   };
 
+  const resetFilters = () => {
+    setSearchTerm("");
+    setSelectedType("All");
+  };
+
   const filteredEvents = useMemo(() => {
-    let list = events;
+    let list = [...events];
 
     if (selectedType !== "All") {
       list = list.filter((event) => event.format === selectedType);
@@ -91,14 +97,20 @@ const EventsPage: React.FC<EventsPageProps> = ({
       list = list.filter((event) => event.status !== "Past");
     }
 
-    if (searchTerm.trim()) {
-      const lowerSearchTerm = searchTerm.toLowerCase();
-      list = list.filter(
-        (event) =>
-          event.title.toLowerCase().includes(lowerSearchTerm) ||
-          event.seo_description.toLowerCase().includes(lowerSearchTerm) ||
-          event.full_description.toLowerCase().includes(lowerSearchTerm),
-      );
+    const lowerSearchTerm = searchTerm.trim().toLowerCase();
+    if (lowerSearchTerm) {
+      list = list.filter((event) => {
+        const title = (event.title ?? "").toLowerCase();
+        const seo = (event.seo_description ?? "").toLowerCase();
+        const full = (event.full_description ?? "").toLowerCase();
+        const loc = (event.location ?? "").toLowerCase();
+        return (
+          title.includes(lowerSearchTerm) ||
+          seo.includes(lowerSearchTerm) ||
+          full.includes(lowerSearchTerm) ||
+          loc.includes(lowerSearchTerm)
+        );
+      });
     }
 
     list.sort((a, b) => {
@@ -108,7 +120,9 @@ const EventsPage: React.FC<EventsPageProps> = ({
       if (aIsPast && !bIsPast) return 1;
       if (!aIsPast && bIsPast) return -1;
 
-      return Date.parse(a.created_at) - Date.parse(b.created_at);
+      const timeA = Date.parse(a.start_date || a.created_at) || 0;
+      const timeB = Date.parse(b.start_date || b.created_at) || 0;
+      return aIsPast ? timeB - timeA : timeA - timeB;
     });
 
     return list;
@@ -116,29 +130,37 @@ const EventsPage: React.FC<EventsPageProps> = ({
 
   const upcomingFiltered = filteredEvents.filter((e) => e.status !== "Past");
   const pastFiltered = filteredEvents.filter((e) => e.status === "Past");
+  const hasFilters = Boolean(searchTerm.trim() || selectedType !== "All");
 
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50/60 pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
       />
-      <header className="bg-primary text-white pt-16 pb-12 shadow-2xl rounded-b-3xl">
+
+      <header className="bg-slate-950 text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-3 leading-tight">
-            Global Tech Event Hub
-          </h1>
-          <p className="text-blue-200 text-lg">
-            Discover the next major tech events happening worldwide.
-          </p>
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
+              <Sparkles size={14} /> Ecosystem Calendar
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 leading-tight tracking-tight">
+              Global Tech Event Hub
+            </h1>
+            <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+              Discover conferences, summits, workshops, and meetups shaping
+              Rwanda and Africa&apos;s technology ecosystem.
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-4">
-          <div className="lg:col-span-3">
+      <main className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <aside className="lg:col-span-3">
             <FilterSidebar
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
@@ -147,99 +169,111 @@ const EventsPage: React.FC<EventsPageProps> = ({
               showPast={showPast}
               setShowPast={setShowPast}
               onShowPastChange={handleShowPastChange}
+              loadingPast={loadingPast}
             />
-          </div>
+          </aside>
 
           <div className="lg:col-span-9 space-y-10">
-            {(searchTerm || selectedType !== "All" || !showPast) && (
-              <div className="bg-blue-50 p-4 rounded-xl text-sm text-primary font-medium flex flex-wrap items-center space-x-3 space-y-2">
-                <span className="shrink-0">Active Filters:</span>
-                {searchTerm && (
-                  <span className="bg-blue-200 px-3 py-1 rounded-full flex items-center shadow-sm">
-                    Search: {`"${searchTerm}"`}{" "}
-                    <X
-                      className="w-3 h-3 ml-2 cursor-pointer hover:text-primary transition"
+            {hasFilters && (
+              <div className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3 text-slate-600">
+                  <span className="font-semibold text-slate-900">Active filters:</span>
+                  {searchTerm.trim() && (
+                    <button
+                      type="button"
                       onClick={() => setSearchTerm("")}
-                    />
-                  </span>
-                )}
-                {selectedType !== "All" && (
-                  <span className="bg-blue-200 px-3 py-1 rounded-full flex items-center shadow-sm">
-                    Type: {selectedType}{" "}
-                    <X
-                      className="w-3 h-3 ml-2 cursor-pointer hover:text-primary transition"
+                      className="inline-flex items-center gap-1.5 text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors"
+                    >
+                      <span>Search: &ldquo;{searchTerm.trim()}&rdquo;</span>
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {selectedType !== "All" && (
+                    <button
+                      type="button"
                       onClick={() => setSelectedType("All")}
-                    />
-                  </span>
-                )}
-                {!showPast && (
-                  <span className="bg-blue-200 px-3 py-1 rounded-full flex items-center shadow-sm">
-                    Hiding Past Events{" "}
-                    <X
-                      className="w-3 h-3 ml-2 cursor-pointer hover:text-primary transition"
-                      onClick={() => setShowPast(true)}
-                    />
-                  </span>
-                )}
+                      className="inline-flex items-center gap-1.5 text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors"
+                    >
+                      <span>Type: {selectedType}</span>
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Clear all
+                </button>
               </div>
             )}
 
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-2 flex items-center">
-                <Clock className={`w-5 h-5 mr-3 ${primaryColorClass}`} />{" "}
-                Filtered Upcoming Events ({upcomingFiltered.length})
-              </h2>
+            <section>
+              <div className="flex items-center gap-2.5 mb-6">
+                <Clock className="w-5 h-5 text-primary" />
+                <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+                  Upcoming Events ({upcomingFiltered.length})
+                </h2>
+              </div>
+
               {upcomingFiltered.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                  {upcomingFiltered
-                    .toSorted(
-                      (a, b) =>
-                        Date.parse(a.start_date) - Date.parse(b.start_date),
-                    )
-                    .map((event) => (
-                      <EventListItem key={event.id} event={event} />
-                    ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {upcomingFiltered.map((event) => (
+                    <EventListItem key={event.id} event={event} />
+                  ))}
                 </div>
               ) : (
-                <p className="text-lg text-gray-500 p-6 bg-white rounded-xl shadow">
-                  No upcoming events match your current filters.
-                </p>
+                <div className="bg-white p-10 rounded-2xl border border-slate-200/80 text-center">
+                  <p className="text-lg font-bold text-slate-900 mb-1">
+                    No upcoming events match your filters
+                  </p>
+                  <p className="text-sm text-slate-600 mb-5">
+                    Try adjusting your search keywords, event type, or toggle past events.
+                  </p>
+                  {hasFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="px-5 py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                    >
+                      Reset Filters
+                    </button>
+                  )}
+                </div>
               )}
-            </div>
+            </section>
 
-            {showPast && pastFiltered.length > 0 && (
-              <div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-2 flex items-center">
-                  <Calendar className={`w-5 h-5 mr-3 ${primaryColorClass}`} />{" "}
-                  Filtered Past Events ({pastFiltered.length})
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                  {pastFiltered
-                    .toSorted(
-                      (a, b) =>
-                        Date.parse(b.start_date) - Date.parse(a.start_date),
-                    )
-                    .map((event) => (
+            {showPast && (
+              <section>
+                <div className="flex items-center gap-2.5 mb-6">
+                  <Calendar className="w-5 h-5 text-slate-500" />
+                  <h2 className="text-2xl font-extrabold text-slate-950 tracking-tight">
+                    Past Events ({pastFiltered.length})
+                  </h2>
+                </div>
+                {loadingPast ? (
+                  <div className="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-sm text-slate-500">
+                    Loading past events...
+                  </div>
+                ) : pastFiltered.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {pastFiltered.map((event) => (
                       <EventListItem key={event.id} event={event} />
                     ))}
-                </div>
-              </div>
-            )}
-
-            {upcomingFiltered.length === 0 && pastFiltered.length === 0 && (
-              <div className="bg-yellow-100 p-6 rounded-xl text-center shadow-lg border border-yellow-200">
-                <p className="text-xl font-semibold text-yellow-800">
-                  No Events Found
-                </p>
-                <p className="text-yellow-700 mt-2">
-                  Try clearing some filters or widening your search term.
-                </p>
-              </div>
+                  </div>
+                ) : (
+                  <div className="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-sm text-slate-500">
+                    No past events match your current filters.
+                  </div>
+                )}
+              </section>
             )}
           </div>
         </div>
-      </div>
-      <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+
+        <LatestArticlesSection latestArticles={latestArticles} limit={3} />
+      </main>
     </div>
   );
 };

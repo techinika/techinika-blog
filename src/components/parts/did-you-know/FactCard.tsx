@@ -1,13 +1,15 @@
 import { DidYouKnow } from "@/types/article";
 import { ArrowRight, Calendar, ExternalLink, Lightbulb } from "lucide-react";
 import Link from "next/link";
+import { normalizeHttpUrl, safeFormatDate } from "@/lib/utils";
 
 export const FactCard = ({ fact }: { fact: DidYouKnow }) => {
-  const date = new Date(fact.created_at).toLocaleDateString("en-US", {
+  const date = safeFormatDate(fact.created_at, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+  const safeExternalLink = normalizeHttpUrl(fact.link);
 
   return (
     <article className="group relative bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col h-full">
@@ -42,9 +44,9 @@ export const FactCard = ({ fact }: { fact: DidYouKnow }) => {
           Read full story <ArrowRight size={14} />
         </Link>
 
-        {fact.link && (
+        {safeExternalLink && (
           <a
-            href={fact.link}
+            href={safeExternalLink}
             target="_blank"
             rel="noopener noreferrer"
             className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"

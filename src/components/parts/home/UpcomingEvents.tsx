@@ -1,14 +1,19 @@
 import { ArrowRight, MapPin, Calendar, Clock } from "lucide-react";
 import { EventInterface } from "@/types/event";
+import { parseSafeDate } from "@/lib/utils";
 import Link from "next/link";
 
-const formatDateForCard = (date: Date) => ({
-  day: date.getDate(),
-  month: date.toLocaleString("en-US", { month: "short" }).toUpperCase(),
-});
+const formatDateForCard = (rawDate?: string | null) => {
+  const date = parseSafeDate(rawDate);
+  if (!date) return { day: "TBA", month: "DATE" };
+  return {
+    day: date.getDate(),
+    month: date.toLocaleString("en-US", { month: "short" }).toUpperCase(),
+  };
+};
 
 const EventCard: React.FC<{ event: EventInterface }> = ({ event }) => {
-  const { day, month } = formatDateForCard(new Date(event.start_date));
+  const { day, month } = formatDateForCard(event.start_date);
 
   return (
     <Link

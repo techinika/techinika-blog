@@ -1,37 +1,53 @@
 import React from "react";
-import { Calendar, Clock, MapPin, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 import { EventInterface } from "@/types/event";
-import { formatTime } from "@/lib/utils";
+import { formatTime, parseSafeDate, safeFormatDate } from "@/lib/utils";
 
 export default function RegistrationEventInfo({
   event,
 }: {
   event: EventInterface | null;
 }) {
+  const startDate = parseSafeDate(event?.start_date);
+
   return (
-    <div className="bg-primary p-8 text-white relative overflow-hidden">
-      <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
-        <Zap size={200} />
-      </div>
-      <div className="relative z-10">
-        <span className="px-3 py-1 bg-primary/30 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-widest border border-white">
-          Official Event
+    <div className="bg-slate-950 px-6 py-8 sm:p-8 text-white">
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <span className="text-blue-300 text-xs font-semibold uppercase tracking-[0.14em]">
+          Event Registration
         </span>
-        <h1 className="text-3xl font-black mt-4 mb-2">
-          {event?.title ?? ""}
-        </h1>
-        <div className="flex flex-wrap gap-4 text-blue-100 text-sm">
-          <div className="flex items-center gap-1">
-                  <Calendar size={14} />{" "}
-                  {event?.start_date ? new Date(event.start_date).toLocaleDateString() : ""}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Clock size={14} /> {event?.start_date ? formatTime(new Date(event.start_date)) : ""}
-                </div>
-          <div className="flex items-center gap-1">
-            <MapPin size={14} /> {event?.location}
-          </div>
+        {event?.slug && (
+          <Link
+            href={`/events/${event.slug}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+          >
+            <ArrowLeft size={14} /> Event Details
+          </Link>
+        )}
+      </div>
+
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-4">
+        {event?.title ?? ""}
+      </h1>
+
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-slate-300 text-xs sm:text-sm">
+        <div className="flex items-center gap-1.5">
+          <Calendar size={14} className="text-blue-300" />
+          <span>{safeFormatDate(startDate)}</span>
         </div>
+        {startDate && (
+          <div className="flex items-center gap-1.5">
+            <Clock size={14} className="text-blue-300" />
+            <span>{formatTime(startDate)}</span>
+          </div>
+        )}
+        {event?.location && (
+          <div className="flex items-center gap-1.5">
+            <MapPin size={14} className="text-blue-300" />
+            <span>{event.location}</span>
+          </div>
+        )}
       </div>
     </div>
   );

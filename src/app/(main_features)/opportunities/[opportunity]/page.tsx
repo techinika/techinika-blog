@@ -1,6 +1,7 @@
 import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportunityPage";
-import { baseUrl, defaultTags } from "@/lib/utils";
+import { baseUrl, defaultTags, normalizeHttpUrl } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
+import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import React from "react";
@@ -9,6 +10,11 @@ import Script from "next/script";
 export const revalidate = 60;
 
 export const dynamicParams = true;
+
+function stripHtml(text?: string | null): string {
+  if (!text) return "";
+  return text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export async function generateMetadata({
   params,
@@ -25,10 +31,15 @@ export async function generateMetadata({
     };
   }
 
-  const companyName = opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+  const companyName =
+    opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
   const title = `${opportunity.title} - ${opportunity.type} at ${companyName} | Techinika`;
   const description =
     opportunity?.seo_description ||
+    stripHtml(opportunity?.description || opportunity?.full_description).slice(
+      0,
+      160,
+    ) ||
     `${opportunity.title} - ${opportunity.type} opportunity at ${companyName}.`;
 
   return {
@@ -64,11 +75,22 @@ export async function generateMetadata({
 
 async function page({ params }: { params: Promise<{ opportunity: string }> }) {
   const { opportunity: oppSlug } = await params;
-  const opportunity = await getOneOpportunity(oppSlug);
+  const [opportunity, latestArticles] = await Promise.all([
+    getOneOpportunity(oppSlug),
+    getLatestArticles(),
+  ]);
 
   if (!opportunity) {
     notFound();
   }
+
+  const cleanDesc =
+    opportunity?.seo_description ||
+    stripHtml(opportunity?.full_description || opportunity?.description).slice(
+      0,
+      200,
+    );
+  const companyUrl = normalizeHttpUrl(opportunity?.company?.website);
 
   const opportunitySchema = {
     "@context": "https://schema.org",
@@ -76,20 +98,23 @@ async function page({ params }: { params: Promise<{ opportunity: string }> }) {
     ...(opportunity?.type === "Job"
       ? {
           title: opportunity?.title,
-          description: opportunity?.seo_description || opportunity?.full_description?.slice(0, 200),
+          description: cleanDesc,
           datePosted: opportunity?.created_at,
           validThrough: opportunity?.expires_at || undefined,
           hiringOrganization: opportunity?.company
             ? {
                 "@type": "Organization",
                 name: opportunity?.company?.name,
-                url: opportunity?.company?.website || undefined,
+                ...(companyUrl ? { url: companyUrl } : {}),
               }
             : undefined,
           jobLocation: opportunity?.location
             ? {
                 "@type": "Place",
-                address: { "@type": "PostalAddress", addressLocality: opportunity?.location },
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: opportunity?.location,
+                },
               }
             : undefined,
           employmentType: opportunity?.type,
@@ -98,7 +123,7 @@ async function page({ params }: { params: Promise<{ opportunity: string }> }) {
         }
       : {
           name: opportunity?.title,
-          description: opportunity?.seo_description || opportunity?.full_description?.slice(0, 200),
+          description: cleanDesc,
           dateCreated: opportunity?.created_at,
           dateModified: opportunity?.updated_at,
           author: opportunity?.company
@@ -115,7 +140,11 @@ async function page({ params }: { params: Promise<{ opportunity: string }> }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(opportunitySchema) }}
       />
-      <OpportunityDetailPage oppo={oppSlug} />
+      <OpportunityDetailPage
+        oppo={oppSlug}
+        initialOpportunity={opportunity}
+        initialLatestArticles={latestArticles ?? []}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { JoinedArticle } from "@/types/article";
 import Link from "next/link";
 import Image from "next/image";
 import { AuthorList } from "@/lib/AuthorFormatter";
+import { safeFormatDate } from "@/lib/utils";
 
 function stripHtml(html?: string | null): string {
   if (!html) return "";
@@ -112,13 +113,15 @@ export const LatestNewsSection = ({
                 </span>
                 <span className="text-slate-400">·</span>
                 <time dateTime={featured.published_at ?? featured.created_at}>
-                  {new Date(
+                  {safeFormatDate(
                     featured.published_at ?? featured.created_at,
-                  ).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    },
+                    "",
+                  )}
                 </time>
               </div>
             </div>
@@ -162,12 +165,14 @@ export const LatestNewsSection = ({
                     <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500 font-medium">
                       <span className="inline-flex items-center gap-1">
                         <Clock size={12} />
-                        {new Date(
+                        {safeFormatDate(
                           article.published_at ?? article.created_at,
-                        ).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                        })}
+                          {
+                            month: "short",
+                            day: "numeric",
+                          },
+                          "",
+                        )}
                       </span>
                       {readTime && (
                         <>

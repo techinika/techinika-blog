@@ -14,13 +14,13 @@ function stripHtml(html?: string | null): string {
 export const PeopleSection = ({ articles }: { articles: JoinedArticle[] }) => {
   const peopleArticles = articles
     .filter((a) => a.category?.name?.toLowerCase() === "people")
-    .slice(0, 7);
+    .slice(0, 11);
 
   if (peopleArticles.length === 0) return null;
 
   const featured = peopleArticles[0];
-  const rightStack = peopleArticles.slice(1, 6);
-  const bottomRow = peopleArticles.slice(4, 7);
+  const rightStack = peopleArticles.slice(1, 8);
+  const bottomRow = peopleArticles.slice(8, 11);
   const featuredExcerpt = stripHtml(
     featured.summary || featured.content?.substring(0, 180) || "",
   );

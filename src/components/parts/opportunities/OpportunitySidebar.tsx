@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
+  ArrowUpRight,
   Building,
   Clipboard,
   Facebook,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { updateExternalLinksClicks } from "@/supabase/crud/UPDATE/opportunity";
-import { baseUrl } from "@/lib/utils";
+import { baseUrl, normalizeHttpUrl } from "@/lib/utils";
 import { FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
@@ -31,36 +32,31 @@ const sharePlatforms = [
     name: "Copy Link",
     Icon: Clipboard,
     platform: "copy",
-    color: "bg-gray-700 hover:bg-gray-600",
-    iconColor: "text-white",
+    color: "bg-slate-700",
   },
   {
     name: "WhatsApp",
     Icon: MessageSquare,
     platform: "whatsapp",
-    color: "bg-green-500 hover:bg-green-600",
-    iconColor: "text-white",
+    color: "bg-emerald-600",
   },
   {
     name: "X (Twitter)",
     Icon: X,
     platform: "x",
-    color: "bg-gray-900 hover:bg-black",
-    iconColor: "text-white",
+    color: "bg-slate-900",
   },
   {
     name: "Facebook",
     Icon: Facebook,
     platform: "facebook",
-    color: "bg-primary hover:bg-primary",
-    iconColor: "text-white",
+    color: "bg-blue-600",
   },
   {
     name: "LinkedIn",
     Icon: Linkedin,
     platform: "linkedin",
-    color: "bg-primary",
-    iconColor: "text-white",
+    color: "bg-blue-700",
   },
 ];
 
@@ -69,21 +65,14 @@ const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
   const stars = [];
 
   for (let i = 1; i <= 5; i++) {
-    const isFilled = i <= roundedRating;
-    const isHalf = i - 0.5 === roundedRating;
-
+    const isFilled = i <= roundedRating || i - 0.5 === roundedRating;
     stars.push(
       <Star
         key={i}
-        className={`w-4 h-4 
-          ${
-            isFilled
-              ? "fill-yellow-400 text-yellow-400"
-              : isHalf
-                ? "fill-yellow-400 text-yellow-400"
-                : "text-gray-300"
-          }`}
-        fill={isFilled || isHalf ? "currentColor" : "none"}
+        className={`w-4 h-4 ${
+          isFilled ? "fill-amber-400 text-amber-400" : "text-slate-300"
+        }`}
+        fill={isFilled ? "currentColor" : "none"}
       />,
     );
   }
@@ -93,48 +82,66 @@ const StarRating: React.FC<{ rating: number }> = ({ rating }) => {
 
 const CompanyInfoCard: React.FC<{ company: FeaturedStartup | null }> = ({
   company,
-}) => (
-  <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-6">
-    <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-      <Building className="w-5 h-5 mr-2 text-primary" /> About the Company
-    </h3>
-    <Link
-      href={`/companies/${company?.slug}`}
-      className="flex items-center space-x-4 mb-4"
-    >
-      {(company?.image?.url ?? company?.logo_url) && (
-        <Image
-          src={company?.image?.url ?? company?.logo_url ?? "/techinika.png"}
-          alt={`${company?.name} logo`}
-          width={48}
-          height={48}
-          className="w-12 h-12 rounded-lg object-cover bg-primary"
-        />
-      )}
-      <div>
-        <p className="font-semibold text-gray-800">{company?.name}</p>
-        <p className="text-sm text-gray-500">
-          {company?.industry} | {company?.country}
-        </p>
-      </div>
-    </Link>
+}) => {
+  if (!company) return null;
+  const logoSrc = company?.image?.url ?? company?.logo_url ?? null;
 
-    <div className="pt-4 border-t border-gray-100">
-      <h4 className="text-sm font-medium text-gray-700 mb-1">
-        Community Rating
-      </h4>
-      <div className="flex items-center space-x-2">
-        <StarRating rating={company?.avg_rating ?? 0} />
-        <span className="text-sm font-bold text-gray-800">
-          {company?.avg_rating ?? 0.0}
-        </span>
-        <span className="text-sm text-gray-500">
-          ({company?.reviews_count ?? 0} reviews)
-        </span>
+  const content = (
+    <div className="flex items-center space-x-3.5 mb-4">
+      {logoSrc && (
+        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+          <Image
+            src={logoSrc}
+            alt={`${company.name} logo`}
+            fill
+            referrerPolicy="no-referrer"
+            sizes="48px"
+            className="object-cover"
+          />
+        </div>
+      )}
+      <div className="min-w-0">
+        <p className="font-bold text-slate-950 truncate">{company.name}</p>
+        {(company.industry || company.country) && (
+          <p className="text-xs text-slate-500 truncate mt-0.5">
+            {[company.industry, company.country].filter(Boolean).join(" · ")}
+          </p>
+        )}
       </div>
     </div>
-  </div>
-);
+  );
+
+  return (
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+      <h3 className="text-base font-bold text-slate-950 mb-4 flex items-center gap-2">
+        <Building className="w-4 h-4 text-primary" /> About the Organization
+      </h3>
+
+      {company.slug ? (
+        <Link href={`/companies/${company.slug}`} className="block hover:opacity-90">
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
+
+      <div className="pt-4 border-t border-slate-100">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          Community Rating
+        </h4>
+        <div className="flex items-center space-x-2">
+          <StarRating rating={company?.avg_rating ?? 0} />
+          <span className="text-sm font-bold text-slate-900 tabular-nums">
+            {Number(company?.avg_rating ?? 0).toFixed(1)}
+          </span>
+          <span className="text-xs text-slate-500">
+            ({company?.reviews_count ?? 0} reviews)
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
   opportunity,
@@ -146,48 +153,60 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const [menuPosition, setMenuPosition] = useState("above");
 
+  const shareContainerRef = useRef<HTMLDivElement | null>(null);
   const shareButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const linkToApply = isExpired
-    ? "#"
-    : opportunity?.application_link === "apply"
-      ? `/opportunities/${oppo}/apply`
-      : opportunity?.application_link || "#";
+  const isInternalApply = opportunity?.application_link === "apply";
+  const safeExternalApply = !isInternalApply
+    ? normalizeHttpUrl(opportunity?.application_link)
+    : null;
+  const canApply = !isExpired && (isInternalApply || Boolean(safeExternalApply));
+  const applyHref = isInternalApply
+    ? `/opportunities/${oppo}/apply`
+    : safeExternalApply;
 
   useEffect(() => {
     if (showShareMenu && shareButtonRef.current) {
       const rect = shareButtonRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-
-      const MIN_SPACE_NEEDED = 250;
-      const spaceBelow = viewportHeight - rect.bottom;
-
-      if (spaceBelow < MIN_SPACE_NEEDED) {
-        setMenuPosition("above");
-      } else {
-        setMenuPosition("below");
-      }
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setMenuPosition(spaceBelow < 250 ? "above" : "below");
     }
+  }, [showShareMenu]);
+
+  useEffect(() => {
+    if (!showShareMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        shareContainerRef.current &&
+        !shareContainerRef.current.contains(e.target as Node)
+      ) {
+        setShowShareMenu(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowShareMenu(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [showShareMenu]);
 
   const handleShare = async (platform: string) => {
     setShowShareMenu(false);
 
     const shareUrl = `${baseUrl}/opportunities/${oppo}`;
-    const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${opportunity?.company?.name}. Link: ${shareUrl}`;
+    const orgName =
+      opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+    const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${orgName}. Link: ${shareUrl}`;
     const encodedShareText = encodeURIComponent(shareText);
 
     if (platform === "copy") {
       try {
         if (navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(shareUrl);
-        } else {
-          const tempInput = document.createElement("textarea");
-          tempInput.value = shareUrl;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          document.execCommand("copy");
-          document.body.removeChild(tempInput);
         }
         setCopiedFeedback(true);
         setTimeout(() => setCopiedFeedback(false), 2000);
@@ -206,10 +225,14 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
         url = `https://twitter.com/intent/tweet?text=${encodedShareText}`;
         break;
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+          shareUrl,
+        )}`;
         break;
       case "linkedin":
-        url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${opportunity?.type} opportunity at ${opportunity?.company?.name}: ${shareUrl}`)}`;
+        url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(
+          `${opportunity?.type} opportunity at ${orgName}: ${shareUrl}`,
+        )}`;
         break;
       default:
         return;
@@ -218,12 +241,8 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const handleExternalLinkClick = async (
-    e: React.MouseEvent<HTMLAnchorElement>,
-  ) => {
-    const link = opportunity?.application_link;
-    if (!link || link === "apply" || isExpired) return;
-
+  const handleExternalLinkClick = async () => {
+    if (!safeExternalApply || isExpired) return;
     await updateExternalLinksClicks(oppo);
   };
 
@@ -233,66 +252,67 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
       : "top-full mt-2 origin-top-right";
 
   return (
-    <>
-      <div className="flex flex-col space-y-4">
-        <Link
-          href={linkToApply}
-          target={
-            isExpired || opportunity?.application_link === "apply"
-              ? undefined
-              : "_blank"
-          }
-          rel={
-            isExpired || opportunity?.application_link === "apply"
-              ? undefined
-              : "noopener noreferrer"
-          }
-          onClick={handleExternalLinkClick}
-          className={`w-full py-3 rounded-xl text-center font-bold text-lg transition duration-300 ${
-            isExpired || !linkToApply
-              ? "bg-gray-400 text-gray-700 cursor-not-allowed"
-              : "bg-primary text-white hover:bg-primary shadow-md hover:shadow-lg"
-          }`}
-        >
-          {isExpired ? "Application Closed" : "Apply Now"}
-        </Link>
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+        {canApply && applyHref ? (
+          <Link
+            href={applyHref}
+            target={isInternalApply ? undefined : "_blank"}
+            rel={isInternalApply ? undefined : "noopener noreferrer"}
+            onClick={isInternalApply ? undefined : handleExternalLinkClick}
+            className="w-full py-3 px-5 rounded-xl text-center font-semibold text-sm bg-primary text-white hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+          >
+            <span>Apply Now</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="w-full py-3 px-5 rounded-xl text-center font-semibold text-sm bg-slate-200 text-slate-600 cursor-not-allowed"
+          >
+            {isExpired ? "Application Closed" : "Application Link Unavailable"}
+          </button>
+        )}
 
         <Link
           href="/opportunities"
-          className="w-full py-3 rounded-xl text-center font-semibold text-primary bg-blue-50 border border-blue-200 hover:bg-blue-100 transition duration-300"
+          className="w-full py-2.5 px-5 rounded-xl text-center font-semibold text-sm text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors block"
         >
           Explore More Opportunities
         </Link>
 
-        <div className="relative z-10">
+        <div className="relative z-10" ref={shareContainerRef}>
           <button
             ref={shareButtonRef}
-            onClick={() => setShowShareMenu(!showShareMenu)}
-            className="w-full py-3 rounded-xl text-center font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition duration-300 flex justify-center items-center space-x-2"
+            type="button"
+            aria-expanded={showShareMenu}
+            onClick={() => setShowShareMenu((prev) => !prev)}
+            className="w-full py-2.5 px-5 rounded-xl text-center font-semibold text-sm text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors flex justify-center items-center gap-2"
           >
             <Share2 className="w-4 h-4" />
             <span>{copiedFeedback ? "Link Copied!" : "Share Opportunity"}</span>
           </button>
+
           {showShareMenu && (
             <div
-              className={`absolute w-48 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 ${menuClasses}`}
+              className={`absolute right-0 w-52 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden ${menuClasses}`}
               role="menu"
             >
-              <div className="p-1">
+              <div className="p-1.5 space-y-0.5">
                 {sharePlatforms.map((platform) => (
                   <button
                     key={platform.platform}
+                    type="button"
                     onClick={() => handleShare(platform.platform)}
-                    className="w-full text-left flex items-center p-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-150"
+                    className="w-full text-left flex items-center p-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                     role="menuitem"
                   >
-                    <div
-                      className={`p-1 mr-2 rounded-full ${platform.color} shadow-sm`}
+                    <span
+                      className={`p-1.5 mr-2.5 rounded-lg ${platform.color} text-white`}
                     >
-                      <platform.Icon
-                        className={`w-4 h-4 ${platform.iconColor}`}
-                      />
-                    </div>
+                      <platform.Icon className="w-3.5 h-3.5" />
+                    </span>
                     {platform.name}
                   </button>
                 ))}
@@ -305,6 +325,6 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
       <CompanyInfoCard company={company} />
 
       <WhatsAppChannel />
-    </>
+    </div>
   );
 };

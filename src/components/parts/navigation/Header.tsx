@@ -242,36 +242,36 @@ export function TechinikaHeader() {
       {isMegaOpen && (
         <div
           ref={megaPanelRef}
-          className="hidden md:block absolute left-0 right-0 top-full z-50 px-3 sm:px-6 lg:px-8 pt-2"
+          className="hidden md:block absolute left-0 right-0 top-full z-50 px-3 sm:px-5 pt-2"
         >
-          <div className="max-w-7xl mx-auto rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+          <div className="w-full max-w-[96vw] mx-auto rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
             <div className="grid grid-cols-12">
               <div className="col-span-8 lg:col-span-9 p-6 lg:p-8">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-5">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                       Explore Blog Topics
                     </p>
-                    <h3 className="text-base font-bold text-slate-950 mt-0.5">
+                    <h3 className="text-lg font-bold text-slate-950 mt-0.5">
                       Browse by Category
                     </h3>
                   </div>
                   <Link
                     href="/categories/all"
                     onClick={() => setIsMegaOpen(false)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                   >
                     View all categories <ArrowRight size={13} />
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
-                  {megaCategories.slice(0, 12).map((category) => (
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                  {megaCategories.slice(0, 16).map((category) => (
                     <Link
                       key={category.id || category.name}
                       href={`/categories/${generateSlug(category.name)}`}
                       onClick={() => setIsMegaOpen(false)}
-                      className="group flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent hover:border-slate-200/80 hover:bg-slate-50 transition-colors"
+                      className="group flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50 transition-colors"
                     >
                       <div className="w-8 h-8 rounded-lg bg-blue-50/80 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                         <LayoutGrid size={14} />

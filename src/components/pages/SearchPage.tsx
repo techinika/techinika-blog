@@ -1,6 +1,8 @@
 "use client";
 
 import { searchArticles } from "@/supabase/crud/GET/search";
+import { safeFormatDate } from "@/lib/utils";
+import { Search, ChevronRight, Frown } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 
@@ -33,7 +35,11 @@ export default function SearchPage() {
         slug: article.slug,
         category: article.category?.name || "General",
         summary: article.summary || article.excerpt || "",
-        date: new Date(article.published_at ?? article.created_at).toLocaleDateString(),
+        date: safeFormatDate(
+          article.published_at ?? article.created_at,
+          { year: "numeric", month: "short", day: "numeric" },
+          "",
+        ),
       }));
 
       setResults(formatted);
@@ -74,19 +80,7 @@ export default function SearchPage() {
 
           <form onSubmit={handleFormSubmit} className="relative group">
             <div className="absolute inset-y-0 left-0 pl-4 sm:pl-6 flex items-center pointer-events-none">
-              <svg
-                className="h-5 w-5 sm:h-6 sm:w-6 text-slate-400 group-focus-within:text-primary transition-colors"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
+              <Search className="h-5 w-5 sm:h-6 sm:w-6 text-slate-400 group-focus-within:text-primary transition-colors" />
             </div>
             <input
               ref={searchInputRef}
@@ -140,10 +134,14 @@ export default function SearchPage() {
                     <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-xs font-bold uppercase tracking-wider">
                       {article?.category}
                     </span>
-                    <span className="text-slate-300 text-xs">•</span>
-                    <span className="text-slate-500 text-xs">
-                      {article?.date}
-                    </span>
+                    {article?.date && (
+                      <>
+                        <span className="text-slate-300 text-xs">•</span>
+                        <span className="text-slate-500 text-xs">
+                          {article.date}
+                        </span>
+                      </>
+                    )}
                   </div>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-primary transition-colors mb-2">
                     {article?.title}
@@ -155,19 +153,7 @@ export default function SearchPage() {
                   )}
                   <div className="flex items-center text-primary font-semibold text-sm">
                     Read article
-                    <svg
-                      className="ml-1 w-4 h-4 transition-transform group-hover:translate-x-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M9 5l7 7-7 7"
-                      />
-                    </svg>
+                    <ChevronRight className="ml-1 w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </article>
               </Link>
@@ -176,28 +162,17 @@ export default function SearchPage() {
         ) : hasSearched && !isLoading ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
             <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4 text-slate-400">
-              <svg
-                className="w-10 h-10"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.5"
-                  d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <Frown className="w-10 h-10" strokeWidth={1.5} />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-2">
               No articles found
             </h3>
             <p className="text-slate-500 max-w-xs mx-auto">
-              We couldn't find anything matching your search. Try different
+              We couldn&apos;t find anything matching your search. Try different
               keywords or browse our categories.
             </p>
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery("");
                 setHasSearched(false);

@@ -11,6 +11,7 @@ interface Props {
   handleSubmit: () => void;
   isSubmitting: boolean;
   eventDetails: any;
+  submitError?: string | null;
 }
 
 export default function RegistrationReviewStep({
@@ -23,77 +24,86 @@ export default function RegistrationReviewStep({
   handleSubmit,
   isSubmitting,
   eventDetails,
+  submitError,
 }: Props) {
-  return (
-    <div className="animate-in fade-in slide-in-from-bottom-4">
-      <h2 className="text-xl font-bold mb-6">Review & Complete</h2>
+  const ticketPrice = Number(selectedTicket?.price) || 0;
+  const currency = selectedTicket?.currency || "RWF";
 
-      <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 mb-6">
-        <div className="flex justify-between items-center mb-4 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white rounded-lg border shadow-sm">
-              <Ticket className="text-primary" size={20} />
+  return (
+    <div>
+      <h2 className="text-xl font-bold text-slate-950 mb-6">
+        Review &amp; Complete
+      </h2>
+
+      {submitError && (
+        <div
+          className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700"
+          role="alert"
+        >
+          {submitError}
+        </div>
+      )}
+
+      <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 mb-6">
+        <div className="flex justify-between items-center pb-4 border-b border-slate-200 gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 bg-white rounded-xl border border-slate-200">
+              <Ticket className="text-primary" size={18} />
             </div>
-            <div>
-              <div className="font-bold">
+            <div className="min-w-0">
+              <div className="font-bold text-slate-950 truncate">
                 {isFree && !selectedTicket
                   ? "Free Entry"
-                  : `${selectedTicket?.name} Ticket`}
+                  : `${selectedTicket?.name || "Standard"} Ticket`}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 truncate">
                 {event?.title}
               </div>
             </div>
           </div>
 
-          <div className="text-lg font-black">
-            {isFree
+          <div className="text-lg font-extrabold text-slate-950 shrink-0 tabular-nums">
+            {isFree || ticketPrice === 0
               ? "FREE"
-              : `${selectedTicket?.price.toLocaleString()} ${
-                  selectedTicket?.currency
-                }`}
+              : `${ticketPrice.toLocaleString()} ${currency}`}
           </div>
         </div>
 
-        {!isFree && selectedTicket && (
-          <div className="space-y-2">
+        {!isFree && selectedTicket && ticketPrice > 0 && (
+          <div className="space-y-2 pt-4">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">Subtotal</span>
-              <span>
-                {selectedTicket.price.toLocaleString()}{" "}
-                {selectedTicket.currency}
+              <span className="text-slate-600">Subtotal</span>
+              <span className="tabular-nums">
+                {ticketPrice.toLocaleString()} {currency}
               </span>
             </div>
-
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">Processing Fee</span>
-              <span>0 {selectedTicket.currency}</span>
+              <span className="text-slate-600">Processing Fee</span>
+              <span className="tabular-nums">0 {currency}</span>
             </div>
-
-            <div className="flex justify-between text-lg font-bold pt-2 text-primary">
+            <div className="flex justify-between text-base font-bold pt-2 text-primary">
               <span>Total to Pay</span>
-              <span>
-                {selectedTicket.price.toLocaleString()}{" "}
-                {selectedTicket.currency}
+              <span className="tabular-nums">
+                {ticketPrice.toLocaleString()} {currency}
               </span>
             </div>
           </div>
         )}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 mb-8">
-        <div className="flex items-center gap-2 mb-4 font-bold text-slate-800">
-          <ShieldCheck size={18} className="text-green-600" />
-          Registration Information
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-6 mb-8">
+        <div className="flex items-center gap-2 mb-4 font-bold text-slate-900 text-sm">
+          <ShieldCheck size={17} className="text-emerald-600" />
+          Attendee Information
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {formFields.map((f: any) => (
             <div key={f.id}>
-              <p className="text-[10px] uppercase font-bold text-slate-400">
+              <p className="text-xs uppercase font-semibold tracking-wider text-slate-500">
                 {f.label}
               </p>
-              <p className="text-sm font-medium">
+              <p className="text-sm font-medium text-slate-900 mt-0.5 break-words">
                 {formAnswers[f.id] || "\u2014"}
               </p>
             </div>
@@ -101,18 +111,20 @@ export default function RegistrationReviewStep({
         </div>
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center pt-4 border-t border-slate-100">
         <button
+          type="button"
           onClick={handleBack}
-          className="text-slate-500 font-bold"
+          className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-950 transition-colors"
         >
           Back
         </button>
 
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="bg-primary text-white px-10 py-4 rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 disabled:opacity-50 transition-all shadow-xl shadow-blue-200"
+          className="bg-primary text-white px-8 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-blue-700 disabled:opacity-50 transition-colors"
         >
           {isSubmitting ? (
             <>Processing...</>
@@ -123,7 +135,7 @@ export default function RegistrationReviewStep({
                 : isFree
                   ? "Complete Registration"
                   : "Complete Order"}
-              <ChevronRight size={18} />
+              <ChevronRight size={16} />
             </>
           )}
         </button>

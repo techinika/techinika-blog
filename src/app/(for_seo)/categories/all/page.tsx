@@ -5,7 +5,6 @@ import {
   getCategoryArticleCounts,
   getTotalArticleCount,
 } from "@/supabase/crud/GET/category";
-import { getLatestArticlePerCategory } from "@/supabase/crud/GET/article-extra";
 import { getPaginatedPublishedArticles } from "@/supabase/crud/GET/article";
 
 const PAGE_SIZE = 9;
@@ -49,13 +48,11 @@ export default async function Page({
     categories,
     articleCounts,
     totalCount,
-    latestArticles,
     paginatedResult,
   ] = await Promise.all([
     getCategories(),
     getCategoryArticleCounts(),
     getTotalArticleCount(),
-    getLatestArticlePerCategory(),
     getPaginatedPublishedArticles(currentPage, PAGE_SIZE),
   ]);
 
@@ -73,7 +70,6 @@ export default async function Page({
       categories={categories}
       articleCounts={articleCounts}
       totalCount={totalArticlesCount}
-      latestArticles={latestArticles}
       articles={finalArticles}
       currentPage={safePage}
       totalPages={totalPages}

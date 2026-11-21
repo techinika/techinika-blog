@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CustomPagination } from "../miscelaneous/Pagination";
 import { Author } from "@/types/users";
+import { parseSafeDate } from "@/lib/utils";
 
 function stripHtml(html?: string | null): string {
   if (!html) return "";
@@ -56,10 +57,12 @@ const AuthorArticleCard = ({ article }: { article: SmallArticle }) => {
         <div className="mt-auto pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
-            {formatDistanceToNow(
-              new Date(article?.published_at ?? article?.created_at),
-              { addSuffix: true },
-            )}
+            {(() => {
+              const pubDate = parseSafeDate(article?.published_at ?? article?.created_at);
+              return pubDate
+                ? formatDistanceToNow(pubDate, { addSuffix: true })
+                : "Recently";
+            })()}
           </span>
           <span className="inline-flex items-center gap-1 text-primary font-semibold">
             Read <ArrowRight size={13} />

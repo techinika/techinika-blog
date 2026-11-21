@@ -9,6 +9,7 @@ interface CategoryNavStripProps {
   totalCount?: number;
   activeSlug: string;
   variant?: "sidebar" | "strip";
+  className?: string;
 }
 
 export function CategoryNavStrip({
@@ -17,12 +18,13 @@ export function CategoryNavStrip({
   totalCount = 0,
   activeSlug,
   variant = "sidebar",
+  className = "",
 }: CategoryNavStripProps) {
   if (variant === "strip") {
     return (
       <nav
         aria-label="Browse categories"
-        className="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs"
+        className={`bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs ${className}`}
       >
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -80,10 +82,12 @@ export function CategoryNavStrip({
   }
 
   return (
-    <aside className="lg:sticky lg:top-24">
+    <aside
+      className={`lg:sticky lg:top-[calc(var(--banner-height,0px)+5.25rem)] lg:self-start ${className}`}
+    >
       <nav
         aria-label="Browse categories"
-        className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs"
+        className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-3.5">
           <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">

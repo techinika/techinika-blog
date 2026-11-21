@@ -10,6 +10,7 @@ import { addCompanyRating } from "@/supabase/crud/INSERT/company-rating";
 import { StarRating } from "@/components/ui/star-rating";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { parseSafeDate } from "@/lib/utils";
 
 export const RatingSection = ({ companyId }: { companyId: string }) => {
   const [reviews, setReviews] = useState<CompanyReview[]>([]);
@@ -203,9 +204,12 @@ export const RatingSection = ({ companyId }: { companyId: string }) => {
               <div className="flex justify-between items-center mb-1.5">
                 <StarRating rating={review?.rating} />
                 <span className="text-xs text-slate-400">
-                  {formatDistanceToNow(new Date(review?.created_at), {
-                    addSuffix: true,
-                  })}
+                  {(() => {
+                    const reviewDate = parseSafeDate(review?.created_at);
+                    return reviewDate
+                      ? formatDistanceToNow(reviewDate, { addSuffix: true })
+                      : "";
+                  })()}
                 </span>
               </div>
               <p className="text-slate-800 mb-1.5 text-sm leading-relaxed">

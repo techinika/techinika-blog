@@ -9,47 +9,53 @@ const FAQItem: React.FC<FAQ> = ({ question, answer }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className={`border-gray-200`}>
+    <div className="py-1">
       <button
-        className="flex justify-between items-center w-full py-4 text-left focus:outline-none"
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        aria-expanded={isOpen}
+        className="flex justify-between items-center gap-4 w-full py-4 text-left focus:outline-none group"
+        onClick={() => setIsOpen((prev) => !prev)}
       >
-        <span className="text-lg font-semibold text-gray-800">{question}</span>
+        <span className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-primary transition-colors">
+          {question}
+        </span>
         <ChevronDown
-          className={`w-5 h-5 text-primary transition-transform duration-300 ${
-            isOpen ? "transform rotate-180" : ""
+          className={`w-5 h-5 text-slate-400 group-hover:text-primary shrink-0 transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-primary" : ""
           }`}
         />
       </button>
-      <div
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${
-          isOpen ? "max-h-96 opacity-100 py-3" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div
-          className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none! text-gray-700"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(answer ?? "") }}
-        ></div>
-      </div>
+      {isOpen && (
+        <div className="pb-4">
+          <div
+            className="prose prose-slate prose-sm sm:prose-base max-w-none text-slate-700 leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(answer ?? "") }}
+          />
+        </div>
+      )}
     </div>
   );
 };
 
-export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => (
-  <div className="mt-16">
-    <h2 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">
-      Important Logistics & FAQs
-    </h2>
-    <div className="max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
-      <div className="divide-y divide-gray-100">
-        {faqs.map((faq) => (
-          <FAQItem
-            key={faq.question}
-            question={faq.question}
-            answer={faq.answer}
-          />
-        ))}
+export const FAQSection: React.FC<{ faqs: FAQ[] }> = ({ faqs }) => {
+  if (!faqs || faqs.length === 0) return null;
+
+  return (
+    <section className="mt-16">
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mb-6">
+        Frequently Asked Questions
+      </h2>
+      <div className="bg-white px-6 sm:px-8 py-2 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="divide-y divide-slate-100">
+          {faqs.map((faq, idx) => (
+            <FAQItem
+              key={faq.question || idx}
+              question={faq.question}
+              answer={faq.answer}
+            />
+          ))}
+        </div>
       </div>
-    </div>
-  </div>
-);
+    </section>
+  );
+};

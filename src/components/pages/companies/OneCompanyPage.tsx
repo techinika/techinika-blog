@@ -21,6 +21,7 @@ import { CompanyEvent } from "@/types/event";
 import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import { RatingSection } from "../../parts/companies/CompanyRatingSection";
+import { normalizeHttpUrl } from "@/lib/utils";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-3.5 h-3.5" />,
@@ -29,14 +30,6 @@ const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Partner: <Users className="w-3.5 h-3.5" />,
   Other: <Layers className="w-3.5 h-3.5" />,
 };
-
-function normalizeWebsiteUrl(url?: string | null): string | null {
-  if (!url) return null;
-  const trimmed = url.trim();
-  if (!trimmed) return null;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
-}
 
 const CompanyProfilePage = ({
   company,
@@ -71,7 +64,7 @@ const CompanyProfilePage = ({
   ];
 
   const logoSrc = company.image?.url || company.logo_url || "/techinika.png";
-  const websiteHref = normalizeWebsiteUrl(company.website);
+  const websiteHref = normalizeHttpUrl(company.website);
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">

@@ -1,31 +1,39 @@
 import React from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
+
+const STEPS = [
+  { id: 1, label: "Tickets" },
+  { id: 2, label: "Your Info" },
+  { id: 3, label: "Review" },
+];
 
 export default function RegistrationProgress({ step }: { step: number }) {
   return (
-    <div className="flex items-center justify-center mb-8 gap-2 md:gap-4">
-      {[1, 2, 3].map((i) => (
-        <React.Fragment key={i}>
+    <div className="flex items-center justify-center mb-8 gap-2 sm:gap-4">
+      {STEPS.map((s, idx) => (
+        <React.Fragment key={s.id}>
           <div
             className={`flex items-center gap-2 ${
-              step >= i ? "text-primary font-bold" : "text-slate-400"
+              step >= s.id ? "text-slate-950 font-semibold" : "text-slate-400"
             }`}
           >
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
-                step >= i ? "border-primary bg-blue-50" : "border-slate-200"
+              className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${
+                step > s.id
+                  ? "border-primary bg-primary text-white"
+                  : step === s.id
+                    ? "border-primary bg-blue-50 text-primary"
+                    : "border-slate-200 bg-white text-slate-400"
               }`}
             >
-              {step > i ? <CheckCircle2 size={16} /> : i}
+              {step > s.id ? <Check size={14} /> : s.id}
             </div>
-            <span className="hidden md:inline text-sm">
-              {i === 1 ? "Tickets" : i === 2 ? "Your Info" : "Checkout"}
-            </span>
+            <span className="hidden sm:inline text-sm">{s.label}</span>
           </div>
-          {i < 3 && (
+          {idx < STEPS.length - 1 && (
             <div
-              className={`w-8 md:w-16 h-0.5 ${
-                step > i ? "bg-primary" : "bg-slate-200"
+              className={`w-8 sm:w-14 h-px ${
+                step > s.id ? "bg-primary" : "bg-slate-200"
               }`}
             />
           )}

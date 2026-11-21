@@ -1,100 +1,113 @@
-
-import { generateSlug, isExpired } from "@/lib/utils";
+import { generateSlug, isExpired, parseSafeDate } from "@/lib/utils";
 import { Opportunity } from "@/types/opportunity";
 import { formatDistanceToNow } from "date-fns";
-import { Calendar, Star } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
 export const OpportunityCard: React.FC<{ opportunity: Opportunity }> = ({
   opportunity,
 }) => {
-  const expired = isExpired(new Date(opportunity.expires_at ?? new Date()));
+  const parsedExpiry = parseSafeDate(opportunity.expires_at);
+  const expired = parsedExpiry ? isExpired(parsedExpiry) : false;
+  const orgName =
+    opportunity.organization ?? opportunity.company?.name ?? "Techinika Ecosystem";
+  const orgLogo =
+    opportunity.company?.image?.url ?? opportunity.company?.logo_url ?? null;
+  const oppHref = `/opportunities/${
+    opportunity?.slug || `${generateSlug(opportunity?.title)}-${opportunity?.id}`
+  }`;
 
   return (
-    <Link
-      href={`/opportunities/${
-        opportunity?.slug ??
-        generateSlug(opportunity?.title) + "-" + opportunity?.id
-      }`}
-      className={`
-      bg-white p-6 rounded-xl shadow-lg transition-all duration-300
-      hover:shadow-xl border ${
+    <article
+      className={`group relative bg-white p-6 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
         expired
-          ? "border-gray-200 opacity-70"
-          : "border-blue-100 hover:scale-[1.01]"
-      }
-      flex flex-col space-y-3
-    `}
+          ? "border-slate-200/70 bg-slate-50/70 opacity-85"
+          : "border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md"
+      }`}
     >
-      <div className="flex justify-between items-start gap-2">
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em]">
+            <span className="text-primary">{opportunity.type}</span>
+            <span className="text-slate-300" aria-hidden="true">
+              ·
+            </span>
+            <span className={expired ? "text-slate-500" : "text-emerald-700"}>
+              {expired ? "Closed" : "Open"}
+            </span>
+          </div>
+          {opportunity.featured && (
+            <Star
+              className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0"
+              aria-label="Featured"
+            />
+          )}
+        </div>
+
         <h3
-          className={`text-xl font-semibold ${
-            expired ? "text-gray-500" : "text-gray-800"
+          className={`text-lg font-bold leading-snug mb-2.5 group-hover:text-primary transition-colors ${
+            expired ? "text-slate-700" : "text-slate-950"
           }`}
         >
-          {opportunity.title}
+          <Link href={oppHref} className="after:absolute after:inset-0 focus:outline-none">
+            {opportunity.title}
+          </Link>
         </h3>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {opportunity.featured && (
-            <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+        <div className="flex items-center gap-2 mb-3">
+          {orgLogo && (
+            <div className="relative w-5 h-5 rounded-md overflow-hidden border border-slate-200 shrink-0">
+              <Image
+                src={orgLogo}
+                alt={orgName}
+                fill
+                referrerPolicy="no-referrer"
+                sizes="20px"
+                className="object-cover"
+              />
+            </div>
           )}
-          <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-100 text-primary">
-            {opportunity.type}
-          </span>
+          <p className="text-xs font-semibold text-slate-600 truncate">
+            {orgName}
+          </p>
         </div>
-      </div>
 
-      <div className="flex items-center gap-2">
-        {(opportunity.company?.image?.url || opportunity.company?.logo_url) && (
-          <Image
-            src={opportunity.company?.image?.url ?? opportunity.company?.logo_url ?? ""}
-            alt={opportunity.company?.name ?? ""}
-            width={20}
-            height={20}
-            className="w-5 h-5 rounded object-cover"
-          />
+        {opportunity.description && (
+          <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-4">
+            {opportunity.description}
+          </p>
         )}
-        <p className={`text-sm ${expired ? "text-gray-400" : "text-gray-600"}`}>
-          {opportunity.organization ?? opportunity.company?.name}
-        </p>
       </div>
 
-      <p className="text-sm text-gray-500 line-clamp-2">
-        {opportunity.description}
-      </p>
-
-      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-        {/* Expiry Date */}
-        <div
-          className={`flex items-center space-x-1 ${
-            expired ? "text-red-500" : "text-green-600"
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          <span className="text-sm font-medium">
-            {expired ? "Expired " : "Expires"}{" "}
-            {formatDistanceToNow(opportunity.expires_at ?? new Date(), {
-              addSuffix: true,
-            })}
+      <div className="pt-4 border-t border-slate-100 space-y-2 text-xs font-medium">
+        {opportunity.location && (
+          <div className="flex items-center text-slate-600">
+            <MapPin className="w-3.5 h-3.5 mr-1.5 text-slate-400 shrink-0" />
+            <span className="truncate">{opportunity.location}</span>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <div
+            className={`flex items-center gap-1.5 ${
+              expired ? "text-red-600" : "text-emerald-700"
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {parsedExpiry
+                ? `${expired ? "Closed" : "Closes"} ${formatDistanceToNow(
+                    parsedExpiry,
+                    { addSuffix: true },
+                  )}`
+                : "Rolling / Open"}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-primary font-semibold shrink-0 group-hover:underline">
+            View <ArrowUpRight className="w-3.5 h-3.5" />
           </span>
         </div>
-
-        {/* Status Badge */}
-        <span
-          className={`
-          text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider
-          ${
-            expired
-              ? "bg-gray-100 text-gray-500"
-              : "bg-green-100 text-green-700"
-          }
-        `}
-        >
-          {expired ? "Expired" : "Active"}
-        </span>
       </div>
-    </Link>
+    </article>
   );
 };
