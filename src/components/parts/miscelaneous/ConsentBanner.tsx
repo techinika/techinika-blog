@@ -67,11 +67,12 @@ export const CookieConsentBanner = () => {
   if (!isOpen) {
     return (
       <button
+        type="button"
         onClick={() => {
           setIsOpen(true);
           setShowSettings(true);
         }}
-        className="fixed bottom-4 right-4 z-50 p-3 bg-gray-900 text-white rounded-full shadow-2xl hover:bg-gray-800 transition-colors md:bottom-4 md:right-4"
+        className="fixed bottom-20 right-4 z-30 p-3 bg-gray-900 text-white rounded-full shadow-2xl hover:bg-gray-800 transition-colors md:bottom-4 md:right-4 md:z-50"
         aria-label="Cookie Settings"
       >
         <Cookie className="h-5 w-5" />
@@ -89,6 +90,8 @@ export const CookieConsentBanner = () => {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold">Cookie Preferences</h3>
                 <button
+                  type="button"
+                  aria-label="Close cookie preferences"
                   onClick={() => {
                     setIsOpen(false);
                     setShowSettings(false);

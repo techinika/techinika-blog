@@ -7,6 +7,7 @@ import { defaultTags, baseUrl, googleAdsenseId } from "@/lib/utils";
 import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBanner";
 import { Plus_Jakarta_Sans, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
+import { MobileBottomNav } from "@/components/parts/navigation/MobileBottomNav";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
@@ -113,6 +114,7 @@ export default function RootLayout({
         {children}
         <PWAInstallPrompt />
         <Footer />
+        <MobileBottomNav />
         <Script
           id="google-adsense"
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}

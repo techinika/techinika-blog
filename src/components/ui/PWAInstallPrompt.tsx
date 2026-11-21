@@ -64,8 +64,9 @@ export function PWAInstallPrompt() {
   if (!showPrompt || isInstalled) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-4 z-50 animate-in slide-in-from-bottom-4">
+    <div className="fixed bottom-20 left-4 right-4 md:bottom-4 md:left-auto md:right-4 md:w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-4 z-50 animate-in slide-in-from-bottom-4">
       <button
+        type="button"
         onClick={handleDismiss}
         className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
         aria-label="Dismiss"

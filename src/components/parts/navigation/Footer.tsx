@@ -9,7 +9,6 @@ import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
 import { subscribeToNewsletter } from "@/lib/newsletter";
-import { mainNavItems } from "./Header";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -270,18 +269,6 @@ export function Footer() {
             </li>
           </ul>
         </div>
-      </div>
-      <div className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-white border-t border-gray-200 shadow-t z-50 flex justify-around items-center py-2">
-        {mainNavItems.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className={`flex flex-col items-center justify-center text-gray-600 hover:text-primary text-xs`}
-          >
-            <item.icon className="w-6 h-6 mb-1" />
-            {item.name}
-          </Link>
-        ))}
       </div>
     </footer>
   );
