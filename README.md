@@ -14,17 +14,15 @@ Rwanda's premier technology news and insights platform covering startups, innova
 - **Newsletter**: Listmonk (self-hosted at `newsletter.techinika.com`) — subscription forms and mailing lists
 - **PWA**: @ducanh2912/next-pwa
 - **Image Storage**: Uploads worker (Cloudflare R2)
-- **Deployment**: Cloudflare Workers via the OpenNext Cloudflare adapter (@opennextjs/cloudflare)
+- **Deployment**: Node.js / Docker standalone Next.js server
 
 ## Prerequisites
 
 - Node.js 20+
-- npm or yarn
+- npm, bun, or yarn
 - Supabase account
-- Uploads worker (Cloudflare R2) for image uploads
+- Uploads worker (Cloudflare R2) for media assets
 - Gemini API key (via the AI worker)
-- Cloudflare account (to deploy with OpenNext / the Workers runtime)
-- R2 bucket `techinika-blog-opennext-cache` (OpenNext incremental cache; create once with `npx wrangler r2 bucket create techinika-blog-opennext-cache`)
 
 ## Environment Setup
 
@@ -43,12 +41,17 @@ Required environment variables:
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret / service role key (server-side only) |
 | `NEXT_PUBLIC_BASE_URL` | Canonical site URL (https://techinika.com) |
 | `NEXT_PUBLIC_MAIN_APP_URL` | Main Techinika app URL (used by the `/status` health page) |
-| `NEXT_PUBLIC_PAYMENT_URL` | Payment portal base URL (https://pay.techinika.com) — used for "Pay Now" links in paid-event registration emails |
+| `EVENT_TOKEN_SECRET` | Secret for signing event ticket pass & checkout links |
+| `PAYPACK_CLIENT_ID` | Paypack client ID for MTN MoMo & Airtel Money |
+| `PAYPACK_CLIENT_SECRET` | Paypack client secret |
+| `PAYPACK_WEBHOOK_SECRET` | Paypack HMAC webhook verification secret |
+| `PESAPAL_CONSUMER_KEY` | Pesapal API 3.0 consumer key for card checkout |
+| `PESAPAL_CONSUMER_SECRET` | Pesapal API 3.0 consumer secret |
 | `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (https://ai.api.techinika.com) |
 | `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for all transactional email (https://comms.api.techinika.com) |
-| `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for image uploads (https://uploads.api.techinika.com) |
-| `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to worker endpoints |
-| `EMAIL_TO` | Fallback recipient for opportunity application emails |
+| `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for media assets (https://uploads.api.techinika.com) |
+| `WORKER_API_KEY` | Shared secret sent as `X-API-Key` to external worker endpoints |
+| `EMAIL_TO` | Fallback recipient for opportunity application & payment notices |
 | `LISTMONK_BASE_URL` | Listmonk instance base URL (`https://newsletter.techinika.com`) — used server-side for subscription |
 | `LISTMONK_BLOG_LIST_UUID` | Listmonk UUID of the "Blog Subscribers" list — all newsletter signups are added to this list |
 | `NEXT_PUBLIC_LISTMONK_URL` | Public Listmonk URL (`https://newsletter.techinika.com`) — used for the unsubscribe/subscription management page |
@@ -219,48 +222,6 @@ Implemented optimizations:
 - **Consolidated Sitemap**: Single sitemap with all dynamic entries including lastmod timestamps
 - **Structured Data**: JSON-LD schemas for rich search results
 
-## Cloudflare Deployment (OpenNext Worker)
-
-The blog runs entirely on **Cloudflare Workers** through the OpenNext Cloudflare adapter
-(`@opennextjs/cloudflare`). OpenNext outputs a Workers bundle (`.open-next/worker.js`), static
-files (`.open-next/assets`), and the server bundle (`.open-next/server-functions`).
-
-### Worker configuration
-
-`wrangler.jsonc` is a Workers config:
-
-- `main: ".open-next/worker.js"` with `compatibility_flags`: `nodejs_compat`, `global_fetch_strictly_public`
-- `assets` → `.open-next/assets` bound as `ASSETS` (serves the public folder and `/_next/static`)
-- `services` → `WORKER_SELF_REFERENCE` self-binding (used by OpenNext cache/revalidation)
-- `r2_buckets` → `NEXT_INC_CACHE_R2_BUCKET` on `techinika-blog-opennext-cache` (persistent ISR cache)
-- `vars` → plain, non-secret configuration (all `NEXT_PUBLIC_*` URLs, `EMAIL_TO`, Listmonk settings)
-- `observability` → logs + traces enabled
-
-### Secrets
-
-Set once, never committed to the repo:
-
-```bash
-npx wrangler secret put NEXT_PUBLIC_API_KEY --name techinika-blog
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --name techinika-blog
-npx wrangler secret put WORKER_API_KEY --name techinika-blog
-```
-
-Cloudflare only allows editing secrets when the latest Worker version is deployed, so run
-`npm run deploy` first and re-run the `wrangler secret put` commands immediately after.
-
-### Build-time variables
-
-`NEXT_PUBLIC_*` values are baked into the browser bundle by `next build` from this repo's
-gitignored `.env` — the browser cannot read Cloudflare bindings at runtime. After changing `.env`
-you MUST rebuild before deploying. `npm run deploy` (build + deploy) handles this; a bare
-`opennextjs-cloudflare deploy` reuses the previous build and ships stale inlined values.
-
-### Domain & routing
-
-Attach the custom domain in the Cloudflare dashboard (Worker → Settings → Domains & Routes).
-This is a dashboard step and is not managed in `wrangler.jsonc`.
-
 ## Scripts
 
 ```bash
@@ -268,18 +229,12 @@ npm run dev           # Start development server
 npm run build         # Next.js build (production build for `next start`)
 npm run build:docker  # Next.js standalone build (DOCKER_DEPLOY=true)
 npm run build:analyze # Build with the bundle analyzer (ANALYZE=true)
-npm run preview       # OpenNext build + local preview via wrangler dev
-npm run deploy        # OpenNext build + deploy to Cloudflare Workers
-npm run upload        # OpenNext build + upload a version (no deploy)
 npm run lint          # Run ESLint
-npm run cf-typegen    # Generate Cloudflare env types (cloudflare-env.d.ts)
 ```
 
 ## Self-host with Docker
 
-Alternative to the Cloudflare Worker: a standalone Next.js server image that runs anywhere
-(own VPS, Docker/Caddy/Nginx). The Cloudflare pipeline is untouched — standalone output is only
-emitted when `DOCKER_DEPLOY=true` (set for `npm run build:docker` and inside the Dockerfile).
+Standalone Next.js server image that runs anywhere (own VPS, Docker/Caddy/Nginx).
 
 Env vars all come from the repo's `.env` — no build args needed:
 - `next build` auto-loads `.env` and inlines the `NEXT_PUBLIC_*` values into the client bundle.
