@@ -28,6 +28,8 @@ export default function RegistrationReviewStep({
 }: Props) {
   const ticketPrice = Number(selectedTicket?.price) || 0;
   const currency = selectedTicket?.currency || "RWF";
+  const ticketLabel = selectedTicket?.name || (isFree ? "Free Entry" : "Standard Ticket");
+  const isPaidTicket = ticketPrice > 0;
 
   return (
     <div>
@@ -52,9 +54,7 @@ export default function RegistrationReviewStep({
             </div>
             <div className="min-w-0">
               <div className="font-bold text-slate-950 truncate">
-                {isFree && !selectedTicket
-                  ? "Free Entry"
-                  : `${selectedTicket?.name || "Standard"} Ticket`}
+                {ticketLabel}
               </div>
               <div className="text-xs text-slate-500 truncate">
                 {event?.title}
@@ -63,22 +63,22 @@ export default function RegistrationReviewStep({
           </div>
 
           <div className="text-lg font-extrabold text-slate-950 shrink-0 tabular-nums">
-            {isFree || ticketPrice === 0
+            {!isPaidTicket
               ? "FREE"
               : `${ticketPrice.toLocaleString()} ${currency}`}
           </div>
         </div>
 
-        {!isFree && selectedTicket && ticketPrice > 0 && (
+        {isPaidTicket && (
           <div className="space-y-2 pt-4">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-600">Subtotal</span>
+              <span className="text-slate-600">Ticket Subtotal</span>
               <span className="tabular-nums">
                 {ticketPrice.toLocaleString()} {currency}
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-600">Processing Fee</span>
+              <span className="text-slate-600">Platform Fee</span>
               <span className="tabular-nums">0 {currency}</span>
             </div>
             <div className="flex justify-between text-base font-bold pt-2 text-primary">
@@ -98,16 +98,25 @@ export default function RegistrationReviewStep({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {formFields.map((f: any) => (
-            <div key={f.id}>
-              <p className="text-xs uppercase font-semibold tracking-wider text-slate-500">
-                {f.label}
-              </p>
-              <p className="text-sm font-medium text-slate-900 mt-0.5 break-words">
-                {formAnswers[f.id] || "\u2014"}
-              </p>
-            </div>
-          ))}
+          {formFields.map((f: any) => {
+            const rawVal = formAnswers[f.id];
+            const displayVal =
+              typeof rawVal === "boolean"
+                ? rawVal
+                  ? "Yes"
+                  : "No"
+                : rawVal || "\u2014";
+            return (
+              <div key={f.id}>
+                <p className="text-xs uppercase font-semibold tracking-wider text-slate-500">
+                  {f.label}
+                </p>
+                <p className="text-sm font-medium text-slate-900 mt-0.5 break-words">
+                  {displayVal}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -132,9 +141,9 @@ export default function RegistrationReviewStep({
             <>
               {eventDetails?.requires_approval
                 ? "Submit Application"
-                : isFree
+                : !isPaidTicket
                   ? "Complete Registration"
-                  : "Complete Order"}
+                  : "Continue to Payment"}
               <ChevronRight size={16} />
             </>
           )}

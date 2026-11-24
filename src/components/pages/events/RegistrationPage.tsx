@@ -15,6 +15,7 @@ import {
   DEFAULT_FORM_FIELDS,
   validateRequiredFields,
   handleEventRegistration,
+  type RegistrationSubmitResponse,
 } from "@/components/parts/events/eventRegistration";
 import RegistrationEventInfo from "@/components/parts/events/RegistrationEventInfo";
 import RegistrationProgress from "@/components/parts/events/RegistrationProgress";
@@ -27,29 +28,51 @@ import {
   EventFull,
 } from "@/components/parts/events/RegistrationStatusPages";
 
+interface EventRegistrationProps {
+  eventSlug: string;
+  initialEvent?: EventInterface | null;
+  initialDetails?: any;
+  initialTickets?: any[];
+  initialFormFields?: any[];
+  initialRegistrationCount?: number;
+}
+
 export default function EventRegistration({
   eventSlug,
-}: {
-  eventSlug: string;
-}) {
+  initialEvent,
+  initialDetails,
+  initialTickets,
+  initialFormFields,
+  initialRegistrationCount,
+}: EventRegistrationProps) {
+  const hasServerSeed = initialEvent !== undefined;
+
   const [step, setStep] = useState(1);
-  const [selectedTicket, setSelectedTicket] = useState<any>(null);
+  const [event, setEvent] = useState<EventInterface | null>(initialEvent ?? null);
+  const [eventDetails, setEventDetails] = useState<any>(initialDetails ?? null);
+  const [eventTickets, setEventTickets] = useState<any[]>(initialTickets ?? []);
+  const [formFields, setFormFields] = useState<any[]>(initialFormFields ?? []);
+  const [registrationCount, setRegistrationCount] = useState<number>(
+    initialRegistrationCount ?? Number(initialDetails?.registrations_count || 0),
+  );
+  const [selectedTicket, setSelectedTicket] = useState<any>(() => {
+    const activeAvailable = (initialTickets ?? []).filter((t) => !t.is_sold_out);
+    return activeAvailable.length === 1 ? activeAvailable[0] : null;
+  });
   const [formAnswers, setFormAnswers] = useState<Record<string, any>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [registrationResult, setRegistrationResult] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [event, setEvent] = useState<EventInterface | null>(null);
-  const [eventDetails, setEventDetails] = useState<any>(null);
-  const [eventTickets, setEventTickets] = useState<any[]>([]);
-  const [formFields, setFormFields] = useState<any[]>([]);
+  const [registrationResult, setRegistrationResult] =
+    useState<RegistrationSubmitResponse | null>(null);
+  const [loading, setLoading] = useState(!hasServerSeed);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (hasServerSeed) return;
+
     const fetchData = async () => {
       try {
         setLoading(true);
-
         const data = await getEventBySlug(eventSlug);
         if (!data) {
           setEvent(null);
@@ -66,6 +89,12 @@ export default function EventRegistration({
         setEventDetails(details ?? null);
         setEventTickets(tickets ?? []);
         setFormFields(fields ?? []);
+        setRegistrationCount(Number(details?.registrations_count || 0));
+
+        const available = (tickets ?? []).filter((t: any) => !t.is_sold_out);
+        if (available.length === 1) {
+          setSelectedTicket(available[0]);
+        }
       } catch {
         setEvent(null);
       } finally {
@@ -73,7 +102,7 @@ export default function EventRegistration({
       }
     };
     fetchData();
-  }, [eventSlug]);
+  }, [eventSlug, hasServerSeed]);
 
   const mergedFormFields = useMemo(() => {
     return [...DEFAULT_FORM_FIELDS, ...(formFields ?? [])];
@@ -90,11 +119,19 @@ export default function EventRegistration({
     return eventDetails?.is_free ?? true;
   }, [eventTickets, eventDetails, hasPaidTickets]);
 
+  const requiresTickets = useMemo(() => {
+    return eventTickets.length > 0 || eventDetails?.is_free === false;
+  }, [eventTickets.length, eventDetails?.is_free]);
+
   useEffect(() => {
     setFormAnswers((prev) => {
       const next: Record<string, any> = {};
       mergedFormFields.forEach((field) => {
-        next[field.id] = prev[field.id] ?? "";
+        if (field.field_type === "checkbox") {
+          next[field.id] = prev[field.id] ?? false;
+        } else {
+          next[field.id] = prev[field.id] ?? "";
+        }
       });
       return next;
     });
@@ -127,7 +164,7 @@ export default function EventRegistration({
 
   async function handleSubmit() {
     await handleEventRegistration(
-      { event, eventDetails, eventTickets, selectedTicket, formAnswers },
+      { event, selectedTicket, formAnswers },
       { setSubmitError, setStep, setRegistrationResult, setIsSubmitting },
     );
   }
@@ -135,15 +172,13 @@ export default function EventRegistration({
   const hasMissingRequiredFields = mergedFormFields.some((f) => {
     if (!f.is_required) return false;
     const val = formAnswers[f.id];
+    if (f.field_type === "checkbox") return !val;
     if (typeof val === "string") return val.trim() === "";
     return val === undefined || val === null;
   });
 
-  const isEventFull = !!(
-    eventDetails?.capacity &&
-    eventDetails?.registrations_count &&
-    eventDetails?.registrations_count >= eventDetails.capacity
-  );
+  const capacity = Number(eventDetails?.capacity || 0);
+  const isEventFull = capacity > 0 && registrationCount >= capacity;
 
   if (loading) return <Loading />;
 
@@ -174,6 +209,7 @@ export default function EventRegistration({
             {step === 1 && (
               <RegistrationTicketStep
                 isFree={isFree}
+                requiresTickets={requiresTickets}
                 eventTickets={eventTickets}
                 selectedTicket={selectedTicket}
                 onSelectTicket={setSelectedTicket}

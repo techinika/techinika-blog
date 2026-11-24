@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useCallback } from "react";
-import { MapPin, Calendar, Users, ArrowUpRight, ArrowLeft } from "lucide-react";
+import { MapPin, Calendar, Users, ArrowUpRight, ArrowLeft, Ticket } from "lucide-react";
 import {
   AgendaItem,
   EventInterface,
@@ -14,10 +14,6 @@ import {
   parseSafeDate,
   safeFormatDate,
 } from "@/lib/utils";
-import {
-  countExternalLinkClicks,
-  updateEventViewsField,
-} from "@/supabase/crud/UPDATE/event";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { OrganizerContact } from "@/components/parts/events/EventOrganizerCard";
@@ -35,6 +31,7 @@ interface EventPageProps {
   partners: PartnerType[];
   agenda: AgendaItem[];
   latestArticles: any[];
+  tickets?: any[];
 }
 
 function resolveRegistrationAction(event: EventInterface): {
@@ -50,6 +47,19 @@ function resolveRegistrationAction(event: EventInterface): {
     return { href: safeExternal, isExternal: true };
   }
   return { href: null, isExternal: false };
+}
+
+function formatAdmissionLabel(tickets: any[]): string | null {
+  if (!Array.isArray(tickets) || tickets.length === 0) return null;
+  const prices = tickets.map((t) => Number(t.price) || 0).filter((p) => p >= 0);
+  if (prices.length === 0) return null;
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const currency = tickets[0]?.currency || "RWF";
+  if (max === 0) return "Free admission";
+  if (min === 0) return `Free – ${max.toLocaleString()} ${currency}`;
+  if (min === max) return `${min.toLocaleString()} ${currency}`;
+  return `From ${min.toLocaleString()} ${currency}`;
 }
 
 const RegisterButton = ({
@@ -96,13 +106,18 @@ const SingleEventPage = ({
   partners,
   agenda,
   latestArticles,
+  tickets = [],
 }: EventPageProps) => {
   useEffect(() => {
     try {
       const key = `event_viewed_${event.id}`;
       const viewed = window.sessionStorage.getItem(key);
       if (!viewed) {
-        updateEventViewsField(event.id);
+        fetch("/api/events/views", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventId: event.id }),
+        }).catch(() => {});
         window.sessionStorage.setItem(key, "1");
       }
     } catch {
@@ -110,14 +125,19 @@ const SingleEventPage = ({
     }
   }, [event.id]);
 
-  const handleExternalLinkClick = useCallback(async () => {
+  const handleExternalLinkClick = useCallback(() => {
     if (event?.external_link && event.external_link !== "register") {
-      await countExternalLinkClicks(event.id);
+      fetch("/api/events/track-click", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: event.id }),
+      }).catch(() => {});
     }
   }, [event.id, event.external_link]);
 
   const startDate = parseSafeDate(event?.start_date);
   const endDate = parseSafeDate(event?.end_date);
+  const admissionLabel = formatAdmissionLabel(tickets);
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-16">
@@ -220,6 +240,17 @@ const SingleEventPage = ({
                     <div className="text-slate-600">{event?.format}</div>
                   </div>
                 </div>
+                {admissionLabel && (
+                  <div className="flex items-start gap-3 text-slate-700">
+                    <Ticket className="w-4 h-4 mt-0.5 text-primary shrink-0" />
+                    <div>
+                      <div className="font-semibold text-slate-900">Tickets</div>
+                      <div className="text-slate-600 tabular-nums">
+                        {admissionLabel}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <RegisterButton

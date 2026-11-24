@@ -7,6 +7,7 @@ import {
   getEventCompanies,
   getEventSchedule,
   getEventSpeakers,
+  getEventTickets,
 } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { AgendaItem } from "@/types/event";
@@ -90,12 +91,14 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
     notFound();
   }
 
-  const [speakerData, partners, scheduleData, latestArticles] = await Promise.all([
-    getEventSpeakers(event.id),
-    getEventCompanies(event.id),
-    getEventSchedule(event.id),
-    getLatestArticles(),
-  ]);
+  const [speakerData, partners, scheduleData, latestArticles, tickets] =
+    await Promise.all([
+      getEventSpeakers(event.id),
+      getEventCompanies(event.id),
+      getEventSchedule(event.id),
+      getLatestArticles(),
+      getEventTickets(event.id),
+    ]);
 
   const agenda: AgendaItem[] = scheduleData ?? [];
   const speakers = speakerData?.map((s) => s.speaker).filter(Boolean) ?? [];
@@ -158,6 +161,7 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
         partners={partners}
         agenda={agenda}
         latestArticles={latestArticles ?? []}
+        tickets={tickets ?? []}
       />
     </div>
   );

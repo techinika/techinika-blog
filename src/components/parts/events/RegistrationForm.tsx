@@ -55,24 +55,28 @@ export default function RegistrationForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {mergedFormFields.map((field) => {
           const inputId = `reg-field-${field.id}`;
+          const type = String(field.field_type || "text").toLowerCase();
+
           return (
             <div
               key={field.id}
               className={`flex flex-col ${
-                field.field_type === "textarea" ? "md:col-span-2" : ""
+                type === "textarea" || type === "checkbox" ? "md:col-span-2" : ""
               }`}
             >
-              <label
-                htmlFor={inputId}
-                className="text-sm font-semibold text-slate-700 mb-1.5"
-              >
-                {field.label}
-                {field.is_required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-              </label>
+              {type !== "checkbox" && (
+                <label
+                  htmlFor={inputId}
+                  className="text-sm font-semibold text-slate-700 mb-1.5"
+                >
+                  {field.label}
+                  {field.is_required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
+                </label>
+              )}
 
-              {field.field_type === "select" && (
+              {type === "select" && (
                 <select
                   id={inputId}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
@@ -91,7 +95,57 @@ export default function RegistrationForm({
                 </select>
               )}
 
-              {field.field_type === "textarea" && (
+              {type === "radio" && Array.isArray(field.options) && (
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {field.options.map((opt: string) => (
+                    <label
+                      key={opt}
+                      className="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name={inputId}
+                        value={opt}
+                        checked={formAnswers[field.id] === opt}
+                        onChange={() => {
+                          handleFieldChange(field.id, opt);
+                          clearFieldError(field.id);
+                        }}
+                        className="accent-primary"
+                      />
+                      <span>{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {type === "checkbox" && (
+                <label
+                  htmlFor={inputId}
+                  className="inline-flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer pt-1"
+                >
+                  <input
+                    id={inputId}
+                    type="checkbox"
+                    checked={Boolean(formAnswers[field.id])}
+                    onChange={(e) => {
+                      handleFieldChange(field.id, e.target.checked);
+                      clearFieldError(field.id);
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-primary"
+                  />
+                  <span>
+                    <span className="font-semibold text-slate-800">
+                      {field.label}
+                    </span>
+                    {field.is_required && (
+                      <span className="text-red-500 ml-1">*</span>
+                    )}
+                  </span>
+                </label>
+              )}
+
+              {type === "textarea" && (
                 <textarea
                   id={inputId}
                   rows={4}
@@ -105,12 +159,12 @@ export default function RegistrationForm({
                 />
               )}
 
-              {["text", "email", "number", "phone", "tel"].includes(
-                field.field_type,
+              {["text", "email", "number", "phone", "tel", "url", "date"].includes(
+                type,
               ) && (
                 <input
                   id={inputId}
-                  type={field.field_type === "phone" ? "tel" : field.field_type}
+                  type={type === "phone" ? "tel" : type}
                   placeholder={field.placeholder ?? `Enter ${field.label}`}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
                   value={formAnswers[field.id] ?? ""}

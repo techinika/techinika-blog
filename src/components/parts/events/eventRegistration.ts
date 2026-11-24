@@ -26,11 +26,15 @@ export function validateRequiredFields(
   for (const field of fields) {
     const rawValue = formAnswers[field.id];
     const strValue =
-      typeof rawValue === "string"
-        ? rawValue.trim()
-        : rawValue === undefined || rawValue === null
-          ? ""
-          : String(rawValue);
+      typeof rawValue === "boolean"
+        ? rawValue
+          ? "yes"
+          : ""
+        : typeof rawValue === "string"
+          ? rawValue.trim()
+          : rawValue === undefined || rawValue === null
+            ? ""
+            : String(rawValue);
 
     if (field.is_required && !strValue) {
       errors[field.id] = `${field.label} is required`;
@@ -40,6 +44,17 @@ export function validateRequiredFields(
     if (field.field_type === "email" && strValue && !EMAIL_REGEX.test(strValue)) {
       errors[field.id] = "Please enter a valid email address";
     }
+
+    if (field.field_type === "url" && strValue) {
+      try {
+        const parsed = new URL(strValue);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          errors[field.id] = "Please enter a valid http or https URL";
+        }
+      } catch {
+        errors[field.id] = "Please enter a valid URL";
+      }
+    }
   }
 
   return {
@@ -48,10 +63,27 @@ export function validateRequiredFields(
   };
 }
 
+export interface RegistrationSubmitResponse {
+  success: boolean;
+  alreadyRegistered?: boolean;
+  emailSent?: boolean;
+  canResendEmail?: boolean;
+  registration: {
+    id: string;
+    status: string;
+    ticketName?: string;
+    amount?: number;
+    currency?: string;
+    token?: string;
+  };
+  invoiceId?: string | null;
+  checkoutUrl?: string | null;
+  checkoutToken?: string | null;
+  ticketUrl?: string | null;
+}
+
 interface SubmitParams {
   event: any;
-  eventDetails: any;
-  eventTickets: any[];
   selectedTicket: any;
   formAnswers: Record<string, any>;
 }
@@ -59,7 +91,7 @@ interface SubmitParams {
 interface SubmitCallbacks {
   setSubmitError: (error: string | null) => void;
   setStep: (step: number | ((prev: number) => number)) => void;
-  setRegistrationResult: (result: any) => void;
+  setRegistrationResult: (result: RegistrationSubmitResponse | null) => void;
   setIsSubmitting: (value: boolean) => void;
 }
 
@@ -67,8 +99,7 @@ export async function handleEventRegistration(
   params: SubmitParams,
   callbacks: SubmitCallbacks,
 ) {
-  const { event, eventDetails, eventTickets, selectedTicket, formAnswers } =
-    params;
+  const { event, selectedTicket, formAnswers } = params;
   const { setSubmitError, setStep, setRegistrationResult, setIsSubmitting } =
     callbacks;
 
@@ -102,8 +133,6 @@ export async function handleEventRegistration(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         event: { id: event.id },
-        eventDetails,
-        eventTickets,
         selectedTicket: selectedTicket ? { id: selectedTicket.id } : null,
         formAnswers,
       }),
@@ -117,16 +146,17 @@ export async function handleEventRegistration(
 
     if (data.alreadyRegistered) {
       setSubmitError(
-        `You are already registered for this event. Current status: ${String(
+        `You already have a registration for this event (status: ${String(
           data.registration?.status || "confirmed",
-        ).replace("_", " ")}. We've resent the confirmation email to ${email}.`,
+        ).replace("_", " ")}).`,
       );
-      setRegistrationResult(data.registration);
-      setStep(4);
-      return;
+    } else if (data.emailSent === false) {
+      setSubmitError(
+        "Your registration is saved, but we could not deliver the email right now. Use the Resend Email button below or save your ticket link.",
+      );
     }
 
-    setRegistrationResult(data.registration);
+    setRegistrationResult(data as RegistrationSubmitResponse);
     setStep(4);
   } catch (error: any) {
     console.error("Registration failed:", error);

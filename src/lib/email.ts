@@ -29,7 +29,13 @@ export interface SendEmailOptions {
   attachments?: EmailAttachment[];
 }
 
-export async function sendEmail(opts: SendEmailOptions) {
+export interface SendEmailResult {
+  success: boolean;
+  messageId?: string;
+  error?: string;
+}
+
+export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult> {
   const toEmail = Array.isArray(opts.to) ? opts.to[0] : opts.to;
 
   const res = await fetch(`${COMMS_WORKER_URL}/api/send-email`, {
@@ -48,14 +54,18 @@ export async function sendEmail(opts: SendEmailOptions) {
       replyTo: opts.replyTo,
       attachments: opts.attachments,
     }),
+    signal: AbortSignal.timeout(12000),
   });
 
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `Email send failed (${res.status})`);
+    throw new Error(data?.error || `Email send failed (${res.status})`);
   }
 
-  return res.json();
+  return {
+    success: true,
+    messageId: typeof data?.messageId === "string" ? data.messageId : undefined,
+  };
 }
 
 export async function sendBatchEmail(opts: {
@@ -80,11 +90,12 @@ export async function sendBatchEmail(opts: {
       from: opts.from,
       replyTo: opts.replyTo,
     }),
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `Batch email send failed (${res.status})`);
+    throw new Error(data?.error || `Batch email send failed (${res.status})`);
   }
 
   return res.json();
@@ -96,11 +107,27 @@ export interface RegistrationEmailParams {
   eventTitle: string;
   registrationId: string;
   status: string;
+  eventDate?: string | null;
+  eventLocation?: string | null;
+  ticketName?: string | null;
+  amount?: number | null;
+  currency?: string | null;
+  checkoutUrl?: string | null;
+  ticketUrl?: string | null;
   paymentLink?: string;
   invoiceId?: string;
 }
 
-const VALID_REGISTRATION_STATUSES = ["pending_approval", "pending_payment", "confirmed"];
+const VALID_REGISTRATION_STATUSES = [
+  "pending_approval",
+  "pending_payment",
+  "pending_verification",
+  "confirmed",
+];
+
+function isSafeHttpUrl(url: string | null | undefined): url is string {
+  return typeof url === "string" && /^https?:\/\//i.test(url);
+}
 
 export async function sendRegistrationEmail({
   to,
@@ -108,9 +135,16 @@ export async function sendRegistrationEmail({
   eventTitle,
   registrationId,
   status,
+  eventDate,
+  eventLocation,
+  ticketName,
+  amount,
+  currency,
+  checkoutUrl,
+  ticketUrl,
   paymentLink,
   invoiceId,
-}: RegistrationEmailParams) {
+}: RegistrationEmailParams): Promise<SendEmailResult> {
   if (!VALID_REGISTRATION_STATUSES.includes(status)) {
     throw new Error(`Invalid registration status: "${status}"`);
   }
@@ -118,78 +152,152 @@ export async function sendRegistrationEmail({
   const safeName = escapeHtml(fullName);
   const safeTitle = escapeHtml(eventTitle);
   const safeId = escapeHtml(registrationId);
+  const safeDate = eventDate ? escapeHtml(eventDate) : null;
+  const safeLocation = eventLocation ? escapeHtml(eventLocation) : null;
+  const safeTicketName = ticketName ? escapeHtml(ticketName) : null;
+
+  const formattedAmount =
+    typeof amount === "number" && amount > 0
+      ? `${amount.toLocaleString()} ${escapeHtml(currency || "RWF")}`
+      : null;
+
+  const baseAppUrl = (
+    getEnv("NEXT_PUBLIC_BASE_URL") ||
+    getEnv("NEXT_PUBLIC_MAIN_APP_URL") ||
+    "https://techinika.com"
+  ).replace(/\/+$/, "");
+
+  const resolvedPayUrl = isSafeHttpUrl(checkoutUrl)
+    ? checkoutUrl
+    : invoiceId
+      ? `${baseAppUrl}/events/pay/${encodeURIComponent(invoiceId)}`
+      : isSafeHttpUrl(paymentLink)
+        ? paymentLink
+        : null;
+
+  const safePayUrl = resolvedPayUrl ? escapeHtml(resolvedPayUrl) : null;
+  const safeTicketUrl = isSafeHttpUrl(ticketUrl) ? escapeHtml(ticketUrl) : null;
+
+  const summaryRows = `
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+      <tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 13px;">Registration ID</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-family: monospace; font-size: 13px; color: #0f172a;">${safeId}</td>
+      </tr>
+      ${
+        safeDate
+          ? `<tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 13px;">Date</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #0f172a;">${safeDate}</td>
+      </tr>`
+          : ""
+      }
+      ${
+        safeLocation
+          ? `<tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 13px;">Location</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #0f172a;">${safeLocation}</td>
+      </tr>`
+          : ""
+      }
+      ${
+        safeTicketName
+          ? `<tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 13px;">Ticket</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #0f172a;">${safeTicketName}</td>
+      </tr>`
+          : ""
+      }
+      ${
+        formattedAmount
+          ? `<tr>
+        <td style="padding: 10px 14px; color: #64748b; font-size: 13px;">Amount</td>
+        <td style="padding: 10px 14px; font-weight: 700; font-size: 14px; color: #0f172a;">${formattedAmount}</td>
+      </tr>`
+          : ""
+      }
+    </table>
+  `;
 
   let subject = "";
-  let html = "";
+  let headline = "";
+  let introHtml = "";
+  let actionHtml = "";
+  let text = "";
 
   if (status === "pending_approval") {
     subject = `Registration Under Review: ${eventTitle}`;
-    html = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Registration Under Review</h2>
-        <p>Hi ${safeName},</p>
-        <p>Your registration for <strong>${safeTitle}</strong> is under review.</p>
-        <p>You will receive an email once a decision is made.</p>
-        <p><strong>Registration ID:</strong> ${safeId}</p>
-        <hr style="margin: 20px 0;" />
-        <p style="color: #666; font-size: 12px;">If you don't see this email in your inbox, please check your spam folder.</p>
-        <p style="color: #666; font-size: 12px;">For support, contact support@techinika.com</p>
-      </div>
+    headline = "Registration Under Review";
+    introHtml = `
+      <p>Hi ${safeName},</p>
+      <p>Your registration for <strong>${safeTitle}</strong> has been received and is under organizer review.</p>
+      <p>You will receive another email once a decision is made.</p>
     `;
+    actionHtml = safeTicketUrl
+      ? `<p style="margin: 22px 0;"><a href="${safeTicketUrl}" style="background-color: #0f172a; color: #ffffff; padding: 11px 22px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">View Registration Status</a></p>`
+      : "";
+    text = `Hi ${fullName}, your registration for ${eventTitle} is under review. Registration ID: ${registrationId}.${ticketUrl ? ` View status: ${ticketUrl}` : ""}`;
   } else if (status === "pending_payment") {
-    subject = `Complete Your Payment: ${eventTitle}`;
-    const paymentBaseUrl = getEnv("NEXT_PUBLIC_PAYMENT_URL")?.replace(/\/+$/, "");
-    const rawPayUrl =
-      invoiceId && paymentBaseUrl
-        ? `${paymentBaseUrl}/${encodeURIComponent(invoiceId)}`
-        : paymentLink;
-    const isSafePayUrl =
-      typeof rawPayUrl === "string" && /^https?:\/\//i.test(rawPayUrl);
-    const safePayUrl = isSafePayUrl ? escapeHtml(rawPayUrl) : null;
-    html = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Complete Your Registration</h2>
-        <p>Hi ${safeName},</p>
-        <p>Your registration for <strong>${safeTitle}</strong> is saved.</p>
-        ${
-          safePayUrl
-            ? `<p>Please complete your payment using the link below:</p>
-        <p style="margin: 20px 0;">
-          <a href="${safePayUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Pay Now</a>
-        </p>`
-            : `<p>Please reply to support@techinika.com with your Registration ID to complete payment.</p>`
-        }
-        <p><strong>Registration ID:</strong> ${safeId}</p>
-        <hr style="margin: 20px 0;" />
-        <p style="color: #666; font-size: 12px;">If you don't see this email in your inbox, please check your spam folder.</p>
-        <p style="color: #666; font-size: 12px;">For support, contact support@techinika.com</p>
-      </div>
+    subject = `Complete Your Ticket Payment: ${eventTitle}`;
+    headline = "Complete Your Registration";
+    introHtml = `
+      <p>Hi ${safeName},</p>
+      <p>Your spot for <strong>${safeTitle}</strong> is reserved pending payment.</p>
     `;
-  } else if (status === "confirmed") {
-    subject = `Registration Confirmed: ${eventTitle}`;
-    html = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Registration Confirmed!</h2>
-        <p>Hi ${safeName},</p>
-        <p>Your registration for <strong>${safeTitle}</strong> is confirmed!</p>
-        <p>Check-in information will be provided closer to the event date.</p>
-        <p><strong>Registration ID:</strong> ${safeId}</p>
-        <hr style="margin: 20px 0;" />
-        <p style="color: #666; font-size: 12px;">If you don't see this email in your inbox, please check your spam folder.</p>
-        <p style="color: #666; font-size: 12px;">For support, contact support@techinika.com</p>
-      </div>
+    actionHtml = safePayUrl
+      ? `<p style="margin: 22px 0;">
+          <a href="${safePayUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">Pay Now${formattedAmount ? ` (${formattedAmount})` : ""}</a>
+        </p>
+        ${safeTicketUrl ? `<p style="font-size: 13px; color: #475569;">You can also check your registration status anytime at <a href="${safeTicketUrl}" style="color: #2563eb;">your ticket page</a>.</p>` : ""}`
+      : `<p>Please reply to support@techinika.com with your Registration ID to complete payment.</p>`;
+    text = `Hi ${fullName}, complete your ticket payment for ${eventTitle}${formattedAmount ? ` (${amount} ${currency || "RWF"})` : ""}.${resolvedPayUrl ? ` Pay here: ${resolvedPayUrl}` : ""} Registration ID: ${registrationId}.`;
+  } else if (status === "pending_verification") {
+    subject = `Payment Reference Received: ${eventTitle}`;
+    headline = "Payment Under Verification";
+    introHtml = `
+      <p>Hi ${safeName},</p>
+      <p>We received your payment reference for <strong>${safeTitle}</strong>. Our team will verify your transfer shortly and send your confirmed ticket pass.</p>
     `;
+    actionHtml = safeTicketUrl
+      ? `<p style="margin: 22px 0;"><a href="${safeTicketUrl}" style="background-color: #0f172a; color: #ffffff; padding: 11px 22px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">Check Verification Status</a></p>`
+      : "";
+    text = `Hi ${fullName}, we received your payment reference for ${eventTitle}. Registration ID: ${registrationId}.${ticketUrl ? ` Check status: ${ticketUrl}` : ""}`;
+  } else {
+    subject = `Ticket Confirmed: ${eventTitle}`;
+    headline = "Registration Confirmed";
+    introHtml = `
+      <p>Hi ${safeName},</p>
+      <p>Your registration for <strong>${safeTitle}</strong> is confirmed! Present your QR pass or Registration ID at check-in.</p>
+    `;
+    actionHtml = safeTicketUrl
+      ? `<p style="margin: 22px 0;"><a href="${safeTicketUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">Open Ticket &amp; QR Pass</a></p>`
+      : "";
+    text = `Hi ${fullName}, your registration for ${eventTitle} is confirmed! Registration ID: ${registrationId}.${ticketUrl ? ` Ticket & QR Pass: ${ticketUrl}` : ""}`;
   }
 
-  try {
-    await sendEmail({
-      to,
-      subject,
-      html,
-      from: getEnv("SMTP_FROM") || "no-reply@techinika.com",
-    });
-  } catch (error) {
-    console.error("Failed to send email:", error);
-    throw error;
-  }
+  const html = `
+    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
+      <div style="background-color: #0f172a; color: #ffffff; padding: 24px 28px; border-radius: 12px 12px 0 0;">
+        <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #93c5fd; font-weight: 700;">Techinika Events</p>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 800;">${headline}</h2>
+      </div>
+      <div style="background-color: #ffffff; padding: 28px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
+        ${introHtml}
+        ${summaryRows}
+        ${actionHtml}
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid #e2e8f0;" />
+        <p style="color: #64748b; font-size: 12px; margin: 0 0 4px;">If you don&apos;t see future updates in your inbox, please check your spam folder.</p>
+        <p style="color: #64748b; font-size: 12px; margin: 0;">Need help? Reply to this email or contact support@techinika.com.</p>
+      </div>
+    </div>
+  `;
+
+  return await sendEmail({
+    to,
+    subject,
+    html,
+    text,
+    from: getEnv("SMTP_FROM") || '"Techinika Events" <no-reply@techinika.com>',
+    replyTo: "support@techinika.com",
+  });
 }
