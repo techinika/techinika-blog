@@ -253,6 +253,7 @@ export default function EventRegistration({
                 formAnswers={formAnswers}
                 isFree={isFree}
                 selectedTicket={selectedTicket}
+                event={event}
               />
             )}
           </div>

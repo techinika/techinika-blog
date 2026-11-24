@@ -50,7 +50,9 @@ export interface EventInterface {
   start_date: string;
   end_date: string;
   faqs: FAQ[];
+  organizer_id?: string | null;
   organizer: FeaturedStartup;
+  organizer_emails?: string[] | null;
   contact_person: Author | null;
   speakers: Speaker[];
   partners: FeaturedStartup[];

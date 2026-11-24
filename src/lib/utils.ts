@@ -227,4 +227,8 @@ export function safeFormatDate(
   return date.toLocaleDateString("en-US", options);
 }
 
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export const baseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_BASE_URL);

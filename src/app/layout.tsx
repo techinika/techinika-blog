@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/parts/navigation/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { defaultTags, baseUrl, googleAdsenseId } from "@/lib/utils";
+import { defaultTags, baseUrl, googleAdsenseId, serializeJsonLd } from "@/lib/utils";
 import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBanner";
 import { Plus_Jakarta_Sans, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
@@ -11,6 +11,8 @@ import { MobileBottomNav } from "@/components/parts/navigation/MobileBottomNav";
 import SubscribeModal from "@/components/parts/subscription/SubscribeModal";
 import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
+import { ServiceWorkerRegistrar } from "@/components/ui/ServiceWorkerRegistrar";
+import { OfflineIndicator } from "@/components/ui/OfflineIndicator";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,6 +33,12 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#3182ce",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
@@ -38,6 +46,14 @@ export const metadata: Metadata = {
     "A Rwandan voice for technology, startups, and innovation. Covering the latest trends, news, and know-how for a global audience.",
   keywords: [...defaultTags],
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Techinika",
+  },
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
   authors: [{ name: "Techinika Team" }],
   openGraph: {
     title: "Rwanda’s #1 Tech News & Insights Platform | Techinika",
@@ -105,13 +121,15 @@ export default function RootLayout({
       <body className="antialiased bg-white text-slate-900 font-sans">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
         />
         <TopBanner />
         <TechinikaHeader />
         <SubscribeModal />
         <CookieConsentBanner />
         {children}
+        <ServiceWorkerRegistrar />
+        <OfflineIndicator />
         <PWAInstallPrompt />
         <Footer />
         <MobileBottomNav />

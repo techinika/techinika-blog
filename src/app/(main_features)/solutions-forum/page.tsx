@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { SolutionsForumPage } from "@/components/pages/forum/SolutionsForumPage";
 import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { baseUrl } from "@/lib/supabase-constants";
+import { serializeJsonLd } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -91,7 +92,7 @@ export default async function Page() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <SolutionsForumPage initialTopics={topics} initialTotal={total} />
     </>

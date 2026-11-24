@@ -11,7 +11,7 @@ import {
 } from "@/supabase/crud/GET/event";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { AgendaItem } from "@/types/event";
-import { baseUrl, defaultTags, normalizeHttpUrl } from "@/lib/utils";
+import { baseUrl, defaultTags, normalizeHttpUrl, serializeJsonLd } from "@/lib/utils";
 import SingleEventPage from "@/components/pages/events/OneEventPage";
 
 export const revalidate = 60;
@@ -153,7 +153,7 @@ async function page({ params }: { params: Promise<{ event: string }> }) {
       <Script
         id="event-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <SingleEventPage
         event={event}

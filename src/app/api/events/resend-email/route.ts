@@ -15,6 +15,15 @@ import {
 const RESEND_COOLDOWN_MS = 60_000;
 const recentResends = new Map<string, number>();
 
+function pruneExpiredResends(now: number) {
+  if (recentResends.size < 200) return;
+  for (const [key, timestamp] of recentResends.entries()) {
+    if (now - timestamp >= RESEND_COOLDOWN_MS) {
+      recentResends.delete(key);
+    }
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = getEventAdminClient();
@@ -41,11 +50,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const now = Date.now();
+    pruneExpiredResends(now);
     const lastSentAt = recentResends.get(registrationId);
-    if (lastSentAt && Date.now() - lastSentAt < RESEND_COOLDOWN_MS) {
-      const waitSec = Math.ceil(
-        (RESEND_COOLDOWN_MS - (Date.now() - lastSentAt)) / 1000,
-      );
+    if (lastSentAt && now - lastSentAt < RESEND_COOLDOWN_MS) {
+      const waitSec = Math.ceil((RESEND_COOLDOWN_MS - (now - lastSentAt)) / 1000);
       return NextResponse.json(
         { error: `Please wait ${waitSec}s before requesting another email.` },
         { status: 429 },

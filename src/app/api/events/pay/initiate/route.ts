@@ -223,7 +223,6 @@ export async function POST(request: NextRequest) {
       currency,
       description,
       callbackUrl: checkoutUrlObj.fullUrl,
-      originUrl: request.nextUrl.origin,
       email: email || "guest@techinika.com",
       fullName: fullName || "Techinika Attendee",
       phone: rawPhone || attendeeRec?.phone || null,

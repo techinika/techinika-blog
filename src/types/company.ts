@@ -21,6 +21,9 @@ export interface FeaturedStartup {
   is_featured: boolean;
   website: string;
   email: string;
+  momo_pay_code?: string | null;
+  momo_pay_name?: string | null;
+  organizer_emails?: string[] | null;
   tags: string;
   slug: string;
 }

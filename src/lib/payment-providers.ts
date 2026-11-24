@@ -2,21 +2,22 @@ import { getEnv } from "@/lib/env";
 
 const PAYPACK_BASE_URL = "https://payments.paypack.rw/api";
 
+const PESAPAL_BASE_URL = "https://pay.pesapal.com/v3";
+
 export function isPaypackConfigured(): boolean {
   return Boolean(getEnv("PAYPACK_CLIENT_ID") && getEnv("PAYPACK_CLIENT_SECRET"));
 }
 
 export function isPesapalConfigured(): boolean {
   return Boolean(
-    getEnv("PESAPAL_CONSUMER_KEY") && getEnv("PESAPAL_CONSUMER_SECRET"),
+    getEnv("PESAPAL_CONSUMER_KEY") &&
+      getEnv("PESAPAL_CONSUMER_SECRET") &&
+      getEnv("PESAPAL_IPN_ID"),
   );
 }
 
 export function getPesapalBaseUrl(): string {
-  const env = (getEnv("PESAPAL_ENV") || "live").trim().toLowerCase();
-  return env === "sandbox"
-    ? "https://cybqa.pesapal.com/pesapalv3"
-    : "https://pay.pesapal.com/v3";
+  return PESAPAL_BASE_URL;
 }
 
 export function timingSafeEqualStrings(a: string, b: string): boolean {
@@ -108,10 +109,8 @@ export async function initiatePaypackCashin(params: {
   phone: string;
 }): Promise<PaypackCashinResult> {
   const token = await getPaypackAccessToken();
-  const webhookMode = (
-    getEnv("PAYPACK_WEBHOOK_MODE") ||
-    (process.env.NODE_ENV === "production" ? "production" : "development")
-  ).toLowerCase();
+  const webhookMode =
+    process.env.NODE_ENV === "production" ? "production" : "development";
 
   const res = await fetch(`${PAYPACK_BASE_URL}/transactions/cashin`, {
     method: "POST",
@@ -343,51 +342,6 @@ async function getPesapalAccessToken(): Promise<string> {
   return token;
 }
 
-async function resolvePesapalIpnId(
-  token: string,
-  originUrl: string,
-): Promise<string> {
-  const configuredIpnId = getEnv("PESAPAL_IPN_ID");
-  if (configuredIpnId) {
-    return configuredIpnId;
-  }
-
-  const baseUrl = getPesapalBaseUrl();
-  const ipnUrl = `${originUrl.replace(/\/+$/, "")}/api/events/pay/webhook?provider=pesapal`;
-
-  const res = await fetch(`${baseUrl}/api/URLSetup/RegisterIPN`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      url: ipnUrl,
-      ipn_notification_type: "GET",
-    }),
-    signal: AbortSignal.timeout(12000),
-  });
-
-  const data = await res.json().catch(() => null);
-  const ipnId =
-    typeof data?.ipn_id === "string"
-      ? data.ipn_id
-      : typeof data?.notification_id === "string"
-        ? data.notification_id
-        : "";
-
-  if (!res.ok || !ipnId) {
-    throw new Error(
-      data?.error?.message ||
-        data?.message ||
-        "Failed to register Pesapal IPN listener",
-    );
-  }
-
-  return ipnId;
-}
-
 export interface PesapalOrderResult {
   orderTrackingId: string;
   merchantReference: string;
@@ -400,13 +354,16 @@ export async function initiatePesapalOrder(params: {
   currency: string;
   description: string;
   callbackUrl: string;
-  originUrl: string;
   email: string;
   fullName: string;
   phone?: string | null;
 }): Promise<PesapalOrderResult> {
+  const ipnId = getEnv("PESAPAL_IPN_ID");
+  if (!ipnId) {
+    throw new Error("PESAPAL_IPN_ID is not configured");
+  }
+
   const token = await getPesapalAccessToken();
-  const ipnId = await resolvePesapalIpnId(token, params.originUrl);
   const baseUrl = getPesapalBaseUrl();
 
   const nameParts = params.fullName.trim().split(/\s+/).filter(Boolean);

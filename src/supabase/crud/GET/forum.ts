@@ -48,7 +48,9 @@ export const getForumTopics = async (
     const { data, error } = await query;
 
     if (error) {
-      console.error("Error fetching forum topics:", error);
+      if (error.code !== "PGRST205") {
+        console.error("Error fetching forum topics:", error.message || error);
+      }
       return { topics: [], total: 0 };
     }
 
@@ -163,7 +165,9 @@ export const getTopicComments = async (
       .range((safePage - 1) * safeSize, safePage * safeSize - 1);
 
     if (error) {
-      console.error("Error fetching comments:", error);
+      if (error.code !== "PGRST205") {
+        console.error("Error fetching comments:", error.message || error);
+      }
       return { comments: [], total: 0 };
     }
 
@@ -184,7 +188,12 @@ export const getAllForumTopics = async (): Promise<
       .order("updated_at", { ascending: false });
 
     if (error) {
-      console.error("Error fetching all forum topics:", error);
+      if (error.code !== "PGRST205") {
+        console.error(
+          "Error fetching all forum topics:",
+          error.message || error,
+        );
+      }
       return [];
     }
 

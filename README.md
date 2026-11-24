@@ -40,13 +40,14 @@ Required environment variables:
 | `NEXT_PUBLIC_API_KEY` | Supabase publishable key (`sb_publishable_...`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret / service role key (server-side only) |
 | `NEXT_PUBLIC_BASE_URL` | Canonical site URL (https://techinika.com) |
-| `NEXT_PUBLIC_MAIN_APP_URL` | Main Techinika app URL (used by the `/status` health page) |
 | `EVENT_TOKEN_SECRET` | Secret for signing event ticket pass & checkout links |
 | `PAYPACK_CLIENT_ID` | Paypack client ID for MTN MoMo & Airtel Money |
 | `PAYPACK_CLIENT_SECRET` | Paypack client secret |
 | `PAYPACK_WEBHOOK_SECRET` | Paypack HMAC webhook verification secret |
 | `PESAPAL_CONSUMER_KEY` | Pesapal API 3.0 consumer key for card checkout |
 | `PESAPAL_CONSUMER_SECRET` | Pesapal API 3.0 consumer secret |
+| `PESAPAL_IPN_ID` | Registered Pesapal IPN notification UUID |
+| `SMTP_FROM` | Sender display name and email address |
 | `NEXT_PUBLIC_AI_WORKER_URL` | AI worker URL for article summaries & AI assistant (https://ai.api.techinika.com) |
 | `NEXT_PUBLIC_COMMS_WORKER_URL` | Comms worker URL for all transactional email (https://comms.api.techinika.com) |
 | `NEXT_PUBLIC_UPLOADS_WORKER_URL` | Uploads worker URL for media assets (https://uploads.api.techinika.com) |
@@ -211,6 +212,8 @@ Migrations are SQL files in `src/supabase/migrations/`:
 | `subscribers_seo_policies_migration.sql` | Newsletter subscribers + SEO policies |
 | `author_active_migration.sql` | Author active status |
 | `author_image_ref_migration.sql` | Author image reference to assets |
+| `events_registration_payments_migration.sql` | Attendee directory, registration snapshots, and in-platform event invoices |
+| `company_organizer_settings_migration.sql` | Per-company MoMo Pay details and company/event organizer emails |
 
 Run against your Supabase SQL editor in order.
 

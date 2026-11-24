@@ -28,32 +28,38 @@ export function TopBanner() {
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    try {
-      const dismissedId = localStorage.getItem("top_banner_dismissed_id");
-      const dismissedTime = localStorage.getItem("top_banner_dismissed_at");
-      const oneDay = 24 * 60 * 60 * 1000;
-      if (
-        dismissedId &&
-        dismissedTime &&
-        Date.now() - Number(dismissedTime) < oneDay
-      ) {
-        setDismissed(true);
-        setBannerHeight(0);
-      }
-    } catch {
-      // Ignore storage failures in restricted contexts
-    }
-  }, []);
-
-  useEffect(() => {
+    let active = true;
     getActiveTopBanners()
       .then((data) => {
+        if (!active) return;
+        let isRecentlyDismissed = false;
+        try {
+          const dismissedId = localStorage.getItem("top_banner_dismissed_id");
+          const dismissedTime = localStorage.getItem("top_banner_dismissed_at");
+          const oneDay = 24 * 60 * 60 * 1000;
+          if (
+            dismissedId &&
+            dismissedTime &&
+            Date.now() - Number(dismissedTime) < oneDay
+          ) {
+            isRecentlyDismissed = true;
+          }
+        } catch {
+          // Ignore storage failures in restricted contexts
+        }
+        if (isRecentlyDismissed) {
+          setDismissed(true);
+          setBannerHeight(0);
+        }
         setBanners(data);
         setLoaded(true);
       })
       .catch(() => {
-        setLoaded(true);
+        if (active) setLoaded(true);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { getCookie, setCookie } from "cookies-next";
 import { Button } from "@/components/ui/button";
 
@@ -14,24 +14,41 @@ interface CookiePreferences {
   marketing: boolean;
 }
 
+const subscribeNoop = () => () => {};
+
+function hasConsentCookieSnapshot(): boolean {
+  try {
+    return Boolean(getCookie(COOKIE_KEY));
+  } catch {
+    return true;
+  }
+}
+
 export const CookieConsentBanner = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const hasConsent = useSyncExternalStore(
+    subscribeNoop,
+    hasConsentCookieSnapshot,
+    () => true,
+  );
+  const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     analytics: false,
     marketing: false,
   });
 
+  const isOpen = openOverride !== null ? openOverride : !hasConsent;
+
   useEffect(() => {
-    const consent = getCookie(COOKIE_KEY);
-    if (!consent) {
-      setIsOpen(true);
+    if (isOpen && !showSettings) {
       document.body.classList.add("pt-[44px]", "md:pt-0");
+    } else {
+      document.body.classList.remove("pt-[44px]", "md:pt-0");
     }
     return () => {
       document.body.classList.remove("pt-[44px]", "md:pt-0");
     };
-  }, []);
+  }, [isOpen, showSettings]);
 
   const handleAcceptAll = () => {
     setCookie(COOKIE_KEY, "accepted", { maxAge: 365 * 24 * 60 * 60 });
@@ -40,7 +57,7 @@ export const CookieConsentBanner = () => {
       JSON.stringify({ analytics: true, marketing: true }),
       { maxAge: 365 * 24 * 60 * 60 },
     );
-    setIsOpen(false);
+    setOpenOverride(false);
     setShowSettings(false);
   };
 
@@ -51,7 +68,7 @@ export const CookieConsentBanner = () => {
       JSON.stringify({ analytics: false, marketing: false }),
       { maxAge: 365 * 24 * 60 * 60 },
     );
-    setIsOpen(false);
+    setOpenOverride(false);
     setShowSettings(false);
   };
 
@@ -60,7 +77,7 @@ export const CookieConsentBanner = () => {
     setCookie(COOKIE_PREFERENCES_KEY, JSON.stringify(preferences), {
       maxAge: 365 * 24 * 60 * 60,
     });
-    setIsOpen(false);
+    setOpenOverride(false);
     setShowSettings(false);
   };
 
@@ -69,7 +86,7 @@ export const CookieConsentBanner = () => {
       <button
         type="button"
         onClick={() => {
-          setIsOpen(true);
+          setOpenOverride(true);
           setShowSettings(true);
         }}
         className="fixed bottom-20 right-4 z-30 p-3 bg-gray-900 text-white rounded-full shadow-2xl hover:bg-gray-800 transition-colors md:bottom-4 md:right-4 md:z-50"
@@ -93,7 +110,7 @@ export const CookieConsentBanner = () => {
                   type="button"
                   aria-label="Close cookie preferences"
                   onClick={() => {
-                    setIsOpen(false);
+                    setOpenOverride(false);
                     setShowSettings(false);
                   }}
                   className="text-gray-500 hover:text-gray-700"

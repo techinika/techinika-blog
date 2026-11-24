@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   ShieldCheck,
@@ -9,10 +9,19 @@ import {
   CreditCard,
   Mail,
   ExternalLink,
+  Download,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import TicketQrCode from "@/components/parts/events/TicketQrCode";
 import type { RegistrationSubmitResponse } from "@/components/parts/events/eventRegistration";
+import { generateTicketReceiptPdf } from "@/lib/ticket-pdf";
+import { safeFormatDate } from "@/lib/utils";
+import type { EventInterface } from "@/types/event";
+import {
+  cacheTicketUrlsInServiceWorker,
+  saveOfflineTicket,
+} from "@/lib/offline-tickets";
 
 interface Props {
   registrationResult: RegistrationSubmitResponse;
@@ -20,6 +29,7 @@ interface Props {
   formAnswers: Record<string, any>;
   isFree: boolean;
   selectedTicket: any;
+  event?: EventInterface | null;
 }
 
 export default function RegistrationSuccessStep({
@@ -28,10 +38,12 @@ export default function RegistrationSuccessStep({
   formAnswers,
   isFree,
   selectedTicket,
+  event,
 }: Props) {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [resendFeedback, setResendFeedback] = useState<string | null>(null);
 
   const reg = registrationResult?.registration;
@@ -56,6 +68,70 @@ export default function RegistrationSuccessStep({
     typeof window !== "undefined" && ticketUrl
       ? `${window.location.origin}${ticketUrl}`
       : reg?.id || "";
+
+  const attendeeName =
+    typeof formAnswers["full_name"] === "string"
+      ? formAnswers["full_name"]
+      : "Guest";
+  const attendeeEmail =
+    typeof formAnswers["email"] === "string" ? formAnswers["email"] : "";
+
+  useEffect(() => {
+    if (currentStatus !== "confirmed" || !reg?.id) return;
+
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://techinika.com";
+    const fullQrUrl = ticketUrl ? `${origin}${ticketUrl}` : reg.id;
+
+    void saveOfflineTicket({
+      registrationId: reg.id,
+      status: "confirmed",
+      ticketName,
+      amount,
+      currency,
+      attendeeName,
+      attendeeEmail,
+      createdAt: new Date().toISOString(),
+      token: reg.token || "",
+      event: event
+        ? {
+            id: event.id,
+            title: event.title,
+            slug: event.slug,
+            location: event.location,
+            format: event.format,
+            dateLabel: event.start_date
+              ? safeFormatDate(event.start_date)
+              : null,
+          }
+        : null,
+      invoice: registrationResult?.invoiceId
+        ? {
+            id: registrationResult.invoiceId,
+            amount,
+            currency,
+            status: "paid",
+          }
+        : null,
+      qrPayload: fullQrUrl,
+      savedAt: new Date().toISOString(),
+    });
+    void cacheTicketUrlsInServiceWorker(reg.id, reg.token);
+  }, [
+    currentStatus,
+    reg?.id,
+    reg?.token,
+    ticketName,
+    amount,
+    currency,
+    attendeeName,
+    attendeeEmail,
+    ticketUrl,
+    event,
+    registrationResult?.invoiceId,
+  ]);
 
   const checkPaymentStatus = async () => {
     if (!reg?.id) return;
@@ -122,6 +198,60 @@ export default function RegistrationSuccessStep({
       setResendFeedback(err?.message || "Failed to resend email right now.");
     } finally {
       setResendingEmail(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!reg?.id || currentStatus !== "confirmed") return;
+    setDownloadingPdf(true);
+    setResendFeedback(null);
+
+    try {
+      const origin =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : "https://techinika.com";
+      const fullQrUrl = ticketUrl ? `${origin}${ticketUrl}` : reg.id;
+
+      await generateTicketReceiptPdf({
+        registration: {
+          id: reg.id,
+          status: currentStatus,
+          ticketName,
+          amount,
+          currency,
+          attendeeName:
+            typeof formAnswers["full_name"] === "string"
+              ? formAnswers["full_name"]
+              : "Guest",
+          attendeeEmail:
+            typeof formAnswers["email"] === "string" ? formAnswers["email"] : "",
+        },
+        event: event
+          ? {
+              title: event.title,
+              slug: event.slug,
+              location: event.location,
+              format: event.format,
+              dateLabel: event.start_date
+                ? safeFormatDate(event.start_date)
+                : null,
+            }
+          : null,
+        invoice: registrationResult?.invoiceId
+          ? {
+              id: registrationResult.invoiceId,
+              amount,
+              currency,
+              status: "paid",
+            }
+          : null,
+        qrPayload: fullQrUrl,
+      });
+    } catch {
+      setResendFeedback("Could not generate your PDF ticket right now.");
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -215,14 +345,29 @@ export default function RegistrationSuccessStep({
           )}
 
           {currentStatus === "confirmed" && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-6 py-3 bg-slate-950 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
-            >
-              <Printer size={16} />
-              Print Confirmation
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={downloadingPdf}
+                className="px-6 py-3 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors inline-flex items-center gap-2 disabled:opacity-50"
+              >
+                {downloadingPdf ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Download size={16} />
+                )}
+                {downloadingPdf ? "Generating PDF..." : "Download PDF Ticket"}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-5 py-3 bg-slate-950 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
+              >
+                <Printer size={16} />
+                Print Confirmation
+              </button>
+            </>
           )}
 
           {currentStatus === "pending_payment" && (

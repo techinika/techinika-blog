@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   Loader2,
   Lock,
   Mail,
@@ -20,6 +21,11 @@ import {
   Ticket,
 } from "lucide-react";
 import TicketQrCode from "@/components/parts/events/TicketQrCode";
+import { generateTicketReceiptPdf } from "@/lib/ticket-pdf";
+import {
+  cacheTicketUrlsInServiceWorker,
+  saveOfflineTicket,
+} from "@/lib/offline-tickets";
 
 interface InvoiceData {
   invoice: {
@@ -104,6 +110,7 @@ export default function EventPaymentPage({
   const [checking, setChecking] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const pollCountRef = useRef(0);
 
   const loadInvoice = useCallback(
@@ -169,6 +176,46 @@ export default function EventPaymentPage({
           loaded.paymentOptions.pesapalConfigured
         ) {
           setSelectedGatewayMethod("card");
+        }
+
+        if (
+          loaded.registration?.status === "confirmed" ||
+          loaded.invoice?.status === "paid"
+        ) {
+          const origin =
+            typeof window !== "undefined"
+              ? window.location.origin
+              : "https://techinika.com";
+          const passQrUrl = `${origin}/events/registration/${loaded.registration.id}?token=${loaded.registration.token}`;
+
+          void saveOfflineTicket({
+            registrationId: loaded.registration.id,
+            status: loaded.registration.status,
+            ticketName: loaded.registration.ticketName,
+            amount: loaded.invoice.amount,
+            currency: loaded.invoice.currency,
+            attendeeName: loaded.registration.attendeeName,
+            attendeeEmail: loaded.registration.attendeeEmail,
+            createdAt: loaded.invoice.paidAt || new Date().toISOString(),
+            token: loaded.registration.token,
+            event: loaded.event,
+            invoice: {
+              id: loaded.invoice.id,
+              amount: loaded.invoice.amount,
+              currency: loaded.invoice.currency,
+              status: loaded.invoice.status,
+              paymentMethod: loaded.invoice.paymentMethod,
+              paymentReference: loaded.invoice.paymentReference,
+              paidAt: loaded.invoice.paidAt,
+              token: loaded.invoice.token,
+            },
+            qrPayload: passQrUrl,
+            savedAt: new Date().toISOString(),
+          });
+          void cacheTicketUrlsInServiceWorker(
+            loaded.registration.id,
+            loaded.registration.token,
+          );
         }
 
         return loaded;
@@ -457,6 +504,58 @@ export default function EventPaymentPage({
     }
   };
 
+  const handleDownloadPdf = async () => {
+    if (!data) return;
+    const confirmed =
+      data.invoice.status === "paid" || data.registration.status === "confirmed";
+    if (!confirmed) return;
+
+    setDownloadingPdf(true);
+    setActionMessage(null);
+    setError(null);
+
+    try {
+      const origin =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : "https://techinika.com";
+      const passQrUrl = `${origin}${data.registration.ticketUrl}`;
+
+      await generateTicketReceiptPdf({
+        registration: {
+          id: data.registration.id,
+          status: "confirmed",
+          ticketName: data.registration.ticketName,
+          amount: data.invoice.amount,
+          currency: data.invoice.currency,
+          attendeeName: data.registration.attendeeName,
+          attendeeEmail: data.registration.attendeeEmail,
+        },
+        event: data.event,
+        invoice: {
+          id: data.invoice.id,
+          amount: data.invoice.amount,
+          currency: data.invoice.currency,
+          status: data.invoice.status,
+          paymentMethod: data.invoice.paymentMethod,
+          paymentReference: data.invoice.paymentReference,
+          paidAt: data.invoice.paidAt,
+        },
+        qrPayload: passQrUrl,
+      });
+
+      setActionMessage("Your branded PDF ticket receipt has been downloaded.");
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not generate your PDF ticket right now.",
+      );
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50/60 flex items-center justify-center px-4">
@@ -627,8 +726,21 @@ export default function EventPaymentPage({
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
+                    onClick={handleDownloadPdf}
+                    disabled={downloadingPdf}
+                    className="px-6 py-3 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors inline-flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {downloadingPdf ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <Download size={16} />
+                    )}
+                    {downloadingPdf ? "Generating PDF..." : "Download PDF Ticket"}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => window.print()}
-                    className="px-6 py-3 bg-slate-950 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
+                    className="px-5 py-3 bg-slate-950 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
                   >
                     <Printer size={16} />
                     Print Ticket
@@ -644,7 +756,7 @@ export default function EventPaymentPage({
                   </button>
                   <Link
                     href={registration.ticketUrl}
-                    className="px-5 py-3 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
+                    className="px-5 py-3 bg-slate-100 text-slate-800 rounded-xl text-sm font-semibold hover:bg-slate-200 transition-colors"
                   >
                     Open Ticket Pass
                   </Link>

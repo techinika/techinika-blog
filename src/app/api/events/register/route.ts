@@ -294,6 +294,7 @@ export async function POST(request: NextRequest) {
         price: Number(matchedTicket.price) || 0,
         currency: matchedTicket.currency || "RWF",
       };
+      (serverTicket as { id: string; name: string; price: number; currency: string; limit?: number }).limit = ticketLimit;
     } else if (meta?.is_free === false) {
       return NextResponse.json(
         { error: "Tickets are not available for this event yet" },
@@ -306,14 +307,6 @@ export async function POST(request: NextRequest) {
     const requiresApproval = !!(meta?.requires_approval ?? false);
 
     const attendeeId = await upsertEventAttendee(supabase, email, fullName, rawPhone);
-
-    const { data: existingAuthor } = await supabase
-      .from("authors")
-      .select("id")
-      .ilike("email", email)
-      .maybeSingle();
-
-    const authorUserId = existingAuthor?.id ?? null;
 
     let existingReg: {
       id: string;
@@ -347,18 +340,6 @@ export async function POST(request: NextRequest) {
       existingReg = data ?? null;
     }
 
-    if (!existingReg && authorUserId) {
-      const { data } = await supabase
-        .from("event_registrations")
-        .select("id, status, ticket_name, unit_price, currency")
-        .eq("event_id", eventId)
-        .eq("user_id", authorUserId)
-        .neq("status", "cancelled")
-        .limit(1)
-        .maybeSingle();
-      existingReg = data ?? null;
-    }
-
     const originHint = request.nextUrl.origin;
 
     if (existingReg) {
@@ -372,7 +353,9 @@ export async function POST(request: NextRequest) {
 
       const ticketUrlObj = await buildTicketUrl(existingReg.id, originHint);
       const checkoutUrlObj =
-        existingInvoice?.id && existingInvoice.status !== "paid"
+        existingReg.status === "pending_payment" &&
+        existingInvoice?.id &&
+        existingInvoice.status !== "paid"
           ? await buildCheckoutUrl(existingInvoice.id, originHint)
           : null;
 
@@ -409,7 +392,7 @@ export async function POST(request: NextRequest) {
       .from("event_registrations")
       .insert({
         event_id: eventId,
-        user_id: authorUserId,
+        user_id: null,
         attendee_id: attendeeId,
         attendee_email: email,
         attendee_name: fullName,
@@ -429,6 +412,48 @@ export async function POST(request: NextRequest) {
         { error: "Failed to create registration" },
         { status: 500 },
       );
+    }
+
+    // Re-check capacity and ticket limits after insert to prevent concurrent overselling
+    if (capacity > 0) {
+      const { count: postInsertCount } = await supabase
+        .from("event_registrations")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", eventId)
+        .neq("status", "cancelled");
+
+      if ((postInsertCount ?? 0) > capacity) {
+        await supabase
+          .from("event_registrations")
+          .delete()
+          .eq("id", registration.id);
+        return NextResponse.json(
+          { error: "This event has reached full capacity" },
+          { status: 409 },
+        );
+      }
+    }
+
+    const serverTicketLimit =
+      (serverTicket as { limit?: number } | null)?.limit ?? 0;
+    if (serverTicket && serverTicketLimit > 0) {
+      const { count: postTicketCount } = await supabase
+        .from("event_registrations")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", eventId)
+        .eq("ticket_id", serverTicket.id)
+        .neq("status", "cancelled");
+
+      if ((postTicketCount ?? 0) > serverTicketLimit) {
+        await supabase
+          .from("event_registrations")
+          .delete()
+          .eq("id", registration.id);
+        return NextResponse.json(
+          { error: `${serverTicket.name || "This ticket tier"} is sold out` },
+          { status: 409 },
+        );
+      }
     }
 
     let invoiceId: string | null = null;
@@ -451,26 +476,6 @@ export async function POST(request: NextRequest) {
         console.error("Error creating invoice:", invError);
       } else {
         invoiceId = invoice?.id ?? null;
-      }
-    }
-
-    if (authorUserId) {
-      const { error: userEventError } = await supabase
-        .from("user_events")
-        .upsert(
-          {
-            user_id: authorUserId,
-            event_id: eventId,
-            registration_id: registration.id,
-            invoice_id: invoiceId,
-            status:
-              registrationStatus === "confirmed" ? "attending" : "registered",
-          },
-          { onConflict: "user_id,event_id" },
-        );
-
-      if (userEventError) {
-        console.error("Failed to create user_events record:", userEventError);
       }
     }
 

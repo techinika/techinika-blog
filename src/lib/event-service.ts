@@ -158,12 +158,6 @@ export async function confirmInvoiceAndRegistration(
   let emailSent = Boolean(reg.confirmation_email_sent_at);
 
   if (!reg.confirmation_email_sent_at) {
-    const { data: eventRow } = await supabase
-      .from("events")
-      .select("id, title, slug, start_date, end_date, location")
-      .eq("id", reg.event_id)
-      .maybeSingle();
-
     const attendeeRecord = Array.isArray(reg.attendee)
       ? reg.attendee[0]
       : reg.attendee;
@@ -175,38 +169,61 @@ export async function confirmInvoiceAndRegistration(
     });
 
     if (email) {
-      try {
-        const ticketUrlObj = await buildTicketUrl(reg.id, params.originHint);
-        const [checkoutUrlObj] = await Promise.all([
-          buildCheckoutUrl(invoice.id, params.originHint),
-        ]);
-        await sendRegistrationEmail({
-          to: email,
-          fullName,
-          eventTitle: eventRow?.title || "Techinika Event",
-          registrationId: reg.id,
-          status: "confirmed",
-          eventDate: formatEventDateLabel(
-            eventRow?.start_date,
-            eventRow?.end_date,
-          ),
-          eventLocation: eventRow?.location || null,
-          ticketName: reg.ticket_name || null,
-          amount: Number(invoice.amount) || 0,
-          currency: invoice.currency || "RWF",
-          checkoutUrl: checkoutUrlObj.fullUrl,
-          ticketUrl: ticketUrlObj.fullUrl,
-          invoiceId: invoice.id,
-        });
+      const claimTimestamp = new Date().toISOString();
+      const { data: claimed } = await supabase
+        .from("event_registrations")
+        .update({ confirmation_email_sent_at: claimTimestamp })
+        .eq("id", reg.id)
+        .is("confirmation_email_sent_at", null)
+        .select("id")
+        .maybeSingle();
 
+      if (claimed?.id) {
+        try {
+          const { data: eventRow } = await supabase
+            .from("events")
+            .select("id, title, slug, start_date, end_date, location")
+            .eq("id", reg.event_id)
+            .maybeSingle();
+
+          const [ticketUrlObj, checkoutUrlObj] = await Promise.all([
+            buildTicketUrl(reg.id, params.originHint),
+            buildCheckoutUrl(invoice.id, params.originHint),
+          ]);
+          await sendRegistrationEmail({
+            to: email,
+            fullName,
+            eventTitle: eventRow?.title || "Techinika Event",
+            registrationId: reg.id,
+            status: "confirmed",
+            eventDate: formatEventDateLabel(
+              eventRow?.start_date,
+              eventRow?.end_date,
+            ),
+            eventLocation: eventRow?.location || null,
+            ticketName: reg.ticket_name || null,
+            amount: Number(invoice.amount) || 0,
+            currency: invoice.currency || "RWF",
+            checkoutUrl: checkoutUrlObj.fullUrl,
+            ticketUrl: ticketUrlObj.fullUrl,
+            invoiceId: invoice.id,
+          });
+
+          emailSent = true;
+        } catch (emailErr) {
+          console.error(
+            "Failed to send post-payment confirmation email:",
+            emailErr,
+          );
+          emailSent = false;
+          await supabase
+            .from("event_registrations")
+            .update({ confirmation_email_sent_at: null })
+            .eq("id", reg.id)
+            .eq("confirmation_email_sent_at", claimTimestamp);
+        }
+      } else {
         emailSent = true;
-        await supabase
-          .from("event_registrations")
-          .update({ confirmation_email_sent_at: new Date().toISOString() })
-          .eq("id", reg.id);
-      } catch (emailErr) {
-        console.error("Failed to send post-payment confirmation email:", emailErr);
-        emailSent = false;
       }
     }
   }

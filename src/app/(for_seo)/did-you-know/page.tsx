@@ -1,7 +1,7 @@
 import DidYouKnowPage from "@/components/pages/did-you-know/DidYouKnowPage";
 import { getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
-import { baseUrl } from "@/lib/utils";
+import { baseUrl, serializeJsonLd } from "@/lib/utils";
 import { Metadata } from "next";
 import { DidYouKnow } from "@/types/article";
 
@@ -86,7 +86,7 @@ async function page() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
       />
       <DidYouKnowPage initialFacts={facts} initialLatestArticles={latestArticles} />
     </div>

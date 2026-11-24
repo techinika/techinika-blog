@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { OneTopicPage } from "@/components/pages/forum/OneTopicPage";
 import { getForumTopicBySlug, getOneForumTopic } from "@/supabase/crud/GET/forum";
 import { baseUrl } from "@/lib/supabase-constants";
+import { serializeJsonLd } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -81,7 +82,7 @@ export default async function Page({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "DiscussionForumPosting",
             headline: topic.title,
@@ -119,7 +120,7 @@ export default async function Page({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [

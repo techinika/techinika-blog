@@ -1,44 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Check, Copy, Facebook, Linkedin, Twitter } from "lucide-react";
 
 interface ArticleShareButtonsProps {
   title: string;
 }
 
+const subscribeNoop = () => () => {};
+
 export default function ArticleShareButtons({
   title,
 }: ArticleShareButtonsProps) {
   const [copied, setCopied] = useState(false);
+  const currentHref = useSyncExternalStore(
+    subscribeNoop,
+    () => window.location.href,
+    () => "",
+  );
 
-  const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
-    const shareUrl = window.location.href;
-    const shareTitle = title;
-
-    let url = "";
-    switch (platform) {
-      case "twitter":
-        url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-          shareUrl,
-        )}&text=${encodeURIComponent(shareTitle)}`;
-        break;
-      case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-          shareUrl,
-        )}`;
-        break;
-      case "linkedin":
-        url = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(
-          shareUrl,
-        )}&title=${encodeURIComponent(shareTitle)}`;
-        break;
-    }
-
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  };
+  const twitterHref = currentHref
+    ? `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentHref)}&text=${encodeURIComponent(title)}`
+    : "#";
+  const facebookHref = currentHref
+    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentHref)}`
+    : "#";
+  const linkedinHref = currentHref
+    ? `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(currentHref)}&title=${encodeURIComponent(title)}`
+    : "#";
 
   const handleCopy = async () => {
     try {
@@ -56,30 +45,33 @@ export default function ArticleShareButtons({
         Share this story
       </span>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => handleShare("twitter")}
+        <a
+          href={twitterHref}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on X (Twitter)"
           className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-primary hover:text-primary transition-colors"
         >
           <Twitter className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => handleShare("facebook")}
+        </a>
+        <a
+          href={facebookHref}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on Facebook"
           className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-primary hover:text-primary transition-colors"
         >
           <Facebook className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => handleShare("linkedin")}
+        </a>
+        <a
+          href={linkedinHref}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on LinkedIn"
           className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-primary hover:text-primary transition-colors"
         >
           <Linkedin className="h-4 w-4" />
-        </button>
+        </a>
         <button
           type="button"
           onClick={handleCopy}

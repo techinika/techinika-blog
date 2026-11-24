@@ -48,7 +48,7 @@ const EVENT_SELECT = `
     image_ref,
     image:assets!image_ref(id, url)
   ),
-  contact_person:authors!contact_person_id (id, name, email),
+  contact_person:authors!contact_person_id (id, name, title, username),
   event_speakers (
     note,
     speaker:speakers (
@@ -85,7 +85,7 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
     .order("start_date", { ascending: false });
 
   if (error) {
-    console.error("Error fetching events:", error);
+    console.error("Error fetching events:", error.message || error);
     return [];
   }
 
@@ -103,7 +103,7 @@ export async function getEventBySlug(
     .single();
 
   if (error) {
-    console.error("Error fetching event:", error);
+    console.error("Error fetching event:", error.message || error);
     return null;
   }
 
@@ -132,7 +132,6 @@ export const getEventSpeakers = async (
                 name
             )
         )
-      )
       `,
       )
       .eq("event_id", eventId);
@@ -170,7 +169,6 @@ export const getEventCompanies = async (
             created_at,
             website
         )
-      )
       `,
       )
       .eq("event_id", eventId);
@@ -208,7 +206,6 @@ export const getCompanyEvents = async (
             start_date,
             publish_status
         )
-      )
       `,
       )
       .eq("company_id", companyId);
@@ -264,7 +261,7 @@ export async function getEventMetaDetails(eventId: string | undefined) {
       .single();
 
     return data ?? null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -281,7 +278,7 @@ export async function getEventTickets(eventId: string | undefined) {
       .order("price", { ascending: true });
 
     return data ?? [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -298,7 +295,7 @@ export async function getEventFormFields(eventId: string | undefined) {
       .order("sort_order", { ascending: true });
 
     return data ?? [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -316,7 +313,7 @@ export async function fetchUpcomingEvents(): Promise<EventInterface[]> {
     );
 
   if (error) {
-    console.error("Error fetching upcoming events:", error);
+    console.error("Error fetching upcoming events:", error.message || error);
     return [];
   }
 

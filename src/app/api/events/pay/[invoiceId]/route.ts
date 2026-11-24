@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getEnv } from "@/lib/env";
 import {
   buildCheckoutUrl,
   buildTicketUrl,
@@ -98,9 +97,37 @@ async function handleFetchInvoice(
   const targetEventId = invoice.event_id || reg.event_id;
   const { data: eventRow } = await supabase
     .from("events")
-    .select("id, title, slug, location, format, start_date, end_date")
+    .select("id, title, slug, location, format, start_date, end_date, organizer_id")
     .eq("id", targetEventId)
     .maybeSingle();
+
+  let momoCode: string | null = null;
+  let momoName = "Event Organizer";
+
+  if (eventRow?.organizer_id) {
+    const { data: companyWithMomo, error: momoErr } = await supabase
+      .from("featured_startups")
+      .select("id, name, momo_pay_code, momo_pay_name")
+      .eq("id", eventRow.organizer_id)
+      .maybeSingle();
+
+    if (!momoErr && companyWithMomo) {
+      momoCode = companyWithMomo.momo_pay_code?.trim() || null;
+      momoName =
+        companyWithMomo.momo_pay_name?.trim() ||
+        companyWithMomo.name?.trim() ||
+        "Event Organizer";
+    } else {
+      const { data: companyBasic } = await supabase
+        .from("featured_startups")
+        .select("id, name")
+        .eq("id", eventRow.organizer_id)
+        .maybeSingle();
+      if (companyBasic?.name) {
+        momoName = companyBasic.name.trim();
+      }
+    }
+  }
 
   const originHint = request.nextUrl.origin;
   const [checkoutUrlObj, ticketUrlObj] = await Promise.all([
@@ -109,8 +136,6 @@ async function handleFetchInvoice(
   ]);
 
   const currency = (invoice.currency || "RWF").toUpperCase();
-  const momoCode = getEnv("NEXT_PUBLIC_MOMO_PAY_CODE") || null;
-  const momoName = getEnv("NEXT_PUBLIC_MOMO_PAY_NAME") || "Techinika";
 
   return NextResponse.json({
     invoice: {

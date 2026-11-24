@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { Calendar, Clock, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { Calendar, Clock, Sparkles, Ticket, X } from "lucide-react";
 import { EventInterface, EventTypeFilter } from "@/types/event";
 import Loading from "@/app/loading";
 import { fetchAllEvents, fetchUpcomingEvents } from "@/supabase/crud/GET/event";
@@ -9,6 +10,7 @@ import { FilterSidebar } from "@/components/parts/events/EventsSidebarFilter";
 import LatestArticlesSection from "@/components/parts/articles/LatestArticlesSection";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { EventListItem } from "@/components/parts/events/EventsListItem";
+import { serializeJsonLd } from "@/lib/utils";
 
 interface EventsPageProps {
   initialEvents?: EventInterface[];
@@ -138,11 +140,11 @@ const EventsPage: React.FC<EventsPageProps> = ({
     <div className="min-h-screen bg-slate-50/60 pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonSchema) }}
       />
 
       <header className="bg-slate-950 text-white py-14 sm:py-18">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-blue-300 text-xs font-semibold uppercase tracking-[0.14em] mb-3">
               <Sparkles size={14} /> Ecosystem Calendar
@@ -155,6 +157,14 @@ const EventsPage: React.FC<EventsPageProps> = ({
               Rwanda and Africa&apos;s technology ecosystem.
             </p>
           </div>
+
+          <Link
+            href="/events/my-tickets"
+            className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+          >
+            <Ticket className="w-4 h-4 text-blue-300" />
+            My Saved Tickets
+          </Link>
         </div>
       </header>
 

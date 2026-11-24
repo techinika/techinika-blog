@@ -163,7 +163,6 @@ export async function sendRegistrationEmail({
 
   const baseAppUrl = (
     getEnv("NEXT_PUBLIC_BASE_URL") ||
-    getEnv("NEXT_PUBLIC_MAIN_APP_URL") ||
     "https://techinika.com"
   ).replace(/\/+$/, "");
 

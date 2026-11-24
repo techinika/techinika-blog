@@ -194,51 +194,40 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
     };
   }, [showShareMenu]);
 
-  const handleShare = async (platform: string) => {
-    setShowShareMenu(false);
+  const shareUrl = `${baseUrl}/opportunities/${oppo}`;
+  const orgName =
+    opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
+  const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${orgName}. Link: ${shareUrl}`;
+  const encodedShareText = encodeURIComponent(shareText);
 
-    const shareUrl = `${baseUrl}/opportunities/${oppo}`;
-    const orgName =
-      opportunity?.company?.name ?? opportunity?.organization ?? "Techinika";
-    const shareText = `Check out this ${opportunity?.type} opportunity: "${opportunity?.title}" at ${orgName}. Link: ${shareUrl}`;
-    const encodedShareText = encodeURIComponent(shareText);
-
-    if (platform === "copy") {
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(shareUrl);
-        }
-        setCopiedFeedback(true);
-        setTimeout(() => setCopiedFeedback(false), 2000);
-      } catch (err) {
-        console.error("Could not copy text: ", err);
-      }
-      return;
-    }
-
-    let url = "";
+  const getShareHref = (platform: string): string | null => {
     switch (platform) {
       case "whatsapp":
-        url = `https://api.whatsapp.com/send?text=${encodedShareText}`;
-        break;
+        return `https://api.whatsapp.com/send?text=${encodedShareText}`;
       case "x":
-        url = `https://twitter.com/intent/tweet?text=${encodedShareText}`;
-        break;
+        return `https://twitter.com/intent/tweet?text=${encodedShareText}`;
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-          shareUrl,
-        )}`;
-        break;
+        return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
       case "linkedin":
-        url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(
+        return `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(
           `${opportunity?.type} opportunity at ${orgName}: ${shareUrl}`,
         )}`;
-        break;
       default:
-        return;
+        return null;
     }
+  };
 
-    window.open(url, "_blank", "noopener,noreferrer");
+  const handleCopyShare = async () => {
+    setShowShareMenu(false);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+      setCopiedFeedback(true);
+      setTimeout(() => setCopiedFeedback(false), 2000);
+    } catch (err) {
+      console.error("Could not copy text: ", err);
+    }
   };
 
   const handleExternalLinkClick = async () => {
@@ -300,22 +289,45 @@ export const OpportunitySidebar: React.FC<OpportunitySidebarProps> = ({
               role="menu"
             >
               <div className="p-1.5 space-y-0.5">
-                {sharePlatforms.map((platform) => (
-                  <button
-                    key={platform.platform}
-                    type="button"
-                    onClick={() => handleShare(platform.platform)}
-                    className="w-full text-left flex items-center p-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                    role="menuitem"
-                  >
-                    <span
-                      className={`p-1.5 mr-2.5 rounded-lg ${platform.color} text-white`}
+                {sharePlatforms.map((platform) => {
+                  const externalHref = getShareHref(platform.platform);
+                  if (!externalHref) {
+                    return (
+                      <button
+                        key={platform.platform}
+                        type="button"
+                        onClick={handleCopyShare}
+                        className="w-full text-left flex items-center p-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                        role="menuitem"
+                      >
+                        <span
+                          className={`p-1.5 mr-2.5 rounded-lg ${platform.color} text-white`}
+                        >
+                          <platform.Icon className="w-3.5 h-3.5" />
+                        </span>
+                        {platform.name}
+                      </button>
+                    );
+                  }
+                  return (
+                    <a
+                      key={platform.platform}
+                      href={externalHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShowShareMenu(false)}
+                      className="w-full text-left flex items-center p-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                      role="menuitem"
                     >
-                      <platform.Icon className="w-3.5 h-3.5" />
-                    </span>
-                    {platform.name}
-                  </button>
-                ))}
+                      <span
+                        className={`p-1.5 mr-2.5 rounded-lg ${platform.color} text-white`}
+                      >
+                        <platform.Icon className="w-3.5 h-3.5" />
+                      </span>
+                      {platform.name}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           )}

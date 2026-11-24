@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Send, Loader2 } from "lucide-react";
 import { TopicType } from "@/types/forum";
 import { getCookie, setCookie } from "cookies-next/client";
@@ -9,25 +9,32 @@ interface TopicFormProps {
   onSuccess: () => void;
 }
 
+const subscribeNoop = () => () => {};
+
+function getSavedAuthorNameSnapshot(): string {
+  try {
+    const saved = getCookie("crtempuser_name");
+    return typeof saved === "string" && saved.trim() ? saved : "";
+  } catch {
+    return "";
+  }
+}
+
 export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
+  const savedAuthorName = useSyncExternalStore(
+    subscribeNoop,
+    getSavedAuthorNameSnapshot,
+    () => "",
+  );
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<TopicType>("problem");
-  const [authorName, setAuthorName] = useState("");
+  const [authorNameOverride, setAuthorNameOverride] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  useEffect(() => {
-    try {
-      const saved = getCookie("crtempuser_name");
-      if (typeof saved === "string" && saved.trim()) {
-        setAuthorName(saved);
-      }
-    } catch {
-      // Ignore cookie read failures
-    }
-  }, []);
+  const authorName = authorNameOverride ?? savedAuthorName;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,8 +79,8 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
         setSuccess(false);
         onSuccess();
       }, 1500);
-    } catch (err: any) {
-      setError(err?.message || "Something went wrong");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setIsSubmitting(false);
     }
@@ -188,7 +195,7 @@ export const TopicForm: React.FC<TopicFormProps> = ({ onSuccess }) => {
           id="forum-topic-author"
           type="text"
           value={authorName}
-          onChange={(e) => setAuthorName(e.target.value)}
+          onChange={(e) => setAuthorNameOverride(e.target.value)}
           placeholder="Anonymous"
           maxLength={100}
           className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"

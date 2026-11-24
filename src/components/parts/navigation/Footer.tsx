@@ -183,6 +183,24 @@ export function Footer() {
                 Tech Insights
               </Link>
               <Link
+                href="/events/my-tickets"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                My Saved Tickets
+              </Link>
+              <Link
+                href="/events/organizer"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Organizer Check-In
+              </Link>
+              <Link
+                href="/companies/settings"
+                className="block text-sm text-gray-600 hover:text-gray-900"
+              >
+                Company Settings
+              </Link>
+              <Link
                 href="/contact"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >

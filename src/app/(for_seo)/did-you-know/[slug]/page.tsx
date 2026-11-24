@@ -1,7 +1,7 @@
 import { getDidYouKnowBySlug, getRelatedDidYouKnows, getAllDidYouKnows } from "@/supabase/crud/GET/did-you-know";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { getSidebarAds } from "@/supabase/crud/GET/banner_ad";
-import { baseUrl } from "@/lib/utils";
+import { baseUrl, serializeJsonLd } from "@/lib/utils";
 import { DidYouKnow } from "@/types/article";
 import { RelatedDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { BannerAd } from "@/types/banner_ad";
@@ -128,7 +128,7 @@ async function page({ params }: { params: Promise<{ slug: string }> }) {
       {articleSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
         />
       )}
       <SingleFactPage

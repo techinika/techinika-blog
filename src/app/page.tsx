@@ -12,7 +12,7 @@ import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { getDidYouKnow } from "@/supabase/crud/GET/did-you-know";
 import { getUpcomingOpportunities } from "@/supabase/crud/GET/opportunity";
 import { JoinedArticle } from "@/types/article";
-import { baseUrl } from "@/lib/utils";
+import { baseUrl, serializeJsonLd } from "@/lib/utils";
 
 export const revalidate = 300;
 
@@ -154,7 +154,7 @@ export default async function Page() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonSchema) }}
       />
       <HomePage
         articles={articles}

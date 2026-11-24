@@ -1,5 +1,5 @@
 import OpportunityDetailPage from "@/components/pages/opportunities/OneOpportunityPage";
-import { baseUrl, defaultTags, normalizeHttpUrl } from "@/lib/utils";
+import { baseUrl, defaultTags, normalizeHttpUrl, serializeJsonLd } from "@/lib/utils";
 import { getOneOpportunity } from "@/supabase/crud/GET/opportunity";
 import { getLatestArticles } from "@/supabase/crud/GET/article";
 import { Metadata } from "next";
@@ -138,7 +138,7 @@ async function page({ params }: { params: Promise<{ opportunity: string }> }) {
       <Script
         id="opportunity-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(opportunitySchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(opportunitySchema) }}
       />
       <OpportunityDetailPage
         oppo={oppSlug}

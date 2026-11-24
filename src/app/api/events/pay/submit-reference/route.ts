@@ -138,11 +138,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { data: eventRow } = await supabase
+    const targetEventId = invoice.event_id || reg.event_id;
+    let eventRow: {
+      title?: string | null;
+      location?: string | null;
+      start_date?: string | null;
+      end_date?: string | null;
+      organizer_id?: string | null;
+      organizer_emails?: string[] | null;
+    } | null = null;
+
+    const { data: evWithEmails, error: evErr } = await supabase
       .from("events")
-      .select("title, location, start_date, end_date")
-      .eq("id", invoice.event_id || reg.event_id)
+      .select("title, location, start_date, end_date, organizer_id, organizer_emails")
+      .eq("id", targetEventId)
       .maybeSingle();
+
+    if (!evErr && evWithEmails) {
+      eventRow = evWithEmails;
+    } else {
+      const { data: evBasic } = await supabase
+        .from("events")
+        .select("title, location, start_date, end_date, organizer_id")
+        .eq("id", targetEventId)
+        .maybeSingle();
+      eventRow = evBasic ?? null;
+    }
 
     const ticketUrlObj = await buildTicketUrl(reg.id, request.nextUrl.origin);
 
@@ -167,8 +188,54 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const notifyEmail = getEnv("EMAIL_TO");
-    if (notifyEmail) {
+    const organizerRecipientSet = new Set<string>();
+    if (Array.isArray(eventRow?.organizer_emails)) {
+      for (const addr of eventRow.organizer_emails) {
+        if (typeof addr === "string" && addr.includes("@")) {
+          organizerRecipientSet.add(addr.trim().toLowerCase());
+        }
+      }
+    }
+
+    if (eventRow?.organizer_id) {
+      const { data: orgWithEmails, error: orgErr } = await supabase
+        .from("featured_startups")
+        .select("email, organizer_emails")
+        .eq("id", eventRow.organizer_id)
+        .maybeSingle();
+
+      if (!orgErr && orgWithEmails) {
+        if (orgWithEmails.email && orgWithEmails.email.includes("@")) {
+          organizerRecipientSet.add(orgWithEmails.email.trim().toLowerCase());
+        }
+        if (Array.isArray(orgWithEmails.organizer_emails)) {
+          for (const addr of orgWithEmails.organizer_emails) {
+            if (typeof addr === "string" && addr.includes("@")) {
+              organizerRecipientSet.add(addr.trim().toLowerCase());
+            }
+          }
+        }
+      } else {
+        const { data: orgBasic } = await supabase
+          .from("featured_startups")
+          .select("email")
+          .eq("id", eventRow.organizer_id)
+          .maybeSingle();
+        if (orgBasic?.email && orgBasic.email.includes("@")) {
+          organizerRecipientSet.add(orgBasic.email.trim().toLowerCase());
+        }
+      }
+    }
+
+    const fallbackEmail = getEnv("EMAIL_TO");
+    const recipients =
+      organizerRecipientSet.size > 0
+        ? Array.from(organizerRecipientSet)
+        : fallbackEmail
+          ? [fallbackEmail.trim()]
+          : [];
+
+    for (const notifyEmail of recipients) {
       try {
         await sendEmail({
           to: notifyEmail,
@@ -184,13 +251,13 @@ export async function POST(request: NextRequest) {
               <p><strong>Reference:</strong> ${escapeHtml(paymentReference)}</p>
               ${payerPhone ? `<p><strong>Payer Phone:</strong> ${escapeHtml(payerPhone)}</p>` : ""}
               <p><strong>Invoice ID:</strong> ${escapeHtml(invoice.id)}</p>
-              <p>Verify this payment in the admin dashboard to confirm the ticket.</p>
+              <p>Verify this payment in the organizer dashboard to confirm the ticket.</p>
             </div>
           `,
           from: getEnv("SMTP_FROM") || '"Techinika Events" <no-reply@techinika.com>',
         });
       } catch (err) {
-        console.error("Failed to notify admin of manual payment:", err);
+        console.error("Failed to notify organizer of manual payment:", err);
       }
     }
 

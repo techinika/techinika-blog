@@ -11,10 +11,15 @@ interface TopicCardProps {
   topic: ForumTopic;
 }
 
+const subscribeNoop = () => () => {};
+
 export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
   const isProblem = topic.type === "problem";
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
   const createdDate = parseSafeDate(topic.created_at);
 

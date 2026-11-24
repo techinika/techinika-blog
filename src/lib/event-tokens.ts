@@ -93,7 +93,6 @@ export async function verifyEventAccessToken(
 export function getPublicSiteUrl(originHint?: string | null): string {
   const configured =
     getEnv("NEXT_PUBLIC_BASE_URL") ||
-    getEnv("NEXT_PUBLIC_MAIN_APP_URL") ||
     originHint ||
     "https://techinika.com";
   return configured.replace(/\/+$/, "");

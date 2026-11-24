@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Zap, Clock, AlertTriangle, TrendingUp } from "lucide-react";
-import { isExpired, parseSafeDate } from "@/lib/utils";
+import { isExpired, parseSafeDate, serializeJsonLd } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { Opportunity } from "@/types/opportunity";
 import {
@@ -191,7 +191,7 @@ const OpportunitiesPage: React.FC<OpportunitiesPageProps> = ({
     <div className="min-h-screen bg-slate-50/60 pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonSchema) }}
       />
 
       <header className="bg-slate-950 text-white py-14 sm:py-18">

@@ -1,29 +1,46 @@
 {
-    "id": "techinika-news-app",
-    "name": "Techinika News",
+    "id": "/",
+    "name": "Techinika",
     "short_name": "Techinika",
-    "description": "Techinika News is a tech news platform that tells stories of people and startups solving problems with technology and opportunities/events for startups and innovation.",
+    "description": "Rwanda's tech news, startups, innovation ecosystem, and event passes.",
     "icons": [
         {
             "src": "/icons/techinika-1.png",
             "sizes": "192x192",
             "type": "image/png",
-            "purpose": "any maskable"
-        },
-        {
-            "src": "/icons/techinika-1.png",
-            "sizes": "384x384",
-            "type": "image/png"
+            "purpose": "any"
         },
         {
             "src": "/icons/techinika-2.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/pwa-maskable-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
     ],
     "theme_color": "#3182ce",
     "background_color": "#FFFFFF",
     "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "orientation": "portrait"
+    "orientation": "portrait",
+    "shortcuts": [
+        {
+            "name": "My Event Tickets",
+            "short_name": "My Tickets",
+            "description": "Open your saved event QR passes and PDF receipts offline",
+            "url": "/events/my-tickets"
+        },
+        {
+            "name": "Upcoming Events",
+            "short_name": "Events",
+            "description": "Browse upcoming Techinika events",
+            "url": "/events"
+        }
+    ]
 }

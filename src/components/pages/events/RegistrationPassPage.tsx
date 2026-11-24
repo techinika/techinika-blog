@@ -6,17 +6,34 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   Loader2,
   Lock,
   Mail,
   MapPin,
   Printer,
   RefreshCw,
+  Share2,
+  Ticket,
+  WifiOff,
 } from "lucide-react";
 import TicketQrCode from "@/components/parts/events/TicketQrCode";
+import {
+  createTicketReceiptPdfFile,
+  generateTicketReceiptPdf,
+} from "@/lib/ticket-pdf";
+import {
+  cacheTicketUrlsInServiceWorker,
+  getOfflineTicket,
+  saveOfflineTicket,
+  type OfflineTicketRecord,
+} from "@/lib/offline-tickets";
+import { useOnlineStatus } from "@/components/ui/OfflineIndicator";
+import { safeFormatDate } from "@/lib/utils";
 
 interface RegistrationPassData {
   registration: {
@@ -46,6 +63,7 @@ interface RegistrationPassData {
     status: string;
     paymentMethod?: string | null;
     paymentReference?: string | null;
+    paidAt?: string | null;
     checkoutUrl?: string | null;
     token?: string | null;
   } | null;
@@ -61,17 +79,78 @@ export default function RegistrationPassPage({
   const searchParams = useSearchParams();
   const urlToken = searchParams.get("token") || initialToken || "";
 
+  const isOnline = useOnlineStatus();
   const [accessToken, setAccessToken] = useState(urlToken);
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [needsVerification, setNeedsVerification] = useState(false);
 
   const [data, setData] = useState<RegistrationPassData | null>(null);
+  const [isOfflineCopy, setIsOfflineCopy] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const tryLoadOfflineFallback = useCallback(
+    async (tok: string, emailChallenge: string): Promise<"loaded" | "verify" | "none"> => {
+      const cached: OfflineTicketRecord | null =
+        await getOfflineTicket(registrationId);
+      if (!cached) return "none";
+
+      const tokenMatches = Boolean(tok && cached.token && tok === cached.token);
+      const emailMatches = Boolean(
+        emailChallenge &&
+          cached.attendeeEmail &&
+          emailChallenge === cached.attendeeEmail.toLowerCase(),
+      );
+
+      if (tokenMatches || emailMatches) {
+        setNeedsVerification(false);
+        setIsOfflineCopy(true);
+        setSavedAt(cached.savedAt);
+        setData({
+          registration: {
+            id: cached.registrationId,
+            status: cached.status,
+            ticketName: cached.ticketName,
+            amount: cached.amount,
+            currency: cached.currency,
+            attendeeName: cached.attendeeName,
+            attendeeEmail: cached.attendeeEmail,
+            createdAt: cached.createdAt,
+            checkedInAt: cached.checkedInAt ?? null,
+            token: cached.token,
+          },
+          event: cached.event,
+          invoice: cached.invoice,
+        });
+        if (cached.token) {
+          setAccessToken(cached.token);
+        }
+        return "loaded";
+      }
+
+      if (!tok) {
+        setNeedsVerification(true);
+        setData(null);
+        if (emailChallenge) {
+          setError(
+            "That email does not match this saved registration. Please try again.",
+          );
+        }
+        return "verify";
+      }
+
+      return "none";
+    },
+    [registrationId],
+  );
 
   const loadPass = useCallback(
     async (opts?: { tokenOverride?: string; emailOverride?: string }) => {
@@ -98,6 +177,11 @@ export default function RegistrationPassPage({
           );
         }
 
+        if (res.status === 503) {
+          const offlineOutcome = await tryLoadOfflineFallback(tok, emailChallenge);
+          if (offlineOutcome !== "none") return;
+        }
+
         const payload = await res.json().catch(() => ({}));
         if (res.status === 403 && payload.requiresVerification) {
           setNeedsVerification(true);
@@ -114,18 +198,54 @@ export default function RegistrationPassPage({
           throw new Error(payload.error || "Failed to load registration");
         }
 
+        const loaded = payload as RegistrationPassData;
         setNeedsVerification(false);
-        setData(payload as RegistrationPassData);
-        if (payload.registration?.token) {
-          setAccessToken(payload.registration.token);
+        setIsOfflineCopy(false);
+        setData(loaded);
+        if (loaded.registration?.token) {
+          setAccessToken(loaded.registration.token);
         }
-      } catch (err: any) {
-        setError(err?.message || "Could not load ticket pass");
+
+        const nowIso = new Date().toISOString();
+        setSavedAt(nowIso);
+        const origin =
+          typeof window !== "undefined"
+            ? window.location.origin
+            : "https://techinika.com";
+        const qrPayloadUrl = `${origin}/events/registration/${loaded.registration.id}?token=${loaded.registration.token}`;
+
+        void saveOfflineTicket({
+          registrationId: loaded.registration.id,
+          status: loaded.registration.status,
+          ticketName: loaded.registration.ticketName,
+          amount: loaded.registration.amount,
+          currency: loaded.registration.currency,
+          attendeeName: loaded.registration.attendeeName,
+          attendeeEmail: loaded.registration.attendeeEmail,
+          createdAt: loaded.registration.createdAt,
+          checkedInAt: loaded.registration.checkedInAt ?? null,
+          token: loaded.registration.token,
+          event: loaded.event,
+          invoice: loaded.invoice,
+          qrPayload: qrPayloadUrl,
+          savedAt: nowIso,
+        });
+        void cacheTicketUrlsInServiceWorker(
+          loaded.registration.id,
+          loaded.registration.token,
+        );
+      } catch (err: unknown) {
+        const offlineOutcome = await tryLoadOfflineFallback(tok, emailChallenge);
+        if (offlineOutcome !== "none") return;
+
+        setError(
+          err instanceof Error ? err.message : "Could not load ticket pass",
+        );
       } finally {
         setLoading(false);
       }
     },
-    [registrationId, accessToken, verifiedEmail],
+    [registrationId, accessToken, verifiedEmail, tryLoadOfflineFallback],
   );
 
   useEffect(() => {
@@ -196,6 +316,136 @@ export default function RegistrationPassPage({
       setError(err?.message || "Failed to resend email");
     } finally {
       setResending(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!data || data.registration.status !== "confirmed") return;
+    setDownloadingPdf(true);
+    setError(null);
+    setFeedback(null);
+
+    try {
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "https://techinika.com";
+      const passQrUrl = `${origin}/events/registration/${data.registration.id}?token=${data.registration.token}`;
+
+      await generateTicketReceiptPdf({
+        registration: data.registration,
+        event: data.event,
+        invoice: data.invoice,
+        qrPayload: passQrUrl,
+      });
+
+      setFeedback("Your branded PDF ticket receipt has been downloaded.");
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not generate your PDF ticket right now.",
+      );
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleShareTicket = async () => {
+    if (!data) return;
+    setSharing(true);
+    setError(null);
+    setFeedback(null);
+
+    const { registration: reg, event: ev, invoice: inv } = data;
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://techinika.com";
+    const passUrl = `${origin}/events/registration/${reg.id}?token=${reg.token}`;
+    const eventTitle = ev?.title || "Techinika Event Pass";
+
+    const detailsText = [
+      `Event: ${eventTitle}`,
+      ev?.dateLabel ? `Date: ${ev.dateLabel}` : null,
+      ev?.location ? `Location: ${ev.location}` : null,
+      `Attendee: ${reg.attendeeName}`,
+      `Ticket: ${reg.ticketName}`,
+      `Status: ${reg.status.replace("_", " ").toUpperCase()}`,
+      `Registration ID: ${reg.id}`,
+      "",
+      "Open ticket pass & PDF download:",
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n");
+
+    const copyFallback = async () => {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${detailsText}\n${passUrl}`);
+        setCopiedShare(true);
+        setFeedback("Ticket details and pass link copied to clipboard.");
+        setTimeout(() => setCopiedShare(false), 2500);
+        return true;
+      }
+      return false;
+    };
+
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        if (reg.status === "confirmed" && typeof navigator.canShare === "function") {
+          try {
+            const pdfFile = await createTicketReceiptPdfFile({
+              registration: reg,
+              event: ev,
+              invoice: inv,
+              qrPayload: passUrl,
+            });
+            const fileShareData: ShareData = {
+              title: `${eventTitle} — Event Ticket`,
+              text: `${detailsText}\n${passUrl}`,
+              files: [pdfFile],
+            };
+            if (navigator.canShare(fileShareData)) {
+              await navigator.share(fileShareData);
+              setFeedback("Ticket PDF and details shared.");
+              return;
+            }
+          } catch (fileShareErr: unknown) {
+            if (
+              fileShareErr instanceof Error &&
+              fileShareErr.name === "AbortError"
+            ) {
+              return;
+            }
+            // Fall through to link + text share below
+          }
+        }
+
+        await navigator.share({
+          title: `${eventTitle} — Event Ticket`,
+          text: detailsText,
+          url: passUrl,
+        });
+        setFeedback("Ticket details shared.");
+        return;
+      }
+
+      const copied = await copyFallback();
+      if (!copied) {
+        setError("Sharing is not supported in this browser.");
+      }
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+      try {
+        const copied = await copyFallback();
+        if (!copied) {
+          setError("Could not share your ticket right now.");
+        }
+      } catch {
+        setError("Could not share your ticket right now.");
+      }
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -327,6 +577,30 @@ export default function RegistrationPassPage({
       </header>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 mt-8">
+        {(isOfflineCopy || !isOnline) && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 font-medium">
+              <WifiOff className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>
+                Offline copy loaded from this device
+                {savedAt
+                  ? ` (synced ${safeFormatDate(savedAt, {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })})`
+                  : ""}
+                . QR check-in and PDF download work without internet.
+              </span>
+            </div>
+            <Link
+              href="/events/my-tickets"
+              className="text-xs font-bold text-amber-950 underline hover:no-underline"
+            >
+              All Saved Tickets
+            </Link>
+          </div>
+        )}
         {error && (
           <div
             role="alert"
@@ -435,25 +709,64 @@ export default function RegistrationPassPage({
             )}
 
             {isConfirmed && (
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-6 py-3 bg-slate-950 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
-              >
-                <Printer size={16} />
-                Print Ticket Pass
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={downloadingPdf}
+                  className="px-6 py-3 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors inline-flex items-center gap-2 disabled:opacity-50"
+                >
+                  {downloadingPdf ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Download size={16} />
+                  )}
+                  {downloadingPdf ? "Generating PDF..." : "Download PDF Ticket"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-5 py-3 bg-slate-950 text-white rounded-xl font-semibold text-sm hover:bg-slate-800 transition-colors inline-flex items-center gap-2"
+                >
+                  <Printer size={16} />
+                  Print Ticket Pass
+                </button>
+              </>
             )}
 
             <button
               type="button"
+              onClick={handleShareTicket}
+              disabled={sharing}
+              className="px-5 py-3 bg-white border border-slate-200 text-slate-800 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors inline-flex items-center gap-2 disabled:opacity-50"
+            >
+              {sharing ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : copiedShare ? (
+                <Check size={15} className="text-emerald-600" />
+              ) : (
+                <Share2 size={15} />
+              )}
+              {sharing ? "Sharing..." : copiedShare ? "Copied Link" : "Share"}
+            </button>
+
+            <button
+              type="button"
               onClick={handleResendEmail}
-              disabled={resending}
+              disabled={resending || !isOnline || isOfflineCopy}
               className="px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors inline-flex items-center gap-2 disabled:opacity-50"
             >
               <Mail size={15} />
               {resending ? "Sending..." : "Resend Email"}
             </button>
+
+            <Link
+              href="/events/my-tickets"
+              className="px-5 py-3 bg-slate-100 text-slate-800 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors inline-flex items-center gap-2"
+            >
+              <Ticket size={15} />
+              My Saved Tickets
+            </Link>
           </div>
         </div>
       </main>
