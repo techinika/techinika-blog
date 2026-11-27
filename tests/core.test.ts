@@ -1,0 +1,131 @@
+import { describe, it, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  checkRateLimit,
+  clearRateLimitStoreForTests,
+  getClientIp,
+} from "@/lib/rate-limit";
+import {
+  detectMobileNetwork,
+  normalizeRwandaPhone,
+  timingSafeEqualStrings,
+} from "@/lib/payment-providers";
+import { escapeHtml } from "@/lib/email";
+import {
+  signEventAccessToken,
+  verifyEventAccessToken,
+} from "@/lib/event-tokens";
+
+describe("rate-limit", () => {
+  beforeEach(() => {
+    clearRateLimitStoreForTests();
+  });
+
+  it("extracts client IP prioritizing cf-connecting-ip, x-real-ip, and x-forwarded-for", () => {
+    const req1 = new Request("https://example.com", {
+      headers: {
+        "cf-connecting-ip": "203.0.113.10",
+        "x-forwarded-for": "198.51.100.1",
+      },
+    });
+    assert.equal(getClientIp(req1), "203.0.113.10");
+
+    const req2 = new Request("https://example.com", {
+      headers: {
+        "x-forwarded-for": "198.51.100.2, 10.0.0.1",
+      },
+    });
+    assert.equal(getClientIp(req2), "198.51.100.2");
+  });
+
+  it("blocks requests over the burst threshold and resets after window expires", () => {
+    const req = new Request("https://example.com", {
+      headers: { "x-real-ip": "192.0.2.55" },
+    });
+
+    const t0 = 1_700_000_000_000;
+    const first = checkRateLimit(req, { bucket: "test", limit: 2, windowMs: 60_000 }, t0);
+    const second = checkRateLimit(req, { bucket: "test", limit: 2, windowMs: 60_000 }, t0 + 100);
+    const blocked = checkRateLimit(req, { bucket: "test", limit: 2, windowMs: 60_000 }, t0 + 200);
+
+    assert.equal(first.allowed, true);
+    assert.equal(first.remaining, 1);
+    assert.equal(second.allowed, true);
+    assert.equal(second.remaining, 0);
+    assert.equal(blocked.allowed, false);
+    assert.ok(blocked.retryAfterSeconds >= 59);
+
+    const recovered = checkRateLimit(
+      req,
+      { bucket: "test", limit: 2, windowMs: 60_000 },
+      t0 + 61_000,
+    );
+    assert.equal(recovered.allowed, true);
+  });
+
+  it("isolates limits across different buckets for the same IP", () => {
+    const req = new Request("https://example.com", {
+      headers: { "x-real-ip": "192.0.2.77" },
+    });
+    const t0 = 1_700_000_000_000;
+
+    checkRateLimit(req, { bucket: "newsletter", limit: 1, windowMs: 60_000 }, t0);
+    const blockedNewsletter = checkRateLimit(
+      req,
+      { bucket: "newsletter", limit: 1, windowMs: 60_000 },
+      t0 + 50,
+    );
+    const allowedApply = checkRateLimit(
+      req,
+      { bucket: "apply", limit: 1, windowMs: 60_000 },
+      t0 + 50,
+    );
+
+    assert.equal(blockedNewsletter.allowed, false);
+    assert.equal(allowedApply.allowed, true);
+  });
+});
+
+describe("payment-providers", () => {
+  it("normalizes valid Rwandan mobile wallet numbers and detects network", () => {
+    assert.equal(normalizeRwandaPhone("+250 788 123 456"), "0788123456");
+    assert.equal(normalizeRwandaPhone("791234567"), "0791234567");
+    assert.equal(normalizeRwandaPhone("0722123456"), "0722123456");
+    assert.equal(normalizeRwandaPhone("0730000001"), "0730000001");
+    assert.equal(normalizeRwandaPhone("12345"), null);
+
+    assert.equal(detectMobileNetwork("0788123456"), "mtn_momo");
+    assert.equal(detectMobileNetwork("0722123456"), "airtel_money");
+  });
+
+  it("compares equal and unequal strings consistently", () => {
+    assert.equal(timingSafeEqualStrings("secret-abc", "secret-abc"), true);
+    assert.equal(timingSafeEqualStrings("secret-abc", "secret-abd"), false);
+    assert.equal(timingSafeEqualStrings("secret-abc", "short"), false);
+  });
+});
+
+describe("email escaping", () => {
+  it("escapes HTML special characters cleanly", () => {
+    assert.equal(
+      escapeHtml(`<script>alert("xss' & 1")</script>`),
+      "&lt;script&gt;alert(&quot;xss&#039; &amp; 1&quot;)&lt;/script&gt;",
+    );
+  });
+});
+
+describe("event-tokens", () => {
+  it("signs and verifies registration/invoice access tokens and rejects wrong scope or id", async () => {
+    process.env.EVENT_TOKEN_SECRET = "unit-test-event-secret-key";
+
+    const regId = "11111111-1111-4111-8111-111111111111";
+    const otherId = "22222222-2222-4222-8222-222222222222";
+    const token = await signEventAccessToken("registration", regId);
+
+    assert.equal(await verifyEventAccessToken("registration", regId, token), true);
+    assert.equal(await verifyEventAccessToken("invoice", regId, token), false);
+    assert.equal(await verifyEventAccessToken("registration", otherId, token), false);
+    assert.equal(await verifyEventAccessToken("registration", regId, `${token}tamper`), false);
+  });
+});

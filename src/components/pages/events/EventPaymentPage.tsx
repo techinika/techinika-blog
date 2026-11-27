@@ -322,17 +322,20 @@ export default function EventPaymentPage({
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      const loaded = await loadInvoice();
-      if (!active || !loaded) return;
+    const timer = setTimeout(() => {
+      void (async () => {
+        const loaded = await loadInvoice();
+        if (!active || !loaded) return;
 
-      if (callbackOrderTrackingId && loaded.invoice.status !== "paid") {
-        await verifyPaymentStatus(loaded, callbackOrderTrackingId);
-      }
-    })();
+        if (callbackOrderTrackingId && loaded.invoice.status !== "paid") {
+          await verifyPaymentStatus(loaded, callbackOrderTrackingId);
+        }
+      })();
+    }, 0);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
     // Only run on mount / Pesapal callback params change
     // eslint-disable-next-line react-hooks/exhaustive-deps

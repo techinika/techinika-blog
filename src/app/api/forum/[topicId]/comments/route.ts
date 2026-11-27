@@ -5,6 +5,7 @@ import {
   getTopicComments,
 } from "@/supabase/crud/GET/forum";
 import { createTopicComment } from "@/supabase/crud/INSERT/forum";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,21 @@ export async function POST(
   { params }: { params: Promise<{ topicId: string }> },
 ) {
   try {
+    const rate = checkRateLimit(request, {
+      bucket: "forum_create_comment",
+      limit: 20,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many comments submitted. Please wait a moment." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const { topicId } = await params;
     const existingTopic = await resolveForumTopic(topicId);
     if (!existingTopic) {

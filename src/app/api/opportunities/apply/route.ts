@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { sendApplication } from "@/supabase/crud/INSERT/opportunity";
 import { ApplicationPayload } from "@/types/opportunity";
 import { getEnv } from "@/lib/env";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { normalizeHttpUrl } from "@/lib/utils";
 
 const supabaseUrl = getEnv("NEXT_PUBLIC_PROJECT_URL");
@@ -65,8 +66,65 @@ function getTrimmedString(value: FormDataEntryValue | null, maxLen: number): str
   return value.trim().slice(0, maxLen);
 }
 
+async function uploadAttachmentToWorker(
+  file: { filename: string; content: Buffer; contentType: string },
+  opportunityId: string,
+): Promise<string | null> {
+  const uploadsUrl = (getEnv("NEXT_PUBLIC_UPLOADS_WORKER_URL") || "").replace(
+    /\/+$/,
+    "",
+  );
+  const apiKey = getEnv("WORKER_API_KEY") || "";
+  if (!uploadsUrl || !apiKey) return null;
+
+  try {
+    const form = new FormData();
+    const blob = new Blob([new Uint8Array(file.content)], {
+      type: file.contentType || "application/octet-stream",
+    });
+    form.append("file", blob, file.filename);
+    form.append("folder", `applications/${opportunityId}`);
+
+    const res = await fetch(`${uploadsUrl}/api/upload`, {
+      method: "POST",
+      headers: {
+        "X-API-Key": apiKey,
+      },
+      body: form,
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const rawUrl =
+      typeof data?.url === "string"
+        ? data.url
+        : typeof data?.data?.url === "string"
+          ? data.data.url
+          : "";
+    return normalizeHttpUrl(rawUrl);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit(request, {
+      bucket: "opportunity_apply",
+      limit: 10,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many application submissions. Please wait a few minutes." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const formData = await request.formData();
 
     const opportunityId = getTrimmedString(formData.get("opportunity_id"), 100);
@@ -112,7 +170,7 @@ export async function POST(request: NextRequest) {
     const { data: oppData, error: oppError } = await supabase
       .from("opportunities")
       .select(
-        "id, title, status, expires_at, contact_email, application_method, company:featured_startups(email)",
+        "id, title, status, expires_at, contact_email, application_method, organization, company:featured_startups(name, email)",
       )
       .eq("id", opportunityId)
       .maybeSingle();
@@ -136,10 +194,12 @@ export async function POST(request: NextRequest) {
       title?: string | null;
       contact_email?: string | null;
       application_method?: string | null;
-      company?: { email?: string | null } | null;
+      organization?: string | null;
+      company?: { name?: string | null; email?: string | null } | null;
     };
 
     const opportunityTitle = opp.title ?? "Opportunity";
+    const opportunityOrgName = opp.company?.name || opp.organization || null;
     const opportunityContactEmail = opp.contact_email ?? null;
     const companyEmail = opp.company?.email ?? null;
     const applicationMethod: "dashboard" | "email" =
@@ -171,6 +231,7 @@ export async function POST(request: NextRequest) {
     }
 
     const attachments: Array<{
+      role: "resume" | "proposal" | "supporting";
       filename: string;
       content: Buffer;
       contentType: string;
@@ -182,6 +243,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: error || "Invalid resume file" }, { status: 400 });
       }
       attachments.push({
+        role: "resume",
         filename: sanitizeFilename(resume.name),
         content: buffer,
         contentType: resume.type,
@@ -194,6 +256,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: error || "Invalid proposal file" }, { status: 400 });
       }
       attachments.push({
+        role: "proposal",
         filename: sanitizeFilename(proposal.name),
         content: buffer,
         contentType: proposal.type,
@@ -210,11 +273,34 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: error || "Invalid document" }, { status: 400 });
       }
       attachments.push({
+        role: "supporting",
         filename: sanitizeFilename(file.name),
         content: buffer,
         contentType: file.type,
       });
     }
+
+    // Best-effort upload of attachments to uploads worker for dashboard persistence
+    const uploadedAttachments = await Promise.all(
+      attachments.map(async (item) => ({
+        role: item.role,
+        filename: item.filename,
+        url: await uploadAttachmentToWorker(item, opportunityId),
+      })),
+    );
+    const resumeUrl =
+      uploadedAttachments.find((a) => a.role === "resume")?.url ?? null;
+    const proposalUrl =
+      uploadedAttachments.find((a) => a.role === "proposal")?.url ?? null;
+    const supportingDocUrls = uploadedAttachments
+      .filter((a): a is { role: "supporting"; filename: string; url: string } =>
+        a.role === "supporting" && Boolean(a.url),
+      )
+      .map((a) => ({ name: a.filename, url: a.url }));
+    const uploadedLinksForEmail = uploadedAttachments.filter(
+      (a): a is { role: "resume" | "proposal" | "supporting"; filename: string; url: string } =>
+        Boolean(a.url),
+    );
 
     let portfolios: string[] = [];
     if (portfoliosJson) {
@@ -247,7 +333,7 @@ export async function POST(request: NextRequest) {
       portfolios,
     };
 
-    const applicationRow = {
+    const baseRow = {
       opportunity_id: applicationPayload.opportunity_id,
       name: applicationPayload.name ?? null,
       email: applicationPayload.email ?? null,
@@ -259,10 +345,30 @@ export async function POST(request: NextRequest) {
       tender_email: applicationPayload.tender_email ?? null,
     };
 
+    const rowWithAttachments =
+      resumeUrl || proposalUrl || supportingDocUrls.length > 0
+        ? {
+            ...baseRow,
+            ...(resumeUrl ? { resume_url: resumeUrl } : {}),
+            ...(proposalUrl ? { proposal_url: proposalUrl } : {}),
+            ...(supportingDocUrls.length > 0
+              ? { supporting_docs: supportingDocUrls }
+              : {}),
+          }
+        : baseRow;
+
     // Save application in database for dashboard mode (and best-effort for email mode)
-    const { error: insertError } = await supabase
+    let { error: insertError } = await supabase
       .from("applications")
-      .insert(applicationRow);
+      .insert(rowWithAttachments);
+
+    // Fallback if applications attachment URL columns are not migrated yet
+    if (insertError?.code === "42703" && rowWithAttachments !== baseRow) {
+      const fallbackInsert = await supabase
+        .from("applications")
+        .insert(baseRow);
+      insertError = fallbackInsert.error;
+    }
 
     if (insertError) {
       if (applicationMethod === "dashboard") {
@@ -280,6 +386,38 @@ export async function POST(request: NextRequest) {
     const sendToEmail = rawRecipientEmail.trim().toLowerCase();
     const hasValidRecipient = Boolean(sendToEmail && EMAIL_REGEX.test(sendToEmail));
 
+    const sendApplicantConfirmationEmail = async (): Promise<boolean> => {
+      try {
+        const safeOrg = opportunityOrgName ? escapeHtml(opportunityOrgName) : null;
+        const safeApplicant = escapeHtml(name || companyName || "Applicant");
+        const safeOppTitle = escapeHtml(opportunityTitle);
+        await sendEmail({
+          to: applicantEmail,
+          from:
+            getEnv("SMTP_FROM") ||
+            `"Techinika Opportunities" <no-reply@techinika.com>`,
+          replyTo: hasValidRecipient ? sendToEmail : "support@techinika.com",
+          subject: `Application Received: ${opportunityTitle}`,
+          html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
+            <h2 style="color: #0f172a;">Application Received</h2>
+            <p>Hi ${safeApplicant},</p>
+            <p>Your application for <strong>${safeOppTitle}</strong>${safeOrg ? ` at <strong>${safeOrg}</strong>` : ""} has been received.</p>
+            <p>We have recorded your submission${hasValidRecipient ? " and notified the hiring organization" : ""}.</p>
+            <hr style="margin: 24px 0; border: none; border-top: 1px solid #e2e8f0;" />
+            <p style="font-size: 12px; color: #64748b;">Submitted via Techinika.com</p>
+          </div>`,
+          text: `Hi ${name || companyName || "Applicant"}, your application for ${opportunityTitle}${opportunityOrgName ? ` at ${opportunityOrgName}` : ""} has been received.`,
+        });
+        return true;
+      } catch (confirmErr) {
+        console.warn(
+          "Failed to send applicant confirmation email:",
+          confirmErr,
+        );
+        return false;
+      }
+    };
+
     if (!hasValidRecipient) {
       if (applicationMethod === "email") {
         console.error("No valid recipient email configured for email-mode application");
@@ -288,7 +426,12 @@ export async function POST(request: NextRequest) {
           { status: 500 },
         );
       }
-      return NextResponse.json({ success: true, emailNotified: false });
+      const applicantConfirmed = await sendApplicantConfirmationEmail();
+      return NextResponse.json({
+        success: true,
+        emailNotified: false,
+        applicantConfirmed,
+      });
     }
 
     const safeTitle = escapeHtml(opportunityTitle);
@@ -363,6 +506,17 @@ export async function POST(request: NextRequest) {
             : ""
         }
 
+        ${
+          uploadedLinksForEmail.length > 0
+            ? `<div style="margin-top: 20px;">
+          <h4 style="margin-bottom: 10px;">Uploaded Documents:</h4>
+          <ul>
+            ${uploadedLinksForEmail.map((doc) => `<li><a href="${escapeHtml(doc.url)}">${escapeHtml(doc.filename)}</a></li>`).join("")}
+          </ul>
+        </div>`
+            : ""
+        }
+
         <p style="margin-top: 30px; color: #718096; font-size: 12px;">
           This application was submitted through Techinika.com
         </p>
@@ -378,6 +532,9 @@ export async function POST(request: NextRequest) {
       coverLetter ? `\nCover Letter:\n${coverLetter}` : null,
       portfolios.length > 0
         ? `\nPortfolio Links:\n${portfolios.join("\n")}`
+        : null,
+      uploadedLinksForEmail.length > 0
+        ? `\nUploaded Documents:\n${uploadedLinksForEmail.map((d) => `${d.filename}: ${d.url}`).join("\n")}`
         : null,
     ]
       .filter(Boolean)
@@ -411,7 +568,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, emailNotified });
+    const applicantConfirmed = await sendApplicantConfirmationEmail();
+
+    return NextResponse.json({
+      success: true,
+      emailNotified,
+      applicantConfirmed,
+    });
   } catch (error) {
     console.error("Application submission error:", error);
     return NextResponse.json(

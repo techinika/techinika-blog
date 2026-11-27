@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getForumTopics } from "@/supabase/crud/GET/forum";
 import { createForumTopic } from "@/supabase/crud/INSERT/forum";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { TOPIC_TYPES } from "@/types/forum";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,21 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit(request, {
+      bucket: "forum_create_topic",
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many posts submitted. Please wait before creating another topic." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json(

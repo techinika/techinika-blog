@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendRegistrationEmail } from "@/lib/email";
 import { buildCheckoutUrl, buildTicketUrl } from "@/lib/event-tokens";
+import { checkRateLimit } from "@/lib/rate-limit";
 import {
   EMAIL_REGEX,
   formatEventDateLabel,
@@ -64,6 +65,21 @@ async function upsertEventAttendee(
 
 export async function POST(request: NextRequest) {
   try {
+    const rate = checkRateLimit(request, {
+      bucket: "event_register",
+      limit: 15,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again in a few minutes." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const supabase = getEventAdminClient();
     if (!supabase) {
       return NextResponse.json(

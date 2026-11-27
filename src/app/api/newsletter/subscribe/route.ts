@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
 import { getEventAdminClient } from "@/lib/event-service";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { normalizeHttpUrl } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,6 +56,26 @@ function sanitizeSupabaseReason(error: {
 
 export async function POST(req: Request) {
   try {
+    const rate = checkRateLimit(req, {
+      bucket: "newsletter_subscribe",
+      limit: 10,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          stage: "rate_limit",
+          code: "RATE_LIMITED",
+          message: "Too many subscription attempts. Please try again shortly.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const rawBaseUrl =
       getEnv("LISTMONK_BASE_URL") || getEnv("NEXT_PUBLIC_LISTMONK_URL");
     const normalizedBaseUrl = normalizeHttpUrl(rawBaseUrl);
