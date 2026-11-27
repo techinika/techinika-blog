@@ -15,10 +15,20 @@ export async function subscribeToNewsletter(email: string, name?: string) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
+      console.error("Newsletter subscription error:", {
+        status: response.status,
+        stage: data?.stage,
+        code: data?.code,
+        message: data?.message,
+      });
+
       return {
         success: false,
         alreadySubscribed: Boolean(data?.alreadySubscribed),
-        message: data.message || "Something went wrong.",
+        stage: typeof data?.stage === "string" ? data.stage : undefined,
+        code: typeof data?.code === "string" ? data.code : undefined,
+        message:
+          data?.message || `Subscription failed (HTTP ${response.status}).`,
       };
     }
 
@@ -28,11 +38,15 @@ export async function subscribeToNewsletter(email: string, name?: string) {
       message: data.message || "Subscribed successfully!",
     };
   } catch (err) {
-    console.error("Newsletter subscription error:", err);
+    const reason =
+      err instanceof Error && err.message ? err.message : "Network error";
+    console.error("Newsletter subscription request failed:", err);
     return {
       success: false,
       alreadySubscribed: false,
-      message: "Unexpected error. Please try again.",
+      stage: "client_fetch",
+      code: "CLIENT_FETCH_ERROR",
+      message: `Could not submit subscription (${reason}).`,
     };
   }
 }
