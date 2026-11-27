@@ -6,12 +6,13 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export default function DidYouKnowSubscribe() {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubscribe = async (e: any) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email) {
+    if (!email.trim()) {
       setMessage("Please enter a valid email address.");
       return;
     }
@@ -19,11 +20,15 @@ export default function DidYouKnowSubscribe() {
     try {
       setSubscribing(true);
 
-      const result = await subscribeToNewsletter(email.trim());
+      const result = await subscribeToNewsletter(
+        email.trim(),
+        name.trim() || undefined,
+      );
 
       if (result.success) {
         setMessage(result.message);
         setEmail("");
+        setName("");
       } else {
         setMessage(result.message);
       }
@@ -39,22 +44,35 @@ export default function DidYouKnowSubscribe() {
         <p className="text-blue-100 text-sm mb-4">
           Get weekly doses of tech history and future trends.
         </p>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email address"
-          className="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 placeholder:text-blue-200 text-white outline-none focus:bg-white/20"
-        />
-        {message && (
-          <p className="text-white text-center p-2">{message}</p>
-        )}
-        <button
-          onClick={handleSubscribe}
-          className="w-full py-2 mt-1 bg-white text-primary rounded-lg font-bold text-sm"
-        >
-          {subscribing ? "Subscribing..." : "Subscribe"}
-        </button>
+        <form onSubmit={handleSubscribe} className="space-y-2">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name (optional)"
+            disabled={subscribing}
+            className="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 placeholder:text-blue-200 text-white outline-none focus:bg-white/20"
+          />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email address"
+            disabled={subscribing}
+            className="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 placeholder:text-blue-200 text-white outline-none focus:bg-white/20"
+          />
+          {message && (
+            <p className="text-white text-center p-2 text-sm">{message}</p>
+          )}
+          <button
+            type="submit"
+            disabled={subscribing}
+            className="w-full py-2 mt-1 bg-white text-primary rounded-lg font-bold text-sm disabled:opacity-60"
+          >
+            {subscribing ? "Subscribing..." : "Subscribe"}
+          </button>
+        </form>
       </div>
       <Lightbulb
         size={120}

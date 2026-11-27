@@ -4,6 +4,7 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export default function SimpleSubscription() {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
@@ -11,7 +12,7 @@ export default function SimpleSubscription() {
     e.preventDefault();
     if (status === "loading") return;
 
-    if (!email) {
+    if (!email.trim()) {
       setStatus("error");
       setMessage("Please enter a valid email address.");
       return;
@@ -20,12 +21,16 @@ export default function SimpleSubscription() {
     setStatus("loading");
     setMessage("");
 
-    const result = await subscribeToNewsletter(email.trim());
+    const result = await subscribeToNewsletter(
+      email.trim(),
+      name.trim() || undefined,
+    );
 
     if (result.success) {
       setStatus("success");
       setMessage(result.message);
       setEmail("");
+      setName("");
     } else {
       setStatus("error");
       setMessage(result.message);
@@ -60,9 +65,19 @@ export default function SimpleSubscription() {
           <form onSubmit={handleSubscribe} className="space-y-3">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <input
+                type="text"
+                placeholder="Your name (optional)"
+                value={name}
+                disabled={status === "loading"}
+                onChange={(e) => setName(e.target.value)}
+                className="sm:w-44 px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+              />
+              <input
                 type="email"
+                required
                 placeholder="Enter your email"
                 value={email}
+                disabled={status === "loading"}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (status === "error") setStatus("idle");

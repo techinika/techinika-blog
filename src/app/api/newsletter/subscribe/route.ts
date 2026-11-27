@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
+import { getEventAdminClient } from "@/lib/event-service";
 import { normalizeHttpUrl } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,6 +14,14 @@ export async function POST(req: Request) {
     if (!baseUrl || !listUuid) {
       return NextResponse.json(
         { message: "Newsletter is not configured" },
+        { status: 503 },
+      );
+    }
+
+    const supabase = getEventAdminClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { message: "Subscriber database is not configured" },
         { status: 503 },
       );
     }
@@ -55,6 +64,38 @@ export async function POST(req: Request) {
       );
     }
 
+    // 1. Block duplicate subscriptions if email already exists in subscribers table
+    const escapedEmail = email.replace(/[\\%_]/g, "\\$&");
+    const { data: existingSubscriber, error: lookupError } = await supabase
+      .from("subscribers")
+      .select("id")
+      .ilike("email", escapedEmail)
+      .limit(1)
+      .maybeSingle();
+
+    if (lookupError) {
+      console.error(
+        "Subscriber lookup failed:",
+        lookupError.message || lookupError,
+      );
+      return NextResponse.json(
+        { message: "Unable to verify subscription status. Please try again." },
+        { status: 500 },
+      );
+    }
+
+    if (existingSubscriber) {
+      return NextResponse.json(
+        {
+          success: false,
+          alreadySubscribed: true,
+          message: "This email is already subscribed.",
+        },
+        { status: 409 },
+      );
+    }
+
+    // 2. Save subscriber to Listmonk
     const form = new URLSearchParams();
     form.set("email", email);
     if (name) form.set("name", name);
@@ -74,6 +115,47 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { message: "Something went wrong. Please try again." },
         { status: 502 },
+      );
+    }
+
+    // 3. Persist subscriber to Supabase subscribers table
+    const insertPayload: Record<string, unknown> = {
+      email,
+      subscribed: true,
+      ...(name ? { name } : {}),
+    };
+
+    let { error: insertError } = await supabase
+      .from("subscribers")
+      .insert(insertPayload);
+
+    // Fallback if subscribers.name column has not been migrated yet
+    if (insertError?.code === "42703" && name) {
+      const fallback = await supabase
+        .from("subscribers")
+        .insert({ email, subscribed: true });
+      insertError = fallback.error;
+    }
+
+    if (insertError) {
+      if (insertError.code === "23505") {
+        return NextResponse.json(
+          {
+            success: false,
+            alreadySubscribed: true,
+            message: "This email is already subscribed.",
+          },
+          { status: 409 },
+        );
+      }
+
+      console.error(
+        "Failed to save subscriber to database:",
+        insertError.message || insertError,
+      );
+      return NextResponse.json(
+        { message: "Could not save your subscription. Please try again." },
+        { status: 500 },
       );
     }
 

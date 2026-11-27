@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Mail, Twitter, Linkedin, Facebook, Youtube } from "lucide-react";
+import { Mail, Twitter, Linkedin, Facebook, Youtube, User } from "lucide-react";
 import { Category } from "@/types/article";
 import { generateSlug } from "@/lib/utils";
 import { getCategories } from "@/supabase/crud/GET/category";
@@ -12,6 +12,7 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export function Footer() {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [status, setStatus] = useState("idle");
   const [categories, setCategories] = useState<Category[]>([
     {
@@ -56,12 +57,16 @@ export function Footer() {
     }
 
     try {
-      const result = await subscribeToNewsletter(email.trim());
+      const result = await subscribeToNewsletter(
+        email.trim(),
+        name.trim() || undefined,
+      );
 
       if (result.success) {
         setStatus("success");
         setMessage(result.message);
         setEmail("");
+        setName("");
       } else {
         setStatus("error");
         setMessage(result.message);
@@ -241,9 +246,21 @@ export function Footer() {
             <form onSubmit={handleSubmit}>
               <div className="mt-4 flex flex-col space-y-2">
                 <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    type="text"
+                    placeholder="Your name (optional)"
+                    className="pl-9"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    disabled={status === "loading"}
+                  />
+                </div>
+                <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <Input
                     type="email"
+                    required
                     placeholder="Your email address"
                     className="pl-9"
                     value={email}

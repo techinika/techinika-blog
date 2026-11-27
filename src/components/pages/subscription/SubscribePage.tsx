@@ -32,6 +32,8 @@ export default function SubscribePage() {
 
     if (result.success) {
       setMessage(result.message);
+      setEmail("");
+      setName("");
       setStatus("success");
     } else {
       setMessage(result.message);

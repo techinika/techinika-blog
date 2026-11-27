@@ -44,6 +44,7 @@ const backdropStyle: React.CSSProperties = {
 export default function SubscribeModal() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
@@ -102,12 +103,16 @@ export default function SubscribeModal() {
     setStatus("loading");
     setMessage("");
 
-    const result = await subscribeToNewsletter(email.trim());
+    const result = await subscribeToNewsletter(
+      email.trim(),
+      name.trim() || undefined,
+    );
 
     if (result.success) {
       setStatus("success");
       setMessage(result.message);
       setEmail("");
+      setName("");
       setTimeout(() => setOpen(false), 4000);
     } else {
       setStatus("error");
@@ -138,22 +143,33 @@ export default function SubscribeModal() {
 
           <form
             onSubmit={handleSubscribe}
-            className="flex flex-col sm:flex-row gap-2 mt-4"
+            className="flex flex-col gap-2.5 mt-4"
           >
             <Input
-              type="email"
-              placeholder="Enter your email"
+              type="text"
+              placeholder="Your name (optional)"
               className="w-full"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               disabled={status === "loading" || status === "success"}
             />
-            <Button
-              type="submit"
-              disabled={status === "loading" || status === "success"}
-            >
-              {status === "loading" ? "Subscribing..." : "Subscribe"}
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input
+                type="email"
+                required
+                placeholder="Enter your email"
+                className="w-full"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={status === "loading" || status === "success"}
+              />
+              <Button
+                type="submit"
+                disabled={status === "loading" || status === "success"}
+              >
+                {status === "loading" ? "Subscribing..." : "Subscribe"}
+              </Button>
+            </div>
           </form>
 
           {message && (

@@ -3,8 +3,14 @@
 CREATE TABLE IF NOT EXISTS subscribers (
     id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
+    name TEXT,
+    subscribed BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE subscribers
+ADD COLUMN IF NOT EXISTS name TEXT,
+ADD COLUMN IF NOT EXISTS subscribed BOOLEAN NOT NULL DEFAULT true;
 
 -- Add new columns to the existing 'articles' table
 -- This adds the 'tags' and 'summary' columns for improved SEO.

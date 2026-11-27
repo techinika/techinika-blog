@@ -8,6 +8,7 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
 
 export function SubscriptionCTA() {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
@@ -26,12 +27,16 @@ export function SubscriptionCTA() {
     setStatus("loading");
     setMessage("");
 
-    const result = await subscribeToNewsletter(email.trim());
+    const result = await subscribeToNewsletter(
+      email.trim(),
+      name.trim() || undefined,
+    );
 
     if (result.success) {
       setStatus("success");
       setMessage(result.message);
       setEmail("");
+      setName("");
     } else {
       setStatus("error");
       setMessage(result.message);
@@ -65,23 +70,34 @@ export function SubscriptionCTA() {
             </p>
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row gap-2 w-full max-w-sm mx-auto"
+              className="flex flex-col gap-2.5 w-full max-w-sm mx-auto"
             >
               <Input
-                type="email"
-                placeholder="Enter your email"
+                type="text"
+                placeholder="Your name (optional)"
                 className="w-full"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 disabled={status === "loading"}
               />
-              <Button
-                type="submit"
-                className="w-full sm:w-auto"
-                disabled={status === "loading"}
-              >
-                {status === "loading" ? "Subscribing..." : "Subscribe"}
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  type="email"
+                  required
+                  placeholder="Enter your email"
+                  className="w-full"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={status === "loading"}
+                />
+                <Button
+                  type="submit"
+                  className="w-full sm:w-auto"
+                  disabled={status === "loading"}
+                >
+                  {status === "loading" ? "Subscribing..." : "Subscribe"}
+                </Button>
+              </div>
             </form>
           </>
         )}
