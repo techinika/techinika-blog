@@ -37,6 +37,7 @@ WHERE slug IN (
 
 -- Now make slug NOT NULL and UNIQUE
 ALTER TABLE forum_topics ALTER COLUMN slug SET NOT NULL;
+ALTER TABLE forum_topics DROP CONSTRAINT IF EXISTS forum_topics_slug_unique;
 ALTER TABLE forum_topics ADD CONSTRAINT forum_topics_slug_unique UNIQUE (slug);
 
 -- Index for fast slug lookup

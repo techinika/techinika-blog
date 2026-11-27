@@ -26,24 +26,28 @@ ALTER TABLE forum_topics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE forum_topic_comments ENABLE ROW LEVEL SECURITY;
 
 -- Policy for public read access on forum topics
+DROP POLICY IF EXISTS "Public can view forum topics" ON forum_topics;
 CREATE POLICY "Public can view forum topics" ON forum_topics
     FOR SELECT
     TO anon, authenticated
     USING (true);
 
 -- Policy for public read access on forum comments
+DROP POLICY IF EXISTS "Public can view forum comments" ON forum_topic_comments;
 CREATE POLICY "Public can view forum comments" ON forum_topic_comments
     FOR SELECT
     TO anon, authenticated
     USING (true);
 
 -- Policy for public insert access on forum topics
+DROP POLICY IF EXISTS "Public can create forum topics" ON forum_topics;
 CREATE POLICY "Public can create forum topics" ON forum_topics
     FOR INSERT
     TO anon, authenticated
     WITH CHECK (true);
 
 -- Policy for public insert access on forum comments
+DROP POLICY IF EXISTS "Public can create forum comments" ON forum_topic_comments;
 CREATE POLICY "Public can create forum comments" ON forum_topic_comments
     FOR INSERT
     TO anon, authenticated

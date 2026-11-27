@@ -37,15 +37,42 @@ CREATE TABLE IF NOT EXISTS banner_ads (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Enable pg_trgm extension (required for gin_trgm_ops)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 -- Index for efficient queries
 CREATE INDEX IF NOT EXISTS idx_banner_ads_location_active ON banner_ads(location, is_active);
-CREATE INDEX IF NOT EXISTS idx_banner_ads_target_pages ON banner_ads USING gin(target_pages gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_banner_ads_target_categories ON banner_ads USING gin(target_categories gin_trgm_ops);
+
+DO $$
+DECLARE
+    trgm_schema TEXT;
+BEGIN
+    SELECT n.nspname INTO trgm_schema
+    FROM pg_opclass c
+    JOIN pg_namespace n ON n.oid = c.opcnamespace
+    WHERE c.opcname = 'gin_trgm_ops'
+    LIMIT 1;
+
+    IF trgm_schema IS NOT NULL THEN
+        EXECUTE format(
+            'CREATE INDEX IF NOT EXISTS idx_banner_ads_target_pages ON banner_ads USING gin(target_pages %I.gin_trgm_ops)',
+            trgm_schema
+        );
+        EXECUTE format(
+            'CREATE INDEX IF NOT EXISTS idx_banner_ads_target_categories ON banner_ads USING gin(target_categories %I.gin_trgm_ops)',
+            trgm_schema
+        );
+    ELSE
+        CREATE INDEX IF NOT EXISTS idx_banner_ads_target_pages ON banner_ads(target_pages);
+        CREATE INDEX IF NOT EXISTS idx_banner_ads_target_categories ON banner_ads(target_categories);
+    END IF;
+END $$;
 
 -- Enable Row Level Security
 ALTER TABLE banner_ads ENABLE ROW LEVEL SECURITY;
 
 -- Policy for public read access to active ads
+DROP POLICY IF EXISTS "Public can view active banner ads" ON banner_ads;
 CREATE POLICY "Public can view active banner ads" ON banner_ads
     FOR SELECT
     USING (is_active = true);

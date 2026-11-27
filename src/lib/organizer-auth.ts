@@ -289,15 +289,25 @@ export async function resolveOrganizerScope(
 ): Promise<OrganizerScope> {
   const email = rawEmail.trim().toLowerCase();
 
-  // 1. Check platform staff directory (active authors linked via auth.uid = authors.id)
+  // 1. Check platform staff directory (active authors linked via auth.uid = authors.id or authors.auth_user_id)
   let isPlatformStaff = false;
-  if (userId) {
-    const { data: authorRow } = await supabase
+  if (userId && UUID_REGEX.test(userId)) {
+    const { data: authorRow, error: authorErr } = await supabase
       .from("authors")
       .select("id, active")
-      .eq("id", userId)
+      .or(`id.eq.${userId},auth_user_id.eq.${userId}`)
       .maybeSingle();
-    isPlatformStaff = Boolean(authorRow && authorRow.active !== false);
+
+    if (!authorErr && authorRow) {
+      isPlatformStaff = authorRow.active !== false;
+    } else if (authorErr) {
+      const { data: fallbackAuthor } = await supabase
+        .from("authors")
+        .select("id, active")
+        .eq("id", userId)
+        .maybeSingle();
+      isPlatformStaff = Boolean(fallbackAuthor && fallbackAuthor.active !== false);
+    }
   }
 
   // 2. Load companies (featured_startups) with fallback if migration not yet applied

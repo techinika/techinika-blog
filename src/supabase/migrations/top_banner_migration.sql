@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS top_banner (
 ALTER TABLE top_banner ENABLE ROW LEVEL SECURITY;
 
 -- Policy for public read access to active banners
+DROP POLICY IF EXISTS "Public can view active top banners" ON top_banner;
 CREATE POLICY "Public can view active top banners" ON top_banner
     FOR SELECT
     TO anon, authenticated

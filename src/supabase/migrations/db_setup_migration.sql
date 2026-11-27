@@ -2,7 +2,7 @@
 
 -- 1. Create the "authors" table
 -- Stores author details, with a unique constraint for name and language
-CREATE TABLE authors (
+CREATE TABLE IF NOT EXISTS authors (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -18,7 +18,7 @@ CREATE TABLE authors (
 
 -- 2. Create the "categories" table
 -- Stores article categories, with a unique constraint for the name and language
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -31,7 +31,7 @@ CREATE TABLE categories (
 
 -- 3. Create the "articles" table with foreign keys
 -- This table links to authors and categories
-CREATE TABLE articles (
+CREATE TABLE IF NOT EXISTS articles (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -59,7 +59,7 @@ CREATE TABLE articles (
 
 
 -- 4. Create the "trending_technologies" table (standalone)
-CREATE TABLE trending_technologies (
+CREATE TABLE IF NOT EXISTS trending_technologies (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -71,7 +71,7 @@ CREATE TABLE trending_technologies (
 
 
 -- 5. Create the "featured_startups" table (standalone)
-CREATE TABLE featured_startups (
+CREATE TABLE IF NOT EXISTS featured_startups (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -84,7 +84,7 @@ CREATE TABLE featured_startups (
 
 
 -- 6. Create the "quick_bytes" table (standalone)
-CREATE TABLE quick_bytes (
+CREATE TABLE IF NOT EXISTS quick_bytes (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
@@ -96,7 +96,7 @@ CREATE TABLE quick_bytes (
 
 
 -- 7. Create the "featured_videos" table (standalone)
-CREATE TABLE featured_videos (
+CREATE TABLE IF NOT EXISTS featured_videos (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
   lang text NOT NULL DEFAULT 'en',
