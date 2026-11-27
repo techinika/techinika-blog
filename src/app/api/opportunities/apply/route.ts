@@ -235,47 +235,60 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (applicationMethod === "dashboard") {
-      const applicationPayload: ApplicationPayload = {
-        opportunity_id: opportunityId,
-        name: name || undefined,
-        email: applicantEmail,
-        phone: phone || undefined,
-        location: location || undefined,
-        cover_letter: coverLetter || undefined,
-        company_name: companyName || undefined,
-        tender_email: tenderEmail || undefined,
-        portfolios,
-      };
+    const applicationPayload: ApplicationPayload = {
+      opportunity_id: opportunityId,
+      name: name || undefined,
+      email: applicantEmail,
+      phone: phone || undefined,
+      location: location || undefined,
+      cover_letter: coverLetter || undefined,
+      company_name: companyName || undefined,
+      tender_email: tenderEmail || undefined,
+      portfolios,
+    };
 
-      const { error: insertError } = await supabase.from("applications").insert({
-        opportunity_id: applicationPayload.opportunity_id,
-        name: applicationPayload.name ?? null,
-        email: applicationPayload.email ?? null,
-        phone: applicationPayload.phone ?? null,
-        location: applicationPayload.location ?? null,
-        portfolio_links: applicationPayload.portfolios ?? null,
-        cover_letter: applicationPayload.cover_letter ?? null,
-        company_name: applicationPayload.company_name ?? null,
-        tender_email: applicationPayload.tender_email ?? null,
-      });
+    const applicationRow = {
+      opportunity_id: applicationPayload.opportunity_id,
+      name: applicationPayload.name ?? null,
+      email: applicationPayload.email ?? null,
+      phone: applicationPayload.phone ?? null,
+      location: applicationPayload.location ?? null,
+      portfolio_links: applicationPayload.portfolios ?? null,
+      cover_letter: applicationPayload.cover_letter ?? null,
+      company_name: applicationPayload.company_name ?? null,
+      tender_email: applicationPayload.tender_email ?? null,
+    };
 
-      if (insertError) {
+    // Save application in database for dashboard mode (and best-effort for email mode)
+    const { error: insertError } = await supabase
+      .from("applications")
+      .insert(applicationRow);
+
+    if (insertError) {
+      if (applicationMethod === "dashboard") {
         await sendApplication(applicationPayload);
+      } else {
+        console.warn(
+          "Could not mirror email-mode application to database:",
+          insertError.message || insertError,
+        );
       }
-
-      return NextResponse.json({ success: true });
     }
 
-    const sendToEmail =
-      opportunityContactEmail || companyEmail || getEnv("EMAIL_TO");
+    const rawRecipientEmail =
+      opportunityContactEmail || companyEmail || getEnv("EMAIL_TO") || "";
+    const sendToEmail = rawRecipientEmail.trim().toLowerCase();
+    const hasValidRecipient = Boolean(sendToEmail && EMAIL_REGEX.test(sendToEmail));
 
-    if (!sendToEmail) {
-      console.error("No recipient email configured for email-mode application");
-      return NextResponse.json(
-        { error: "Email delivery not configured" },
-        { status: 500 },
-      );
+    if (!hasValidRecipient) {
+      if (applicationMethod === "email") {
+        console.error("No valid recipient email configured for email-mode application");
+        return NextResponse.json(
+          { error: "Email delivery not configured for this opportunity" },
+          { status: 500 },
+        );
+      }
+      return NextResponse.json({ success: true, emailNotified: false });
     }
 
     const safeTitle = escapeHtml(opportunityTitle);
@@ -355,19 +368,50 @@ export async function POST(request: NextRequest) {
         </p>
       </div>`;
 
-    await sendEmail({
-      to: sendToEmail,
-      from: `"Techinika Applications" <no-reply@techinika.com>`,
-      subject: `[New Application] for ${opportunityTitle}`,
-      html: emailHtml,
-      attachments: attachments.map((a) => ({
-        filename: a.filename,
-        contentType: a.contentType,
-        content: a.content.toString("base64"),
-      })),
-    });
+    const plainText = [
+      `New Application Received: ${opportunityTitle}`,
+      companyName ? `Organization / Firm: ${companyName}` : null,
+      `Name: ${name || "N/A"}`,
+      `Email: ${applicantEmail}`,
+      phone ? `Phone: ${phone}` : null,
+      location ? `Location: ${location}` : null,
+      coverLetter ? `\nCover Letter:\n${coverLetter}` : null,
+      portfolios.length > 0
+        ? `\nPortfolio Links:\n${portfolios.join("\n")}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
-    return NextResponse.json({ success: true });
+    let emailNotified = false;
+    try {
+      await sendEmail({
+        to: sendToEmail,
+        from:
+          getEnv("SMTP_FROM") ||
+          `"Techinika Applications" <no-reply@techinika.com>`,
+        replyTo: applicantEmail,
+        subject: `[New Application] for ${opportunityTitle}`,
+        html: emailHtml,
+        text: plainText,
+        attachments: attachments.map((a) => ({
+          filename: a.filename,
+          contentType: a.contentType,
+          content: a.content.toString("base64"),
+        })),
+      });
+      emailNotified = true;
+    } catch (emailErr) {
+      if (applicationMethod === "email") {
+        throw emailErr;
+      }
+      console.error(
+        "Application saved to database, but company email notification failed:",
+        emailErr,
+      );
+    }
+
+    return NextResponse.json({ success: true, emailNotified });
   } catch (error) {
     console.error("Application submission error:", error);
     return NextResponse.json(
