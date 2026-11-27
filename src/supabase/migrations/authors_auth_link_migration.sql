@@ -27,6 +27,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_authors_auth_user_id
 -- 2. Keep RLS working whether matched by authors.id OR authors.auth_user_id
 ALTER TABLE public.authors ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow public read on authors" ON public.authors;
+CREATE POLICY "Allow public read on authors"
+  ON public.authors FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
 DROP POLICY IF EXISTS "Allow authenticated read on own profile" ON public.authors;
 CREATE POLICY "Allow authenticated read on own profile"
   ON public.authors FOR SELECT
@@ -37,6 +43,23 @@ CREATE POLICY "Allow authenticated update on own profile"
   ON public.authors FOR UPDATE
   USING (auth.uid() = id OR auth.uid() = auth_user_id)
   WITH CHECK (auth.uid() = id OR auth.uid() = auth_user_id);
+
+DO $$
+DECLARE
+  public_cols text;
+BEGIN
+  SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position)
+  INTO public_cols
+  FROM information_schema.columns
+  WHERE table_schema = 'public'
+    AND table_name = 'authors'
+    AND column_name NOT IN ('email', 'auth_user_id');
+
+  REVOKE SELECT ON public.authors FROM anon;
+  IF public_cols IS NOT NULL THEN
+    EXECUTE format('GRANT SELECT (%s) ON public.authors TO anon', public_cols);
+  END IF;
+END $$;
 
 -- 3. Link existing auth.users by email & create missing auth.users accounts
 --    (Only runs for authors that have a non-empty email set.)

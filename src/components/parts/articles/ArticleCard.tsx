@@ -66,14 +66,10 @@ export function ArticleCard({ article }: { article: JoinedArticle }) {
 
         <div className="relative z-10 mt-auto pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 font-medium">
           <span className="text-slate-700 font-semibold">
-            {article?.author ? (
-              <AuthorList
-                mainAuthor={article?.author ?? undefined}
-                contributors={article?.contributors ?? []}
-              />
-            ) : (
-              "Techinika Team"
-            )}
+            <AuthorList
+              mainAuthor={article?.author ?? undefined}
+              contributors={article?.contributors ?? []}
+            />
           </span>
           <span className="text-slate-300">·</span>
           <span>

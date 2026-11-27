@@ -90,14 +90,10 @@ export default function ArticleHeader({
           </div>
           <span>
             By{" "}
-            {article?.author ? (
-              <AuthorList
-                mainAuthor={article?.author ?? undefined}
-                contributors={article?.contributors ?? []}
-              />
-            ) : (
-              "Techinika Team"
-            )}
+            <AuthorList
+              mainAuthor={article?.author ?? undefined}
+              contributors={article?.contributors ?? []}
+            />
           </span>
         </div>
 

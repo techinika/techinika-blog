@@ -221,7 +221,16 @@ export const getLatestArticles = async (limit: number = 10) => {
     const { data, error } = await supabase
       .from("articles")
       .select(
-        `slug, title, image, read_time, created_at, published_at, category:categories (
+        `slug, title, image, read_time, created_at, published_at, author_id,
+        author:authors!author_id (
+          id,
+          name,
+          title,
+          image_url,
+          username,
+          active
+        ),
+        category:categories (
           id,
           name
         ), contributors:article_contributors (
@@ -230,7 +239,8 @@ export const getLatestArticles = async (limit: number = 10) => {
             name,
             title,
             image_url,
-            username
+            username,
+            active
           )
         )`,
       )

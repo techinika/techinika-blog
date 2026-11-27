@@ -30,14 +30,10 @@ export function NextArticleLink({ article }: { article: JoinedArticle | null }) 
         <p className="relative z-10 text-xs sm:text-sm text-slate-500 mt-2 font-medium">
           By{" "}
           <span className="text-slate-700 font-semibold">
-            {article?.author ? (
-              <AuthorList
-                mainAuthor={article?.author ?? undefined}
-                contributors={article?.contributors ?? []}
-              />
-            ) : (
-              "Techinika Team"
-            )}
+            <AuthorList
+              mainAuthor={article?.author ?? undefined}
+              contributors={article?.contributors ?? []}
+            />
           </span>
           {readTime ? ` · ${readTime} min read` : ""}
         </p>

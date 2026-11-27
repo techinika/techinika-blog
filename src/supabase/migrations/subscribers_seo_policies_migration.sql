@@ -43,6 +43,11 @@ DROP POLICY IF EXISTS "Allow authenticated write on articles" ON articles;
 CREATE POLICY "Allow authenticated write on articles"
 ON articles FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
+-- Allow anyone to read public author profiles (needed for article author joins)
+DROP POLICY IF EXISTS "Allow public read on authors" ON authors;
+CREATE POLICY "Allow public read on authors"
+ON authors FOR SELECT TO anon, authenticated USING (true);
+
 -- Allow authenticated users to read their own profile
 DROP POLICY IF EXISTS "Allow authenticated read on own profile" ON authors;
 CREATE POLICY "Allow authenticated read on own profile"

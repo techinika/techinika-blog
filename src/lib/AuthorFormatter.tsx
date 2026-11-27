@@ -21,8 +21,10 @@ export function AuthorList({
         const isSecondLast = index === authors.length - 2;
 
         // Check if author exists and is active
-        const isActive = author.author && author.author.active !== false;
-        const authorName = isActive ? author.author?.name : "Techinika Team";
+        const isActive =
+          Boolean(author.author?.name?.trim()) &&
+          author.author?.active !== false;
+        const authorName = isActive ? author.author!.name : "Techinika Team";
         const authorUsername = isActive ? author.author?.username : null;
 
         return (

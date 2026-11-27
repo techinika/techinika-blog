@@ -3,13 +3,30 @@ import { Author, AuthorCard } from "@/types/users";
 import { SmallArticle } from "@/types/article";
 import { assetSelectStr } from "@/lib/supabase-constants";
 
+const publicAuthorSelectStr = `
+  id,
+  created_at,
+  lang,
+  name,
+  title,
+  bio,
+  image_url,
+  image_ref,
+  external_link,
+  username,
+  x_handle,
+  github_handle,
+  linkedin_handle,
+  active
+`;
+
 export async function getAuthorByUsername(
   username: string,
 ): Promise<Author | null> {
   try {
     const { data: author, error: authorError } = await supabase
       .from("authors")
-      .select("*, image:assets(*)")
+      .select(`${publicAuthorSelectStr}, image:assets!image_ref(${assetSelectStr})`)
       .eq("username", username)
       .eq("active", true)
       .single();
@@ -56,10 +73,14 @@ export async function getAuthorByUsername(
 
     if (articlesError) {
       console.error("Error fetching articles:", articlesError.message);
-      return { ...author, image, articles: [] };
+      return { ...(author as unknown as Author), image, articles: [] };
     }
 
-    return { ...author, image, articles: articles ?? [] };
+    return {
+      ...(author as unknown as Author),
+      image,
+      articles: (articles ?? []) as unknown as SmallArticle[],
+    };
   } catch (err) {
     console.error("Unexpected error in getAuthorByUsername:", err);
     return null;
@@ -230,11 +251,11 @@ export async function searchAuthorArticles(
   }
 }
 
-export async function getAuthor(username: string) {
+export async function getAuthor(username: string): Promise<Author | null> {
   try {
     const { data: author, error: authorError } = await supabase
       .from("authors")
-      .select("*")
+      .select(publicAuthorSelectStr)
       .eq("username", username)
       .eq("active", true)
       .single();
@@ -255,9 +276,14 @@ export async function getAuthor(username: string) {
       image = imageData;
     }
 
-    return { ...author, image };
+    return {
+      ...(author as unknown as Author),
+      image,
+      articles: [],
+    };
   } catch (error) {
     console.error("Unexpected error in getAuthor:", error);
+    return null;
   }
 }
 
