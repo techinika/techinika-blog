@@ -1,6 +1,7 @@
 import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 import { assetSelectStr } from "@/lib/supabase-constants";
+import { sortArticlesByPublishedDate } from "@/lib/utils";
 
 export const articleRelations = `*,
   author:authors!author_id (
@@ -150,11 +151,7 @@ export async function getArticlesByCategory(
     }
 
     return {
-      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      }),
+      data: sortArticlesByPublishedDate((data as unknown as JoinedArticle[]) ?? []),
       error: null,
     };
   } catch (err) {
@@ -183,11 +180,7 @@ export const getArticles = async (
       return [];
     }
 
-    return (data as unknown as JoinedArticle[]).sort((a, b) => {
-      const dateA = new Date(a.published_at ?? a.created_at).getTime();
-      const dateB = new Date(b.published_at ?? b.created_at).getTime();
-      return dateB - dateA;
-    });
+    return sortArticlesByPublishedDate((data as unknown as JoinedArticle[]) ?? []);
   } catch (err) {
     console.error("An unexpected error occurred:", err);
     return [];
@@ -254,11 +247,7 @@ export const getLatestArticles = async (limit: number = 10) => {
       return [];
     }
 
-    return (data ?? []).sort((a, b) => {
-      const dateA = new Date(a.published_at ?? a.created_at).getTime();
-      const dateB = new Date(b.published_at ?? b.created_at).getTime();
-      return dateB - dateA;
-    });
+    return sortArticlesByPublishedDate(data ?? []);
   } catch (err) {
     console.error("Unexpected error fetching articles:", err);
     return [];
@@ -280,13 +269,9 @@ export async function getLatestHomeArticles(limit = 5) {
     }
 
     return {
-      data: (data as unknown as JoinedArticle[])
-        .sort((a, b) => {
-          const dateA = new Date(a.published_at ?? a.created_at).getTime();
-          const dateB = new Date(b.published_at ?? b.created_at).getTime();
-          return dateB - dateA;
-        })
-        .slice(0, limit),
+      data: sortArticlesByPublishedDate(
+        (data as unknown as JoinedArticle[]) ?? [],
+      ).slice(0, limit),
       error: null,
     };
   } catch (err) {
@@ -321,7 +306,9 @@ export async function getPaginatedPublishedArticles(
     }
 
     return {
-      articles: (data as unknown as JoinedArticle[]) ?? [],
+      articles: sortArticlesByPublishedDate(
+        (data as unknown as JoinedArticle[]) ?? [],
+      ),
       totalCount: count ?? 0,
     };
   } catch (err) {

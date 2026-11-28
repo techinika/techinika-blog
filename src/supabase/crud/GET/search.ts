@@ -1,4 +1,5 @@
 import supabase from "@/supabase/supabase";
+import { sortArticlesByPublishedDate } from "@/lib/utils";
 
 export interface SearchArticle {
   id: string;
@@ -67,10 +68,12 @@ export async function searchArticles(query: string): Promise<SearchArticle[]> {
       return [];
     }
 
-    return (data ?? []).map((row: any) => ({
-      ...row,
-      excerpt: row.summary ?? null,
-    })) as SearchArticle[];
+    return sortArticlesByPublishedDate(
+      (data ?? []).map((row: any) => ({
+        ...row,
+        excerpt: row.summary ?? null,
+      })) as SearchArticle[],
+    );
   } catch (err) {
     console.error("Unexpected search error:", err);
     return [];

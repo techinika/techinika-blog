@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, Award } from "lucide-react";
+import { Archive, ArrowUpRight, Award } from "lucide-react";
 import { FeaturedStartup } from "@/types/company";
 import { Separator } from "@/components/ui/separator";
+import { isCompanyDiscontinued } from "@/lib/utils";
 
 export function FeaturedStartupBlock({
   startup,
@@ -24,14 +25,24 @@ export function FeaturedStartupBlock({
     );
   }
 
+  const discontinued = isCompanyDiscontinued(startup);
+
   return (
     <div className="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-2">
         Featured Company
       </p>
-      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight mb-2.5">
-        {startup.name}
-      </h3>
+      <div className="flex flex-wrap items-center gap-2 mb-2.5">
+        <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+          {startup.name}
+        </h3>
+        {discontinued && (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+            <Archive className="w-3 h-3" />
+            Discontinued
+          </span>
+        )}
+      </div>
       <p className="text-slate-600 text-sm sm:text-[15px] leading-relaxed mb-5 grow">
         {startup.description.slice(0, 170)}
         {startup.description.length > 170 ? "..." : ""}

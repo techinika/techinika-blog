@@ -2,27 +2,8 @@ import supabase from "@/supabase/supabase";
 import { Opportunity } from "@/types/opportunity";
 
 const COMPANY_JOIN = `
-  id,
-  created_at,
-  lang,
-  name,
-  country,
-  logo_url,
-  image_ref,
-  image:assets!image_ref(id, name, url),
-  description,
-  learn_more_links,
-  industry,
-  location,
-  avg_rating,
-  reviews_count,
-  status,
-  roles,
-  is_featured,
-  website,
-  email,
-  tags,
-  slug
+  *,
+  image:assets!image_ref(id, name, url)
 `;
 
 const OPPORTUNITY_SELECT = `

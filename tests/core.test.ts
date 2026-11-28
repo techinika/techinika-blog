@@ -16,6 +16,11 @@ import {
   signEventAccessToken,
   verifyEventAccessToken,
 } from "@/lib/event-tokens";
+import {
+  getArticleEffectiveDate,
+  isCompanyDiscontinued,
+  sortArticlesByPublishedDate,
+} from "@/lib/utils";
 
 describe("rate-limit", () => {
   beforeEach(() => {
@@ -127,5 +132,57 @@ describe("event-tokens", () => {
     assert.equal(await verifyEventAccessToken("invoice", regId, token), false);
     assert.equal(await verifyEventAccessToken("registration", otherId, token), false);
     assert.equal(await verifyEventAccessToken("registration", regId, `${token}tamper`), false);
+  });
+});
+
+describe("company status & article date helpers", () => {
+  it("treats companies as active by default and discontinued only when is_active is false", () => {
+    assert.equal(isCompanyDiscontinued({ is_active: true }), false);
+    assert.equal(isCompanyDiscontinued({ is_active: null }), false);
+    assert.equal(isCompanyDiscontinued({}), false);
+    assert.equal(isCompanyDiscontinued({ is_active: false }), true);
+  });
+
+  it("uses published_at first and falls back to created_at without using updated_at for ordering", () => {
+    assert.equal(
+      getArticleEffectiveDate({
+        published_at: "2026-02-10T10:00:00Z",
+        created_at: "2026-01-01T10:00:00Z",
+      }),
+      "2026-02-10T10:00:00Z",
+    );
+    assert.equal(
+      getArticleEffectiveDate({
+        published_at: null,
+        created_at: "2026-01-01T10:00:00Z",
+      }),
+      "2026-01-01T10:00:00Z",
+    );
+
+    const sorted = sortArticlesByPublishedDate([
+      {
+        id: "old-but-recently-edited",
+        published_at: "2025-01-01T00:00:00Z",
+        created_at: "2025-01-01T00:00:00Z",
+        updated_at: "2026-11-28T00:00:00Z",
+      },
+      {
+        id: "no-published-at-newer-created",
+        published_at: null,
+        created_at: "2026-05-01T00:00:00Z",
+        updated_at: "2026-05-01T00:00:00Z",
+      },
+      {
+        id: "newest-published",
+        published_at: "2026-09-01T00:00:00Z",
+        created_at: "2024-01-01T00:00:00Z",
+        updated_at: "2024-01-01T00:00:00Z",
+      },
+    ]);
+
+    assert.deepEqual(
+      sorted.map((a) => a.id),
+      ["newest-published", "no-published-at-newer-created", "old-but-recently-edited"],
+    );
   });
 });

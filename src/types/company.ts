@@ -17,6 +17,7 @@ export interface FeaturedStartup {
   avg_rating: number;
   reviews_count: number;
   status: string;
+  is_active?: boolean | null;
   roles: string[];
   is_featured: boolean;
   website: string;

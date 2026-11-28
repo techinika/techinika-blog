@@ -17,6 +17,7 @@ import ArticleSidebar from "@/components/parts/articles/ArticleSidebar";
 import RelatedArticles from "@/components/parts/articles/RelatedArticles";
 import ArticleDiscussionSection from "@/components/parts/articles/ArticleDiscussionSection";
 import { generateSlug } from "@/lib/utils";
+import { AlertTriangle } from "lucide-react";
 
 interface ArticleClientProps {
   article: JoinedArticle;
@@ -140,6 +141,12 @@ export default function ArticleClient({
     (a) => a.title === article.title,
   );
   const nextArticle = relatedArticles[currentIndex + 1] || null;
+  const articleNotice =
+    typeof article.notice === "string" ? article.notice.trim() : "";
+  const articleNoticeTitle =
+    typeof article.notice_title === "string" && article.notice_title.trim()
+      ? article.notice_title.trim()
+      : "Editorial Notice";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -219,6 +226,27 @@ export default function ArticleClient({
         {/* Editorial Split: Comfortable Reading Column + Sticky Right Utility Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-12 items-start">
           <article className="lg:col-span-8 min-w-0">
+            {articleNotice && (
+              <aside
+                role="note"
+                aria-label={articleNoticeTitle}
+                className="mb-7 rounded-2xl border border-amber-300/90 bg-amber-50/90 p-5 sm:p-6 shadow-xs"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                    <AlertTriangle className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-900 mb-1">
+                      {articleNoticeTitle}
+                    </p>
+                    <p className="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line">
+                      {articleNotice}
+                    </p>
+                  </div>
+                </div>
+              </aside>
+            )}
             <ArticleSummary article={article} />
             <ArticleInlineAd articleSlug={slug} />
 

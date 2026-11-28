@@ -87,7 +87,10 @@ export default async function Page() {
   const latestArticles = (latest?.data ?? []) as unknown as JoinedArticle[];
   const startupArticles = (startup?.data ?? []) as unknown as JoinedArticle[];
   const topArticles = (top?.data ?? []) as unknown as JoinedArticle[];
-  const featuredStartup = pickRandomItem(startups);
+  const activeStartups = (startups ?? []).filter((s) => s.is_active !== false);
+  const featuredStartup = pickRandomItem(
+    activeStartups.length > 0 ? activeStartups : startups,
+  );
   const didYouKnow =
     didYouKnowData && didYouKnowData.length > 0 ? didYouKnowData[0] : null;
 

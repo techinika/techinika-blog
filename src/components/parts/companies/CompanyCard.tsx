@@ -1,5 +1,6 @@
+import { isCompanyDiscontinued } from "@/lib/utils";
 import { CompanyRole, FeaturedStartup } from "@/types/company";
-import { ArrowRight, Cpu, MapPin, Zap } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Cpu, MapPin, Zap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -9,14 +10,23 @@ export const CompanyCard: React.FC<{
 }> = ({ company, isFeatured = false }) => {
   const logoSrc = company.image?.url || company.logo_url || "/techinika.png";
   const roles = (company.roles as CompanyRole[]) || [];
+  const discontinued = isCompanyDiscontinued(company);
 
   return (
     <Link
       href={`/companies/${company?.slug}`}
-      className="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col h-full"
+      className={`group rounded-2xl p-6 border shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col h-full ${
+        discontinued
+          ? "bg-slate-50/80 border-slate-200/90"
+          : "bg-white border-slate-200/80"
+      }`}
     >
-      <div className="flex items-start justify-between gap-4 mb-5">
-        <div className="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center overflow-hidden shrink-0">
+      <div className="flex items-start justify-between gap-3 mb-5">
+        <div
+          className={`w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center overflow-hidden shrink-0 ${
+            discontinued ? "grayscale opacity-75" : ""
+          }`}
+        >
           <Image
             src={logoSrc}
             alt={`${company.name} Logo`}
@@ -26,12 +36,25 @@ export const CompanyCard: React.FC<{
             className="w-full h-full object-contain"
           />
         </div>
-        {isFeatured && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-700">
-            <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-            Featured
-          </span>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {discontinued ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+              <Archive className="w-3 h-3" />
+              Discontinued
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <CheckCircle2 className="w-3 h-3" />
+              Active
+            </span>
+          )}
+          {isFeatured && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-700">
+              <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+              Featured
+            </span>
+          )}
+        </div>
       </div>
 
       <h3 className="text-xl font-bold text-slate-950 group-hover:text-primary transition-colors mb-2">

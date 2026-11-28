@@ -1,4 +1,4 @@
-import { generateSlug, slugToName } from "@/lib/utils";
+import { generateSlug, slugToName, sortArticlesByPublishedDate } from "@/lib/utils";
 import supabase from "@/supabase/supabase";
 import { Category } from "@/types/article";
 
@@ -211,13 +211,15 @@ async function getCategoryPageById(
     return null;
   }
 
+  const sortedArticles = sortArticlesByPublishedDate(articles ?? []);
+
   return {
     category: {
       name: categoryName,
       description: categoryDescription || "",
     },
-    top_articles: articles?.slice(0, 3) || [],
-    latest_articles: articles?.slice(3) || [],
-    all_articles: articles || [],
+    top_articles: sortedArticles.slice(0, 3),
+    latest_articles: sortedArticles.slice(3),
+    all_articles: sortedArticles,
   };
 }

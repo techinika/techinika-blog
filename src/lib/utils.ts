@@ -1,4 +1,3 @@
-import { Author } from "@/types/users";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -229,6 +228,28 @@ export function safeFormatDate(
 
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+export function isCompanyDiscontinued(
+  company?: { is_active?: boolean | null } | null,
+): boolean {
+  return company?.is_active === false;
+}
+
+export function getArticleEffectiveDate(
+  article?: { published_at?: string | null; created_at?: string | null } | null,
+): string | null {
+  return article?.published_at || article?.created_at || null;
+}
+
+export function sortArticlesByPublishedDate<
+  T extends { published_at?: string | null; created_at?: string | null },
+>(articles: T[]): T[] {
+  return [...articles].sort((a, b) => {
+    const timeA = parseSafeDate(getArticleEffectiveDate(a))?.getTime() ?? 0;
+    const timeB = parseSafeDate(getArticleEffectiveDate(b))?.getTime() ?? 0;
+    return timeB - timeA;
+  });
 }
 
 export const baseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_BASE_URL);

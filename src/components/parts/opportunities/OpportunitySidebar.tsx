@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { updateExternalLinksClicks } from "@/supabase/crud/UPDATE/opportunity";
-import { baseUrl, normalizeHttpUrl } from "@/lib/utils";
+import { baseUrl, isCompanyDiscontinued, normalizeHttpUrl } from "@/lib/utils";
 import { FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import WhatsAppChannel from "@/components/parts/miscelaneous/WhatsAppChannel";
@@ -101,7 +101,14 @@ const CompanyInfoCard: React.FC<{ company: FeaturedStartup | null }> = ({
         </div>
       )}
       <div className="min-w-0">
-        <p className="font-bold text-slate-950 truncate">{company.name}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-bold text-slate-950 truncate">{company.name}</p>
+          {isCompanyDiscontinued(company) && (
+            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+              Discontinued
+            </span>
+          )}
+        </div>
         {(company.industry || company.country) && (
           <p className="text-xs text-slate-500 truncate mt-0.5">
             {[company.industry, company.country].filter(Boolean).join(" · ")}

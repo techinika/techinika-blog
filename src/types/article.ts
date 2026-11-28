@@ -41,6 +41,8 @@ export type Article = {
   table_of_contents?: TableOfContentsItem[];
   read_time: string;
   sponsored: boolean | null;
+  notice?: string | null;
+  notice_title?: string | null;
 };
 
 export interface JoinedArticle extends Omit<

@@ -1,6 +1,7 @@
 import supabase from "@/supabase/supabase";
 import { JoinedArticle, SmallArticle } from "@/types/article";
 import { articleListRelations } from "./article";
+import { sortArticlesByPublishedDate } from "@/lib/utils";
 
 export async function getArticlesByTechnology(
   technologyId: string,
@@ -28,14 +29,11 @@ export async function getArticlesByTechnology(
       return [];
     }
 
-    return ((data ?? []) as unknown as { article: SmallArticle }[])
-      .map((item) => item.article)
-      .filter(Boolean)
-      .sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      });
+    return sortArticlesByPublishedDate(
+      ((data ?? []) as unknown as { article: SmallArticle }[])
+        .map((item) => item.article)
+        .filter(Boolean),
+    );
   } catch (err) {
     console.error("Unexpected error fetching technology articles:", err);
     return [];
@@ -69,14 +67,11 @@ export const getArticlesByCompany = async (
       return [];
     }
 
-    return ((data ?? []) as unknown as { article: SmallArticle & { status: string } }[])
-      .map((item) => item.article)
-      .filter((article) => article?.status === "published")
-      .sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      });
+    return sortArticlesByPublishedDate(
+      ((data ?? []) as unknown as { article: SmallArticle & { status: string } }[])
+        .map((item) => item.article)
+        .filter((article) => article?.status === "published"),
+    );
   } catch (err) {
     console.error("Unexpected error fetching company articles:", err);
     return [];
@@ -110,11 +105,7 @@ export async function getPeopleArticles(limit = 11) {
     }
 
     return {
-      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      }),
+      data: sortArticlesByPublishedDate((data as unknown as JoinedArticle[]) ?? []),
       error: null,
     };
   } catch (err) {
@@ -153,11 +144,7 @@ export async function getStartupArticles(limit = 6) {
     }
 
     return {
-      data: (data as unknown as JoinedArticle[]).sort((a, b) => {
-        const dateA = new Date(a.published_at ?? a.created_at).getTime();
-        const dateB = new Date(b.published_at ?? b.created_at).getTime();
-        return dateB - dateA;
-      }),
+      data: sortArticlesByPublishedDate((data as unknown as JoinedArticle[]) ?? []),
       error: null,
     };
   } catch (err) {
@@ -202,9 +189,5 @@ export async function getLatestArticlePerCategory() {
     return [];
   }
 
-  return (data as unknown as JoinedArticle[]).sort((a, b) => {
-    const dateA = new Date(a.published_at ?? a.created_at).getTime();
-    const dateB = new Date(b.published_at ?? b.created_at).getTime();
-    return dateB - dateA;
-  });
+  return sortArticlesByPublishedDate((data as unknown as JoinedArticle[]) ?? []);
 }

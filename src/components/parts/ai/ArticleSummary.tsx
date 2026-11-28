@@ -42,7 +42,7 @@ export default function ArticleSummary({
       try {
         const res = await AIArticleSummary(
           "",
-          article?.created_at || "",
+          article?.published_at ?? article?.created_at ?? "",
           article?.slug,
         );
 
@@ -62,7 +62,7 @@ export default function ArticleSummary({
     };
 
     summarizeArticle();
-  }, [contentSource, article?.created_at, article?.ai_summary, article?.slug]);
+  }, [contentSource, article?.published_at, article?.created_at, article?.ai_summary, article?.slug]);
 
   if (!contentSource && !summary) return null;
 

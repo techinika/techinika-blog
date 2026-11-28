@@ -2,6 +2,7 @@ import supabase from "@/supabase/supabase";
 import { Author, AuthorCard } from "@/types/users";
 import { SmallArticle } from "@/types/article";
 import { assetSelectStr } from "@/lib/supabase-constants";
+import { sortArticlesByPublishedDate } from "@/lib/utils";
 
 const publicAuthorSelectStr = `
   id,
@@ -79,7 +80,9 @@ export async function getAuthorByUsername(
     return {
       ...(author as unknown as Author),
       image,
-      articles: (articles ?? []) as unknown as SmallArticle[],
+      articles: sortArticlesByPublishedDate(
+        (articles ?? []) as unknown as SmallArticle[],
+      ),
     };
   } catch (err) {
     console.error("Unexpected error in getAuthorByUsername:", err);
@@ -123,7 +126,9 @@ export async function getAuthorArticles(
       return [];
     }
 
-    return articles as unknown as SmallArticle[];
+    return sortArticlesByPublishedDate(
+      (articles ?? []) as unknown as SmallArticle[],
+    );
   } catch (err) {
     console.error("Unexpected error fetching author articles:", err);
     return [];
@@ -194,7 +199,9 @@ export async function getAuthorContributedArticles(
       return [];
     }
 
-    return articles as unknown as SmallArticle[];
+    return sortArticlesByPublishedDate(
+      (articles ?? []) as unknown as SmallArticle[],
+    );
   } catch (err) {
     console.error("Unexpected error fetching contributed articles:", err);
     return [];
@@ -244,7 +251,9 @@ export async function searchAuthorArticles(
       return [];
     }
 
-    return articles as unknown as SmallArticle[];
+    return sortArticlesByPublishedDate(
+      (articles ?? []) as unknown as SmallArticle[],
+    );
   } catch (err) {
     console.error("Unexpected error searching author articles:", err);
     return [];

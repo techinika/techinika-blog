@@ -96,7 +96,7 @@ export async function AIArticleSummary(
     const admin = getSupabaseAdmin();
     const { data: article, error: fetchError } = await admin
       .from("articles")
-      .select("id, content, blocks, created_at, ai_summary")
+      .select("id, content, blocks, published_at, created_at, ai_summary")
       .eq("slug", cleanSlug)
       .eq("status", "published")
       .maybeSingle();
@@ -120,7 +120,7 @@ export async function AIArticleSummary(
     const result = await callAiWorker({
       endpoint: "summary",
       content: prompt,
-      date: article.created_at,
+      date: article.published_at ?? article.created_at,
     });
 
     if (result && !result.error && result.html) {

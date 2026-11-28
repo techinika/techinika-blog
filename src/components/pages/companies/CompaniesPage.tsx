@@ -11,11 +11,13 @@ import {
   Cpu,
   X,
   RotateCcw,
+  Activity,
 } from "lucide-react";
 import Loading from "@/app/loading";
 import { CompanyRole, FeaturedStartup } from "@/types/company";
 import { getFeaturedStartups } from "@/supabase/crud/GET/company";
 import { CompanyCard } from "@/components/parts/companies/CompanyCard";
+import { isCompanyDiscontinued } from "@/lib/utils";
 
 interface CompaniesShowcasePageProps {
   initialCompanies?: FeaturedStartup[];
@@ -28,6 +30,7 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
   const [roleFilter, setRoleFilter] = useState<CompanyRole | "All">("All");
   const [industryFilter, setIndustryFilter] = useState<string>("All");
   const [cityFilter, setCityFilter] = useState<string>("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | "active" | "discontinued">("All");
   const [companies, setCompanies] = useState<FeaturedStartup[]>(
     initialCompanies ?? [],
   );
@@ -74,13 +77,15 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
     searchTerm.trim() !== "" ||
     roleFilter !== "All" ||
     industryFilter !== "All" ||
-    cityFilter !== "All";
+    cityFilter !== "All" ||
+    statusFilter !== "All";
 
   const resetFilters = () => {
     setSearchTerm("");
     setRoleFilter("All");
     setIndustryFilter("All");
     setCityFilter("All");
+    setStatusFilter("All");
   };
 
   const { featuredCompanies, otherCompanies, totalMatching } = useMemo(() => {
@@ -90,6 +95,10 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
         (roleFilter === "All" || (c.roles ?? []).includes(roleFilter)) &&
         (industryFilter === "All" || c.industry === industryFilter) &&
         (cityFilter === "All" || c.country === cityFilter) &&
+        (statusFilter === "All" ||
+          (statusFilter === "discontinued"
+            ? isCompanyDiscontinued(c)
+            : !isCompanyDiscontinued(c))) &&
         (query === "" ||
           c.name.toLowerCase().includes(query) ||
           (c.industry ?? "").toLowerCase().includes(query) ||
@@ -107,7 +116,7 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
       otherCompanies: regular,
       totalMatching: list.length,
     };
-  }, [searchTerm, roleFilter, industryFilter, cityFilter, companies]);
+  }, [searchTerm, roleFilter, industryFilter, cityFilter, statusFilter, companies]);
 
   if (loading) return <Loading />;
 
@@ -157,7 +166,7 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
           aria-label="Filter companies"
           className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/80"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -232,6 +241,25 @@ const CompaniesShowcasePage: React.FC<CompaniesShowcasePageProps> = ({
                     {city}
                   </option>
                 ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            <div className="relative">
+              <Activity className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <select
+                aria-label="Filter by status"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(
+                    e.target.value as "All" | "active" | "discontinued",
+                  )
+                }
+                className="w-full appearance-none pl-10 pr-8 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+              >
+                <option value="All">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="discontinued">Discontinued</option>
               </select>
               <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

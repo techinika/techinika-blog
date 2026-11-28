@@ -12,6 +12,8 @@ import {
   Layers,
   ExternalLink,
   ArrowLeft,
+  Archive,
+  CheckCircle2,
 } from "lucide-react";
 import { SmallArticle } from "@/types/article";
 import Image from "next/image";
@@ -21,7 +23,7 @@ import { CompanyEvent } from "@/types/event";
 import { CompanyRole, CompanyTab, FeaturedStartup } from "@/types/company";
 import { Opportunity } from "@/types/opportunity";
 import { RatingSection } from "../../parts/companies/CompanyRatingSection";
-import { normalizeHttpUrl } from "@/lib/utils";
+import { isCompanyDiscontinued, normalizeHttpUrl } from "@/lib/utils";
 
 const roleIconMap: Record<CompanyRole, React.ReactNode> = {
   Hiring: <Briefcase className="w-3.5 h-3.5" />,
@@ -65,6 +67,7 @@ const CompanyProfilePage = ({
 
   const logoSrc = company.image?.url || company.logo_url || "/techinika.png";
   const websiteHref = normalizeHttpUrl(company.website);
+  const discontinued = isCompanyDiscontinued(company);
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
@@ -98,6 +101,17 @@ const CompanyProfilePage = ({
                 <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
                   {company.name}
                 </h1>
+                {discontinued ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                    <Archive className="w-3.5 h-3.5" />
+                    Discontinued
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Active
+                  </span>
+                )}
                 {company.is_featured && (
                   <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-300">
                     <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -128,13 +142,36 @@ const CompanyProfilePage = ({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-8">
+            {discontinued && (
+              <aside
+                role="note"
+                aria-label="Discontinued company notice"
+                className="rounded-2xl border border-rose-200 bg-rose-50/90 p-5 sm:p-6 shadow-xs"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <Archive className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-rose-800 mb-1">
+                      Discontinued Company
+                    </p>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {company.name} is marked as discontinued and is no longer actively operating. Techinika preserves this profile as part of Rwanda&apos;s tech ecosystem record.
+                    </p>
+                  </div>
+                </div>
+              </aside>
+            )}
             <section className="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-slate-200/80">
               <h2 className="text-xl font-bold text-slate-950 mb-3">
                 Company Overview
               </h2>
               <p className="text-slate-700 leading-relaxed mb-6">
                 {company.description ||
-                  `${company.name} is an active member of the tech ecosystem in ${company.country || "Rwanda"}.`}
+                  (discontinued
+                    ? `${company.name} was a member of the tech ecosystem in ${company.country || "Rwanda"}.`
+                    : `${company.name} is an active member of the tech ecosystem in ${company.country || "Rwanda"}.`)}
               </p>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
