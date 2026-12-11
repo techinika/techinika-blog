@@ -47,6 +47,10 @@ const MOBILE_NAV_ITEMS = [
 export function MobileBottomNav() {
   const pathname = usePathname() || "/";
 
+  if (pathname.startsWith("/companies/manage")) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Mobile bottom navigation"

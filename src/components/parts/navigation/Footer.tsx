@@ -194,16 +194,10 @@ export function Footer() {
                 My Saved Tickets
               </Link>
               <Link
-                href="/events/organizer"
+                href="/companies/manage"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Organizer Check-In
-              </Link>
-              <Link
-                href="/companies/settings"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Company Settings
+                Company Management
               </Link>
               <Link
                 href="/contact"

@@ -7,11 +7,10 @@ import {
   UUID_REGEX,
 } from "@/lib/event-service";
 import {
-  canAccessEvent,
-  getOrganizerSessionFromRequest,
+  authenticateCompanyPortalRequest,
   isSameOriginRequest,
-  resolveOrganizerScope,
-} from "@/lib/organizer-auth";
+  resolveAuthorizedCompany,
+} from "@/lib/company-auth";
 
 type TicketVerdict =
   | "checked_in"
@@ -29,16 +28,9 @@ function parseTicketQrPayload(rawInput: string): {
   token: string | null;
 } {
   const trimmed = rawInput.trim();
-  if (!trimmed) {
-    return { registrationId: null, token: null };
-  }
+  if (!trimmed) return { registrationId: null, token: null };
+  if (UUID_REGEX.test(trimmed)) return { registrationId: trimmed, token: null };
 
-  // Case 1: Direct UUID string
-  if (UUID_REGEX.test(trimmed)) {
-    return { registrationId: trimmed, token: null };
-  }
-
-  // Case 2: JSON payload
   if (trimmed.startsWith("{")) {
     try {
       const parsed = JSON.parse(trimmed) as {
@@ -54,15 +46,12 @@ function parseTicketQrPayload(rawInput: string): {
             : "";
       const token =
         typeof parsed.token === "string" ? parsed.token.trim() : null;
-      if (UUID_REGEX.test(id)) {
-        return { registrationId: id, token };
-      }
+      if (UUID_REGEX.test(id)) return { registrationId: id, token };
     } catch {
-      // Fall through to URL parser
+      // Fall through
     }
   }
 
-  // Case 3: Full URL or relative pass path (/events/registration/<uuid>?token=...)
   try {
     const parsedUrl = trimmed.startsWith("/")
       ? new URL(trimmed, "https://techinika.com")
@@ -76,10 +65,9 @@ function parseTicketQrPayload(rawInput: string): {
       return { registrationId: match[1], token };
     }
   } catch {
-    // Fall through to generic UUID extraction
+    // Fall through
   }
 
-  // Case 4: Any string containing a registration UUID
   const uuidMatch = trimmed.match(
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
   );
@@ -99,43 +87,32 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
   }
 
-  const session = await getOrganizerSessionFromRequest(request);
-  if (!session) {
-    return NextResponse.json(
-      { error: "Organizer authentication required" },
-      { status: 401 },
-    );
+  const user = await authenticateCompanyPortalRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
 
   const supabase = getEventAdminClient();
   if (!supabase) {
-    return NextResponse.json(
-      { error: "Database not configured" },
-      { status: 500 },
-    );
-  }
-
-  const scope = await resolveOrganizerScope(
-    supabase,
-    session.email,
-    session.userId,
-  );
-  if (
-    !scope.isPlatformStaff &&
-    scope.companyIds.length === 0 &&
-    scope.directEventIds.length === 0
-  ) {
-    return NextResponse.json(
-      { error: "Organizer permissions not found for this account" },
-      { status: 403 },
-    );
+    return NextResponse.json({ error: "Database not configured" }, { status: 500 });
   }
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+  }
+
+  const companyId =
+    typeof body.companyId === "string" ? body.companyId.trim() : null;
+  const { company, forbidden } = await resolveAuthorizedCompany(
+    supabase,
+    user,
+    companyId,
+  );
+  if (forbidden || !company) {
     return NextResponse.json(
-      { error: "Invalid request payload" },
-      { status: 400 },
+      { error: "No claimed company found for this account." },
+      { status: 403 },
     );
   }
 
@@ -189,7 +166,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       valid: false,
       verdict: "not_found" satisfies TicketVerdict,
-      message: "Ticket not found. No matching registration exists in the database.",
+      message: "Ticket not found. No matching registration exists.",
       tokenVerified: false,
       ticket: null,
     });
@@ -210,17 +187,9 @@ export async function POST(request: NextRequest) {
       .maybeSingle(),
   ]);
 
-  if (
-    !canAccessEvent(scope, {
-      id: reg.event_id,
-      organizer_id: eventRow?.organizer_id ?? null,
-    })
-  ) {
+  if (!eventRow || eventRow.organizer_id !== company.id) {
     return NextResponse.json(
-      {
-        error:
-          "You do not have organizer permission to scan or check in tickets for this event.",
-      },
+      { error: "This ticket belongs to an event outside your claimed company." },
       { status: 403 },
     );
   }
@@ -253,16 +222,14 @@ export async function POST(request: NextRequest) {
       checkedInAtOverride !== undefined
         ? checkedInAtOverride
         : reg.checked_in_at ?? null,
-    event: eventRow
-      ? {
-          id: eventRow.id,
-          title: eventRow.title,
-          slug: eventRow.slug,
-          location: eventRow.location,
-          format: eventRow.format,
-          dateLabel: formatEventDateLabel(eventRow.start_date, eventRow.end_date),
-        }
-      : null,
+    event: {
+      id: eventRow.id,
+      title: eventRow.title,
+      slug: eventRow.slug,
+      location: eventRow.location,
+      format: eventRow.format,
+      dateLabel: formatEventDateLabel(eventRow.start_date, eventRow.end_date),
+    },
     invoice: invoiceRow
       ? {
           id: invoiceRow.id,
@@ -274,7 +241,6 @@ export async function POST(request: NextRequest) {
       : null,
   });
 
-  // 1. Reject tampered QR tokens explicitly
   if (tokenProvided && !tokenVerified) {
     return NextResponse.json({
       valid: false,
@@ -285,23 +251,21 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // 2. Check event filter match
   if (selectedEventId && reg.event_id !== selectedEventId) {
     return NextResponse.json({
       valid: false,
       verdict: "wrong_event" satisfies TicketVerdict,
-      message: `This ticket is registered for "${eventRow?.title || "another event"}", not the selected event.`,
+      message: `This ticket is for "${eventRow.title}", not the selected event.`,
       tokenVerified,
       ticket: buildTicketPayload(),
     });
   }
 
-  // 3. Check registration status in the database
   if (reg.status === "cancelled") {
     return NextResponse.json({
       valid: false,
       verdict: "cancelled" satisfies TicketVerdict,
-      message: "This registration was cancelled and is no longer valid.",
+      message: "This registration was cancelled.",
       tokenVerified,
       ticket: buildTicketPayload(),
     });
@@ -311,7 +275,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       valid: false,
       verdict: "unpaid" satisfies TicketVerdict,
-      message: "Ticket payment is still pending. Attendee has not completed checkout.",
+      message: "Ticket payment is still pending.",
       tokenVerified,
       ticket: buildTicketPayload(),
     });
@@ -321,7 +285,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       valid: false,
       verdict: "pending_approval" satisfies TicketVerdict,
-      message: "Registration is still awaiting organizer approval.",
+      message: "Registration is awaiting organizer approval.",
       tokenVerified,
       ticket: buildTicketPayload(),
     });
@@ -331,47 +295,37 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       valid: false,
       verdict: "unpaid" satisfies TicketVerdict,
-      message: `Ticket is not confirmed (current status: ${reg.status}).`,
+      message: `Ticket is not confirmed (${reg.status}).`,
       tokenVerified,
       ticket: buildTicketPayload(),
     });
   }
 
-  // 4. Undo check-in action if requested by organizer
   if (action === "undo_check_in") {
-    const { error: undoErr } = await supabase
+    await supabase
       .from("event_registrations")
       .update({ checked_in_at: null, updated_at: new Date().toISOString() })
       .eq("id", reg.id);
 
-    if (undoErr) {
-      return NextResponse.json(
-        { error: "Failed to reset check-in status" },
-        { status: 500 },
-      );
-    }
-
     return NextResponse.json({
       valid: true,
       verdict: "valid" satisfies TicketVerdict,
-      message: "Check-in reversed. Ticket is confirmed and ready for entry.",
+      message: "Check-in reversed.",
       tokenVerified,
       ticket: buildTicketPayload(null),
     });
   }
 
-  // 5. Reject duplicate entry if already checked in
   if (reg.checked_in_at) {
     return NextResponse.json({
       valid: false,
       verdict: "already_checked_in" satisfies TicketVerdict,
-      message: "Duplicate scan: this ticket has already been checked in.",
+      message: "Duplicate scan: already checked in.",
       tokenVerified,
       ticket: buildTicketPayload(),
     });
   }
 
-  // 6. Verify-only mode (do not mark checked_in_at yet)
   if (action === "verify") {
     return NextResponse.json({
       valid: true,
@@ -382,9 +336,8 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // 7. Atomic check-in (guards against simultaneous dual-gate scans)
   const nowIso = new Date().toISOString();
-  const { data: updated, error: checkInErr } = await supabase
+  const { data: updated } = await supabase
     .from("event_registrations")
     .update({ checked_in_at: nowIso, updated_at: nowIso })
     .eq("id", reg.id)
@@ -393,33 +346,20 @@ export async function POST(request: NextRequest) {
     .select("id, checked_in_at")
     .maybeSingle();
 
-  if (checkInErr) {
-    return NextResponse.json(
-      { error: "Database error while checking in ticket" },
-      { status: 500 },
-    );
-  }
-
   if (!updated) {
-    const { data: freshRow } = await supabase
-      .from("event_registrations")
-      .select("checked_in_at")
-      .eq("id", reg.id)
-      .maybeSingle();
-
     return NextResponse.json({
       valid: false,
       verdict: "already_checked_in" satisfies TicketVerdict,
-      message: "Duplicate scan: this ticket was just checked in.",
+      message: "Duplicate scan: already checked in.",
       tokenVerified,
-      ticket: buildTicketPayload(freshRow?.checked_in_at ?? nowIso),
+      ticket: buildTicketPayload(),
     });
   }
 
   return NextResponse.json({
     valid: true,
     verdict: "checked_in" satisfies TicketVerdict,
-    message: "Valid ticket! Attendee checked in successfully.",
+    message: "Valid ticket! Attendee checked in.",
     tokenVerified,
     ticket: buildTicketPayload(updated.checked_in_at),
   });

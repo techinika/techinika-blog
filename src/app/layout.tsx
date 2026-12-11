@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/parts/navigation/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { defaultTags, baseUrl, googleAdsenseId, serializeJsonLd } from "@/lib/utils";
+import { defaultTags, baseUrl, serializeJsonLd } from "@/lib/utils";
+import { AdSenseScript } from "@/components/parts/ads/AdSenseScript";
 import { CookieConsentBanner } from "@/components/parts/miscelaneous/ConsentBanner";
 import { Plus_Jakarta_Sans, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { TechinikaHeader } from "@/components/parts/navigation/Header";
@@ -133,12 +133,7 @@ export default function RootLayout({
         <PWAInstallPrompt />
         <Footer />
         <MobileBottomNav />
-        <Script
-          id="google-adsense"
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdsenseId}`}
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
+        <AdSenseScript />
       </body>
       <GoogleAnalytics gaId="G-KCHNK2L43X" />
     </html>

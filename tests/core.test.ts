@@ -21,6 +21,14 @@ import {
   isCompanyDiscontinued,
   sortArticlesByPublishedDate,
 } from "@/lib/utils";
+import {
+  doesEmailMatchWebsiteDomain,
+  extractEmailDomain,
+  extractWebsiteDomain,
+  isCorporateEmailDomain,
+  maskEmail,
+  normalizeEmailList,
+} from "@/lib/company-auth";
 
 describe("rate-limit", () => {
   beforeEach(() => {
@@ -186,3 +194,38 @@ describe("company status & article date helpers", () => {
     );
   });
 });
+
+describe("company ownership verification helpers", () => {
+  it("extracts email and website domains accurately", () => {
+    assert.equal(extractEmailDomain("Founder@AcmeRwanda.rw"), "acmerwanda.rw");
+    assert.equal(extractEmailDomain("not-an-email"), null);
+    assert.equal(extractWebsiteDomain("https://www.acmerwanda.rw/about"), "acmerwanda.rw");
+    assert.equal(extractWebsiteDomain("http://127.0.0.1:3000"), null);
+  });
+
+  it("blocks free webmail domains from auto-claiming websites and allows matching corporate domains", () => {
+    assert.equal(isCorporateEmailDomain("gmail.com"), false);
+    assert.equal(isCorporateEmailDomain("acmerwanda.rw"), true);
+    assert.equal(
+      doesEmailMatchWebsiteDomain("ceo@acmerwanda.rw", "https://www.acmerwanda.rw"),
+      true,
+    );
+    assert.equal(
+      doesEmailMatchWebsiteDomain("team@sub.acmerwanda.rw", "https://acmerwanda.rw"),
+      true,
+    );
+    assert.equal(
+      doesEmailMatchWebsiteDomain("user@gmail.com", "https://gmail.com"),
+      false,
+    );
+  });
+
+  it("masks emails and deduplicates normalized team email lists", () => {
+    assert.equal(maskEmail("songa@techinika.com"), "so***@techinika.com");
+    assert.deepEqual(
+      normalizeEmailList("A@Company.com, invalid-email\nb@company.com; a@company.com"),
+      ["a@company.com", "b@company.com"],
+    );
+  });
+});
+

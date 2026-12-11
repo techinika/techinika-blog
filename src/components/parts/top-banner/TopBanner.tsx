@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { getActiveTopBanners } from "@/supabase/crud/GET/top_banner";
 import type { TopBanner as TopBannerType } from "@/types/top_banner";
 import { X } from "lucide-react";
@@ -21,6 +22,8 @@ function resolveBannerHref(raw?: string | null): string | null {
 }
 
 export function TopBanner() {
+  const pathname = usePathname() || "";
+  const isSuppressed = pathname.startsWith("/companies/manage");
   const [banners, setBanners] = useState<TopBannerType[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dismissed, setDismissed] = useState(false);
@@ -28,6 +31,10 @@ export function TopBanner() {
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (isSuppressed) {
+      setBannerHeight(0);
+      return;
+    }
     let active = true;
     getActiveTopBanners()
       .then((data) => {
@@ -60,7 +67,7 @@ export function TopBanner() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isSuppressed]);
 
   useEffect(() => {
     if (banners.length <= 1) return;
@@ -71,12 +78,14 @@ export function TopBanner() {
   }, [banners.length]);
 
   useEffect(() => {
-    if (loaded && (dismissed || banners.length === 0)) {
+    if (isSuppressed) {
+      setBannerHeight(0);
+    } else if (loaded && (dismissed || banners.length === 0)) {
       setBannerHeight(0);
     } else if (bannerRef.current) {
       setBannerHeight(bannerRef.current.offsetHeight);
     }
-  }, [loaded, dismissed, banners.length, currentIndex]);
+  }, [isSuppressed, loaded, dismissed, banners.length, currentIndex]);
 
   const handleDismiss = () => {
     const currentBanner = banners[currentIndex];
@@ -91,7 +100,7 @@ export function TopBanner() {
     setDismissed(true);
   };
 
-  if (!loaded || dismissed || banners.length === 0) return null;
+  if (isSuppressed || !loaded || dismissed || banners.length === 0) return null;
 
   const currentBanner = banners[currentIndex];
   const safeHref = resolveBannerHref(currentBanner.link_url);
