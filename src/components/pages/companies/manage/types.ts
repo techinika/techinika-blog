@@ -148,6 +148,8 @@ export interface EventRegistrationItem {
   currency: string;
   attendeeName: string;
   attendeeEmail: string;
+  attendeePhone?: string | null;
+  answers?: Record<string, string | boolean | string[]> | null;
   checkedInAt: string | null;
   createdAt: string;
   invoice: {

@@ -41,6 +41,7 @@ interface AuthStatusResponse {
 export default function CompanyManageDashboard() {
   const [loginUrl, setLoginUrl] = useState(AUTH_PORTAL_BASE);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [redirectingToAuth, setRedirectingToAuth] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [portalUser, setPortalUser] = useState<PortalUser | null>(null);
 
@@ -144,8 +145,18 @@ export default function CompanyManageDashboard() {
       ) {
         setPortalUser(null);
         setCompany(null);
+        if (typeof window !== "undefined") {
+          const targetRedirectUrl = `${AUTH_PORTAL_BASE}?redirect=${encodeURIComponent(
+            window.location.href,
+          )}`;
+          setLoginUrl(targetRedirectUrl);
+          setRedirectingToAuth(true);
+          window.location.replace(targetRedirectUrl);
+        }
         return;
       }
+
+      setRedirectingToAuth(false);
 
       if (statusData.isActive === false) {
         setPortalUser(null);
@@ -226,13 +237,17 @@ export default function CompanyManageDashboard() {
     );
   }
 
-  // Unauthenticated gate — no local login form, directs to auth.techinika.com
+  // Unauthenticated gate — auto-redirects to auth.techinika.com (no local login form)
   if (!portalUser) {
     return (
       <AuthGateScreen
         loginUrl={loginUrl}
-        onRetryStatus={() => void checkAuthAndBoot()}
+        onRetryStatus={() => {
+          setRedirectingToAuth(false);
+          void checkAuthAndBoot();
+        }}
         checking={checkingAuth}
+        redirecting={redirectingToAuth}
         errorMessage={authError}
       />
     );

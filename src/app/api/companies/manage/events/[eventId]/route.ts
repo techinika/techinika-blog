@@ -189,6 +189,10 @@ export async function GET(
       attendee: attendeeRec,
     });
     const inv = invoiceByRegId.get(reg.id) ?? null;
+    const rawAnswers =
+      reg.answers && typeof reg.answers === "object" && !Array.isArray(reg.answers)
+        ? (reg.answers as Record<string, string | boolean | string[]>)
+        : null;
     return {
       id: reg.id,
       status: reg.status,
@@ -198,6 +202,11 @@ export async function GET(
       currency: inv?.currency ?? reg.currency ?? "RWF",
       attendeeName: fullName,
       attendeeEmail: email,
+      attendeePhone:
+        attendeeRec && typeof attendeeRec === "object" && "phone" in attendeeRec
+          ? (attendeeRec.phone as string | null) ?? null
+          : null,
+      answers: rawAnswers,
       checkedInAt: reg.checked_in_at,
       createdAt: reg.created_at,
       invoice: inv,

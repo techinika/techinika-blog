@@ -3,6 +3,8 @@ import { EMAIL_REGEX, getEventAdminClient, UUID_REGEX } from "@/lib/event-servic
 import { normalizeHttpUrl } from "@/lib/utils";
 import {
   authenticateCompanyPortalRequest,
+  doesEmailMatchWebsiteDomain,
+  extractWebsiteDomain,
   isSameOriginRequest,
   normalizeEmailList,
   resolveAuthorizedCompany,
@@ -181,6 +183,14 @@ export async function PATCH(request: NextRequest) {
   const isActive =
     typeof body.is_active === "boolean" ? body.is_active : company.is_active;
 
+  const nextSiteDomain = extractWebsiteDomain(website);
+  let nextVerifiedDomain = company.verified_domain;
+  if (company.verified_domain && nextSiteDomain !== company.verified_domain) {
+    nextVerifiedDomain = doesEmailMatchWebsiteDomain(user.email, website)
+      ? nextSiteDomain
+      : null;
+  }
+
   const updateData: Record<string, unknown> = {
     name,
     description,
@@ -198,6 +208,7 @@ export async function PATCH(request: NextRequest) {
     momo_pay_code: rawMomoCode || null,
     momo_pay_name: rawMomoName || null,
     organizer_emails: organizerEmails,
+    verified_domain: nextVerifiedDomain,
     updated_at: new Date().toISOString(),
   };
 
@@ -209,6 +220,7 @@ export async function PATCH(request: NextRequest) {
   if (updateErr?.code === "42703") {
     const fallbackData = { ...updateData };
     delete fallbackData.updated_at;
+    delete fallbackData.verified_domain;
     const retry = await supabase
       .from("featured_startups")
       .update(fallbackData)

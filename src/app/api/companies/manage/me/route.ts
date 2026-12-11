@@ -64,7 +64,8 @@ export async function GET(request: NextRequest) {
   }
 
   // User has no claimed company yet — return public-safe claim candidates
-  const q = (request.nextUrl.searchParams.get("q") || "").trim().toLowerCase();
+  const rawQ = (request.nextUrl.searchParams.get("q") || "").trim();
+  const safeQ = rawQ.replace(/[,()%*\\]/g, " ").trim();
 
   let candidates: Array<{
     id: string;
@@ -80,37 +81,44 @@ export async function GET(request: NextRequest) {
     image?: { url?: string | null } | Array<{ url?: string | null }> | null;
   }> = [];
 
-  const { data: fullList, error: listErr } = await supabase
+  let fullQuery = supabase
     .from("featured_startups")
     .select(
       "id, name, slug, website, email, logo_url, industry, country, organizer_emails, claimed_by_user_id, image:assets!image_ref(url)",
     )
     .order("name", { ascending: true })
-    .limit(200);
+    .limit(30);
+
+  if (safeQ) {
+    fullQuery = fullQuery.or(
+      `name.ilike.%${safeQ}%,website.ilike.%${safeQ}%,industry.ilike.%${safeQ}%`,
+    );
+  }
+
+  const { data: fullList, error: listErr } = await fullQuery;
 
   if (!listErr && fullList) {
     candidates = fullList as typeof candidates;
   } else {
-    const { data: fallbackList } = await supabase
+    let fallbackQuery = supabase
       .from("featured_startups")
       .select(
         "id, name, slug, website, email, logo_url, industry, country, organizer_emails, image:assets!image_ref(url)",
       )
       .order("name", { ascending: true })
-      .limit(200);
+      .limit(30);
+
+    if (safeQ) {
+      fallbackQuery = fallbackQuery.or(
+        `name.ilike.%${safeQ}%,website.ilike.%${safeQ}%,industry.ilike.%${safeQ}%`,
+      );
+    }
+
+    const { data: fallbackList } = await fallbackQuery;
     candidates = (fallbackList ?? []) as typeof candidates;
   }
 
   const filtered = candidates
-    .filter((row) => {
-      if (!q) return true;
-      return (
-        row.name.toLowerCase().includes(q) ||
-        (row.website || "").toLowerCase().includes(q) ||
-        (row.industry || "").toLowerCase().includes(q)
-      );
-    })
-    .slice(0, 30)
     .map((row) => {
       const imgObj = Array.isArray(row.image) ? row.image[0] : row.image;
       const siteDomain = extractWebsiteDomain(row.website);

@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  Download,
   ExternalLink,
   Loader2,
   MapPin,
@@ -573,11 +574,71 @@ export default function EventsManagementSection({
       return (
         r.attendeeName.toLowerCase().includes(q) ||
         r.attendeeEmail.toLowerCase().includes(q) ||
+        (r.attendeePhone || "").toLowerCase().includes(q) ||
         r.ticketName.toLowerCase().includes(q) ||
         r.id.toLowerCase().includes(q)
       );
     });
   }, [detail, regSearch, regFilter]);
+
+  const exportAttendeesCsv = () => {
+    if (!detail || filteredRegistrations.length === 0) return;
+    const sanitizeCsvCell = (val: unknown): string => {
+      const str = String(val ?? "");
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const answerKeys = Array.from(
+      new Set(
+        filteredRegistrations.flatMap((r) =>
+          r.answers ? Object.keys(r.answers) : [],
+        ),
+      ),
+    );
+    const headers = [
+      "Registration ID",
+      "Name",
+      "Email",
+      "Phone",
+      "Ticket",
+      "Amount",
+      "Currency",
+      "Status",
+      "Checked In At",
+      "Registered At",
+      ...answerKeys,
+    ];
+    const rows = filteredRegistrations.map((r) => [
+      r.id,
+      r.attendeeName,
+      r.attendeeEmail,
+      r.attendeePhone || "",
+      r.ticketName,
+      r.amount,
+      r.currency,
+      r.status,
+      r.checkedInAt || "",
+      r.createdAt,
+      ...answerKeys.map((k) => {
+        const v = r.answers?.[k];
+        return Array.isArray(v) ? v.join("; ") : v ?? "";
+      }),
+    ]);
+    const csvContent =
+      "\uFEFF" +
+      [headers, ...rows]
+        .map((row) => row.map(sanitizeCsvCell).join(","))
+        .join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${detail.event.slug || "event"}-attendees.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  };
 
   // Helper loaders for sub-item edits
   const startEditTicket = (t: EventTicketItem) => {
@@ -2657,6 +2718,15 @@ export default function EventsManagementSection({
                         <option value="pending">Pending Action</option>
                         <option value="cancelled">Cancelled</option>
                       </select>
+                      <button
+                        type="button"
+                        onClick={exportAttendeesCsv}
+                        disabled={filteredRegistrations.length === 0}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 disabled:opacity-40"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Export CSV
+                      </button>
                     </div>
                   </div>
 
@@ -2689,7 +2759,16 @@ export default function EventsManagementSection({
                                   </p>
                                   <p className="text-slate-500">
                                     {reg.attendeeEmail}
+                                    {reg.attendeePhone ? ` · ${reg.attendeePhone}` : ""}
                                   </p>
+                                  {reg.answers && Object.keys(reg.answers).length > 0 && (
+                                    <p className="text-[11px] text-slate-500 mt-1 max-w-xs">
+                                      {Object.entries(reg.answers)
+                                        .filter(([, val]) => val !== "" && val !== null && val !== undefined)
+                                        .map(([k, val]) => `${k}: ${Array.isArray(val) ? val.join(", ") : String(val)}`)
+                                        .join(" · ")}
+                                    </p>
+                                  )}
                                 </td>
                                 <td className="px-4 py-3">
                                   <p className="font-semibold text-slate-800">
