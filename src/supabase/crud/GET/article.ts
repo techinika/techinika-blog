@@ -95,7 +95,8 @@ export const getArticleBySlug = async (
       .select(articleRelations)
       .eq("slug", slug)
       .eq("status", "published")
-      .single();
+      .limit(1)
+      .maybeSingle();
 
     if (error) {
       console.error("Error fetching article:", error);

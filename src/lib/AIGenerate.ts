@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getEnv } from "@/lib/env";
 import { getSupabaseAdmin } from "@/supabase/supabase";
 import { blocksToHtml } from "@/lib/blocksParser";
@@ -139,7 +140,7 @@ export async function AIArticleSummary(
     const admin = getSupabaseAdmin();
     let query = admin
       .from("articles")
-      .select("id, content, blocks, published_at, created_at, ai_summary")
+      .select("id, slug, title, lang, content, blocks, published_at, created_at, ai_summary")
       .eq("status", "published");
 
     if (cleanId) {
@@ -169,6 +170,8 @@ export async function AIArticleSummary(
     const result = await callAiWorker({
       endpoint: "summary",
       content: prompt,
+      title: article.title,
+      lang: article.lang,
       date: article.published_at ?? article.created_at,
     });
 
@@ -188,6 +191,10 @@ export async function AIArticleSummary(
         .eq("id", article.id)
         .eq("status", "published")
         .is("ai_summary", null);
+
+      if (article.slug) {
+        revalidatePath(`/${article.slug}`);
+      }
     } catch (err) {
       console.error("Failed to cache AI summary:", err);
     }
