@@ -13,6 +13,7 @@ import { TopBanner } from "@/components/parts/top-banner/TopBanner";
 import { PWAInstallPrompt } from "@/components/ui/PWAInstallPrompt";
 import { ServiceWorkerRegistrar } from "@/components/ui/ServiceWorkerRegistrar";
 import { OfflineIndicator } from "@/components/ui/OfflineIndicator";
+import { FestiveExperience } from "@/components/parts/festive/FestiveExperience";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -130,6 +131,7 @@ export default function RootLayout({
         <TopBanner />
         <TechinikaHeader />
         <SubscribeModal />
+        <FestiveExperience />
         <CookieConsentBanner />
         {children}
         <ServiceWorkerRegistrar />

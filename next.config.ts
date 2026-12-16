@@ -5,6 +5,29 @@ const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
+const envRemotePatterns = [
+  process.env.NEXT_PUBLIC_UPLOADS_WORKER_URL,
+  process.env.NEXT_PUBLIC_PROJECT_URL,
+  process.env.NEXT_PUBLIC_BASE_URL,
+]
+  .filter((value): value is string => Boolean(value))
+  .flatMap((rawUrl) => {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return [];
+      return [
+        {
+          protocol: parsed.protocol.replace(":", "") as "http" | "https",
+          hostname: parsed.hostname,
+          port: parsed.port || "",
+          pathname: "/**",
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+
 const nextConfig: NextConfig = {
   output: "standalone",
   turbopack: {},
@@ -12,31 +35,25 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "simplilearn.com",
+        hostname: "agaseke.me",
         port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
-        hostname: "www.simplilearn.com",
+        hostname: "**.agaseke.me",
         port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
-        hostname: "tcnsdxtlzizddwmvzwcb.supabase.co",
+        hostname: "techinika.com",
         port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
-        hostname: "res.cloudinary.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "ik.imagekit.io",
+        hostname: "**.techinika.com",
         port: "",
         pathname: "/**",
       },
@@ -54,7 +71,43 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "tcnsdxtlzizddwmvzwcb.supabase.co",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "**.supabase.co",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "ik.imagekit.io",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.cloudinary.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "simplilearn.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.simplilearn.com",
         port: "",
         pathname: "/**",
       },
@@ -67,6 +120,86 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.pixabay.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.r2.dev",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.googleusercontent.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "media.licdn.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "pbs.twimg.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "i.imgur.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.gravatar.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "gravatar.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
+        port: "",
+        pathname: "/**",
+      },
+      ...envRemotePatterns,
+      // Allow any external HTTPS image URL stored in articles, companies, events, or ads
+      {
+        protocol: "https",
+        hostname: "**",
         port: "",
         pathname: "/**",
       },

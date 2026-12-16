@@ -82,24 +82,73 @@ async function AIGenerate(techName: string, type: string) {
 
 export default AIGenerate;
 
+function extractWorkerSummaryHtml(result: unknown): string | null {
+  if (!result || typeof result !== "object") return null;
+  const r = result as Record<string, unknown>;
+  const nested =
+    r.data && typeof r.data === "object"
+      ? (r.data as Record<string, unknown>)
+      : null;
+
+  const candidate = [
+    r.html,
+    r.summary,
+    r.text,
+    r.content,
+    r.result,
+    r.message,
+    nested?.html,
+    nested?.summary,
+    nested?.text,
+  ].find((val): val is string => typeof val === "string" && val.trim().length > 0);
+
+  if (!candidate) return null;
+  const trimmed = candidate.trim();
+  if (/<[a-z][\s\S]*>/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  // Convert plain text paragraphs into basic HTML paragraphs
+  const paragraphs = trimmed
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p>${p.replace(/\n/g, "<br />")}</p>`);
+  return paragraphs.join("\n") || `<p>${trimmed}</p>`;
+}
+
 export async function AIArticleSummary(
   _content: string,
   _date: string,
   slug?: string,
+  articleId?: string,
 ) {
   try {
+    const cleanId =
+      typeof articleId === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        articleId.trim(),
+      )
+        ? articleId.trim()
+        : "";
     const cleanSlug = typeof slug === "string" ? slug.trim().slice(0, 250) : "";
-    if (!cleanSlug) {
-      return { error: "Article slug is required" };
+    if (!cleanId && !cleanSlug) {
+      return { error: "Article identifier is required" };
     }
 
     const admin = getSupabaseAdmin();
-    const { data: article, error: fetchError } = await admin
+    let query = admin
       .from("articles")
       .select("id, content, blocks, published_at, created_at, ai_summary")
-      .eq("slug", cleanSlug)
-      .eq("status", "published")
-      .maybeSingle();
+      .eq("status", "published");
+
+    if (cleanId) {
+      query = query.eq("id", cleanId);
+    } else {
+      query = query.eq("slug", cleanSlug).limit(1);
+    }
+
+    const { data: article, error: fetchError } = await query.maybeSingle();
 
     if (fetchError || !article) {
       return { error: "Published article not found" };
@@ -123,19 +172,27 @@ export async function AIArticleSummary(
       date: article.published_at ?? article.created_at,
     });
 
-    if (result && !result.error && result.html) {
-      try {
-        await admin
-          .from("articles")
-          .update({ ai_summary: result.html })
-          .eq("id", article.id)
-          .eq("status", "published")
-          .is("ai_summary", null);
-      } catch (err) {
-        console.error("Failed to cache AI summary:", err);
-      }
+    if (result && typeof result === "object" && "error" in result && result.error) {
+      return { error: String(result.error) };
     }
-    return result;
+
+    const summaryHtml = extractWorkerSummaryHtml(result);
+    if (!summaryHtml) {
+      return { error: "AI service returned an empty summary" };
+    }
+
+    try {
+      await admin
+        .from("articles")
+        .update({ ai_summary: summaryHtml })
+        .eq("id", article.id)
+        .eq("status", "published")
+        .is("ai_summary", null);
+    } catch (err) {
+      console.error("Failed to cache AI summary:", err);
+    }
+
+    return { html: summaryHtml };
   } catch {
     return { error: "Failed to generate content" };
   }

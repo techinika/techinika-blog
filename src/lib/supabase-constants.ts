@@ -5,7 +5,7 @@ export const authorSelectStr = `id,name,title,image_url,image_ref,username,creat
 export const categorySelectStr = `id,name`;
 export const contributorSelectStr = `author:${authorSelectStr}`;
 
-export const articleSelectStr = `id,title,slug,summary,content,image,created_at,updated_at,published_at,date,views,tags,read_time,ai_summary,author:${authorSelectStr},category:${categorySelectStr},contributors:${contributorSelectStr},thumbnail:${assetSelectStr}`;
+export const articleSelectStr = `id,title,slug,summary,content,blocks,image,created_at,updated_at,published_at,date,views,tags,read_time,ai_summary,author:${authorSelectStr},category:${categorySelectStr},contributors:${contributorSelectStr},thumbnail:${assetSelectStr}`;
 export const smallArticleSelectStr = `id,title,slug,summary,image,created_at,published_at,tags,read_time,thumbnail:${assetSelectStr}`;
 
 export const metadataDefaults = {

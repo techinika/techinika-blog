@@ -14,6 +14,7 @@ import {
   parseSafeDate,
   safeFormatDate,
 } from "@/lib/utils";
+import { resolveEventStatus } from "@/lib/event-status";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { OrganizerContact } from "@/components/parts/events/EventOrganizerCard";
@@ -138,6 +139,13 @@ const SingleEventPage = ({
   const startDate = parseSafeDate(event?.start_date);
   const endDate = parseSafeDate(event?.end_date);
   const admissionLabel = formatAdmissionLabel(tickets);
+  const liveStatus = resolveEventStatus(
+    event?.start_date,
+    event?.end_date,
+    event?.status,
+  );
+  const eventWithLiveStatus =
+    liveStatus === event.status ? event : { ...event, status: liveStatus };
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-16">
@@ -152,7 +160,7 @@ const SingleEventPage = ({
           </Link>
 
           <div className="flex flex-wrap items-center gap-4 mb-4">
-            <StatusBadge status={event.status} />
+            <StatusBadge status={liveStatus} />
             <span className="text-slate-600" aria-hidden="true">
               /
             </span>
@@ -199,7 +207,10 @@ const SingleEventPage = ({
                   __html: sanitizeHtml(event?.full_description ?? ""),
                 }}
               />
-              <RegisterButton event={event} onClick={handleExternalLinkClick} />
+              <RegisterButton
+                event={eventWithLiveStatus}
+                onClick={handleExternalLinkClick}
+              />
             </section>
 
             <AgendaSection agenda={agenda} speakers={speakers} />
@@ -254,7 +265,7 @@ const SingleEventPage = ({
               </div>
 
               <RegisterButton
-                event={event}
+                event={eventWithLiveStatus}
                 onClick={handleExternalLinkClick}
                 fullWidth
               />

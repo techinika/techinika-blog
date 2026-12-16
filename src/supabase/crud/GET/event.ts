@@ -1,11 +1,45 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import supabase from "@/supabase/supabase";
+import supabase, { getSupabaseAdmin } from "@/supabase/supabase";
+import { resolveEventStatus } from "@/lib/event-status";
 import {
   CompanyEvent,
   EventInterface,
+  EventStatus,
   PartnerType,
   SpeakerType,
 } from "@/types/event";
+
+async function syncOutdatedEventStatuses(events: any[]) {
+  if (typeof window !== "undefined" || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return;
+  }
+
+  const updates: Array<{ id: string; nextStatus: EventStatus }> = [];
+  for (const row of events) {
+    if (!row?.id || !row?.start_date) continue;
+    const nextStatus = resolveEventStatus(row.start_date, row.end_date, row.status);
+    if (nextStatus !== row.status) {
+      updates.push({ id: row.id, nextStatus });
+    }
+  }
+
+  if (updates.length === 0) return;
+
+  try {
+    const admin = getSupabaseAdmin();
+    await Promise.all(
+      updates.map(({ id, nextStatus }) =>
+        admin
+          .from("events")
+          .update({ status: nextStatus })
+          .eq("id", id)
+          .neq("status", nextStatus),
+      ),
+    );
+  } catch (err) {
+    console.error("Failed to sync event status:", err);
+  }
+}
 
 function formatEvent(event: any): EventInterface {
   return {
@@ -17,7 +51,7 @@ function formatEvent(event: any): EventInterface {
     format: event.format,
     seo_description: event.seo_description,
     full_description: event.full_description,
-    status: event.status,
+    status: resolveEventStatus(event.start_date, event.end_date, event.status),
     publish_status: event.publish_status,
     views: event.views ?? 0,
     created_at: event.created_at,
@@ -89,7 +123,9 @@ export async function fetchAllEvents(): Promise<EventInterface[]> {
     return [];
   }
 
-  return (events ?? []).map(formatEvent);
+  const rows = events ?? [];
+  await syncOutdatedEventStatuses(rows);
+  return rows.map(formatEvent);
 }
 
 export async function getEventBySlug(
@@ -107,7 +143,9 @@ export async function getEventBySlug(
     return null;
   }
 
-  return data ? formatEvent(data) : null;
+  if (!data) return null;
+  await syncOutdatedEventStatuses([data]);
+  return formatEvent(data);
 }
 
 export const getEventSpeakers = async (
@@ -317,5 +355,7 @@ export async function fetchUpcomingEvents(): Promise<EventInterface[]> {
     return [];
   }
 
-  return (events ?? []).map(formatEvent);
+  const rows = events ?? [];
+  await syncOutdatedEventStatuses(rows);
+  return rows.map(formatEvent);
 }

@@ -1,7 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Loader2, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Loader2,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+} from "lucide-react";
 import { JoinedArticle } from "@/types/article";
 import { AIArticleSummary } from "@/lib/AIGenerate";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -20,51 +26,86 @@ export default function ArticleSummary({
 }: {
   article: JoinedArticle;
 }) {
-  const [summary, setSummary] = useState<string>(article?.ai_summary || "");
-  const [summaryLoading, setSummaryLoading] = useState(false);
-  const [expanded, setExpanded] = useState(true);
-
+  const articleId = article?.id || "";
+  const articleSlug = article?.slug || "";
+  const articleDate = article?.published_at ?? article?.created_at ?? "";
   const contentSource =
     article?.content?.trim() || blocksToHtml(article?.blocks) || "";
+  const canFetchFromServer = Boolean(
+    contentSource || articleId || articleSlug,
+  );
+  const existingSummary =
+    typeof article?.ai_summary === "string" ? article.ai_summary.trim() : "";
+
+  const [generatedSummary, setGeneratedSummary] = useState<string>("");
+  const [summaryLoading, setSummaryLoading] = useState<boolean>(
+    !existingSummary && canFetchFromServer,
+  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(true);
+  const requestedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const summarizeArticle = async () => {
-      if (!contentSource) return;
+    if (existingSummary || !canFetchFromServer) return;
 
-      if (article?.ai_summary) {
-        setSummary(article.ai_summary);
-        return;
-      }
+    const requestKey = `${articleId}:${articleSlug}`;
+    if (requestedKeyRef.current === requestKey) return;
+    requestedKeyRef.current = requestKey;
 
-      setSummaryLoading(true);
-      setSummary("");
+    let cancelled = false;
 
-      try {
-        const res = await AIArticleSummary(
-          "",
-          article?.published_at ?? article?.created_at ?? "",
-          article?.slug,
-        );
-
-        if (res?.error || !res?.html) {
-          setSummary(`<p>No summary available.</p>`);
+    AIArticleSummary("", articleDate, articleSlug, articleId)
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.html) {
+          setGeneratedSummary(res.html);
+          setErrorMsg(null);
         } else {
-          setSummary(res.html);
+          setErrorMsg(
+            res?.error || "Unable to generate AI summary right now.",
+          );
         }
-      } catch (err) {
-        setSummary(
-          `<p class="text-red-600">Failed to generate summary. Please try again later.</p>`,
-        );
+      })
+      .catch((err) => {
+        if (cancelled) return;
         console.error("Error generating article summary:", err);
-      } finally {
-        setSummaryLoading(false);
-      }
+        setErrorMsg("Failed to generate AI summary. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSummaryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
     };
+  }, [existingSummary, canFetchFromServer, articleId, articleSlug, articleDate]);
 
-    summarizeArticle();
-  }, [contentSource, article?.published_at, article?.created_at, article?.ai_summary, article?.slug]);
+  const handleRetry = async () => {
+    if (!canFetchFromServer || summaryLoading) return;
+    setSummaryLoading(true);
+    setErrorMsg(null);
 
-  if (!contentSource && !summary) return null;
+    try {
+      const res = await AIArticleSummary("", articleDate, articleSlug, articleId);
+      if (res?.html) {
+        setGeneratedSummary(res.html);
+      } else {
+        setErrorMsg(res?.error || "Unable to generate AI summary right now.");
+      }
+    } catch (err) {
+      console.error("Error retrying article summary:", err);
+      setErrorMsg("Failed to generate AI summary. Please try again.");
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
+
+  const displaySummary = existingSummary || generatedSummary;
+  const isGenerating = !existingSummary && summaryLoading;
+
+  if (!canFetchFromServer && !displaySummary) return null;
 
   return (
     <div className="mb-8 rounded-2xl bg-slate-50 border border-slate-200/90 overflow-hidden w-full">
@@ -73,33 +114,54 @@ export default function ArticleSummary({
         onClick={() => setExpanded((prev) => !prev)}
         className="w-full flex items-center justify-between gap-3 px-5 py-3.5 bg-blue-50/60 border-b border-slate-200/70 text-left hover:bg-blue-50 transition-colors"
       >
-        <div className="flex items-center gap-2.5">
-          <Sparkles className="w-4 h-4 text-primary shrink-0" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          {isGenerating ? (
+            <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
+          ) : (
+            <Sparkles className="w-4 h-4 text-primary shrink-0" />
+          )}
           <span className="text-sm font-bold text-slate-900">
             Quick Summary
           </span>
+          {isGenerating && (
+            <span className="text-xs font-medium text-primary truncate">
+              · Generating...
+            </span>
+          )}
         </div>
         {expanded ? (
-          <ChevronUp className="w-4 h-4 text-slate-500" />
+          <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-slate-500" />
+          <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
         )}
       </button>
 
       {expanded && (
         <div className="px-5 py-4">
-          {summaryLoading ? (
-            <div className="space-y-4">
+          {isGenerating ? (
+            <div className="space-y-4" role="status" aria-live="polite">
               <SummarySkeleton />
-              <div className="flex items-center text-xs font-medium text-slate-500">
-                <Loader2 className="animate-spin w-3.5 h-3.5 mr-2 text-primary" />
-                <span>Summarizing key points...</span>
+              <div className="flex items-center text-xs font-medium text-slate-600">
+                <Loader2 className="animate-spin w-3.5 h-3.5 mr-2 text-primary shrink-0" />
+                <span>Generating AI summary for this article...</span>
               </div>
             </div>
+          ) : errorMsg ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+              <span>{errorMsg}</span>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Retry
+              </button>
+            </div>
           ) : (
-            summary && (
+            displaySummary && (
               <div
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(summary) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(displaySummary) }}
                 className="prose prose-sm sm:prose-base max-w-none text-slate-700 leading-relaxed prose-p:my-2 prose-ul:my-2 prose-li:my-1"
               />
             )

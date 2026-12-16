@@ -155,37 +155,16 @@ export function Footer() {
             <h4 className="text-sm font-semibold text-gray-800">Quick Links</h4>
             <nav className="mt-4 space-y-2">
               <Link
-                href="https://pricing.techinika.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Pricing
-              </Link>
-              <Link
                 href="/about"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                About Techinika News
+                About Techinika
               </Link>
-
               <Link
                 href="/companies"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
                 Ecosystem Companies
-              </Link>
-              <Link
-                href="/did-you-know"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Did You Know Facts
-              </Link>
-              <Link
-                href="/technology"
-                className="block text-sm text-gray-600 hover:text-gray-900"
-              >
-                Tech Insights
               </Link>
               <Link
                 href="/events/my-tickets"
@@ -200,10 +179,12 @@ export function Footer() {
                 Company Management
               </Link>
               <Link
-                href="/contact"
+                href="https://pricing.techinika.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="block text-sm text-gray-600 hover:text-gray-900"
               >
-                Contact Us
+                Pricing
               </Link>
             </nav>
           </div>

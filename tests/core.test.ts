@@ -29,6 +29,8 @@ import {
   maskEmail,
   normalizeEmailList,
 } from "@/lib/company-auth";
+import { formatOrdinal, getFestiveOccasion } from "@/lib/festive";
+import { resolveEventStatus } from "@/lib/event-status";
 
 describe("rate-limit", () => {
   beforeEach(() => {
@@ -228,4 +230,84 @@ describe("company ownership verification helpers", () => {
     );
   });
 });
+
+describe("automatic festive & anniversary calendar", () => {
+  it("formats ordinals accurately for multi-year anniversaries", () => {
+    assert.equal(formatOrdinal(1), "1st");
+    assert.equal(formatOrdinal(2), "2nd");
+    assert.equal(formatOrdinal(3), "3rd");
+    assert.equal(formatOrdinal(11), "11th");
+    assert.equal(formatOrdinal(21), "21st");
+  });
+
+  it("detects festive lead-up, Christmas, New Year Eve, and New Year automatically", () => {
+    const leadup = getFestiveOccasion(new Date("2026-12-16T10:00:00Z"));
+    assert.equal(leadup?.id, "festive-leadup");
+    assert.equal(leadup?.animation, "sparkles");
+    assert.match(leadup?.noticeSubtitle ?? "", /9 days until Christmas/);
+
+    const christmas = getFestiveOccasion(new Date("2026-12-25T10:00:00Z"));
+    assert.equal(christmas?.id, "christmas");
+    assert.equal(christmas?.animation, "snow");
+
+    const nye = getFestiveOccasion(new Date("2026-12-31T10:00:00Z"));
+    assert.equal(nye?.id, "new-year-eve");
+    assert.match(nye?.noticeTitle ?? "", /2027/);
+
+    const newYear = getFestiveOccasion(new Date("2027-01-01T10:00:00Z"));
+    assert.equal(newYear?.id, "new-year");
+    assert.equal(newYear?.animation, "fireworks");
+    assert.match(newYear?.noticeTitle ?? "", /2027/);
+  });
+
+  it("celebrates Techinika News launch anniversary on August 31 every year since 2025", () => {
+    const aug29 = getFestiveOccasion(new Date("2026-08-29T10:00:00Z"));
+    assert.equal(aug29?.id, "anniversary-leadup");
+
+    const firstAnniversary = getFestiveOccasion(new Date("2026-08-31T10:00:00Z"));
+    assert.equal(firstAnniversary?.id, "anniversary");
+    assert.equal(firstAnniversary?.animation, "confetti");
+    assert.match(firstAnniversary?.noticeTitle ?? "", /1st Anniversary/);
+
+    const thirdAnniversary = getFestiveOccasion(new Date("2028-08-31T10:00:00Z"));
+    assert.equal(thirdAnniversary?.id, "anniversary");
+    assert.match(thirdAnniversary?.noticeTitle ?? "", /3rd Anniversary/);
+
+    const regularDay = getFestiveOccasion(new Date("2026-05-14T10:00:00Z"));
+    assert.equal(regularDay, null);
+  });
+});
+
+describe("automatic event status calculation", () => {
+  it("returns Upcoming before start_date, Happening during event window, and Past after end_date", () => {
+    const start = "2026-12-20T09:00:00Z";
+    const end = "2026-12-20T17:00:00Z";
+
+    assert.equal(
+      resolveEventStatus(start, end, "Upcoming", new Date("2026-12-19T12:00:00Z")),
+      "Upcoming",
+    );
+    assert.equal(
+      resolveEventStatus(start, end, "Upcoming", new Date("2026-12-20T12:00:00Z")),
+      "Happening",
+    );
+    assert.equal(
+      resolveEventStatus(start, end, "Happening", new Date("2026-12-21T08:00:00Z")),
+      "Past",
+    );
+  });
+
+  it("handles missing end_date by treating event as Happening through end of start day", () => {
+    const start = "2026-12-20T10:00:00Z";
+    assert.equal(
+      resolveEventStatus(start, null, "Upcoming", new Date("2026-12-20T14:00:00Z")),
+      "Happening",
+    );
+    assert.equal(
+      resolveEventStatus(start, null, "Happening", new Date("2026-12-21T10:00:00Z")),
+      "Past",
+    );
+  });
+});
+
 

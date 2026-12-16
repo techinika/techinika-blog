@@ -15,6 +15,7 @@ import {
   UUID_REGEX,
 } from "@/lib/event-service";
 import { buildCheckoutUrl, buildTicketUrl } from "@/lib/event-tokens";
+import { resolveEventStatus } from "@/lib/event-status";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { normalizeHttpUrl } from "@/lib/utils";
 import {
@@ -120,6 +121,18 @@ export async function GET(
   }
 
   const { supabase, eventRow } = scoped;
+  const computedEventStatus = resolveEventStatus(
+    eventRow.start_date,
+    eventRow.end_date,
+    eventRow.status,
+  );
+  if (eventRow.start_date && computedEventStatus !== eventRow.status) {
+    eventRow.status = computedEventStatus;
+    await supabase
+      .from("events")
+      .update({ status: computedEventStatus })
+      .eq("id", eventId);
+  }
   const regPage = Math.max(
     1,
     Number.parseInt(request.nextUrl.searchParams.get("regPage") || "1", 10) || 1,

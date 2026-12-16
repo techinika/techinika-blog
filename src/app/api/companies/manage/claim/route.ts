@@ -63,6 +63,7 @@ async function finalizeCompanyClaim(
 
   const updatePayload: Record<string, unknown> = {
     organizer_emails: Array.from(nextOrgEmails),
+    claimed: true,
     claimed_by_user_id: params.userId,
     claimed_at: nowIso,
     verification_method: params.method,
@@ -83,7 +84,11 @@ async function finalizeCompanyClaim(
     if (updateErr.code === "42703") {
       await supabase
         .from("featured_startups")
-        .update({ organizer_emails: Array.from(nextOrgEmails), status: "published" })
+        .update({
+          organizer_emails: Array.from(nextOrgEmails),
+          claimed: true,
+          status: "published",
+        })
         .eq("id", params.companyId);
     } else {
       throw new Error("Failed to save company claim record");
@@ -290,13 +295,21 @@ export async function POST(request: NextRequest) {
 
     const matchesEmail = rawEmail === user.email;
     const matchesDomain = doesEmailMatchWebsiteDomain(user.email, website);
-    const canInstantClaim = matchesEmail || matchesDomain;
+    const verificationMethod = matchesEmail
+      ? "email_match"
+      : matchesDomain
+        ? "domain_match"
+        : "creator_onboarding";
+    const descriptionText =
+      typeof body.description === "string" && body.description.trim()
+        ? body.description.trim().slice(0, 5000)
+        : `${name} company profile on Techinika.`;
 
     const nowIso = new Date().toISOString();
     const insertPayload: Record<string, unknown> = {
       name,
       slug: finalSlug,
-      lang: "en",
+      lang: "english",
       industry:
         typeof body.industry === "string"
           ? body.industry.trim().slice(0, 100) || null
@@ -309,25 +322,19 @@ export async function POST(request: NextRequest) {
         typeof body.location === "string"
           ? body.location.trim().slice(0, 200) || null
           : null,
-      description:
-        typeof body.description === "string"
-          ? body.description.trim().slice(0, 5000) || null
-          : null,
+      description: descriptionText,
       website,
-      email: rawEmail || null,
+      email: rawEmail || user.email,
       roles: roles.length > 0 ? roles : ["Startup Company"],
-      status: canInstantClaim ? "published" : "draft",
+      status: "published",
+      claimed: true,
       is_active: true,
       is_featured: false,
-      organizer_emails: canInstantClaim ? [user.email] : [],
-      ...(canInstantClaim
-        ? {
-            claimed_by_user_id: user.id,
-            claimed_at: nowIso,
-            verification_method: matchesEmail ? "email_match" : "domain_match",
-            verified_domain: siteDomain,
-          }
-        : {}),
+      organizer_emails: [user.email],
+      claimed_by_user_id: user.id,
+      claimed_at: nowIso,
+      verification_method: verificationMethod,
+      verified_domain: siteDomain,
       updated_at: nowIso,
     };
 
@@ -359,64 +366,53 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (canInstantClaim) {
+    // Auto-assign the creator as owner in user_company
+    const { error: ucErr } = await supabase.from("user_company").upsert(
+      {
+        user_id: user.id,
+        company_id: created.id,
+        role: "owner",
+        user_email: user.email,
+        updated_at: nowIso,
+      },
+      { onConflict: "user_id,company_id" },
+    );
+    if (ucErr && ucErr.code !== "42P01") {
       await supabase.from("user_company").upsert(
         {
           user_id: user.id,
           company_id: created.id,
           role: "owner",
-          user_email: user.email,
-          updated_at: nowIso,
         },
         { onConflict: "user_id,company_id" },
       );
-
-      await logCompanyAuditEvent(supabase, {
-        companyId: created.id,
-        actorUserId: user.id,
-        actorEmail: user.email,
-        action: "company_created_and_claimed",
-        targetType: "featured_startups",
-        targetId: created.id,
-        details: { method: matchesEmail ? "email_match" : "domain_match" },
-      });
-
-      const { company } = await resolveAuthorizedCompany(
-        supabase,
-        user,
-        created.id,
-      );
-      return attachPortalSessionCookie(
-        NextResponse.json({
-          success: true,
-          claimedImmediately: true,
-          message: `${created.name} created and verified under your account.`,
-          company,
-        }),
-        user,
-        request,
-      );
     }
 
-    return NextResponse.json({
-      success: true,
-      claimedImmediately: false,
-      message: `${created.name} created as a draft. Complete email code or website verification to claim and publish it.`,
-      candidate: {
-        id: created.id,
-        name: created.name,
-        slug: created.slug,
-        website: created.website || null,
-        websiteDomain: siteDomain,
-        logoUrl: null,
-        industry: created.industry || null,
-        country: created.country || null,
-        isClaimed: false,
-        maskedEmail: maskEmail(created.email),
-        canInstantMatchEmail: false,
-        canInstantMatchDomain: false,
-      },
+    await logCompanyAuditEvent(supabase, {
+      companyId: created.id,
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: "company_created_and_claimed",
+      targetType: "featured_startups",
+      targetId: created.id,
+      details: { method: verificationMethod, autoClaimed: true },
     });
+
+    const { company } = await resolveAuthorizedCompany(
+      supabase,
+      user,
+      created.id,
+    );
+    return attachPortalSessionCookie(
+      NextResponse.json({
+        success: true,
+        claimedImmediately: true,
+        message: `${created.name} created, auto-claimed, and you are assigned as Owner.`,
+        company,
+      }),
+      user,
+      request,
+    );
   }
 
   const companyId =

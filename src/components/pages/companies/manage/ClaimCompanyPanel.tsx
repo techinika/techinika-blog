@@ -673,7 +673,7 @@ export default function ClaimCompanyPanel({
                     className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-blue-700 inline-flex items-center gap-2 disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    Create &amp; Verify Company
+                    Create &amp; Claim as Owner
                   </button>
                 </div>
               </form>

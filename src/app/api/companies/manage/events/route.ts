@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getEventAdminClient, UUID_REGEX } from "@/lib/event-service";
+import { resolveEventStatus } from "@/lib/event-status";
 import { generateSlug, normalizeHttpUrl } from "@/lib/utils";
 import {
   authenticateCompanyPortalRequest,
@@ -123,6 +124,15 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     events: events.map((ev) => ({
       ...ev,
+      status: resolveEventStatus(
+        typeof ev.start_date === "string" ? ev.start_date : null,
+        typeof ev.end_date === "string" ? ev.end_date : null,
+        (typeof ev.status === "string" ? ev.status : "Upcoming") as
+          | "Upcoming"
+          | "Happening"
+          | "Featured"
+          | "Past",
+      ),
       organizer_emails: normalizeEmailList(ev.organizer_emails),
       stats: regStatsByEvent[String(ev.id)] ?? {
         total: 0,
@@ -204,6 +214,7 @@ export async function POST(request: NextRequest) {
       format: sourceEvent.format || "Workshop",
       status: "Upcoming",
       publish_status: "draft",
+      views: 0,
       start_date: sourceEvent.start_date,
       end_date: sourceEvent.end_date,
       seo_description: sourceEvent.seo_description,
@@ -398,8 +409,9 @@ export async function POST(request: NextRequest) {
     lang: typeof body.lang === "string" && body.lang.trim() ? body.lang.trim() : "en",
     location: location || "TBA",
     format,
-    status,
+    status: resolveEventStatus(startDate, endDate, status as "Upcoming" | "Happening" | "Featured" | "Past"),
     publish_status: publishStatus,
+    views: 0,
     start_date: startDate,
     end_date: endDate,
     seo_description: seoDescription || null,
