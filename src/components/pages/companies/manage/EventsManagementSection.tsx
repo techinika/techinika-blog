@@ -7,9 +7,13 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
   Download,
   ExternalLink,
   Loader2,
+  Mail,
   MapPin,
   Pencil,
   Plus,
@@ -17,8 +21,10 @@ import {
   RefreshCw,
   Save,
   Search,
+  Send,
   Ticket,
   Trash2,
+  Upload,
   UserCheck,
   Users,
   XCircle,
@@ -62,6 +68,7 @@ interface ScanResult {
     attendeeName: string;
     attendeeEmail: string;
     checkedInAt: string | null;
+    checkedInBy?: string | null;
   } | null;
 }
 
@@ -96,6 +103,7 @@ export default function EventsManagementSection({
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [cloningEventId, setCloningEventId] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [newEvent, setNewEvent] = useState({
     title: "",
@@ -107,6 +115,7 @@ export default function EventsManagementSection({
     end_date: "",
     registration_mode: "internal" as "internal" | "external",
     external_link: "",
+    cover_image_url: "",
     seo_description: "",
     full_description: "",
     is_free: true,
@@ -131,6 +140,8 @@ export default function EventsManagementSection({
   } | null>(null);
   const [savingSection, setSavingSection] = useState(false);
   const [confirmDeleteEvent, setConfirmDeleteEvent] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingSpeakerPhoto, setUploadingSpeakerPhoto] = useState(false);
 
   // Overview edit state
   const [overviewForm, setOverviewForm] = useState({
@@ -143,6 +154,8 @@ export default function EventsManagementSection({
     end_date: "",
     registration_mode: "internal" as "internal" | "external",
     external_link: "",
+    cover_image_url: "",
+    image_ref: null as string | null,
     seo_description: "",
     full_description: "",
     organizer_emails: "",
@@ -205,6 +218,7 @@ export default function EventsManagementSection({
 
   // Partner edit state
   const [editingPartnerId, setEditingPartnerId] = useState<string | null>(null);
+  const [partnerSearch, setPartnerSearch] = useState("");
   const [partnerForm, setPartnerForm] = useState({
     partnerCompanyId: "",
     relationship: "partner",
@@ -216,11 +230,25 @@ export default function EventsManagementSection({
   const [regFilter, setRegFilter] = useState<
     "all" | "confirmed" | "checked_in" | "pending" | "cancelled"
   >("all");
+  const [regPage, setRegPage] = useState(1);
+  const [exportingCsv, setExportingCsv] = useState(false);
   const [autoCheckIn, setAutoCheckIn] = useState(true);
   const [verifyingQr, setVerifyingQr] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [cancellingRegId, setCancellingRegId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [notifyOnCancel, setNotifyOnCancel] = useState(true);
+
+  // Attendee Broadcast state
+  const [showBroadcast, setShowBroadcast] = useState(false);
+  const [broadcastAudience, setBroadcastAudience] = useState<
+    "confirmed" | "checked_in" | "all_active"
+  >("confirmed");
+  const [broadcastSubject, setBroadcastSubject] = useState("");
+  const [broadcastMessage, setBroadcastMessage] = useState("");
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
 
   const loadEvents = useCallback(async () => {
     setLoadingList(true);
@@ -264,6 +292,9 @@ export default function EventsManagementSection({
       end_date: toLocalDatetimeInput(bundle.event.end_date),
       registration_mode: isExternal ? "external" : "internal",
       external_link: isExternal ? ext : "",
+      cover_image_url:
+        bundle.event.cover_image_url || bundle.event.image?.url || "",
+      image_ref: bundle.event.image_ref ?? null,
       seo_description: bundle.event.seo_description || "",
       full_description: bundle.event.full_description || "",
       organizer_emails: (bundle.event.organizer_emails || []).join(", "),
@@ -279,14 +310,31 @@ export default function EventsManagementSection({
   };
 
   const loadEventDetail = useCallback(
-    async (eventId: string) => {
+    async (
+      eventId: string,
+      opts?: {
+        regPage?: number;
+        regStatus?: string;
+        regQ?: string;
+        partnerQ?: string;
+        syncOverview?: boolean;
+      },
+    ) => {
       setLoadingDetail(true);
-      setFeedback(null);
       try {
+        const params = new URLSearchParams({
+          companyId,
+          regPage: String(opts?.regPage ?? regPage),
+          regLimit: "50",
+          regStatus: opts?.regStatus ?? regFilter,
+        });
+        const qReg = (opts?.regQ ?? regSearch).trim();
+        if (qReg) params.set("regQ", qReg);
+        const qPartner = (opts?.partnerQ ?? partnerSearch).trim();
+        if (qPartner) params.set("partnerQ", qPartner);
+
         const res = await fetch(
-          `/api/companies/manage/events/${eventId}?companyId=${encodeURIComponent(
-            companyId,
-          )}`,
+          `/api/companies/manage/events/${eventId}?${params.toString()}`,
           { credentials: "include", cache: "no-store" },
         );
         const data = await res.json().catch(() => ({}));
@@ -295,7 +343,9 @@ export default function EventsManagementSection({
         }
         const bundle = data as EventDetailBundle;
         setDetail(bundle);
-        syncOverviewFromBundle(bundle);
+        if (opts?.syncOverview !== false) {
+          syncOverviewFromBundle(bundle);
+        }
       } catch (err) {
         setFeedback({
           type: "error",
@@ -306,7 +356,7 @@ export default function EventsManagementSection({
         setLoadingDetail(false);
       }
     },
-    [companyId],
+    [companyId, partnerSearch, regFilter, regPage, regSearch],
   );
 
   const openStudio = (eventId: string, tab: StudioTab = "overview") => {
@@ -315,8 +365,31 @@ export default function EventsManagementSection({
     setConfirmDeleteEvent(false);
     setScanResult(null);
     setScanError(null);
-    void loadEventDetail(eventId);
+    setFeedback(null);
+    setRegPage(1);
+    setRegFilter("all");
+    setRegSearch("");
+    setPartnerSearch("");
+    setCancellingRegId(null);
+    setCancelReason("");
+    setShowBroadcast(false);
+    void loadEventDetail(eventId, {
+      regPage: 1,
+      regStatus: "all",
+      regQ: "",
+      partnerQ: "",
+      syncOverview: true,
+    });
   };
+
+  // Debounced server-side refresh for registration filters/pagination and partner search
+  useEffect(() => {
+    if (!selectedEventId) return;
+    const timer = setTimeout(() => {
+      void loadEventDetail(selectedEventId, { syncOverview: false });
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [selectedEventId, regPage, regFilter, regSearch, partnerSearch, loadEventDetail]);
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -334,6 +407,7 @@ export default function EventsManagementSection({
         end_date: newEvent.end_date || null,
         registration_mode: newEvent.registration_mode,
         external_link: newEvent.external_link.trim(),
+        cover_image_url: newEvent.cover_image_url.trim() || null,
         seo_description: newEvent.seo_description.trim(),
         full_description: newEvent.full_description.trim(),
         organizer_emails: newEvent.organizer_emails,
@@ -382,6 +456,7 @@ export default function EventsManagementSection({
         end_date: "",
         registration_mode: "internal",
         external_link: "",
+        cover_image_url: "",
         seo_description: "",
         full_description: "",
         is_free: true,
@@ -404,6 +479,98 @@ export default function EventsManagementSection({
       );
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleDuplicateEvent = async (eventId: string) => {
+    setCloningEventId(eventId);
+    setListError(null);
+    try {
+      const res = await fetch("/api/companies/manage/events", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          companyId,
+          duplicateFromEventId: eventId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not duplicate event.");
+      }
+      await loadEvents();
+      if (data.event?.id) {
+        openStudio(data.event.id, "overview");
+        setFeedback({
+          type: "success",
+          text: "Event duplicated as draft with tickets, schedule, and form fields.",
+        });
+      }
+    } catch (err) {
+      setListError(
+        err instanceof Error ? err.message : "Event duplication failed.",
+      );
+    } finally {
+      setCloningEventId(null);
+    }
+  };
+
+  const handleUploadEventImage = async (
+    scope: "event_cover" | "speaker_avatar",
+    file: File,
+  ) => {
+    if (scope === "event_cover") setUploadingCover(true);
+    else setUploadingSpeakerPhoto(true);
+    setFeedback(null);
+    try {
+      const form = new FormData();
+      form.append("companyId", companyId);
+      form.append("scope", scope);
+      if (scope === "event_cover" && selectedEventId) {
+        form.append("eventId", selectedEventId);
+      }
+      form.append("file", file);
+
+      const res = await fetch("/api/companies/manage/upload-logo", {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        credentials: "include",
+        body: form,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to upload image.");
+      }
+
+      if (scope === "event_cover" && data.url) {
+        setOverviewForm((p) => ({
+          ...p,
+          cover_image_url: data.url,
+          image_ref: data.assetId || p.image_ref,
+        }));
+        setFeedback({
+          type: "success",
+          text: "Event cover image uploaded and linked.",
+        });
+      } else if (scope === "speaker_avatar" && data.url) {
+        setSpeakerForm((p) => ({ ...p, profile_picture: data.url }));
+        setFeedback({
+          type: "success",
+          text: "Speaker photo uploaded.",
+        });
+      }
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Image upload failed.",
+      });
+    } finally {
+      if (scope === "event_cover") setUploadingCover(false);
+      else setUploadingSpeakerPhoto(false);
     }
   };
 
@@ -516,6 +683,7 @@ export default function EventsManagementSection({
   const handleRegistrationAction = async (
     registrationId: string,
     action: "approve" | "confirm_payment" | "cancel",
+    opts?: { reason?: string; notifyAttendee?: boolean },
   ) => {
     if (!selectedEventId) return;
     setActionBusyId(registrationId);
@@ -533,14 +701,31 @@ export default function EventsManagementSection({
           section: "registration_status",
           registrationId,
           action,
+          ...(action === "cancel"
+            ? {
+                reason: opts?.reason || "",
+                notifyAttendee: opts?.notifyAttendee !== false,
+              }
+            : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || "Action failed.");
       }
-      await Promise.all([loadEventDetail(selectedEventId), loadEvents()]);
-      setFeedback({ type: "success", text: "Registration updated." });
+      setCancellingRegId(null);
+      setCancelReason("");
+      await Promise.all([
+        loadEventDetail(selectedEventId, { syncOverview: false }),
+        loadEvents(),
+      ]);
+      setFeedback({
+        type: "success",
+        text:
+          action === "cancel"
+            ? "Registration cancelled."
+            : "Registration updated.",
+      });
     } catch (err) {
       setFeedback({
         type: "error",
@@ -551,93 +736,145 @@ export default function EventsManagementSection({
     }
   };
 
+  const handleBroadcastAttendees = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEventId) return;
+    setSendingBroadcast(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/companies/manage/events/${selectedEventId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          companyId,
+          section: "broadcast",
+          audience: broadcastAudience,
+          subject: broadcastSubject.trim(),
+          message: broadcastMessage.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not send attendee announcement.");
+      }
+      setBroadcastSubject("");
+      setBroadcastMessage("");
+      setShowBroadcast(false);
+      setFeedback({
+        type: "success",
+        text: `Announcement sent via comms worker to ${data.recipientCount || 0} attendee(s).`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to send announcement.",
+      });
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
   const filteredRegistrations = useMemo(() => {
     if (!detail) return [];
-    const q = regSearch.trim().toLowerCase();
-    return detail.registrations.filter((r) => {
-      if (regFilter === "confirmed" && r.status !== "confirmed") return false;
-      if (
-        regFilter === "checked_in" &&
-        !(r.status === "confirmed" && r.checkedInAt)
-      ) {
-        return false;
-      }
-      if (
-        regFilter === "pending" &&
-        r.status !== "pending_approval" &&
-        r.status !== "pending_payment"
-      ) {
-        return false;
-      }
-      if (regFilter === "cancelled" && r.status !== "cancelled") return false;
-      if (!q) return true;
-      return (
-        r.attendeeName.toLowerCase().includes(q) ||
-        r.attendeeEmail.toLowerCase().includes(q) ||
-        (r.attendeePhone || "").toLowerCase().includes(q) ||
-        r.ticketName.toLowerCase().includes(q) ||
-        r.id.toLowerCase().includes(q)
-      );
-    });
-  }, [detail, regSearch, regFilter]);
+    return detail.registrations;
+  }, [detail]);
 
-  const exportAttendeesCsv = () => {
-    if (!detail || filteredRegistrations.length === 0) return;
-    const sanitizeCsvCell = (val: unknown): string => {
-      const str = String(val ?? "");
-      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-      return `"${safe.replace(/"/g, '""')}"`;
-    };
-    const answerKeys = Array.from(
-      new Set(
-        filteredRegistrations.flatMap((r) =>
-          r.answers ? Object.keys(r.answers) : [],
+  const exportAttendeesCsv = async () => {
+    if (!detail || !selectedEventId) return;
+    setExportingCsv(true);
+    try {
+      const params = new URLSearchParams({
+        companyId,
+        exportCsv: "1",
+        regStatus: regFilter,
+      });
+      if (regSearch.trim()) params.set("regQ", regSearch.trim());
+
+      const res = await fetch(
+        `/api/companies/manage/events/${selectedEventId}?${params.toString()}`,
+        { credentials: "include", cache: "no-store" },
+      );
+      const data = (await res.json().catch(() => ({}))) as Partial<EventDetailBundle> & {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error || "Could not export registrations.");
+      }
+      const exportRows = data.registrations || [];
+      if (exportRows.length === 0) return;
+
+      const sanitizeCsvCell = (val: unknown): string => {
+        const str = String(val ?? "");
+        const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+      const answerKeys = Array.from(
+        new Set(
+          exportRows.flatMap((r) => (r.answers ? Object.keys(r.answers) : [])),
         ),
-      ),
-    );
-    const headers = [
-      "Registration ID",
-      "Name",
-      "Email",
-      "Phone",
-      "Ticket",
-      "Amount",
-      "Currency",
-      "Status",
-      "Checked In At",
-      "Registered At",
-      ...answerKeys,
-    ];
-    const rows = filteredRegistrations.map((r) => [
-      r.id,
-      r.attendeeName,
-      r.attendeeEmail,
-      r.attendeePhone || "",
-      r.ticketName,
-      r.amount,
-      r.currency,
-      r.status,
-      r.checkedInAt || "",
-      r.createdAt,
-      ...answerKeys.map((k) => {
-        const v = r.answers?.[k];
-        return Array.isArray(v) ? v.join("; ") : v ?? "";
-      }),
-    ]);
-    const csvContent =
-      "\uFEFF" +
-      [headers, ...rows]
-        .map((row) => row.map(sanitizeCsvCell).join(","))
-        .join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${detail.event.slug || "event"}-attendees.csv`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
+      );
+      const headers = [
+        "Registration ID",
+        "Name",
+        "Email",
+        "Phone",
+        "Ticket",
+        "Amount",
+        "Currency",
+        "Status",
+        "Checked In At",
+        "Checked In By",
+        "Approved / Confirmed By",
+        "Registered At",
+        ...answerKeys,
+      ];
+      const rows = exportRows.map((r) => [
+        r.id,
+        r.attendeeName,
+        r.attendeeEmail,
+        r.attendeePhone || "",
+        r.ticketName,
+        r.amount,
+        r.currency,
+        r.status,
+        r.checkedInAt || "",
+        r.checkedInBy || "",
+        r.approvedBy || r.invoice?.confirmed_by || "",
+        r.createdAt,
+        ...answerKeys.map((k) => {
+          const v = r.answers?.[k];
+          return Array.isArray(v) ? v.join("; ") : v ?? "";
+        }),
+      ]);
+      const csvContent =
+        "\uFEFF" +
+        [headers, ...rows]
+          .map((row) => row.map(sanitizeCsvCell).join(","))
+          .join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${detail.event.slug || "event"}-attendees.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "CSV export failed.",
+      });
+    } finally {
+      setExportingCsv(false);
+    }
   };
 
   // Helper loaders for sub-item edits
@@ -905,6 +1142,8 @@ export default function EventsManagementSection({
                       end_date: overviewForm.end_date || null,
                       registration_mode: overviewForm.registration_mode,
                       external_link: overviewForm.external_link,
+                      cover_image_url: overviewForm.cover_image_url.trim() || null,
+                      image_ref: overviewForm.image_ref,
                       seo_description: overviewForm.seo_description,
                       full_description: overviewForm.full_description,
                       organizer_emails: overviewForm.organizer_emails,
@@ -1096,6 +1335,49 @@ export default function EventsManagementSection({
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Event Cover Image
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="url"
+                        value={overviewForm.cover_image_url}
+                        onChange={(e) =>
+                          setOverviewForm((p) => ({
+                            ...p,
+                            cover_image_url: e.target.value,
+                          }))
+                        }
+                        placeholder="https://... or upload cover banner"
+                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                      />
+                      <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0">
+                        {uploadingCover ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                        ) : (
+                          <Upload className="w-4 h-4 text-primary" />
+                        )}
+                        <span>
+                          {uploadingCover ? "Uploading..." : "Upload Cover"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          disabled={uploadingCover}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              void handleUploadEventImage("event_cover", file);
+                            }
+                            e.target.value = "";
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
                   </div>
 
                   <div>
@@ -2046,20 +2328,48 @@ export default function EventsManagementSection({
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Photo URL
+                      Speaker Photo
                     </label>
-                    <input
-                      type="url"
-                      value={speakerForm.profile_picture}
-                      onChange={(e) =>
-                        setSpeakerForm((p) => ({
-                          ...p,
-                          profile_picture: e.target.value,
-                        }))
-                      }
-                      placeholder="https://..."
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        value={speakerForm.profile_picture}
+                        onChange={(e) =>
+                          setSpeakerForm((p) => ({
+                            ...p,
+                            profile_picture: e.target.value,
+                          }))
+                        }
+                        placeholder="https://..."
+                        className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                      />
+                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0">
+                        {uploadingSpeakerPhoto ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5 text-primary" />
+                        )}
+                        <span>
+                          {uploadingSpeakerPhoto ? "Uploading..." : "Upload"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          disabled={uploadingSpeakerPhoto}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              void handleUploadEventImage(
+                                "speaker_avatar",
+                                file,
+                              );
+                            }
+                            e.target.value = "";
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -2452,6 +2762,19 @@ export default function EventsManagementSection({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Search Directory Companies
+                    </label>
+                    <div className="relative mb-2">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={partnerSearch}
+                        onChange={(e) => setPartnerSearch(e.target.value)}
+                        placeholder="Filter partner companies..."
+                        className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-primary"
+                      />
+                    </div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Company *
                     </label>
                     <select
@@ -2647,6 +2970,12 @@ export default function EventsManagementSection({
                                 ? `${scanResult.ticket.amount.toLocaleString()} ${scanResult.ticket.currency}`
                                 : "Free"}
                             </p>
+                            {scanResult.ticket.checkedInAt &&
+                              scanResult.ticket.checkedInBy && (
+                                <p className="text-[11px] text-emerald-700">
+                                  Checked in by {scanResult.ticket.checkedInBy}
+                                </p>
+                              )}
 
                             <div className="pt-2 flex flex-wrap gap-2">
                               {scanResult.ticket.status === "confirmed" &&
@@ -2700,16 +3029,20 @@ export default function EventsManagementSection({
                         <input
                           type="text"
                           value={regSearch}
-                          onChange={(e) => setRegSearch(e.target.value)}
+                          onChange={(e) => {
+                            setRegSearch(e.target.value);
+                            setRegPage(1);
+                          }}
                           placeholder="Search name, email, ID..."
                           className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-primary"
                         />
                       </div>
                       <select
                         value={regFilter}
-                        onChange={(e) =>
-                          setRegFilter(e.target.value as typeof regFilter)
-                        }
+                        onChange={(e) => {
+                          setRegFilter(e.target.value as typeof regFilter);
+                          setRegPage(1);
+                        }}
                         className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white outline-none"
                       >
                         <option value="all">All Statuses</option>
@@ -2720,177 +3053,398 @@ export default function EventsManagementSection({
                       </select>
                       <button
                         type="button"
-                        onClick={exportAttendeesCsv}
-                        disabled={filteredRegistrations.length === 0}
+                        onClick={() => setShowBroadcast((v) => !v)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        {showBroadcast ? "Close Email Panel" : "Email Attendees"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void exportAttendeesCsv()}
+                        disabled={exportingCsv || detail.stats.total === 0}
                         className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 disabled:opacity-40"
                       >
-                        <Download className="w-3.5 h-3.5" />
+                        {exportingCsv ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
                         Export CSV
                       </button>
                     </div>
                   </div>
+
+                  {showBroadcast && (
+                    <form
+                      onSubmit={handleBroadcastAttendees}
+                      className="p-5 bg-slate-50 border-b border-slate-200 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-extrabold text-slate-950">
+                          Email Event Attendees (via Comms Worker)
+                        </p>
+                        <select
+                          value={broadcastAudience}
+                          onChange={(e) =>
+                            setBroadcastAudience(
+                              e.target.value as typeof broadcastAudience,
+                            )
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none"
+                        >
+                          <option value="confirmed">
+                            Confirmed Attendees ({detail.stats.confirmed})
+                          </option>
+                          <option value="checked_in">
+                            Checked-In Attendees ({detail.stats.checkedIn})
+                          </option>
+                          <option value="all_active">
+                            All Non-Cancelled ({detail.stats.total})
+                          </option>
+                        </select>
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={180}
+                        value={broadcastSubject}
+                        onChange={(e) => setBroadcastSubject(e.target.value)}
+                        placeholder="Announcement subject (e.g. Door opens at 9:00 AM)"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+                      />
+                      <textarea
+                        rows={4}
+                        required
+                        minLength={10}
+                        maxLength={8000}
+                        value={broadcastMessage}
+                        onChange={(e) => setBroadcastMessage(e.target.value)}
+                        placeholder="Write your schedule reminder, venue note, or follow-up message..."
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowBroadcast(false)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={sendingBroadcast}
+                          className="px-4 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-blue-700 inline-flex items-center gap-1.5 disabled:opacity-50"
+                        >
+                          {sendingBroadcast ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Send className="w-3.5 h-3.5" />
+                          )}
+                          Send Announcement
+                        </button>
+                      </div>
+                    </form>
+                  )}
 
                   {filteredRegistrations.length === 0 ? (
                     <div className="p-8 text-center text-xs text-slate-500">
                       No matching registrations found.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-100">
-                          <tr>
-                            <th className="px-4 py-3 font-semibold">Attendee</th>
-                            <th className="px-4 py-3 font-semibold">Ticket</th>
-                            <th className="px-4 py-3 font-semibold">Status</th>
-                            <th className="px-4 py-3 font-semibold">Check-In</th>
-                            <th className="px-4 py-3 font-semibold text-right">
-                              Actions
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {filteredRegistrations.map((reg) => {
-                            const busy = actionBusyId === reg.id;
-                            return (
-                              <tr key={reg.id} className="hover:bg-slate-50/70">
-                                <td className="px-4 py-3">
-                                  <p className="font-bold text-slate-900">
-                                    {reg.attendeeName}
-                                  </p>
-                                  <p className="text-slate-500">
-                                    {reg.attendeeEmail}
-                                    {reg.attendeePhone ? ` · ${reg.attendeePhone}` : ""}
-                                  </p>
-                                  {reg.answers && Object.keys(reg.answers).length > 0 && (
-                                    <p className="text-[11px] text-slate-500 mt-1 max-w-xs">
-                                      {Object.entries(reg.answers)
-                                        .filter(([, val]) => val !== "" && val !== null && val !== undefined)
-                                        .map(([k, val]) => `${k}: ${Array.isArray(val) ? val.join(", ") : String(val)}`)
-                                        .join(" · ")}
+                    <>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                            <tr>
+                              <th className="px-4 py-3 font-semibold">Attendee</th>
+                              <th className="px-4 py-3 font-semibold">Ticket</th>
+                              <th className="px-4 py-3 font-semibold">Status</th>
+                              <th className="px-4 py-3 font-semibold">Check-In</th>
+                              <th className="px-4 py-3 font-semibold text-right">
+                                Actions
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {filteredRegistrations.map((reg) => {
+                              const busy = actionBusyId === reg.id;
+                              const isCancelling = cancellingRegId === reg.id;
+                              return (
+                                <tr
+                                  key={reg.id}
+                                  className="hover:bg-slate-50/70"
+                                >
+                                  <td className="px-4 py-3">
+                                    <p className="font-bold text-slate-900">
+                                      {reg.attendeeName}
                                     </p>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3">
-                                  <p className="font-semibold text-slate-800">
-                                    {reg.ticketName}
-                                  </p>
-                                  <p className="text-slate-500 tabular-nums">
-                                    {reg.amount > 0
-                                      ? `${reg.amount.toLocaleString()} ${reg.currency}`
-                                      : "Free"}
-                                  </p>
-                                </td>
-                                <td className="px-4 py-3">
-                                  <span className="font-semibold capitalize text-slate-800">
-                                    {reg.status.replace(/_/g, " ")}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-3">
-                                  {reg.checkedInAt ? (
-                                    <span className="text-emerald-700 font-semibold">
-                                      Checked in{" "}
-                                      {new Date(
-                                        reg.checkedInAt,
-                                      ).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })}
+                                    <p className="text-slate-500">
+                                      {reg.attendeeEmail}
+                                      {reg.attendeePhone
+                                        ? ` · ${reg.attendeePhone}`
+                                        : ""}
+                                    </p>
+                                    {reg.answers &&
+                                      Object.keys(reg.answers).length > 0 && (
+                                        <p className="text-[11px] text-slate-500 mt-1 max-w-xs">
+                                          {Object.entries(reg.answers)
+                                            .filter(
+                                              ([, val]) =>
+                                                val !== "" &&
+                                                val !== null &&
+                                                val !== undefined,
+                                            )
+                                            .map(
+                                              ([k, val]) =>
+                                                `${k}: ${
+                                                  Array.isArray(val)
+                                                    ? val.join(", ")
+                                                    : String(val)
+                                                }`,
+                                            )
+                                            .join(" · ")}
+                                        </p>
+                                      )}
+                                  </td>
+                                  <td className="px-4 py-3">
+                                    <p className="font-semibold text-slate-800">
+                                      {reg.ticketName}
+                                    </p>
+                                    <p className="text-slate-500 tabular-nums">
+                                      {reg.amount > 0
+                                        ? `${reg.amount.toLocaleString()} ${reg.currency}`
+                                        : "Free"}
+                                    </p>
+                                  </td>
+                                  <td className="px-4 py-3">
+                                    <span className="font-semibold capitalize text-slate-800">
+                                      {reg.status.replace(/_/g, " ")}
                                     </span>
-                                  ) : (
-                                    <span className="text-slate-400">
-                                      Not checked in
-                                    </span>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                  <div className="inline-flex flex-wrap justify-end gap-1.5">
-                                    {reg.status === "pending_approval" && (
-                                      <button
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() =>
-                                          void handleRegistrationAction(
-                                            reg.id,
-                                            "approve",
-                                          )
-                                        }
-                                        className="px-2.5 py-1 rounded-lg bg-primary text-white font-semibold hover:bg-blue-700 disabled:opacity-50"
-                                      >
-                                        Approve
-                                      </button>
+                                    {(reg.approvedBy ||
+                                      reg.invoice?.confirmed_by) && (
+                                      <p className="text-[11px] text-slate-400 mt-0.5">
+                                        by{" "}
+                                        {reg.invoice?.confirmed_by ||
+                                          reg.approvedBy}
+                                      </p>
                                     )}
-                                    {reg.status === "pending_payment" &&
-                                      reg.invoice && (
-                                        <button
-                                          type="button"
-                                          disabled={busy}
-                                          onClick={() =>
-                                            void handleRegistrationAction(
-                                              reg.id,
-                                              "confirm_payment",
-                                            )
-                                          }
-                                          className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 disabled:opacity-50"
-                                        >
-                                          Confirm MoMo Paid
-                                        </button>
-                                      )}
-                                    {reg.status === "confirmed" &&
-                                      !reg.checkedInAt && (
-                                        <button
-                                          type="button"
-                                          disabled={verifyingQr}
-                                          onClick={() =>
-                                            void runTicketVerification(
-                                              reg.id,
-                                              "check_in",
-                                            )
-                                          }
-                                          className="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 inline-flex items-center gap-1"
-                                        >
-                                          <UserCheck className="w-3 h-3" />
-                                          Check In
-                                        </button>
-                                      )}
-                                    {reg.status === "confirmed" &&
-                                      reg.checkedInAt && (
-                                        <button
-                                          type="button"
-                                          disabled={verifyingQr}
-                                          onClick={() =>
-                                            void runTicketVerification(
-                                              reg.id,
-                                              "undo_check_in",
-                                            )
-                                          }
-                                          className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50"
-                                        >
-                                          Undo
-                                        </button>
-                                      )}
-                                    {reg.status !== "cancelled" && (
-                                      <button
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() =>
-                                          void handleRegistrationAction(
-                                            reg.id,
-                                            "cancel",
-                                          )
-                                        }
-                                        className="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 font-semibold hover:bg-red-50 disabled:opacity-50"
-                                      >
-                                        Cancel
-                                      </button>
+                                  </td>
+                                  <td className="px-4 py-3">
+                                    {reg.checkedInAt ? (
+                                      <div>
+                                        <span className="text-emerald-700 font-semibold">
+                                          Checked in{" "}
+                                          {new Date(
+                                            reg.checkedInAt,
+                                          ).toLocaleTimeString([], {
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                          })}
+                                        </span>
+                                        {reg.checkedInBy && (
+                                          <p className="text-[11px] text-slate-400">
+                                            by {reg.checkedInBy}
+                                          </p>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <span className="text-slate-400">
+                                        Not checked in
+                                      </span>
                                     )}
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                  </td>
+                                  <td className="px-4 py-3 text-right">
+                                    {isCancelling ? (
+                                      <div className="space-y-2 text-left max-w-xs ml-auto bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                        <input
+                                          type="text"
+                                          value={cancelReason}
+                                          onChange={(e) =>
+                                            setCancelReason(e.target.value)
+                                          }
+                                          placeholder="Cancellation reason (optional)"
+                                          className="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs outline-none"
+                                        />
+                                        <label className="flex items-center gap-1.5 text-[11px] text-slate-700">
+                                          <input
+                                            type="checkbox"
+                                            checked={notifyOnCancel}
+                                            onChange={(e) =>
+                                              setNotifyOnCancel(
+                                                e.target.checked,
+                                              )
+                                            }
+                                          />
+                                          Email attendee cancellation notice
+                                        </label>
+                                        <div className="flex justify-end gap-1.5">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setCancellingRegId(null);
+                                              setCancelReason("");
+                                            }}
+                                            className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600"
+                                          >
+                                            Back
+                                          </button>
+                                          <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() =>
+                                              void handleRegistrationAction(
+                                                reg.id,
+                                                "cancel",
+                                                {
+                                                  reason: cancelReason.trim(),
+                                                  notifyAttendee:
+                                                    notifyOnCancel,
+                                                },
+                                              )
+                                            }
+                                            className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-semibold hover:bg-red-700 disabled:opacity-50"
+                                          >
+                                            Confirm Cancel
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className="inline-flex flex-wrap justify-end gap-1.5">
+                                        {reg.status === "pending_approval" && (
+                                          <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() =>
+                                              void handleRegistrationAction(
+                                                reg.id,
+                                                "approve",
+                                              )
+                                            }
+                                            className="px-2.5 py-1 rounded-lg bg-primary text-white font-semibold hover:bg-blue-700 disabled:opacity-50"
+                                          >
+                                            Approve
+                                          </button>
+                                        )}
+                                        {reg.status === "pending_payment" &&
+                                          reg.invoice && (
+                                            <button
+                                              type="button"
+                                              disabled={busy}
+                                              onClick={() =>
+                                                void handleRegistrationAction(
+                                                  reg.id,
+                                                  "confirm_payment",
+                                                )
+                                              }
+                                              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                                            >
+                                              Confirm MoMo Paid
+                                            </button>
+                                          )}
+                                        {reg.status === "confirmed" &&
+                                          !reg.checkedInAt && (
+                                            <button
+                                              type="button"
+                                              disabled={verifyingQr}
+                                              onClick={() =>
+                                                void runTicketVerification(
+                                                  reg.id,
+                                                  "check_in",
+                                                )
+                                              }
+                                              className="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 inline-flex items-center gap-1"
+                                            >
+                                              <UserCheck className="w-3 h-3" />
+                                              Check In
+                                            </button>
+                                          )}
+                                        {reg.status === "confirmed" &&
+                                          reg.checkedInAt && (
+                                            <button
+                                              type="button"
+                                              disabled={verifyingQr}
+                                              onClick={() =>
+                                                void runTicketVerification(
+                                                  reg.id,
+                                                  "undo_check_in",
+                                                )
+                                              }
+                                              className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50"
+                                            >
+                                              Undo
+                                            </button>
+                                          )}
+                                        {reg.status !== "cancelled" && (
+                                          <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => {
+                                              setCancellingRegId(reg.id);
+                                              setCancelReason("");
+                                              setNotifyOnCancel(true);
+                                            }}
+                                            className="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 font-semibold hover:bg-red-50 disabled:opacity-50"
+                                          >
+                                            Cancel
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {detail.registrationsPagination &&
+                        detail.registrationsPagination.totalPages > 1 && (
+                          <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                            <span className="tabular-nums">
+                              Page {detail.registrationsPagination.page} of{" "}
+                              {detail.registrationsPagination.totalPages} (
+                              {detail.registrationsPagination.total} total)
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={
+                                  detail.registrationsPagination.page <= 1
+                                }
+                                onClick={() =>
+                                  setRegPage((p) => Math.max(1, p - 1))
+                                }
+                                className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" />
+                                Prev
+                              </button>
+                              <button
+                                type="button"
+                                disabled={
+                                  detail.registrationsPagination.page >=
+                                  detail.registrationsPagination.totalPages
+                                }
+                                onClick={() =>
+                                  setRegPage((p) =>
+                                    Math.min(
+                                      detail.registrationsPagination!.totalPages,
+                                      p + 1,
+                                    ),
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+                              >
+                                Next
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                    </>
                   )}
                 </div>
               </div>
@@ -3146,6 +3700,24 @@ export default function EventsManagementSection({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Cover Image URL (optional — you can also upload after creation)
+            </label>
+            <input
+              type="url"
+              value={newEvent.cover_image_url}
+              onChange={(e) =>
+                setNewEvent((p) => ({
+                  ...p,
+                  cover_image_url: e.target.value,
+                }))
+              }
+              placeholder="https://..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Short Summary
             </label>
             <input
@@ -3262,6 +3834,19 @@ export default function EventsManagementSection({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={cloningEventId === ev.id}
+                  onClick={() => void handleDuplicateEvent(ev.id)}
+                  className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  title="Duplicate event as draft"
+                >
+                  {cloningEventId === ev.id ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => openStudio(ev.id, "registrations")}

@@ -1,17 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
   Loader2,
+  Lock,
   Plus,
   Save,
   ShieldCheck,
   Upload,
   X,
 } from "lucide-react";
-import type { CompanyProfile } from "./types";
+import type {
+  CompanyMemberRole,
+  CompanyProfile,
+  TeamMemberEntry,
+} from "./types";
 
 const AVAILABLE_ROLES = [
   "Hiring",
@@ -30,6 +35,8 @@ export default function CompanyProfileSection({
   company,
   onUpdated,
 }: CompanyProfileSectionProps) {
+  const isOwner = company.currentUserRole === "owner";
+
   const [name, setName] = useState(company.name || "");
   const [description, setDescription] = useState(company.description || "");
   const [industry, setIndustry] = useState(company.industry || "");
@@ -52,7 +59,17 @@ export default function CompanyProfileSection({
   const [orgEmails, setOrgEmails] = useState<string[]>(
     company.organizer_emails || [],
   );
+  const [teamRoles, setTeamRoles] = useState<Record<string, CompanyMemberRole>>(
+    () => {
+      const map: Record<string, CompanyMemberRole> = {};
+      for (const m of company.teamMembers || []) {
+        map[m.email.toLowerCase()] = m.role;
+      }
+      return map;
+    },
+  );
   const [newOrgEmail, setNewOrgEmail] = useState("");
+  const [newOrgRole, setNewOrgRole] = useState<CompanyMemberRole>("editor");
 
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -61,6 +78,14 @@ export default function CompanyProfileSection({
     text: string;
   } | null>(null);
 
+  const primaryOwnerEmails = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of company.teamMembers || []) {
+      if (m.isPrimaryOwner) set.add(m.email.toLowerCase());
+    }
+    return set;
+  }, [company.teamMembers]);
+
   const toggleRole = (role: string) => {
     setRoles((prev) =>
       prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role],
@@ -68,6 +93,7 @@ export default function CompanyProfileSection({
   };
 
   const addTeamEmail = () => {
+    if (!isOwner) return;
     const clean = newOrgEmail.trim().toLowerCase();
     if (!clean) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
@@ -77,6 +103,7 @@ export default function CompanyProfileSection({
     if (!orgEmails.includes(clean)) {
       setOrgEmails((prev) => [...prev, clean]);
     }
+    setTeamRoles((prev) => ({ ...prev, [clean]: newOrgRole }));
     setNewOrgEmail("");
     setFeedback(null);
   };
@@ -89,6 +116,7 @@ export default function CompanyProfileSection({
     try {
       const form = new FormData();
       form.append("companyId", company.id);
+      form.append("scope", "company_logo");
       form.append("file", file);
 
       const res = await fetch("/api/companies/manage/upload-logo", {
@@ -124,10 +152,13 @@ export default function CompanyProfileSection({
     setFeedback(null);
 
     const pendingEmails = [...orgEmails];
+    const nextTeamRoles = { ...teamRoles };
     const trailing = newOrgEmail.trim().toLowerCase();
-    if (trailing && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trailing)) {
+    if (isOwner && trailing && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trailing)) {
       if (!pendingEmails.includes(trailing)) pendingEmails.push(trailing);
+      nextTeamRoles[trailing] = newOrgRole;
       setOrgEmails(pendingEmails);
+      setTeamRoles(nextTeamRoles);
       setNewOrgEmail("");
     }
 
@@ -137,6 +168,30 @@ export default function CompanyProfileSection({
       .filter(Boolean);
 
     try {
+      const payload: Record<string, unknown> = {
+        companyId: company.id,
+        name: name.trim(),
+        description: description.trim(),
+        industry: industry.trim(),
+        country: country.trim(),
+        location: location.trim(),
+        logo_url: logoUrl.trim(),
+        image_ref: imageRef,
+        roles,
+        tags,
+        learn_more_links: learnMoreLinks,
+      };
+
+      if (isOwner) {
+        payload.website = website.trim();
+        payload.email = email.trim();
+        payload.is_active = isActive;
+        payload.momo_pay_code = momoCode.trim();
+        payload.momo_pay_name = momoName.trim();
+        payload.organizer_emails = pendingEmails;
+        payload.team_roles = nextTeamRoles;
+      }
+
       const res = await fetch("/api/companies/manage/company", {
         method: "PATCH",
         headers: {
@@ -144,36 +199,37 @@ export default function CompanyProfileSection({
           "X-Requested-With": "XMLHttpRequest",
         },
         credentials: "include",
-        body: JSON.stringify({
-          companyId: company.id,
-          name: name.trim(),
-          description: description.trim(),
-          industry: industry.trim(),
-          country: country.trim(),
-          location: location.trim(),
-          website: website.trim(),
-          email: email.trim(),
-          logo_url: logoUrl.trim(),
-          image_ref: imageRef,
-          roles,
-          tags,
-          learn_more_links: learnMoreLinks,
-          is_active: isActive,
-          momo_pay_code: momoCode.trim(),
-          momo_pay_name: momoName.trim(),
-          organizer_emails: pendingEmails,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || "Failed to save company profile.");
       }
       if (data.company) {
-        onUpdated(data.company as CompanyProfile);
+        const updated = data.company as CompanyProfile;
+        onUpdated(updated);
+        const refreshedRoles: Record<string, CompanyMemberRole> = {};
+        for (const m of updated.teamMembers || []) {
+          refreshedRoles[m.email.toLowerCase()] = m.role;
+        }
+        setTeamRoles(refreshedRoles);
+        setOrgEmails(updated.organizer_emails || []);
       }
+
+      const inviteNote =
+        typeof data.invitesSent === "number" && data.invitesSent > 0
+          ? ` Email invite sent to ${data.invitesSent} new teammate(s).`
+          : "";
+      const warningNote =
+        typeof data.warning === "string" && data.warning
+          ? ` Note: ${data.warning}`
+          : "";
+
       setFeedback({
         type: "success",
-        text: "Company profile, status, MoMo Pay, and team access saved.",
+        text: isOwner
+          ? `Company profile, status, MoMo Pay, and team access saved.${inviteNote}${warningNote}`
+          : "Company profile details saved.",
       });
     } catch (err) {
       setFeedback({
@@ -184,6 +240,29 @@ export default function CompanyProfileSection({
       setSaving(false);
     }
   };
+
+  const displayedMembers: TeamMemberEntry[] = useMemo(() => {
+    const byEmail = new Map<string, TeamMemberEntry>();
+    for (const m of company.teamMembers || []) {
+      const em = m.email.toLowerCase();
+      byEmail.set(em, {
+        ...m,
+        role: m.isPrimaryOwner ? "owner" : teamRoles[em] || m.role,
+      });
+    }
+    for (const em of orgEmails) {
+      const clean = em.toLowerCase();
+      if (!byEmail.has(clean)) {
+        byEmail.set(clean, {
+          email: clean,
+          role: teamRoles[clean] || "editor",
+          userId: null,
+          isPrimaryOwner: false,
+        });
+      }
+    }
+    return Array.from(byEmail.values());
+  }, [company.teamMembers, orgEmails, teamRoles]);
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
@@ -200,6 +279,20 @@ export default function CompanyProfileSection({
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           )}
           <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {!isOwner && (
+        <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900 flex items-start gap-2.5">
+          <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Editor Access</p>
+            <p className="mt-0.5">
+              You can edit company descriptions, events, and opportunities. Only
+              a verified company owner can change operating status, official
+              email/website, MoMo Pay payouts, or Team Access.
+            </p>
+          </div>
         </div>
       )}
 
@@ -223,7 +316,7 @@ export default function CompanyProfileSection({
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Verified Owner
+                {isOwner ? "Verified Owner" : "Authorized Editor"}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -259,7 +352,8 @@ export default function CompanyProfileSection({
             Company Details
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Public directory information stored in <code>featured_startups</code>.
+            Public directory information stored in{" "}
+            <code>featured_startups</code>.
           </p>
         </div>
 
@@ -279,15 +373,18 @@ export default function CompanyProfileSection({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Operating Status
+              Operating Status {!isOwner && "(Owner only)"}
             </label>
             <select
+              disabled={!isOwner}
               value={isActive ? "active" : "discontinued"}
               onChange={(e) => setIsActive(e.target.value === "active")}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-primary disabled:bg-slate-50 disabled:text-slate-500"
             >
               <option value="active">Active (Currently Operating)</option>
-              <option value="discontinued">Discontinued (Archived Notice Shown)</option>
+              <option value="discontinued">
+                Discontinued (Archived Notice Shown)
+              </option>
             </select>
           </div>
 
@@ -332,27 +429,29 @@ export default function CompanyProfileSection({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Website URL
+              Website URL {!isOwner && "(Owner only)"}
             </label>
             <input
               type="url"
+              disabled={!isOwner}
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://yourcompany.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Official Contact Email
+              Official Contact Email {!isOwner && "(Owner only)"}
             </label>
             <input
               type="email"
+              disabled={!isOwner}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="hello@yourcompany.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
 
@@ -439,14 +538,22 @@ export default function CompanyProfileSection({
 
       {/* MoMo Pay & Team Access */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
-        <div className="border-b border-slate-100 pb-3">
-          <h2 className="text-base font-extrabold text-slate-950">
-            Event Payouts (MoMo Pay) &amp; Team Access
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            MoMo Pay instructions shown at ticket checkout and team emails allowed
-            to manage this company.
-          </p>
+        <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-extrabold text-slate-950">
+              Event Payouts (MoMo Pay) &amp; Team Access
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              MoMo Pay instructions shown at ticket checkout and teammates
+              authorized to manage this company.
+            </p>
+          </div>
+          {!isOwner && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+              <Lock className="w-3.5 h-3.5" />
+              Owner Only
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -456,10 +563,11 @@ export default function CompanyProfileSection({
             </label>
             <input
               type="text"
+              disabled={!isOwner}
               value={momoCode}
               onChange={(e) => setMomoCode(e.target.value)}
               placeholder="e.g. 123456"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono outline-none focus:border-primary disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
           <div>
@@ -468,62 +576,123 @@ export default function CompanyProfileSection({
             </label>
             <input
               type="text"
+              disabled={!isOwner}
               value={momoName}
               onChange={(e) => setMomoName(e.target.value)}
               placeholder="e.g. Acme Rwanda Ltd"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <label className="block text-xs font-semibold text-slate-700">
-            Authorized Team Emails
+            Authorized Team Access (New additions receive an email invite)
           </label>
-          <div className="flex gap-2">
-            <input
-              type="email"
-              value={newOrgEmail}
-              onChange={(e) => setNewOrgEmail(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTeamEmail();
+          {isOwner && (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="email"
+                value={newOrgEmail}
+                onChange={(e) => setNewOrgEmail(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTeamEmail();
+                  }
+                }}
+                placeholder="teammate@company.com"
+                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+              />
+              <select
+                value={newOrgRole}
+                onChange={(e) =>
+                  setNewOrgRole(e.target.value as CompanyMemberRole)
                 }
-              }}
-              placeholder="teammate@company.com"
-              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
-            />
-            <button
-              type="button"
-              onClick={addTeamEmail}
-              className="px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add
-            </button>
-          </div>
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white outline-none focus:border-primary"
+              >
+                <option value="editor">Editor</option>
+                <option value="owner">Owner</option>
+              </select>
+              <button
+                type="button"
+                onClick={addTeamEmail}
+                className="px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Teammate
+              </button>
+            </div>
+          )}
 
-          {orgEmails.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {orgEmails.map((em) => (
-                <span
-                  key={em}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-medium text-slate-800"
-                >
-                  {em}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${em}`}
-                    onClick={() =>
-                      setOrgEmails((prev) => prev.filter((item) => item !== em))
-                    }
-                    className="text-slate-400 hover:text-red-600"
+          {displayedMembers.length > 0 && (
+            <div className="border border-slate-200 rounded-xl divide-y divide-slate-100">
+              {displayedMembers.map((member) => {
+                const isPrimary =
+                  member.isPrimaryOwner ||
+                  primaryOwnerEmails.has(member.email.toLowerCase());
+                return (
+                  <div
+                    key={member.email}
+                    className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </span>
-              ))}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-semibold text-slate-900 truncate">
+                        {member.email}
+                      </span>
+                      {isPrimary && (
+                        <span className="text-[11px] font-semibold text-emerald-700">
+                          · Primary Owner
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {isOwner && !isPrimary ? (
+                        <>
+                          <select
+                            value={
+                              teamRoles[member.email.toLowerCase()] ||
+                              member.role
+                            }
+                            onChange={(e) =>
+                              setTeamRoles((prev) => ({
+                                ...prev,
+                                [member.email.toLowerCase()]: e.target
+                                  .value as CompanyMemberRole,
+                              }))
+                            }
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none"
+                          >
+                            <option value="editor">Editor</option>
+                            <option value="owner">Owner</option>
+                          </select>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${member.email}`}
+                            onClick={() =>
+                              setOrgEmails((prev) =>
+                                prev.filter(
+                                  (item) =>
+                                    item.toLowerCase() !==
+                                    member.email.toLowerCase(),
+                                ),
+                              )
+                            }
+                            className="p-1 text-slate-400 hover:text-red-600"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      ) : (
+                        <span className="text-[11px] font-semibold capitalize text-slate-500">
+                          {isPrimary ? "Owner" : member.role}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -546,3 +715,4 @@ export default function CompanyProfileSection({
     </form>
   );
 }
+

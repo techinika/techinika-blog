@@ -36,6 +36,8 @@ interface AuthStatusResponse {
   isActive?: boolean;
   name?: string | null;
   profilePicture?: string | null;
+  access_token?: string | null;
+  token?: string | null;
 }
 
 export default function CompanyManageDashboard() {
@@ -44,6 +46,7 @@ export default function CompanyManageDashboard() {
   const [redirectingToAuth, setRedirectingToAuth] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [portalUser, setPortalUser] = useState<PortalUser | null>(null);
+  const [bearerToken, setBearerToken] = useState<string | null>(null);
 
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
   const [needsClaim, setNeedsClaim] = useState(false);
@@ -65,7 +68,11 @@ export default function CompanyManageDashboard() {
     useState<DashboardSection>("profile");
 
   const loadWorkspace = useCallback(
-    async (companyIdOverride?: string | null, searchOverride?: string) => {
+    async (
+      companyIdOverride?: string | null,
+      searchOverride?: string,
+      tokenOverride?: string | null,
+    ) => {
       setLoadingWorkspace(true);
       setAuthError(null);
       try {
@@ -73,11 +80,19 @@ export default function CompanyManageDashboard() {
         if (companyIdOverride) params.set("companyId", companyIdOverride);
         if (searchOverride) params.set("q", searchOverride);
 
+        const activeToken =
+          tokenOverride !== undefined ? tokenOverride : bearerToken;
+        const headers: Record<string, string> = {};
+        if (activeToken) {
+          headers.Authorization = `Bearer ${activeToken}`;
+        }
+
         const res = await fetch(
           `/api/companies/manage/me${params.toString() ? `?${params.toString()}` : ""}`,
           {
             credentials: "include",
             cache: "no-store",
+            headers,
           },
         );
         const data = await res.json().catch(() => ({}));
@@ -85,6 +100,7 @@ export default function CompanyManageDashboard() {
         if (res.status === 401) {
           setPortalUser(null);
           setCompany(null);
+          setBearerToken(null);
           setAuthError(
             "Your Techinika Auth session cookie was not received by this domain. Please sign in on auth.techinika.com and retry.",
           );
@@ -118,7 +134,7 @@ export default function CompanyManageDashboard() {
         setLoadingWorkspace(false);
       }
     },
-    [],
+    [bearerToken],
   );
 
   const checkAuthAndBoot = useCallback(async () => {
@@ -145,6 +161,12 @@ export default function CompanyManageDashboard() {
       ) {
         setPortalUser(null);
         setCompany(null);
+        setBearerToken(null);
+        await fetch("/api/companies/manage/me", {
+          method: "DELETE",
+          credentials: "include",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        }).catch(() => undefined);
         if (typeof window !== "undefined") {
           const targetRedirectUrl = `${AUTH_PORTAL_BASE}?redirect=${encodeURIComponent(
             window.location.href,
@@ -160,9 +182,23 @@ export default function CompanyManageDashboard() {
 
       if (statusData.isActive === false) {
         setPortalUser(null);
+        setBearerToken(null);
+        await fetch("/api/companies/manage/me", {
+          method: "DELETE",
+          credentials: "include",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        }).catch(() => undefined);
         setAuthError("Your Techinika account is currently inactive.");
         return;
       }
+
+      const nextToken =
+        typeof statusData.access_token === "string" && statusData.access_token
+          ? statusData.access_token
+          : typeof statusData.token === "string" && statusData.token
+            ? statusData.token
+            : null;
+      setBearerToken(nextToken);
 
       setPortalUser({
         id: statusData.user.id,
@@ -177,9 +213,10 @@ export default function CompanyManageDashboard() {
         profilePicture: statusData.profilePicture ?? null,
       });
 
-      await loadWorkspace(selectedCompanyId);
+      await loadWorkspace(selectedCompanyId, undefined, nextToken);
     } catch {
       setPortalUser(null);
+      setBearerToken(null);
       setAuthError(
         "Unable to verify session with auth.techinika.com. Please ensure you are signed in and try again.",
       );
@@ -332,7 +369,8 @@ export default function CompanyManageDashboard() {
                     {company.name}
                   </p>
                   <p className="text-[11px] font-semibold text-slate-500">
-                    {company.is_active ? "Active Company" : "Discontinued"}
+                    {company.is_active ? "Active Company" : "Discontinued"} ·{" "}
+                    {company.currentUserRole === "owner" ? "Owner" : "Editor"}
                   </p>
                 </div>
               </div>

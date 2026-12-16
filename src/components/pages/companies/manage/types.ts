@@ -8,6 +8,15 @@ export interface PortalUser {
   profilePicture: string | null;
 }
 
+export type CompanyMemberRole = "owner" | "editor";
+
+export interface TeamMemberEntry {
+  email: string;
+  role: CompanyMemberRole;
+  userId: string | null;
+  isPrimaryOwner: boolean;
+}
+
 export interface ClaimableCompany {
   id: string;
   name: string;
@@ -51,6 +60,8 @@ export interface CompanyProfile {
   claimed_at: string | null;
   verification_method: string | null;
   verified_domain: string | null;
+  currentUserRole: CompanyMemberRole;
+  teamMembers?: TeamMemberEntry[];
 }
 
 export interface CompanyEventSummary {
@@ -66,6 +77,8 @@ export interface CompanyEventSummary {
   end_date: string | null;
   external_link: string | null;
   seo_description: string | null;
+  image_ref?: string | null;
+  cover_image_url?: string | null;
   organizer_id: string;
   organizer_emails: string[];
   stats: {
@@ -151,6 +164,8 @@ export interface EventRegistrationItem {
   attendeePhone?: string | null;
   answers?: Record<string, string | boolean | string[]> | null;
   checkedInAt: string | null;
+  checkedInBy?: string | null;
+  approvedBy?: string | null;
   createdAt: string;
   invoice: {
     id: string;
@@ -158,6 +173,7 @@ export interface EventRegistrationItem {
     payment_method?: string | null;
     payment_reference?: string | null;
     paid_at?: string | null;
+    confirmed_by?: string | null;
   } | null;
 }
 
@@ -176,6 +192,9 @@ export interface EventDetailBundle {
     seo_description: string | null;
     full_description: string;
     external_link: string | null;
+    image_ref?: string | null;
+    cover_image_url?: string | null;
+    image?: { id?: string; url: string } | null;
     faqs: Array<{ question: string; answer: string }>;
     organizer_emails: string[];
   };
@@ -192,6 +211,12 @@ export interface EventDetailBundle {
   formFields: EventFormFieldItem[];
   partners: EventPartnerItem[];
   registrations: EventRegistrationItem[];
+  registrationsPagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   stats: {
     total: number;
     confirmed: number;
@@ -208,7 +233,7 @@ export interface CompanyOpportunityItem {
   slug: string;
   type: "Job" | "Tender" | "Grant" | "Internship" | "Other";
   organization: string | null;
-  company_id: string;
+  company_id: string | null;
   location: string;
   salary: string | null;
   application_link: string | null;
@@ -231,6 +256,13 @@ export interface CompanyOpportunityItem {
   applicationsCount: number;
 }
 
+export type ApplicationStatus =
+  | "new"
+  | "shortlisted"
+  | "interview"
+  | "hired"
+  | "rejected";
+
 export interface OpportunityApplicationItem {
   id: string;
   opportunity_id: string;
@@ -245,5 +277,9 @@ export interface OpportunityApplicationItem {
   resume_url: string | null;
   proposal_url: string | null;
   supporting_docs: Array<{ name: string; url: string }> | null;
+  status?: ApplicationStatus | string | null;
+  reviewer_notes?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
   created_at: string;
 }

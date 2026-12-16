@@ -72,12 +72,12 @@ const RegisterButton = ({
   fullWidth?: boolean;
 }) => {
   const { href, isExternal } = resolveRegistrationAction(event);
-  const widthClass = fullWidth ? "w-full" : "inline-flex";
+  const layoutClass = fullWidth ? "flex w-full" : "inline-flex";
 
   if (!href) {
     return (
       <div
-        className={`${widthClass} mt-6 items-center justify-center px-6 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold`}
+        className={`${layoutClass} mt-6 items-center justify-center px-6 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold text-center`}
       >
         {event.status === "Past"
           ? "This event has ended"
@@ -92,10 +92,10 @@ const RegisterButton = ({
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
       onClick={isExternal ? onClick : undefined}
-      className={`${widthClass} mt-6 items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-blue-700 transition-colors shadow-xs`}
+      className={`${layoutClass} mt-6 items-center justify-center gap-2 whitespace-nowrap px-7 py-3 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-blue-700 transition-colors shadow-xs`}
     >
       <span>Register Now</span>
-      <ArrowUpRight className="w-4 h-4" />
+      <ArrowUpRight className="w-4 h-4 shrink-0" />
     </Link>
   );
 };

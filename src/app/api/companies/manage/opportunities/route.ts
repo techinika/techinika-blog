@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { EMAIL_REGEX, getEventAdminClient } from "@/lib/event-service";
+import { EMAIL_REGEX, getEventAdminClient, UUID_REGEX } from "@/lib/event-service";
 import { generateSlug, normalizeHttpUrl } from "@/lib/utils";
 import {
   authenticateCompanyPortalRequest,
   isSameOriginRequest,
+  logCompanyAuditEvent,
   resolveAuthorizedCompany,
+  sanitizeRichHtmlServer,
 } from "@/lib/company-auth";
 
 export const dynamic = "force-dynamic";
@@ -49,20 +51,39 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { data: opps, error } = await supabase
-    .from("opportunities")
-    .select("*")
-    .eq("company_id", company.id)
-    .order("created_at", { ascending: false });
+  // Include opportunities linked by company_id OR legacy records with matching organization name & null company_id
+  const [byIdRes, byOrgRes] = await Promise.all([
+    supabase
+      .from("opportunities")
+      .select("*")
+      .eq("company_id", company.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("opportunities")
+      .select("*")
+      .is("company_id", null)
+      .ilike("organization", company.name)
+      .order("created_at", { ascending: false }),
+  ]);
 
-  if (error) {
+  if (byIdRes.error) {
     return NextResponse.json(
       { error: "Failed to load company opportunities." },
       { status: 500 },
     );
   }
 
-  const oppIds = (opps ?? []).map((o) => String(o.id));
+  const deduped = new Map<string, Record<string, unknown>>();
+  for (const row of [...(byIdRes.data ?? []), ...(byOrgRes.data ?? [])]) {
+    deduped.set(String(row.id), row as Record<string, unknown>);
+  }
+  const opps = Array.from(deduped.values()).sort(
+    (a, b) =>
+      new Date(String(b.created_at || 0)).getTime() -
+      new Date(String(a.created_at || 0)).getTime(),
+  );
+
+  const oppIds = opps.map((o) => String(o.id));
   const counts: Record<string, number> = {};
   if (oppIds.length > 0) {
     const { data: apps } = await supabase
@@ -77,7 +98,7 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({
-    opportunities: (opps ?? []).map((o) => ({
+    opportunities: opps.map((o) => ({
       ...o,
       applicationsCount: counts[String(o.id)] ?? 0,
     })),
@@ -116,6 +137,89 @@ export async function POST(request: NextRequest) {
       { error: "You are not authorized to post opportunities for this company." },
       { status: 403 },
     );
+  }
+
+  // Duplicate existing opportunity
+  const duplicateFromId =
+    typeof body.duplicateFromId === "string" ? body.duplicateFromId.trim() : "";
+  if (duplicateFromId) {
+    if (!UUID_REGEX.test(duplicateFromId)) {
+      return NextResponse.json(
+        { error: "Invalid source opportunity ID." },
+        { status: 400 },
+      );
+    }
+
+    const { data: sourceOpp } = await supabase
+      .from("opportunities")
+      .select("*")
+      .eq("id", duplicateFromId)
+      .maybeSingle();
+
+    const belongsToCompany =
+      sourceOpp &&
+      (sourceOpp.company_id === company.id ||
+        (sourceOpp.company_id === null &&
+          typeof sourceOpp.organization === "string" &&
+          sourceOpp.organization.trim().toLowerCase() ===
+            company.name.toLowerCase()));
+
+    if (!belongsToCompany || !sourceOpp) {
+      return NextResponse.json(
+        { error: "Source opportunity not found for your company." },
+        { status: 404 },
+      );
+    }
+
+    const copyTitle = `${String(sourceOpp.title).slice(0, 165)} (Copy)`;
+    const baseSlug = generateSlug(copyTitle) || `opportunity-${Date.now()}`;
+    const finalSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const { data: cloned, error: cloneErr } = await supabase
+      .from("opportunities")
+      .insert({
+        title: copyTitle,
+        slug: finalSlug,
+        type: sourceOpp.type,
+        company_id: company.id,
+        organization: company.name,
+        location: sourceOpp.location,
+        salary: sourceOpp.salary,
+        application_link: sourceOpp.application_link || "apply",
+        application_method: sourceOpp.application_method || "dashboard",
+        contact_email: sourceOpp.contact_email || company.email || user.email,
+        tags: sourceOpp.tags || [],
+        description: sourceOpp.description || "",
+        full_description: sourceOpp.full_description || `<p>${copyTitle}</p>`,
+        requirements: sourceOpp.requirements,
+        benefits: sourceOpp.benefits,
+        seo_description: sourceOpp.seo_description,
+        hints: sourceOpp.hints || { bestCandidate: "", winningTips: [] },
+        status: "draft",
+        featured: false,
+        expires_at: null,
+      })
+      .select("*")
+      .single();
+
+    if (cloneErr || !cloned) {
+      return NextResponse.json(
+        { error: "Failed to duplicate opportunity." },
+        { status: 500 },
+      );
+    }
+
+    await logCompanyAuditEvent(supabase, {
+      companyId: company.id,
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: "opportunity_duplicated",
+      targetType: "opportunities",
+      targetId: cloned.id,
+      details: { sourceOpportunityId: duplicateFromId },
+    });
+
+    return NextResponse.json({ success: true, opportunity: cloned });
   }
 
   const title = typeof body.title === "string" ? body.title.trim() : "";
@@ -208,6 +312,19 @@ export async function POST(request: NextRequest) {
         }
       : { bestCandidate: "", winningTips: [] };
 
+  const sanitizedFullDesc = sanitizeRichHtmlServer(
+    typeof body.full_description === "string" ? body.full_description : "",
+    50000,
+  );
+  const sanitizedReq =
+    typeof body.requirements === "string"
+      ? sanitizeRichHtmlServer(body.requirements, 20000) || null
+      : null;
+  const sanitizedBenefits =
+    typeof body.benefits === "string"
+      ? sanitizeRichHtmlServer(body.benefits, 20000) || null
+      : null;
+
   const insertPayload = {
     title,
     slug: finalSlug,
@@ -229,17 +346,9 @@ export async function POST(request: NextRequest) {
         ? body.description.trim().slice(0, 1000)
         : "",
     full_description:
-      typeof body.full_description === "string"
-        ? body.full_description.trim().slice(0, 50000)
-        : `<p>${title}</p>`,
-    requirements:
-      typeof body.requirements === "string"
-        ? body.requirements.trim().slice(0, 20000) || null
-        : null,
-    benefits:
-      typeof body.benefits === "string"
-        ? body.benefits.trim().slice(0, 20000) || null
-        : null,
+      sanitizedFullDesc || `<p>${sanitizeRichHtmlServer(title, 200)}</p>`,
+    requirements: sanitizedReq,
+    benefits: sanitizedBenefits,
     seo_description:
       typeof body.seo_description === "string"
         ? body.seo_description.trim().slice(0, 320) || null
@@ -263,6 +372,16 @@ export async function POST(request: NextRequest) {
       { status: 500 },
     );
   }
+
+  await logCompanyAuditEvent(supabase, {
+    companyId: company.id,
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: "opportunity_created",
+    targetType: "opportunities",
+    targetId: created.id,
+    details: { title, type },
+  });
 
   return NextResponse.json({
     success: true,

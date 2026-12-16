@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
-import { getEventAdminClient } from "@/lib/event-service";
+import { getEventAdminClient, UUID_REGEX } from "@/lib/event-service";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { normalizeHttpUrl } from "@/lib/utils";
 import {
   authenticateCompanyPortalRequest,
   isSameOriginRequest,
+  logCompanyAuditEvent,
   resolveAuthorizedCompany,
 } from "@/lib/company-auth";
 
@@ -15,7 +16,9 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/webp",
   "image/gif",
 ]);
-const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+type UploadScope = "company_logo" | "event_cover" | "speaker_avatar";
 
 function hasValidImageMagicBytes(buf: Buffer, mime: string): boolean {
   if (buf.length < 12) return false;
@@ -49,8 +52,8 @@ export async function POST(request: NextRequest) {
   }
 
   const rate = checkRateLimit(request, {
-    bucket: "company_logo_upload",
-    limit: 15,
+    bucket: "company_media_upload",
+    limit: 25,
     windowMs: 10 * 60 * 1000,
   });
   if (!rate.allowed) {
@@ -80,6 +83,20 @@ export async function POST(request: NextRequest) {
       ? String(formData.get("companyId")).trim()
       : null;
 
+  const rawScope =
+    typeof formData.get("scope") === "string"
+      ? String(formData.get("scope")).trim()
+      : "company_logo";
+  const scope: UploadScope =
+    rawScope === "event_cover" || rawScope === "speaker_avatar"
+      ? rawScope
+      : "company_logo";
+
+  const eventId =
+    typeof formData.get("eventId") === "string"
+      ? String(formData.get("eventId")).trim()
+      : null;
+
   const { company, forbidden } = await resolveAuthorizedCompany(
     supabase,
     user,
@@ -90,6 +107,23 @@ export async function POST(request: NextRequest) {
       { error: "You are not authorized to upload images for this company." },
       { status: 403 },
     );
+  }
+
+  if (scope === "event_cover" && eventId) {
+    if (!UUID_REGEX.test(eventId)) {
+      return NextResponse.json({ error: "Invalid event ID" }, { status: 400 });
+    }
+    const { data: ev } = await supabase
+      .from("events")
+      .select("id, organizer_id")
+      .eq("id", eventId)
+      .maybeSingle();
+    if (!ev || ev.organizer_id !== company.id) {
+      return NextResponse.json(
+        { error: "Event does not belong to your company." },
+        { status: 403 },
+      );
+    }
   }
 
   const file = formData.get("file");
@@ -104,9 +138,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (file.size > MAX_LOGO_BYTES) {
+  if (file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json(
-      { error: "Logo image must be under 5MB." },
+      { error: "Image must be under 5MB." },
       { status: 400 },
     );
   }
@@ -126,14 +160,25 @@ export async function POST(request: NextRequest) {
   const apiKey = getEnv("WORKER_API_KEY") || "";
   if (!uploadsUrl || !apiKey) {
     return NextResponse.json(
-      { error: "Upload service is not configured. You can paste a direct logo URL instead." },
+      {
+        error:
+          "Upload service is not configured. You can paste a direct image URL instead.",
+      },
       { status: 503 },
     );
   }
 
   const cleanName =
-    (file.name || "logo.png").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80) ||
-    "logo.png";
+    (file.name || "image.png")
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
+      .slice(0, 80) || "image.png";
+
+  const folder =
+    scope === "event_cover"
+      ? `events/${company.id}`
+      : scope === "speaker_avatar"
+        ? `speakers/${company.id}`
+        : `companies/${company.id}`;
 
   const outbound = new FormData();
   outbound.append(
@@ -141,7 +186,7 @@ export async function POST(request: NextRequest) {
     new Blob([new Uint8Array(buffer)], { type: file.type }),
     cleanName,
   );
-  outbound.append("folder", `companies/${company.id}`);
+  outbound.append("folder", folder);
 
   const uploadRes = await fetch(`${uploadsUrl}/api/upload`, {
     method: "POST",
@@ -173,12 +218,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Create assets record and link image_ref + logo_url
+  const assetLabel =
+    scope === "event_cover"
+      ? `${company.name} Event Cover`
+      : scope === "speaker_avatar"
+        ? `${company.name} Speaker Photo`
+        : `${company.name} Logo`;
+
   let assetId: string | null = null;
   const { data: assetRow } = await supabase
     .from("assets")
     .insert({
-      name: `${company.name} Logo`,
+      name: assetLabel,
       url: uploadedUrl,
       type: "image",
     })
@@ -189,16 +240,50 @@ export async function POST(request: NextRequest) {
     assetId = assetRow.id;
   }
 
-  await supabase
-    .from("featured_startups")
-    .update({
-      logo_url: uploadedUrl,
+  if (scope === "company_logo") {
+    await supabase
+      .from("featured_startups")
+      .update({
+        logo_url: uploadedUrl,
+        ...(assetId ? { image_ref: assetId } : {}),
+      })
+      .eq("id", company.id);
+  } else if (scope === "event_cover" && eventId) {
+    const evUpdate: Record<string, unknown> = {
+      cover_image_url: uploadedUrl,
       ...(assetId ? { image_ref: assetId } : {}),
-    })
-    .eq("id", company.id);
+    };
+    const { error: evErr } = await supabase
+      .from("events")
+      .update(evUpdate)
+      .eq("id", eventId)
+      .eq("organizer_id", company.id);
+
+    if (evErr?.code === "42703") {
+      // Fallback if cover_image_url / image_ref columns haven't been migrated yet
+      if (assetId) {
+        await supabase
+          .from("events")
+          .update({ image_ref: assetId })
+          .eq("id", eventId)
+          .eq("organizer_id", company.id);
+      }
+    }
+  }
+
+  await logCompanyAuditEvent(supabase, {
+    companyId: company.id,
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: `uploaded_${scope}`,
+    targetType: scope === "event_cover" ? "events" : "featured_startups",
+    targetId: scope === "event_cover" ? eventId || undefined : company.id,
+    details: { url: uploadedUrl, assetId },
+  });
 
   return NextResponse.json({
     success: true,
+    scope,
     url: uploadedUrl,
     assetId,
   });

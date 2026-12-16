@@ -9,6 +9,7 @@ import {
 import {
   authenticateCompanyPortalRequest,
   isSameOriginRequest,
+  logCompanyAuditEvent,
   resolveAuthorizedCompany,
 } from "@/lib/company-auth";
 
@@ -140,7 +141,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data: reg, error: regError } = await supabase
+  let reg: Record<string, unknown> | null = null;
+  const fullRegRes = await supabase
     .from("event_registrations")
     .select(
       `
@@ -156,13 +158,41 @@ export async function POST(request: NextRequest) {
       answers,
       created_at,
       checked_in_at,
+      checked_in_by,
       attendee:event_attendees(email, full_name, phone)
     `,
     )
     .eq("id", registrationId)
     .maybeSingle();
 
-  if (regError || !reg) {
+  if (!fullRegRes.error) {
+    reg = fullRegRes.data as Record<string, unknown> | null;
+  } else if (fullRegRes.error.code === "42703") {
+    const basicRegRes = await supabase
+      .from("event_registrations")
+      .select(
+        `
+        id,
+        event_id,
+        ticket_id,
+        ticket_name,
+        unit_price,
+        currency,
+        status,
+        attendee_email,
+        attendee_name,
+        answers,
+        created_at,
+        checked_in_at,
+        attendee:event_attendees(email, full_name, phone)
+      `,
+      )
+      .eq("id", registrationId)
+      .maybeSingle();
+    reg = basicRegRes.data as Record<string, unknown> | null;
+  }
+
+  if (!reg) {
     return NextResponse.json({
       valid: false,
       verdict: "not_found" satisfies TicketVerdict,
@@ -172,16 +202,19 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  const regId = String(reg.id);
+  const regEventId = String(reg.event_id);
+
   const [{ data: eventRow }, { data: invoiceRow }] = await Promise.all([
     supabase
       .from("events")
       .select("id, title, slug, location, format, start_date, end_date, organizer_id")
-      .eq("id", reg.event_id)
+      .eq("id", regEventId)
       .maybeSingle(),
     supabase
       .from("event_invoices")
       .select("id, amount, currency, status, payment_method, payment_reference, paid_at")
-      .eq("registration_id", reg.id)
+      .eq("registration_id", regId)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -194,34 +227,43 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const attendeeRec = Array.isArray(reg.attendee)
-    ? reg.attendee[0]
-    : reg.attendee;
+  const attendeeRaw = reg.attendee;
+  const attendeeRec = Array.isArray(attendeeRaw) ? attendeeRaw[0] : attendeeRaw;
   const { fullName, email } = extractAttendeeInfo({
-    attendee_name: reg.attendee_name,
-    attendee_email: reg.attendee_email,
-    answers: reg.answers,
-    attendee: attendeeRec,
+    attendee_name: reg.attendee_name as string | null,
+    attendee_email: reg.attendee_email as string | null,
+    answers: reg.answers as string | Record<string, unknown> | null,
+    attendee: attendeeRec as {
+      full_name?: string | null;
+      email?: string | null;
+    } | null,
   });
 
   const tokenProvided = Boolean(token);
   const tokenVerified = tokenProvided
-    ? await verifyEventAccessToken("registration", reg.id, token)
+    ? await verifyEventAccessToken("registration", regId, token!)
     : false;
 
-  const buildTicketPayload = (checkedInAtOverride?: string | null) => ({
-    registrationId: reg.id,
-    status: reg.status,
-    ticketName: reg.ticket_name || "Free Entry",
+  const buildTicketPayload = (
+    checkedInAtOverride?: string | null,
+    checkedInByOverride?: string | null,
+  ) => ({
+    registrationId: regId,
+    status: String(reg.status),
+    ticketName: String(reg.ticket_name || "Free Entry"),
     amount: Number(invoiceRow?.amount ?? reg.unit_price ?? 0),
-    currency: invoiceRow?.currency ?? reg.currency ?? "RWF",
+    currency: String(invoiceRow?.currency ?? reg.currency ?? "RWF"),
     attendeeName: fullName,
     attendeeEmail: email,
-    createdAt: reg.created_at,
+    createdAt: String(reg.created_at),
     checkedInAt:
       checkedInAtOverride !== undefined
         ? checkedInAtOverride
-        : reg.checked_in_at ?? null,
+        : (reg.checked_in_at as string | null) ?? null,
+    checkedInBy:
+      checkedInByOverride !== undefined
+        ? checkedInByOverride
+        : (reg.checked_in_by as string | null) ?? null,
     event: {
       id: eventRow.id,
       title: eventRow.title,
@@ -251,7 +293,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  if (selectedEventId && reg.event_id !== selectedEventId) {
+  if (selectedEventId && regEventId !== selectedEventId) {
     return NextResponse.json({
       valid: false,
       verdict: "wrong_event" satisfies TicketVerdict,
@@ -302,17 +344,38 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "undo_check_in") {
-    await supabase
+    const { error: undoErr } = await supabase
       .from("event_registrations")
-      .update({ checked_in_at: null, updated_at: new Date().toISOString() })
-      .eq("id", reg.id);
+      .update({
+        checked_in_at: null,
+        checked_in_by: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", regId);
+
+    if (undoErr?.code === "42703") {
+      await supabase
+        .from("event_registrations")
+        .update({ checked_in_at: null, updated_at: new Date().toISOString() })
+        .eq("id", regId);
+    }
+
+    await logCompanyAuditEvent(supabase, {
+      companyId: company.id,
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: "ticket_check_in_undone",
+      targetType: "event_registrations",
+      targetId: regId,
+      details: { eventId: regEventId, attendeeEmail: email },
+    });
 
     return NextResponse.json({
       valid: true,
       verdict: "valid" satisfies TicketVerdict,
       message: "Check-in reversed.",
       tokenVerified,
-      ticket: buildTicketPayload(null),
+      ticket: buildTicketPayload(null, null),
     });
   }
 
@@ -320,7 +383,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       valid: false,
       verdict: "already_checked_in" satisfies TicketVerdict,
-      message: "Duplicate scan: already checked in.",
+      message: reg.checked_in_by
+        ? `Duplicate scan: already checked in by ${reg.checked_in_by}.`
+        : "Duplicate scan: already checked in.",
       tokenVerified,
       ticket: buildTicketPayload(),
     });
@@ -337,14 +402,34 @@ export async function POST(request: NextRequest) {
   }
 
   const nowIso = new Date().toISOString();
-  const { data: updated } = await supabase
+  let updated: { id: string; checked_in_at: string } | null = null;
+
+  const fullUpdate = await supabase
     .from("event_registrations")
-    .update({ checked_in_at: nowIso, updated_at: nowIso })
-    .eq("id", reg.id)
+    .update({
+      checked_in_at: nowIso,
+      checked_in_by: user.email,
+      updated_at: nowIso,
+    })
+    .eq("id", regId)
     .eq("status", "confirmed")
     .is("checked_in_at", null)
     .select("id, checked_in_at")
     .maybeSingle();
+
+  if (!fullUpdate.error) {
+    updated = fullUpdate.data;
+  } else if (fullUpdate.error.code === "42703") {
+    const basicUpdate = await supabase
+      .from("event_registrations")
+      .update({ checked_in_at: nowIso, updated_at: nowIso })
+      .eq("id", regId)
+      .eq("status", "confirmed")
+      .is("checked_in_at", null)
+      .select("id, checked_in_at")
+      .maybeSingle();
+    updated = basicUpdate.data;
+  }
 
   if (!updated) {
     return NextResponse.json({
@@ -356,11 +441,21 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  await logCompanyAuditEvent(supabase, {
+    companyId: company.id,
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: "ticket_checked_in",
+    targetType: "event_registrations",
+    targetId: regId,
+    details: { eventId: regEventId, attendeeEmail: email },
+  });
+
   return NextResponse.json({
     valid: true,
     verdict: "checked_in" satisfies TicketVerdict,
     message: "Valid ticket! Attendee checked in.",
     tokenVerified,
-    ticket: buildTicketPayload(updated.checked_in_at),
+    ticket: buildTicketPayload(updated.checked_in_at, user.email),
   });
 }

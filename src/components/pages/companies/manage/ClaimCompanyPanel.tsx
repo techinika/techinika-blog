@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  Plus,
   Search,
   ShieldCheck,
 } from "lucide-react";
@@ -31,6 +32,14 @@ interface WebsiteTokenData {
   wellKnownUrl: string;
 }
 
+const CREATE_ROLES = [
+  "Startup Company",
+  "Hiring",
+  "Event Organizer",
+  "Partner",
+  "Other",
+];
+
 export default function ClaimCompanyPanel({
   user,
   companies,
@@ -47,6 +56,7 @@ export default function ClaimCompanyPanel({
   const [targetEmail, setTargetEmail] = useState("");
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
+  const [otpCooldownSec, setOtpCooldownSec] = useState(0);
   const [websiteToken, setWebsiteToken] = useState<WebsiteTokenData | null>(
     null,
   );
@@ -54,19 +64,44 @@ export default function ClaimCompanyPanel({
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // Register unlisted company state
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [duplicateMatchName, setDuplicateMatchName] = useState<string | null>(
+    null,
+  );
+  const [newCompany, setNewCompany] = useState({
+    name: "",
+    website: "",
+    email: "",
+    industry: "",
+    country: "Rwanda",
+    location: "",
+    description: "",
+    roles: ["Startup Company"] as string[],
+  });
+
+  useEffect(() => {
+    if (otpCooldownSec <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldownSec((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldownSec]);
+
   const selectCompany = (comp: ClaimableCompany) => {
+    setShowCreateForm(false);
+    setDuplicateMatchName(null);
     setSelected(comp);
     setError(null);
     setSuccessMsg(null);
     setOtpSentTo(null);
     setOtpCode("");
+    setOtpCooldownSec(0);
     setWebsiteToken(null);
     setTargetEmail("");
 
     if (comp.canInstantMatchEmail || comp.canInstantMatchDomain) {
       setMethod("direct");
-    } else if (comp.websiteDomain) {
-      setMethod("email_otp");
     } else {
       setMethod("email_otp");
     }
@@ -104,7 +139,7 @@ export default function ClaimCompanyPanel({
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selected) return;
+    if (!selected || otpCooldownSec > 0) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -122,10 +157,14 @@ export default function ClaimCompanyPanel({
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 429 && typeof data.retryAfterSeconds === "number") {
+        setOtpCooldownSec(Math.max(1, data.retryAfterSeconds));
+      }
       if (!res.ok) {
         throw new Error(data.error || "Could not send verification code.");
       }
       setOtpSentTo(data.maskedTarget || targetEmail.trim());
+      setOtpCooldownSec(60);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to send verification code.",
@@ -234,6 +273,72 @@ export default function ClaimCompanyPanel({
     }
   };
 
+  const handleCreateCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    setSuccessMsg(null);
+    setDuplicateMatchName(null);
+    try {
+      const res = await fetch("/api/companies/manage/claim", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          action: "create_company",
+          name: newCompany.name.trim(),
+          website: newCompany.website.trim(),
+          email: newCompany.email.trim(),
+          industry: newCompany.industry.trim(),
+          country: newCompany.country.trim(),
+          location: newCompany.location.trim(),
+          description: newCompany.description.trim(),
+          roles: newCompany.roles,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        setDuplicateMatchName(
+          typeof data.existingCompanyName === "string"
+            ? data.existingCompanyName
+            : newCompany.name.trim(),
+        );
+        throw new Error(
+          data.error ||
+            "A matching company already exists in the directory. Select it to claim.",
+        );
+      }
+      if (!res.ok) {
+        throw new Error(data.error || "Could not register company.");
+      }
+
+      if (data.claimedImmediately) {
+        setSuccessMsg(data.message || "Company registered and claimed!");
+        await onClaimed();
+        return;
+      }
+
+      if (data.candidate) {
+        const candidate = data.candidate as ClaimableCompany;
+        setShowCreateForm(false);
+        selectCompany(candidate);
+        setSuccessMsg(
+          data.message ||
+            "Draft company registered. Verify your email or website below to claim and publish it.",
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not register company.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
@@ -243,14 +348,32 @@ export default function ClaimCompanyPanel({
               Company Onboarding
             </p>
             <h1 className="text-2xl font-extrabold text-slate-950 tracking-tight">
-              Claim Your Company Profile
+              Claim or Register Your Company
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Signed in as <strong className="text-slate-900">{user.email}</strong>.
-              Find your company below and verify ownership via matching email or
-              company website domain.
+              Signed in as{" "}
+              <strong className="text-slate-900">{user.email}</strong>. Find your
+              company below or register an unlisted company and verify ownership
+              via email or domain.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowCreateForm((prev) => !prev);
+              setError(null);
+              setSuccessMsg(null);
+              setDuplicateMatchName(null);
+            }}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
+              showCreateForm
+                ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                : "bg-slate-950 text-white hover:bg-slate-800"
+            }`}
+          >
+            <Plus className="w-4 h-4" />
+            {showCreateForm ? "Back to Directory" : "Register Unlisted Company"}
+          </button>
         </div>
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -281,12 +404,23 @@ export default function ClaimCompanyPanel({
                   Searching companies...
                 </div>
               ) : companies.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">
-                  No matching companies found in directory.
+                <div className="p-6 text-center text-xs text-slate-500 space-y-3">
+                  <p>No matching companies found in directory.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCreateForm(true);
+                      setError(null);
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Register &quot;{searchQuery.trim() || "New Company"}&quot;
+                  </button>
                 </div>
               ) : (
                 companies.map((comp) => {
-                  const isSelected = selected?.id === comp.id;
+                  const isSelected = !showCreateForm && selected?.id === comp.id;
                   const canDirect =
                     comp.canInstantMatchEmail || comp.canInstantMatchDomain;
                   return (
@@ -295,9 +429,7 @@ export default function ClaimCompanyPanel({
                       type="button"
                       onClick={() => selectCompany(comp)}
                       className={`w-full text-left px-4 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                        isSelected
-                          ? "bg-blue-50/60"
-                          : "hover:bg-slate-50"
+                        isSelected ? "bg-blue-50/60" : "hover:bg-slate-50"
                       }`}
                     >
                       <div className="min-w-0">
@@ -305,7 +437,9 @@ export default function ClaimCompanyPanel({
                           {comp.name}
                         </p>
                         <p className="text-xs text-slate-500 truncate mt-0.5">
-                          {comp.websiteDomain || comp.industry || "Directory listing"}
+                          {comp.websiteDomain ||
+                            comp.industry ||
+                            "Directory listing"}
                         </p>
                       </div>
                       <span
@@ -330,17 +464,229 @@ export default function ClaimCompanyPanel({
             </div>
           </div>
 
-          {/* Right: Verification Flow */}
+          {/* Right: Register Unlisted OR Verification Flow */}
           <div className="lg:col-span-7">
-            {!selected ? (
+            {showCreateForm ? (
+              <form
+                onSubmit={handleCreateCompany}
+                className="rounded-2xl border border-slate-200 p-6 space-y-4"
+              >
+                <div className="border-b border-slate-100 pb-3">
+                  <h2 className="text-lg font-extrabold text-slate-950">
+                    Register an Unlisted Company
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Provide your official company website or email. Matching
+                    your signed-in email ({user.email}) grants instant access;
+                    otherwise verify via email code or website proof.
+                  </p>
+                </div>
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-2"
+                  >
+                    <p>{error}</p>
+                    {duplicateMatchName && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSearchChange(duplicateMatchName);
+                          setShowCreateForm(false);
+                          setError(null);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-800 font-semibold hover:bg-red-100/60"
+                      >
+                        Find &quot;{duplicateMatchName}&quot; in Directory
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Company Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newCompany.name}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({ ...p, name: e.target.value }))
+                      }
+                      placeholder="e.g. Kigali Labs Ltd"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Official Website URL
+                    </label>
+                    <input
+                      type="url"
+                      value={newCompany.website}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({
+                          ...p,
+                          website: e.target.value,
+                        }))
+                      }
+                      placeholder="https://yourcompany.com"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Official Contact Email
+                    </label>
+                    <input
+                      type="email"
+                      value={newCompany.email}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({ ...p, email: e.target.value }))
+                      }
+                      placeholder="hello@yourcompany.com"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Industry
+                    </label>
+                    <input
+                      type="text"
+                      value={newCompany.industry}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({
+                          ...p,
+                          industry: e.target.value,
+                        }))
+                      }
+                      placeholder="e.g. FinTech, AI, SaaS"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Country
+                    </label>
+                    <input
+                      type="text"
+                      value={newCompany.country}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({
+                          ...p,
+                          country: e.target.value,
+                        }))
+                      }
+                      placeholder="Rwanda"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      City / Office Location
+                    </label>
+                    <input
+                      type="text"
+                      value={newCompany.location}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({
+                          ...p,
+                          location: e.target.value,
+                        }))
+                      }
+                      placeholder="Kigali, Rwanda"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Roles
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CREATE_ROLES.map((r) => {
+                        const checked = newCompany.roles.includes(r);
+                        return (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() =>
+                              setNewCompany((p) => ({
+                                ...p,
+                                roles: checked
+                                  ? p.roles.filter((x) => x !== r)
+                                  : [...p.roles, r],
+                              }))
+                            }
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                              checked
+                                ? "bg-primary text-white border-primary"
+                                : "bg-white text-slate-700 border-slate-200"
+                            }`}
+                          >
+                            {r}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Short Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={newCompany.description}
+                      onChange={(e) =>
+                        setNewCompany((p) => ({
+                          ...p,
+                          description: e.target.value,
+                        }))
+                      }
+                      placeholder="What does your company build or offer?"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateForm(false)}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-blue-700 inline-flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    Create &amp; Verify Company
+                  </button>
+                </div>
+              </form>
+            ) : !selected ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
                 <Building2 className="w-8 h-8 text-slate-400 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-slate-800">
                   Select your company from the list
                 </p>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  Choose a company to verify ownership using your matching company
-                  email address or official website domain.
+                  Choose a company to verify ownership using your matching
+                  company email address or official website domain, or register
+                  an unlisted company.
                 </p>
               </div>
             ) : selected.isClaimed ? (
@@ -514,10 +860,16 @@ export default function ClaimCompanyPanel({
                         </div>
                         <button
                           type="submit"
-                          disabled={submitting}
-                          className="px-4 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shrink-0 disabled:opacity-50"
+                          disabled={submitting || otpCooldownSec > 0}
+                          className="px-4 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shrink-0 disabled:opacity-50 tabular-nums"
                         >
-                          {submitting ? "Sending..." : "Send Code"}
+                          {submitting
+                            ? "Sending..."
+                            : otpCooldownSec > 0
+                              ? `Resend in ${otpCooldownSec}s`
+                              : otpSentTo
+                                ? "Resend Code"
+                                : "Send Code"}
                         </button>
                       </div>
                     </form>
@@ -615,3 +967,4 @@ export default function ClaimCompanyPanel({
     </div>
   );
 }
+

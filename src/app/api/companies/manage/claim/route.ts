@@ -4,7 +4,9 @@ import { escapeHtml, sendEmail } from "@/lib/email";
 import { getEnv } from "@/lib/env";
 import { EMAIL_REGEX, getEventAdminClient, UUID_REGEX } from "@/lib/event-service";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { generateSlug, normalizeHttpUrl } from "@/lib/utils";
 import {
+  attachPortalSessionCookie,
   authenticateCompanyPortalRequest,
   doesEmailMatchWebsiteDomain,
   extractWebsiteDomain,
@@ -12,12 +14,23 @@ import {
   generateVerificationToken,
   isCorporateEmailDomain,
   isSameOriginRequest,
+  logCompanyAuditEvent,
   maskEmail,
   normalizeEmailList,
   resolveAuthorizedCompany,
   sha256Hex,
   verifyWebsiteOwnershipProof,
 } from "@/lib/company-auth";
+
+const ALLOWED_COMPANY_ROLES = new Set([
+  "Hiring",
+  "Event Organizer",
+  "Startup Company",
+  "Partner",
+  "Other",
+]);
+
+const OTP_COOLDOWN_SECONDS = 60;
 
 async function finalizeCompanyClaim(
   supabase: SupabaseClient,
@@ -31,7 +44,7 @@ async function finalizeCompanyClaim(
     verifiedDomain: string | null;
     verifiedCompanyEmail?: string | null;
   },
-) {
+): Promise<{ conflict: boolean }> {
   const nowIso = new Date().toISOString();
   const nextOrgEmails = new Set<string>(params.existingOrganizerEmails);
 
@@ -54,27 +67,32 @@ async function finalizeCompanyClaim(
     claimed_at: nowIso,
     verification_method: params.method,
     verified_domain: params.verifiedDomain,
+    status: "published",
     updated_at: nowIso,
   };
 
-  const { error: updateErr } = await supabase
+  const { data: claimedRow, error: updateErr } = await supabase
     .from("featured_startups")
     .update(updatePayload)
-    .eq("id", params.companyId);
+    .eq("id", params.companyId)
+    .or(`claimed_by_user_id.is.null,claimed_by_user_id.eq.${params.userId}`)
+    .select("id")
+    .maybeSingle();
 
   if (updateErr) {
-    // Graceful fallback if claiming columns haven't been migrated yet
     if (updateErr.code === "42703") {
       await supabase
         .from("featured_startups")
-        .update({ organizer_emails: Array.from(nextOrgEmails) })
+        .update({ organizer_emails: Array.from(nextOrgEmails), status: "published" })
         .eq("id", params.companyId);
     } else {
       throw new Error("Failed to save company claim record");
     }
+  } else if (!claimedRow?.id) {
+    return { conflict: true };
   }
 
-  // Upsert user_company link (ignore gracefully if table is not created yet)
+  // Upsert user_company owner link
   const { error: memErr } = await supabase.from("user_company").upsert(
     {
       user_id: params.userId,
@@ -87,18 +105,30 @@ async function finalizeCompanyClaim(
   );
 
   if (memErr && memErr.code !== "42P01") {
-    // Fallback without updated_at / user_email in case legacy user_company schema has fewer columns
-    await supabase
-      .from("user_company")
-      .upsert(
-        {
-          user_id: params.userId,
-          company_id: params.companyId,
-          role: "owner",
-        },
-        { onConflict: "user_id,company_id" },
-      );
+    await supabase.from("user_company").upsert(
+      {
+        user_id: params.userId,
+        company_id: params.companyId,
+        role: "owner",
+      },
+      { onConflict: "user_id,company_id" },
+    );
   }
+
+  await logCompanyAuditEvent(supabase, {
+    companyId: params.companyId,
+    actorUserId: params.userId,
+    actorEmail: params.userEmail,
+    action: "company_claimed",
+    targetType: "featured_startups",
+    targetId: params.companyId,
+    details: {
+      method: params.method,
+      verifiedDomain: params.verifiedDomain,
+    },
+  });
+
+  return { conflict: false };
 }
 
 export async function POST(request: NextRequest) {
@@ -143,6 +173,252 @@ export async function POST(request: NextRequest) {
   }
 
   const action = typeof body.action === "string" ? body.action.trim() : "";
+
+  // Enforce one company per user unless already linked to target company
+  const { companies: existingCompanies } = await resolveAuthorizedCompany(
+    supabase,
+    user,
+  );
+
+  // 0. Create & register an unlisted company in featured_startups
+  if (action === "create_company") {
+    if (existingCompanies.length > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Your account is already linked to a claimed company. Each account manages its claimed company.",
+        },
+        { status: 403 },
+      );
+    }
+
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (name.length < 2 || name.length > 140) {
+      return NextResponse.json(
+        { error: "Company name must be between 2 and 140 characters." },
+        { status: 400 },
+      );
+    }
+
+    const rawWebsite =
+      typeof body.website === "string" ? body.website.trim() : "";
+    const website = rawWebsite ? normalizeHttpUrl(rawWebsite) : null;
+    if (rawWebsite && !website) {
+      return NextResponse.json(
+        { error: "Website must be a valid http or https URL." },
+        { status: 400 },
+      );
+    }
+
+    const rawEmail =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (rawEmail && !EMAIL_REGEX.test(rawEmail)) {
+      return NextResponse.json(
+        { error: "Please enter a valid company email address." },
+        { status: 400 },
+      );
+    }
+
+    if (!website && !rawEmail) {
+      return NextResponse.json(
+        {
+          error:
+            "Provide at least an official website URL or company contact email so ownership can be verified.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const siteDomain = extractWebsiteDomain(website);
+    const safeNameQ = name.replace(/[,()%*\\]/g, " ").trim();
+
+    // Prevent duplicate company records by exact name or domain
+    const duplicateChecks = [
+      supabase
+        .from("featured_startups")
+        .select("id, name, slug, website")
+        .ilike("name", safeNameQ)
+        .limit(5),
+    ];
+    if (siteDomain) {
+      duplicateChecks.push(
+        supabase
+          .from("featured_startups")
+          .select("id, name, slug, website")
+          .ilike("website", `%${siteDomain}%`)
+          .limit(5),
+      );
+    }
+
+    const dupResults = await Promise.all(duplicateChecks);
+    for (const dupRes of dupResults) {
+      for (const row of dupRes.data ?? []) {
+        const existingDomain = extractWebsiteDomain(row.website);
+        if (
+          row.name?.toLowerCase() === name.toLowerCase() ||
+          (siteDomain && existingDomain === siteDomain)
+        ) {
+          return NextResponse.json(
+            {
+              error: `"${row.name}" is already listed in the directory. Select it from the list to verify and claim it.`,
+              existingCompanyId: row.id,
+              existingCompanyName: row.name,
+            },
+            { status: 409 },
+          );
+        }
+      }
+    }
+
+    const baseSlug = generateSlug(name) || `company-${Date.now()}`;
+    const { data: slugCheck } = await supabase
+      .from("featured_startups")
+      .select("id")
+      .eq("slug", baseSlug)
+      .maybeSingle();
+
+    const finalSlug = slugCheck
+      ? `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`
+      : baseSlug;
+
+    const roles = Array.isArray(body.roles)
+      ? body.roles.filter(
+          (r: unknown): r is string =>
+            typeof r === "string" && ALLOWED_COMPANY_ROLES.has(r),
+        )
+      : ["Startup Company"];
+
+    const matchesEmail = rawEmail === user.email;
+    const matchesDomain = doesEmailMatchWebsiteDomain(user.email, website);
+    const canInstantClaim = matchesEmail || matchesDomain;
+
+    const nowIso = new Date().toISOString();
+    const insertPayload: Record<string, unknown> = {
+      name,
+      slug: finalSlug,
+      lang: "en",
+      industry:
+        typeof body.industry === "string"
+          ? body.industry.trim().slice(0, 100) || null
+          : null,
+      country:
+        typeof body.country === "string"
+          ? body.country.trim().slice(0, 100) || "Rwanda"
+          : "Rwanda",
+      location:
+        typeof body.location === "string"
+          ? body.location.trim().slice(0, 200) || null
+          : null,
+      description:
+        typeof body.description === "string"
+          ? body.description.trim().slice(0, 5000) || null
+          : null,
+      website,
+      email: rawEmail || null,
+      roles: roles.length > 0 ? roles : ["Startup Company"],
+      status: canInstantClaim ? "published" : "draft",
+      is_active: true,
+      is_featured: false,
+      organizer_emails: canInstantClaim ? [user.email] : [],
+      ...(canInstantClaim
+        ? {
+            claimed_by_user_id: user.id,
+            claimed_at: nowIso,
+            verification_method: matchesEmail ? "email_match" : "domain_match",
+            verified_domain: siteDomain,
+          }
+        : {}),
+      updated_at: nowIso,
+    };
+
+    let { data: created, error: createErr } = await supabase
+      .from("featured_startups")
+      .insert(insertPayload)
+      .select("id, name, slug, website, email, industry, country")
+      .single();
+
+    if (createErr?.code === "42703") {
+      delete insertPayload.claimed_by_user_id;
+      delete insertPayload.claimed_at;
+      delete insertPayload.verification_method;
+      delete insertPayload.verified_domain;
+      delete insertPayload.updated_at;
+      const retry = await supabase
+        .from("featured_startups")
+        .insert(insertPayload)
+        .select("id, name, slug, website, email, industry, country")
+        .single();
+      created = retry.data;
+      createErr = retry.error;
+    }
+
+    if (createErr || !created) {
+      return NextResponse.json(
+        { error: "Failed to create company profile." },
+        { status: 500 },
+      );
+    }
+
+    if (canInstantClaim) {
+      await supabase.from("user_company").upsert(
+        {
+          user_id: user.id,
+          company_id: created.id,
+          role: "owner",
+          user_email: user.email,
+          updated_at: nowIso,
+        },
+        { onConflict: "user_id,company_id" },
+      );
+
+      await logCompanyAuditEvent(supabase, {
+        companyId: created.id,
+        actorUserId: user.id,
+        actorEmail: user.email,
+        action: "company_created_and_claimed",
+        targetType: "featured_startups",
+        targetId: created.id,
+        details: { method: matchesEmail ? "email_match" : "domain_match" },
+      });
+
+      const { company } = await resolveAuthorizedCompany(
+        supabase,
+        user,
+        created.id,
+      );
+      return attachPortalSessionCookie(
+        NextResponse.json({
+          success: true,
+          claimedImmediately: true,
+          message: `${created.name} created and verified under your account.`,
+          company,
+        }),
+        user,
+        request,
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      claimedImmediately: false,
+      message: `${created.name} created as a draft. Complete email code or website verification to claim and publish it.`,
+      candidate: {
+        id: created.id,
+        name: created.name,
+        slug: created.slug,
+        website: created.website || null,
+        websiteDomain: siteDomain,
+        logoUrl: null,
+        industry: created.industry || null,
+        country: created.country || null,
+        isClaimed: false,
+        maskedEmail: maskEmail(created.email),
+        canInstantMatchEmail: false,
+        canInstantMatchDomain: false,
+      },
+    });
+  }
+
   const companyId =
     typeof body.companyId === "string" ? body.companyId.trim() : "";
 
@@ -153,11 +429,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Enforce one company per user unless already linked to this company
-  const { companies: existingCompanies } = await resolveAuthorizedCompany(
-    supabase,
-    user,
-  );
   if (
     existingCompanies.length > 0 &&
     !existingCompanies.some((c) => c.id === companyId)
@@ -241,7 +512,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await finalizeCompanyClaim(supabase, {
+    const claimRes = await finalizeCompanyClaim(supabase, {
       companyId,
       userId: user.id,
       userEmail: user.email,
@@ -251,6 +522,13 @@ export async function POST(request: NextRequest) {
       verifiedDomain: siteDomain,
     });
 
+    if (claimRes.conflict) {
+      return NextResponse.json(
+        { error: "This company was just claimed by another owner." },
+        { status: 409 },
+      );
+    }
+
     const { company } = await resolveAuthorizedCompany(supabase, user, companyId);
     return NextResponse.json({
       success: true,
@@ -259,7 +537,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // 2. Send a 6-digit verification code to the company's email or @companywebsite email
+  // 2. Send a 6-digit verification code to the company's email or @companywebsite email (with 60s cooldown)
   if (action === "send_email_code") {
     const rawTarget =
       typeof body.targetEmail === "string"
@@ -295,6 +573,33 @@ export async function POST(request: NextRequest) {
         { error: "Please use a corporate domain email address." },
         { status: 400 },
       );
+    }
+
+    // Per-company/per-user OTP cooldown check (60s)
+    const { data: recentOtp } = await supabase
+      .from("company_claim_verifications")
+      .select("created_at")
+      .eq("company_id", companyId)
+      .eq("user_id", user.id)
+      .eq("method", "company_email_otp")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (recentOtp?.created_at) {
+      const elapsedSec = Math.floor(
+        (Date.now() - new Date(recentOtp.created_at).getTime()) / 1000,
+      );
+      if (elapsedSec < OTP_COOLDOWN_SECONDS) {
+        const waitSec = OTP_COOLDOWN_SECONDS - elapsedSec;
+        return NextResponse.json(
+          {
+            error: `Please wait ${waitSec}s before requesting another verification code.`,
+            retryAfterSeconds: waitSec,
+          },
+          { status: 429, headers: { "Retry-After": String(waitSec) } },
+        );
+      }
     }
 
     const code = generateSixDigitCode();
@@ -348,7 +653,10 @@ export async function POST(request: NextRequest) {
       });
     } catch {
       return NextResponse.json(
-        { error: "Could not deliver verification email. Please check email settings and try again." },
+        {
+          error:
+            "Could not deliver verification email via comms worker. Please check email settings and try again.",
+        },
         { status: 502 },
       );
     }
@@ -357,6 +665,7 @@ export async function POST(request: NextRequest) {
       success: true,
       maskedTarget: maskEmail(rawTarget),
       expiresInMinutes: 15,
+      cooldownSeconds: OTP_COOLDOWN_SECONDS,
     });
   }
 
@@ -420,7 +729,7 @@ export async function POST(request: NextRequest) {
       .update({ verified_at: new Date().toISOString() })
       .eq("id", challenge.id);
 
-    await finalizeCompanyClaim(supabase, {
+    const claimRes = await finalizeCompanyClaim(supabase, {
       companyId,
       userId: user.id,
       userEmail: user.email,
@@ -430,6 +739,13 @@ export async function POST(request: NextRequest) {
       verifiedDomain: siteDomain,
       verifiedCompanyEmail: challenge.target_value,
     });
+
+    if (claimRes.conflict) {
+      return NextResponse.json(
+        { error: "This company was just claimed by another owner." },
+        { status: 409 },
+      );
+    }
 
     const { company } = await resolveAuthorizedCompany(supabase, user, companyId);
     return NextResponse.json({
@@ -556,7 +872,7 @@ export async function POST(request: NextRequest) {
       .update({ verified_at: new Date().toISOString() })
       .eq("id", challenge.id);
 
-    await finalizeCompanyClaim(supabase, {
+    const claimRes = await finalizeCompanyClaim(supabase, {
       companyId,
       userId: user.id,
       userEmail: user.email,
@@ -565,6 +881,13 @@ export async function POST(request: NextRequest) {
       method: mode,
       verifiedDomain: siteDomain,
     });
+
+    if (claimRes.conflict) {
+      return NextResponse.json(
+        { error: "This company was just claimed by another owner." },
+        { status: 409 },
+      );
+    }
 
     const { company } = await resolveAuthorizedCompany(supabase, user, companyId);
     return NextResponse.json({

@@ -5,17 +5,25 @@ import Link from "next/link";
 import {
   Briefcase,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
   ExternalLink,
   FileText,
   Loader2,
+  Mail,
   MapPin,
   Pencil,
   Plus,
+  Search,
+  Send,
   Trash2,
   Users,
   X,
 } from "lucide-react";
 import type {
+  ApplicationStatus,
   CompanyOpportunityItem,
   OpportunityApplicationItem,
 } from "./types";
@@ -52,6 +60,7 @@ export default function OpportunitiesManagementSection({
   const [showEditor, setShowEditor] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cloningId, setCloningId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Applications Drawer / Panel
@@ -62,6 +71,48 @@ export default function OpportunitiesManagementSection({
     OpportunityApplicationItem[]
   >([]);
   const [loadingApps, setLoadingApps] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [appSearch, setAppSearch] = useState("");
+  const [appStatusFilter, setAppStatusFilter] = useState<string>("all");
+  const [appPage, setAppPage] = useState(1);
+  const [appPagination, setAppPagination] = useState({
+    page: 1,
+    limit: 50,
+    total: 0,
+    totalPages: 1,
+  });
+  const [appStatusCounts, setAppStatusCounts] = useState<
+    Record<string, number>
+  >({
+    all: 0,
+    new: 0,
+    shortlisted: 0,
+    interview: 0,
+    hired: 0,
+    rejected: 0,
+  });
+
+  // Per-applicant inline review state
+  const [appDrafts, setAppDrafts] = useState<
+    Record<
+      string,
+      {
+        status: ApplicationStatus;
+        reviewer_notes: string;
+        notifyCandidate: boolean;
+        customMessage: string;
+      }
+    >
+  >({});
+  const [savingAppId, setSavingAppId] = useState<string | null>(null);
+
+  // Batch applicant broadcast state
+  const [showBroadcast, setShowBroadcast] = useState(false);
+  const [broadcastTargetStatus, setBroadcastTargetStatus] = useState("all");
+  const [broadcastSubject, setBroadcastSubject] = useState("");
+  const [broadcastMessage, setBroadcastMessage] = useState("");
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   const [form, setForm] = useState({
     title: "",
@@ -277,29 +328,288 @@ export default function OpportunitiesManagementSection({
     }
   };
 
+  const handleDuplicate = async (oppId: string) => {
+    setCloningId(oppId);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/companies/manage/opportunities", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          companyId,
+          duplicateFromId: oppId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not duplicate opportunity.");
+      }
+      await loadOpportunities();
+      if (data.opportunity) {
+        openEdit(data.opportunity as CompanyOpportunityItem);
+      }
+      setFeedback({
+        type: "success",
+        text: "Opportunity cloned as draft. Review details before publishing.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Duplication failed.",
+      });
+    } finally {
+      setCloningId(null);
+    }
+  };
+
+  const fetchApplications = useCallback(
+    async (
+      oppId: string,
+      opts?: { page?: number; status?: string; q?: string },
+    ) => {
+      setLoadingApps(true);
+      try {
+        const params = new URLSearchParams({
+          companyId,
+          appPage: String(opts?.page ?? appPage),
+          appLimit: "25",
+          appStatus: opts?.status ?? appStatusFilter,
+        });
+        const q = (opts?.q ?? appSearch).trim();
+        if (q) params.set("appQ", q);
+
+        const res = await fetch(
+          `/api/companies/manage/opportunities/${oppId}?${params.toString()}`,
+          { credentials: "include", cache: "no-store" },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to load applications.");
+        }
+        const apps = (data.applications || []) as OpportunityApplicationItem[];
+        setApplications(apps);
+        if (data.statusCounts) setAppStatusCounts(data.statusCounts);
+        if (data.pagination) setAppPagination(data.pagination);
+
+        setAppDrafts((prev) => {
+          const next = { ...prev };
+          for (const a of apps) {
+            const st = (a.status || "new") as ApplicationStatus;
+            next[a.id] = {
+              status: st,
+              reviewer_notes: a.reviewer_notes || "",
+              notifyCandidate: false,
+              customMessage: prev[a.id]?.customMessage || "",
+            };
+          }
+          return next;
+        });
+      } catch (err) {
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof Error ? err.message : "Could not load applicants.",
+        });
+      } finally {
+        setLoadingApps(false);
+      }
+    },
+    [appPage, appSearch, appStatusFilter, companyId],
+  );
+
   const openApplications = async (opp: CompanyOpportunityItem) => {
     setViewingOpp(opp);
     setShowEditor(false);
-    setLoadingApps(true);
+    setShowBroadcast(false);
+    setAppPage(1);
+    setAppStatusFilter("all");
+    setAppSearch("");
+    await fetchApplications(opp.id, { page: 1, status: "all", q: "" });
+  };
+
+  useEffect(() => {
+    if (!viewingOpp) return;
+    const timer = setTimeout(() => {
+      void fetchApplications(viewingOpp.id);
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [viewingOpp, appPage, appStatusFilter, appSearch, fetchApplications]);
+
+  const handleSaveApplicantReview = async (appId: string) => {
+    if (!viewingOpp) return;
+    const draft = appDrafts[appId];
+    if (!draft) return;
+
+    setSavingAppId(appId);
+    setFeedback(null);
     try {
       const res = await fetch(
-        `/api/companies/manage/opportunities/${opp.id}?companyId=${encodeURIComponent(
-          companyId,
-        )}`,
+        `/api/companies/manage/opportunities/${viewingOpp.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            companyId,
+            section: "application_status",
+            applicationId: appId,
+            status: draft.status,
+            reviewer_notes: draft.reviewer_notes,
+            notifyCandidate: draft.notifyCandidate,
+            customMessage: draft.customMessage,
+          }),
+        },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not save application review.");
+      }
+
+      await fetchApplications(viewingOpp.id);
+      const emailInfo = data.emailed
+        ? " Candidate notified via email."
+        : data.warning
+          ? ` ${data.warning}`
+          : "";
+      setFeedback({
+        type: "success",
+        text: `Applicant status updated to ${draft.status}.${emailInfo}`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to save review.",
+      });
+    } finally {
+      setSavingAppId(null);
+    }
+  };
+
+  const handleExportApplicantsCsv = async () => {
+    if (!viewingOpp) return;
+    setExportingCsv(true);
+    try {
+      const params = new URLSearchParams({
+        companyId,
+        exportCsv: "1",
+        appStatus: appStatusFilter,
+      });
+      if (appSearch.trim()) params.set("appQ", appSearch.trim());
+      const res = await fetch(
+        `/api/companies/manage/opportunities/${viewingOpp.id}?${params.toString()}`,
         { credentials: "include", cache: "no-store" },
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || "Failed to load applications.");
+        throw new Error(data.error || "Could not export applicants.");
       }
-      setApplications(data.applications || []);
+      const rows = (data.applications || []) as OpportunityApplicationItem[];
+      if (rows.length === 0) return;
+
+      const sanitizeCsvCell = (val: unknown): string => {
+        const str = String(val ?? "");
+        const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+
+      const headers = [
+        "Applicant Name",
+        "Email",
+        "Phone",
+        "Location",
+        "Status",
+        "Reviewer Notes",
+        "Reviewed By",
+        "Resume URL",
+        "Proposal URL",
+        "Submitted At",
+      ];
+      const csvRows = rows.map((a) => [
+        a.name || a.company_name || "Applicant",
+        a.email || a.tender_email || "",
+        a.phone || "",
+        a.location || "",
+        a.status || "new",
+        a.reviewer_notes || "",
+        a.reviewed_by || "",
+        a.resume_url || "",
+        a.proposal_url || "",
+        a.created_at,
+      ]);
+
+      const csvContent =
+        "\uFEFF" +
+        [headers, ...csvRows]
+          .map((row) => row.map(sanitizeCsvCell).join(","))
+          .join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${viewingOpp.slug || "opportunity"}-applicants.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
     } catch (err) {
       setFeedback({
         type: "error",
-        text: err instanceof Error ? err.message : "Could not load applicants.",
+        text: err instanceof Error ? err.message : "CSV export failed.",
       });
     } finally {
-      setLoadingApps(false);
+      setExportingCsv(false);
+    }
+  };
+
+  const handleBroadcastApplicants = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!viewingOpp) return;
+    setSendingBroadcast(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/companies/manage/opportunities/${viewingOpp.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            companyId,
+            section: "broadcast_applicants",
+            targetStatus: broadcastTargetStatus,
+            subject: broadcastSubject.trim(),
+            message: broadcastMessage.trim(),
+          }),
+        },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not send candidate emails.");
+      }
+      setBroadcastSubject("");
+      setBroadcastMessage("");
+      setShowBroadcast(false);
+      setFeedback({
+        type: "success",
+        text: `Applicant update emailed via comms worker to ${data.recipientCount || 0} candidate(s).`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Broadcast failed.",
+      });
+    } finally {
+      setSendingBroadcast(false);
     }
   };
 
@@ -681,7 +991,7 @@ export default function OpportunitiesManagementSection({
       {/* Applications Drawer / Card */}
       {viewingOpp && (
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div className="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                 Submitted Applications
@@ -690,13 +1000,158 @@ export default function OpportunitiesManagementSection({
                 {viewingOpp.title}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={() => setViewingOpp(null)}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowBroadcast((v) => !v)}
+                className="px-3 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                {showBroadcast ? "Close Email Panel" : "Email Applicants"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleExportApplicantsCsv()}
+                disabled={exportingCsv || appStatusCounts.all === 0}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 disabled:opacity-40"
+              >
+                {exportingCsv ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewingOpp(null)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Close Applicants
+              </button>
+            </div>
+          </div>
+
+          {showBroadcast && (
+            <form
+              onSubmit={handleBroadcastApplicants}
+              className="p-5 bg-slate-50 border-b border-slate-200 space-y-3"
             >
-              Close Applicants
-            </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-extrabold text-slate-950">
+                  Batch Email Applicants (via Comms Worker)
+                </p>
+                <select
+                  value={broadcastTargetStatus}
+                  onChange={(e) => setBroadcastTargetStatus(e.target.value)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none"
+                >
+                  <option value="all">
+                    All Applicants ({appStatusCounts.all || 0})
+                  </option>
+                  <option value="new">New ({appStatusCounts.new || 0})</option>
+                  <option value="shortlisted">
+                    Shortlisted ({appStatusCounts.shortlisted || 0})
+                  </option>
+                  <option value="interview">
+                    Interview ({appStatusCounts.interview || 0})
+                  </option>
+                  <option value="hired">
+                    Hired ({appStatusCounts.hired || 0})
+                  </option>
+                  <option value="rejected">
+                    Rejected ({appStatusCounts.rejected || 0})
+                  </option>
+                </select>
+              </div>
+              <input
+                type="text"
+                required
+                minLength={3}
+                maxLength={180}
+                value={broadcastSubject}
+                onChange={(e) => setBroadcastSubject(e.target.value)}
+                placeholder="Email subject (e.g. Next steps for your application)"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+              />
+              <textarea
+                rows={4}
+                required
+                minLength={10}
+                maxLength={8000}
+                value={broadcastMessage}
+                onChange={(e) => setBroadcastMessage(e.target.value)}
+                placeholder="Write your update or interview instructions..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcast(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingBroadcast}
+                  className="px-4 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-blue-700 inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {sendingBroadcast ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                  Send Batch Email
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Filter & Search Bar */}
+          <div className="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["all", "All"],
+                  ["new", "New"],
+                  ["shortlisted", "Shortlisted"],
+                  ["interview", "Interview"],
+                  ["hired", "Hired"],
+                  ["rejected", "Rejected"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setAppStatusFilter(key);
+                    setAppPage(1);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border tabular-nums transition-colors ${
+                    appStatusFilter === key
+                      ? "bg-slate-950 text-white border-slate-950"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {label} ({appStatusCounts[key] ?? 0})
+                </button>
+              ))}
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={appSearch}
+                onChange={(e) => {
+                  setAppSearch(e.target.value);
+                  setAppPage(1);
+                }}
+                placeholder="Search name, email, notes..."
+                className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+              />
+            </div>
           </div>
 
           {loadingApps ? (
@@ -706,73 +1161,226 @@ export default function OpportunitiesManagementSection({
             </div>
           ) : applications.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-500">
-              No applications submitted for this opportunity yet.
+              No matching applications found.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
-              {applications.map((app) => (
-                <div key={app.id} className="p-5 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-bold text-slate-950">
-                        {app.name || app.company_name || "Applicant"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {app.email || app.tender_email}
-                        {app.phone ? ` · ${app.phone}` : ""}
-                        {app.location ? ` · ${app.location}` : ""}
-                      </p>
+            <>
+              <div className="divide-y divide-slate-100">
+                {applications.map((app) => {
+                  const draft = appDrafts[app.id] || {
+                    status: (app.status || "new") as ApplicationStatus,
+                    reviewer_notes: app.reviewer_notes || "",
+                    notifyCandidate: false,
+                    customMessage: "",
+                  };
+                  const busy = savingAppId === app.id;
+                  return (
+                    <div key={app.id} className="p-5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-bold text-slate-950">
+                              {app.name || app.company_name || "Applicant"}
+                            </p>
+                            <span className="text-[11px] font-semibold capitalize text-primary">
+                              · {app.status || "new"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {app.email || app.tender_email}
+                            {app.phone ? ` · ${app.phone}` : ""}
+                            {app.location ? ` · ${app.location}` : ""}
+                          </p>
+                        </div>
+                        <span className="text-xs text-slate-400">
+                          {new Date(app.created_at).toLocaleDateString()}
+                          {app.reviewed_by
+                            ? ` · Reviewed by ${app.reviewed_by}`
+                            : ""}
+                        </span>
+                      </div>
+
+                      {app.cover_letter && (
+                        <p className="text-xs text-slate-700 whitespace-pre-line bg-slate-50 p-3 rounded-xl border border-slate-100">
+                          {app.cover_letter}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap gap-3 text-xs pt-1">
+                        {app.resume_url && (
+                          <a
+                            href={app.resume_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            Resume / CV
+                          </a>
+                        )}
+                        {app.proposal_url && (
+                          <a
+                            href={app.proposal_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            Proposal Document
+                          </a>
+                        )}
+                        {app.portfolio_links?.map((link, idx) => (
+                          <a
+                            key={idx}
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-slate-600 hover:text-primary underline"
+                          >
+                            Portfolio {idx + 1}
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ))}
+                      </div>
+
+                      {/* Applicant Review & Notification Controls */}
+                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-start">
+                          <div className="md:col-span-3">
+                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                              Pipeline Stage
+                            </label>
+                            <select
+                              value={draft.status}
+                              onChange={(e) =>
+                                setAppDrafts((p) => ({
+                                  ...p,
+                                  [app.id]: {
+                                    ...draft,
+                                    status: e.target.value as ApplicationStatus,
+                                  },
+                                }))
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-primary"
+                            >
+                              <option value="new">New</option>
+                              <option value="shortlisted">Shortlisted</option>
+                              <option value="interview">Interview</option>
+                              <option value="hired">Hired</option>
+                              <option value="rejected">Rejected</option>
+                            </select>
+                          </div>
+
+                          <div className="md:col-span-9">
+                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                              Internal Reviewer Notes
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={draft.reviewer_notes}
+                              onChange={(e) =>
+                                setAppDrafts((p) => ({
+                                  ...p,
+                                  [app.id]: {
+                                    ...draft,
+                                    reviewer_notes: e.target.value,
+                                  },
+                                }))
+                              }
+                              placeholder="Private team evaluation notes (not sent to candidate)..."
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={draft.notifyCandidate}
+                              onChange={(e) =>
+                                setAppDrafts((p) => ({
+                                  ...p,
+                                  [app.id]: {
+                                    ...draft,
+                                    notifyCandidate: e.target.checked,
+                                  },
+                                }))
+                              }
+                            />
+                            Notify candidate via email (Comms Worker)
+                          </label>
+
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleSaveApplicantReview(app.id)}
+                            className="px-3.5 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5 disabled:opacity-50"
+                          >
+                            {busy && (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            )}
+                            Save Review
+                          </button>
+                        </div>
+
+                        {draft.notifyCandidate && (
+                          <input
+                            type="text"
+                            maxLength={2000}
+                            value={draft.customMessage}
+                            onChange={(e) =>
+                              setAppDrafts((p) => ({
+                                ...p,
+                                [app.id]: {
+                                  ...draft,
+                                  customMessage: e.target.value,
+                                },
+                              }))
+                            }
+                            placeholder="Optional personal note to include in the status email..."
+                            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-primary"
+                          />
+                        )}
+                      </div>
                     </div>
-                    <span className="text-xs text-slate-400">
-                      {new Date(app.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
+                  );
+                })}
+              </div>
 
-                  {app.cover_letter && (
-                    <p className="text-xs text-slate-700 whitespace-pre-line bg-slate-50 p-3 rounded-xl border border-slate-100">
-                      {app.cover_letter}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-3 text-xs pt-1">
-                    {app.resume_url && (
-                      <a
-                        href={app.resume_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        Resume / CV
-                      </a>
-                    )}
-                    {app.proposal_url && (
-                      <a
-                        href={app.proposal_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        Proposal Document
-                      </a>
-                    )}
-                    {app.portfolio_links?.map((link, idx) => (
-                      <a
-                        key={idx}
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-primary underline"
-                      >
-                        Portfolio {idx + 1}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ))}
+              {appPagination.totalPages > 1 && (
+                <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                  <span className="tabular-nums">
+                    Page {appPagination.page} of {appPagination.totalPages} (
+                    {appPagination.total} total)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={appPagination.page <= 1}
+                      onClick={() => setAppPage((p) => Math.max(1, p - 1))}
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      disabled={appPagination.page >= appPagination.totalPages}
+                      onClick={() =>
+                        setAppPage((p) =>
+                          Math.min(appPagination.totalPages, p + 1),
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+                    >
+                      Next
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -805,73 +1413,95 @@ export default function OpportunitiesManagementSection({
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
-          {opportunities.map((opp) => (
-            <div
-              key={opp.id}
-              className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
-            >
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-extrabold text-slate-950 truncate">
-                    {opp.title}
-                  </h3>
-                  <span className="text-[11px] font-semibold text-primary">
-                    {opp.type}
-                  </span>
-                  <span className="text-[11px] text-slate-500 capitalize">
-                    · {opp.status}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {opp.location}
-                  </span>
-                  {opp.salary && <span>{opp.salary}</span>}
-                  {opp.expires_at && (
-                    <span>
-                      Closes{" "}
-                      {new Date(opp.expires_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+          {opportunities.map((opp) => {
+            const isExpired =
+              Boolean(opp.expires_at) &&
+              new Date(opp.expires_at as string).getTime() < nowMs;
+            return (
+              <div
+                key={opp.id}
+                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-950 truncate">
+                      {opp.title}
+                    </h3>
+                    <span className="text-[11px] font-semibold text-primary">
+                      {opp.type}
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-slate-700">
-                    <Users className="w-3.5 h-3.5" />
-                    {opp.applicationsCount} applicants
-                  </span>
-                </div>
-              </div>
+                    <span className="text-[11px] text-slate-500 capitalize">
+                      · {opp.status}
+                    </span>
+                    {isExpired && (
+                      <span className="text-[11px] font-semibold text-amber-700">
+                        · Expired
+                      </span>
+                    )}
+                  </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void openApplications(opp)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
-                >
-                  <Users className="w-3.5 h-3.5 text-primary" />
-                  Applicants ({opp.applicationsCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(opp)}
-                  className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
-                  title="Edit opportunity"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <Link
-                  href={`/opportunities/${opp.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
-                  title="View public listing"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </Link>
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {opp.location}
+                    </span>
+                    {opp.salary && <span>{opp.salary}</span>}
+                    {opp.expires_at && (
+                      <span>
+                        Closes{" "}
+                        {new Date(opp.expires_at).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-slate-700">
+                      <Users className="w-3.5 h-3.5" />
+                      {opp.applicationsCount} applicants
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void openApplications(opp)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                  >
+                    <Users className="w-3.5 h-3.5 text-primary" />
+                    Applicants ({opp.applicationsCount})
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cloningId === opp.id}
+                    onClick={() => void handleDuplicate(opp.id)}
+                    className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    title="Duplicate as draft"
+                  >
+                    {cloningId === opp.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(opp)}
+                    className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    title="Edit opportunity"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <Link
+                    href={`/opportunities/${opp.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    title="View public listing"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
                 {confirmDeleteId === opp.id ? (
                   <div className="inline-flex items-center gap-1">
                     <button
@@ -901,7 +1531,8 @@ export default function OpportunitiesManagementSection({
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
