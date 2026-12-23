@@ -49,7 +49,7 @@ export function SubscriptionCTA() {
         {status === "success" ? (
           <div className="flex flex-col items-center gap-2">
             <CheckCircle className="w-12 h-12 text-green-600" />
-            <h3 className="text-2xl font-bold">You're Subscribed!</h3>
+            <h3 className="text-2xl font-bold">You&apos;re Subscribed!</h3>
             <p className="text-gray-600">{message}</p>
           </div>
         ) : status === "error" ? (

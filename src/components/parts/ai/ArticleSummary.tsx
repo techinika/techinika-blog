@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Loader2,
   Sparkles,
@@ -9,9 +9,9 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { JoinedArticle } from "@/types/article";
-import { AIArticleSummary } from "@/lib/AIGenerate";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { blocksToHtml } from "@/lib/blocksParser";
+import { hasValidAiSummary } from "@/lib/ai-summary-utils";
 
 const SummarySkeleton: React.FC = () => (
   <div className="space-y-3 animate-pulse pt-1">
@@ -28,14 +28,14 @@ export default function ArticleSummary({
 }) {
   const articleId = article?.id || "";
   const articleSlug = article?.slug || "";
-  const articleDate = article?.published_at ?? article?.created_at ?? "";
   const contentSource =
     article?.content?.trim() || blocksToHtml(article?.blocks) || "";
   const canFetchFromServer = Boolean(
     contentSource || articleId || articleSlug,
   );
-  const existingSummary =
-    typeof article?.ai_summary === "string" ? article.ai_summary.trim() : "";
+  const existingSummary = hasValidAiSummary(article?.ai_summary)
+    ? article.ai_summary.trim()
+    : "";
 
   const [generatedSummary, setGeneratedSummary] = useState<string>("");
   const [summaryLoading, setSummaryLoading] = useState<boolean>(
@@ -43,44 +43,48 @@ export default function ArticleSummary({
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(true);
-  const requestedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (existingSummary || !canFetchFromServer) return;
 
-    const requestKey = `${articleId}:${articleSlug}`;
-    if (requestedKeyRef.current === requestKey) return;
-    requestedKeyRef.current = requestKey;
+    const controller = new AbortController();
 
-    let cancelled = false;
-
-    AIArticleSummary("", articleDate, articleSlug, articleId)
-      .then((res) => {
-        if (cancelled) return;
-        if (res?.html) {
-          setGeneratedSummary(res.html);
+    fetch("/api/articles/summary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ articleId, slug: articleSlug }),
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => null)) as {
+          html?: string;
+          error?: string;
+        } | null;
+        if (controller.signal.aborted) return;
+        if (res.ok && data?.html) {
+          setGeneratedSummary(data.html);
           setErrorMsg(null);
         } else {
           setErrorMsg(
-            res?.error || "Unable to generate AI summary right now.",
+            data?.error || "Unable to generate AI summary right now.",
           );
         }
       })
-      .catch((err) => {
-        if (cancelled) return;
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
         console.error("Error generating article summary:", err);
         setErrorMsg("Failed to generate AI summary. Please try again.");
       })
       .finally(() => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setSummaryLoading(false);
         }
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [existingSummary, canFetchFromServer, articleId, articleSlug, articleDate]);
+  }, [existingSummary, canFetchFromServer, articleId, articleSlug]);
 
   const handleRetry = async () => {
     if (!canFetchFromServer || summaryLoading) return;
@@ -88,11 +92,19 @@ export default function ArticleSummary({
     setErrorMsg(null);
 
     try {
-      const res = await AIArticleSummary("", articleDate, articleSlug, articleId);
-      if (res?.html) {
-        setGeneratedSummary(res.html);
+      const res = await fetch("/api/articles/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId, slug: articleSlug }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        html?: string;
+        error?: string;
+      } | null;
+      if (res.ok && data?.html) {
+        setGeneratedSummary(data.html);
       } else {
-        setErrorMsg(res?.error || "Unable to generate AI summary right now.");
+        setErrorMsg(data?.error || "Unable to generate AI summary right now.");
       }
     } catch (err) {
       console.error("Error retrying article summary:", err);

@@ -41,9 +41,12 @@ export default function ArticleDiscussionSection({
   const [submitSuccess, setSubmitSuccess] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
+  const [prevInitialComments, setPrevInitialComments] =
+    useState<Comment[]>(initialComments);
+  if (prevInitialComments !== initialComments) {
+    setPrevInitialComments(initialComments);
     setComments(initialComments);
-  }, [initialComments]);
+  }
 
   useEffect(() => {
     let active = true;

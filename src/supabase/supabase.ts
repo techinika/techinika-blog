@@ -22,20 +22,22 @@ function createMockQueryBuilder() {
     return { data: [], error: null, count: 0 };
   };
 
-  const builder: any = new Proxy(
+  const builder: Record<string, unknown> = new Proxy(
     {},
     {
       get(_target, prop) {
         if (prop === "then") {
-          return (onFulfilled: any, onRejected: any) =>
-            Promise.resolve(getResult()).then(onFulfilled, onRejected);
+          return (
+            onFulfilled?: (value: ReturnType<typeof getResult>) => unknown,
+            onRejected?: (reason: unknown) => unknown,
+          ) => Promise.resolve(getResult()).then(onFulfilled, onRejected);
         }
         if (prop === "catch") {
-          return (onRejected: any) =>
+          return (onRejected?: (reason: unknown) => unknown) =>
             Promise.resolve(getResult()).catch(onRejected);
         }
         if (prop === "finally") {
-          return (onFinally: any) =>
+          return (onFinally?: (() => void) | null) =>
             Promise.resolve(getResult()).finally(onFinally);
         }
         if (prop === "single") {

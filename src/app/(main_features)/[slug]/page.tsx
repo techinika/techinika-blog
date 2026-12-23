@@ -14,7 +14,7 @@ export const revalidate = 300;
 export async function generateStaticParams() {
   try {
     const articles = await getArticleSlugs(10000);
-    return (articles ?? []).flatMap((article: any) =>
+    return (articles ?? []).flatMap((article: { slug?: string | null }) =>
       typeof article?.slug === "string" && article.slug.length > 0
         ? [{ slug: article.slug }]
         : [],
@@ -94,30 +94,29 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  const articleAny = article as any;
   const categoryId = article.category?.id;
 
   const [relatedData, rawComments] = await Promise.all([
     categoryId
       ? getArticlesByCategory(categoryId).catch(() => ({ data: null }))
       : Promise.resolve({ data: null }),
-    getCommentsByArticle(articleAny.id).catch(() => []),
+    getCommentsByArticle(article.id).catch(() => []),
   ]);
 
-  const relatedArticles = ((relatedData?.data ?? []) as any[])
-    .filter((a: any) => a.id !== articleAny.id)
+  const relatedArticles = (relatedData?.data ?? [])
+    .filter((a) => a.id !== article.id)
     .slice(0, 6);
 
   const initialComments = [...(rawComments ?? [])].sort(
-    (a: any, b: any) =>
+    (a, b) =>
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
 
   return (
     <ArticleClient
-      article={article as any}
-      relatedArticles={relatedArticles as any}
-      initialComments={initialComments as any}
+      article={article}
+      relatedArticles={relatedArticles}
+      initialComments={initialComments}
       slug={slug}
     />
   );

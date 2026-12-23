@@ -5,10 +5,12 @@ import { assetSelectStr } from "@/lib/supabase-constants";
 export async function getBannerAds(
   location: "sidebar" | "article_inline",
   limit: number = 5,
-  page?: string,
-  category?: string,
+  _page?: string,
+  _category?: string,
 ): Promise<BannerAd[]> {
   try {
+    void _page;
+    void _category;
     const query = supabase
       .from("banner_ads")
       .select(`*, image:assets!image_ref(${assetSelectStr})`)
@@ -31,22 +33,8 @@ export async function getBannerAds(
       if (ad.start_date && new Date(ad.start_date) > now) return false;
       if (ad.end_date && new Date(ad.end_date) < now) return false;
       if (ad.max_views > 0 && ad.current_views >= ad.max_views) return false;
-      // if (
-      //   page &&
-      //   ad.target_pages &&
-      //   !ad.target_pages.split(",").includes(page) &&
-      //   ad.target_pages !== ""
-      // )
-      //   return false;
-      // if (
-      //   category &&
-      //   ad.target_categories &&
-      //   !ad.target_categories.split(",").includes(category) &&
-      //   ad.target_categories !== ""
-      // )
-      //   return false;
       return true;
-    }).map((ad: any) => ({
+    }).map((ad: Record<string, unknown>) => ({
       ...ad,
       image: ad.image && Array.isArray(ad.image) ? ad.image[0] || null : ad.image
     }));

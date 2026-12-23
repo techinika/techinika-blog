@@ -72,7 +72,7 @@ export function GoogleTranslate() {
             },
             "google-translate-container"
           );
-        } catch (e) {
+        } catch {
           console.log("Translate init skipped");
         }
       }

@@ -6,7 +6,7 @@ export async function updateViewsField(
 ) {
   const newValue = String(Number(currentValue) + 1);
   try {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("articles")
       .update({ views: newValue })
       .eq("slug", articleId);

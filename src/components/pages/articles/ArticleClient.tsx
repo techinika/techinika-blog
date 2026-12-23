@@ -37,9 +37,12 @@ export default function ArticleClient({
     initialComments.length,
   );
 
-  React.useEffect(() => {
+  const [prevInitialComments, setPrevInitialComments] =
+    useState<Comment[]>(initialComments);
+  if (prevInitialComments !== initialComments) {
+    setPrevInitialComments(initialComments);
     setCommentCount(initialComments.length);
-  }, [initialComments]);
+  }
 
   React.useEffect(() => {
     const loadSidebarAds = async () => {

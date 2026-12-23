@@ -31,6 +31,17 @@ import {
 } from "@/lib/company-auth";
 import { formatOrdinal, getFestiveOccasion } from "@/lib/festive";
 import { resolveEventStatus } from "@/lib/event-status";
+import {
+  extractWorkerSummaryHtml,
+  hasValidAiSummary,
+} from "@/lib/ai-summary-utils";
+import { blocksToHtml } from "@/lib/blocksParser";
+import {
+  commentSchema,
+  contactSchema,
+  eventSchema,
+  opportunitySchema,
+} from "@/lib/schemas";
 
 describe("rate-limit", () => {
   beforeEach(() => {
@@ -310,4 +321,107 @@ describe("automatic event status calculation", () => {
   });
 });
 
+describe("ai summary helpers", () => {
+  it("rejects empty, null-like, and empty-HTML summaries", () => {
+    assert.equal(hasValidAiSummary(null), false);
+    assert.equal(hasValidAiSummary(""), false);
+    assert.equal(hasValidAiSummary("   "), false);
+    assert.equal(hasValidAiSummary("null"), false);
+    assert.equal(hasValidAiSummary("undefined"), false);
+    assert.equal(hasValidAiSummary("<p></p>"), false);
+    assert.equal(hasValidAiSummary("<p>&nbsp;</p>"), false);
+    assert.equal(hasValidAiSummary("<p>Key takeaway here.</p>"), true);
+    assert.equal(hasValidAiSummary("Plain text takeaway."), true);
+  });
 
+  it("extracts HTML, strips markdown fences, reads nested data, and converts plain text", () => {
+    assert.equal(
+      extractWorkerSummaryHtml({ html: "```html\n<ul><li>Point 1</li></ul>\n```" }),
+      "<ul><li>Point 1</li></ul>",
+    );
+    assert.equal(
+      extractWorkerSummaryHtml({ data: { summary: "First line.\n\nSecond line." } }),
+      "<p>First line.</p>\n<p>Second line.</p>",
+    );
+    assert.equal(extractWorkerSummaryHtml({ html: "<p>   </p>" }), null);
+    assert.equal(extractWorkerSummaryHtml(null), null);
+  });
+});
+
+describe("blocksToHtml", () => {
+  it("renders paragraphs, headings, and lists while escaping HTML", () => {
+    const html = blocksToHtml([
+      { type: "heading", level: 2, content: "Overview" },
+      { type: "paragraph", content: "Hello <script>x</script>" },
+      {
+        type: "list",
+        content: { ordered: false, items: ["Item <b>1</b>", "Item 2"] },
+      },
+      {
+        type: "list",
+        content: JSON.stringify({ ordered: true, items: ["First", "Second"] }),
+      },
+    ]);
+
+    assert.ok(html.includes("<h2>Overview</h2>"));
+    assert.ok(html.includes("<p>Hello &lt;script&gt;x&lt;/script&gt;</p>"));
+    assert.ok(html.includes("<ul><li>Item &lt;b&gt;1&lt;/b&gt;</li><li>Item 2</li></ul>"));
+    assert.ok(html.includes("<ol><li>First</li><li>Second</li></ol>"));
+  });
+});
+
+describe("request validation schemas", () => {
+  it("accepts valid payloads and rejects malformed inputs", () => {
+    assert.equal(
+      contactSchema.safeParse({
+        name: "Aline",
+        email: "aline@example.com",
+        message: "Hello from Kigali, checking in!",
+      }).success,
+      true,
+    );
+    assert.equal(
+      contactSchema.safeParse({ name: "", email: "bad", message: "short" }).success,
+      false,
+    );
+
+    assert.equal(
+      commentSchema.safeParse({
+        article_id: "11111111-1111-4111-8111-111111111111",
+        user_id: "22222222-2222-4222-8222-222222222222",
+        message: "Great reporting!",
+      }).success,
+      true,
+    );
+    assert.equal(
+      commentSchema.safeParse({
+        article_id: "not-a-uuid",
+        user_id: "22222222-2222-4222-8222-222222222222",
+        message: "",
+      }).success,
+      false,
+    );
+
+    assert.equal(
+      opportunitySchema.safeParse({
+        title: "Frontend Engineer",
+        organization: "Techinika",
+        location: "Kigali",
+        type: "job",
+        description: "Build fast editorial tools.",
+      }).success,
+      true,
+    );
+    assert.equal(
+      eventSchema.safeParse({
+        title: "Tech Meetup",
+        description: "Evening talks.",
+        location: "Kigali",
+        start_date: "2026-12-28T16:00:00Z",
+        organizer_name: "Techinika",
+        organizer_email: "events@techinika.com",
+      }).success,
+      true,
+    );
+  });
+});

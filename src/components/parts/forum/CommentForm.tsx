@@ -19,14 +19,20 @@ export const CommentForm: React.FC<CommentFormProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = getCookie("crtempuser_name");
-      if (typeof saved === "string" && saved.trim()) {
-        setAuthorName(saved);
-      }
-    } catch {
-      // Ignore cookie read failures
-    }
+    let active = true;
+    Promise.resolve()
+      .then(() => getCookie("crtempuser_name"))
+      .then((saved) => {
+        if (active && typeof saved === "string" && saved.trim()) {
+          setAuthorName((prev) => prev || saved);
+        }
+      })
+      .catch(() => {
+        // Ignore cookie read failures
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,8 +71,8 @@ export const CommentForm: React.FC<CommentFormProps> = ({
 
       setContent("");
       onSuccess();
-    } catch (err: any) {
-      setError(err?.message || "Something went wrong");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setIsSubmitting(false);
     }

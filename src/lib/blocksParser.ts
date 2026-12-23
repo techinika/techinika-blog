@@ -1,8 +1,14 @@
+export interface ArticleBlock {
+  type?: string;
+  content?: string | { ordered?: boolean; items?: string[] } | null;
+  level?: number;
+}
+
 /**
  * Parses blocks array to HTML string
  * Blocks can be: paragraph, heading (with level), list (with ordered items)
  */
-export function blocksToHtml(blocks: any[] | null | undefined): string {
+export function blocksToHtml(blocks: ArticleBlock[] | null | undefined): string {
   if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
     return "";
   }
@@ -14,13 +20,13 @@ export function blocksToHtml(blocks: any[] | null | undefined): string {
 
     switch (type) {
       case "paragraph":
-        if (content) {
+        if (typeof content === "string" && content) {
           htmlParts.push(`<p>${escapeHtml(content)}</p>`);
         }
         break;
 
       case "heading":
-        if (content) {
+        if (typeof content === "string" && content) {
           const headingLevel = level && [1, 2, 3, 4, 5, 6].includes(level) ? level : 3;
           htmlParts.push(`<h${headingLevel}>${escapeHtml(content)}</h${headingLevel}>`);
         }
@@ -30,25 +36,25 @@ export function blocksToHtml(blocks: any[] | null | undefined): string {
         if (content) {
           try {
             const listData = typeof content === "string" ? JSON.parse(content) : content;
-            const isOrdered = listData.ordered || false;
-            const items = listData.items || [];
+            const isOrdered = Boolean(listData?.ordered);
+            const items = Array.isArray(listData?.items) ? listData.items : [];
 
             const tag = isOrdered ? "ol" : "ul";
             const listItems = items
-              .map((item: string) => `<li>${escapeHtml(item)}</li>`)
+              .map((item: unknown) => `<li>${escapeHtml(String(item))}</li>`)
               .join("");
             htmlParts.push(`<${tag}>${listItems}</${tag}>`);
           } catch (e) {
             console.error("Error parsing list block:", e);
-            // Fallback: render content as paragraph
-            htmlParts.push(`<p>${escapeHtml(content)}</p>`);
+            if (typeof content === "string") {
+              htmlParts.push(`<p>${escapeHtml(content)}</p>`);
+            }
           }
         }
         break;
 
       default:
-        // Unknown type, skip or render as paragraph
-        if (content) {
+        if (typeof content === "string" && content) {
           htmlParts.push(`<p>${escapeHtml(content)}</p>`);
         }
     }

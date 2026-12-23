@@ -12,6 +12,36 @@ import { MetadataRoute } from "next";
 
 export const revalidate = 3600;
 
+interface SitemapArticleRow {
+  slug?: string | null;
+  tags?: string | null;
+  updated_at?: string | null;
+  published_at?: string | null;
+  created_at?: string | null;
+}
+
+interface SitemapDatedSlugRow {
+  slug?: string | null;
+  updated_at?: string | null;
+  created_at?: string | null;
+}
+
+interface SitemapNamedRow {
+  name?: string | null;
+  slug?: string | null;
+}
+
+interface SitemapAuthorRow {
+  username?: string | null;
+}
+
+interface SitemapForumRow {
+  id?: string | null;
+  slug?: string | null;
+  updated_at?: string | null;
+  created_at?: string | null;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     {
@@ -102,67 +132,67 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [articles, events, opportunities, companies, technologies, authors, categories, facts, forumTopics] =
     await Promise.all([
-      getArticleSlugs(10000).catch(() => [] as any[]),
-      fetchAllEvents().catch(() => [] as any[]),
-      getOpportunities().catch(() => [] as any[]),
-      getFeaturedStartups().catch(() => [] as any[]),
-      getTrendingTechnologies().catch(() => [] as any[]),
-      getAuthors().catch(() => [] as any[]),
-      getCategories().catch(() => [] as any[]),
-      getAllDidYouKnows().catch(() => [] as any[]),
-      getAllForumTopics().catch(() => [] as any[]),
+      getArticleSlugs(10000).catch(() => [] as SitemapArticleRow[]),
+      fetchAllEvents().catch(() => [] as SitemapDatedSlugRow[]),
+      getOpportunities().catch(() => [] as SitemapDatedSlugRow[]),
+      getFeaturedStartups().catch(() => [] as SitemapDatedSlugRow[]),
+      getTrendingTechnologies().catch(() => [] as SitemapNamedRow[]),
+      getAuthors().catch(() => [] as SitemapAuthorRow[]),
+      getCategories().catch(() => [] as SitemapNamedRow[]),
+      getAllDidYouKnows().catch(() => [] as SitemapDatedSlugRow[]),
+      getAllForumTopics().catch(() => [] as SitemapForumRow[]),
     ]);
 
-  const articleEntries: MetadataRoute.Sitemap = articles.map((article: any) => ({
+  const articleEntries: MetadataRoute.Sitemap = (articles as SitemapArticleRow[]).map((article) => ({
     url: `${baseUrl}/${article?.slug}`,
     lastModified: parseSafeDate(article.updated_at ?? article.published_at ?? article.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
-  const eventEntries: MetadataRoute.Sitemap = events.map((e: any) => ({
+  const eventEntries: MetadataRoute.Sitemap = (events as SitemapDatedSlugRow[]).map((e) => ({
     url: `${baseUrl}/events/${e?.slug}`,
     lastModified: parseSafeDate(e.updated_at ?? e.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
-  const opportunityEntries: MetadataRoute.Sitemap = opportunities.map((opp: any) => ({
+  const opportunityEntries: MetadataRoute.Sitemap = (opportunities as SitemapDatedSlugRow[]).map((opp) => ({
     url: `${baseUrl}/opportunities/${opp?.slug}`,
     lastModified: parseSafeDate(opp.updated_at ?? opp.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
-  const companyEntries: MetadataRoute.Sitemap = companies.map((company: any) => ({
+  const companyEntries: MetadataRoute.Sitemap = (companies as SitemapDatedSlugRow[]).map((company) => ({
     url: `${baseUrl}/companies/${company?.slug}`,
     lastModified: parseSafeDate(company.created_at) ?? new Date(),
     changeFrequency: "daily",
     priority: 0.8,
   }));
 
-  const technologyEntries: MetadataRoute.Sitemap = technologies.map((tech: any) => ({
-    url: `${baseUrl}/technology/${generateSlug(tech?.name) ?? tech?.slug}`,
+  const technologyEntries: MetadataRoute.Sitemap = (technologies as SitemapNamedRow[]).map((tech) => ({
+    url: `${baseUrl}/technology/${generateSlug(tech?.name ?? "") ?? tech?.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const authorEntries: MetadataRoute.Sitemap = authors.map((author: any) => ({
+  const authorEntries: MetadataRoute.Sitemap = (authors as SitemapAuthorRow[]).map((author) => ({
     url: `${baseUrl}/author/${author?.username}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const categoryEntries: MetadataRoute.Sitemap = categories.map((cat: any) => ({
-    url: `${baseUrl}/categories/${generateSlug(cat?.name)}`,
+  const categoryEntries: MetadataRoute.Sitemap = (categories as SitemapNamedRow[]).map((cat) => ({
+    url: `${baseUrl}/categories/${generateSlug(cat?.name ?? "")}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const factsEntries: MetadataRoute.Sitemap = (facts ?? []).map((item: any) => ({
+  const factsEntries: MetadataRoute.Sitemap = ((facts ?? []) as SitemapDatedSlugRow[]).map((item) => ({
     url: `${baseUrl}/did-you-know/${item?.slug}`,
     lastModified: parseSafeDate(item.created_at) ?? new Date(),
     changeFrequency: "daily",
@@ -170,7 +200,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const keywordEntries = new Map<string, MetadataRoute.Sitemap[number]>();
-  articles.forEach((article: any) => {
+  (articles as SitemapArticleRow[]).forEach((article) => {
     if (!article?.tags) return;
     const keywords = article.tags
       .split(",")
@@ -189,7 +219,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
-  const forumEntries: MetadataRoute.Sitemap = (forumTopics ?? []).map((topic: any) => ({
+  const forumEntries: MetadataRoute.Sitemap = ((forumTopics ?? []) as SitemapForumRow[]).map((topic) => ({
     url: `${baseUrl}/solutions-forum/${topic?.slug || topic?.id}`,
     lastModified: parseSafeDate(topic.updated_at ?? topic.created_at) ?? new Date(),
     changeFrequency: "daily",

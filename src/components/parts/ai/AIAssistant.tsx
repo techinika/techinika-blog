@@ -32,7 +32,13 @@ export default function GeminiTechAssistant({
         setError(String(res.error));
         setResponse("");
       } else {
-        setResponse(res?.html ?? "<p>No response returned.</p>");
+        setResponse(
+          typeof res?.html === "string" && res.html.trim()
+            ? res.html
+            : typeof res?.text === "string" && res.text.trim()
+              ? res.text
+              : "<p>No response returned.</p>",
+        );
       }
     } catch {
       setError("Failed to generate insights right now. Please try again.");
