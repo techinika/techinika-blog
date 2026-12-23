@@ -1,6 +1,8 @@
 import PrivacyPolicyPage from "@/components/pages/legal/PrivacyPage";
 import { baseUrl } from "@/lib/utils";
 
+export const revalidate = 86400;
+
 export const metadata = {
   title: "Privacy Policy | Techinika",
   description:

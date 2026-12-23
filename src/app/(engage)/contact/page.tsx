@@ -3,6 +3,8 @@ import { defaultTags } from "@/lib/utils";
 import { Metadata } from "next";
 import React from "react";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Contact Us For Partnerships or Ideas - Techinika",
   description:

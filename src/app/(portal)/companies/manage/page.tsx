@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import CompanyManageDashboard from "@/components/pages/companies/manage/CompanyManageDashboard";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Company Management | Techinika",
   description:

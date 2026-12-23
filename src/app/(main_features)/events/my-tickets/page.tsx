@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import MyTicketsPage from "@/components/pages/events/MyTicketsPage";
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "My Saved Event Tickets | Techinika",
   description:
