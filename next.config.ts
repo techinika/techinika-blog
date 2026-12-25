@@ -29,7 +29,7 @@ const envRemotePatterns = [
   });
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.DOCKER_DEPLOY === "true" ? "standalone" : undefined,
   turbopack: {},
   images: {
     remotePatterns: [
