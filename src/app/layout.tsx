@@ -23,7 +23,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-serif",
 });
